@@ -1,248 +1,295 @@
-# Instagram 3. hafta: uygulama tanıtımı öncelikli, düşük yüklü yön
+# Instagram 3. hafta: tanıtım öncelikli, Salı/Cuma Kilitli Kapı
 
-Süre: **30 Kasım (Pazartesi) – 6 Aralık (Pazar), 7 gün, günde 1 gönderi.** Bu belge yalnızca plan
-ve ilk haftanın senaryolarıdır; kod ve render yok. Üretim sonraki adımda `marketing/instagram`
-araçlarıyla yapılır.
+Süre: **30 Kasım (Pazartesi) – 6 Aralık (Pazar), her gün 1 gönderi, 18:15.** Bu belge planı ve
+iki Kilitli Kapı bölümünün senaryosunu içerir. Pazartesi gönderisi (F1) üretildi; gerisi bölüm 9'daki
+akışla üretilir.
 
 ## 0. Kararlar (Enes, 29.11.2026)
 
-- Öncelik **uygulama tanıtımı**. Hesap bir hikâye kanalı değil; hikâye (Kilitli Kapı) yan format.
-- Üretim yükü düşük olacak: kullanıcıdan istenen iş en aza iner, çoğu gönderi mevcut araçlarla çıkar.
-- **Seçimli/dallanan hikâye yok.** Kilitli Kapı devam ederse bölüm sonu bir **tahmin sorusuyla**
-  biter ("Kapı hangi kelimeyle açılır? OPEN mı UNLOCK mı?"); cevap **sonraki bölümün ilk saniyesinde**.
-  Hikâye tek yönlü.
-- Günde 1 gönderi.
-- Metinlerde ve açıklamalarda yapay zekâdan söz edilmez; hashtag uydurulmaz (yalnızca daha önce
-  kullandıklarımız: `#ingilizcekelime #ingilizceöğren #kilitkelime`); bölüm sayısı yazılmaz.
+- **Her gün paylaşım, 18:00–18:45 arası; öneri 18:15.** Kullanıcı gönderileri Instagram uygulamasında
+  önceden zamanlar; haftalık bir kez (Pazar akşamı).
+- **Salı ve Cuma en önemli günler → Kilitli Kapı bölümleri Salı ve Cuma.** Diğer 5 gün tanıtım (**5-2**).
+- **Tahmin zinciri:** Salı bölümü tahmin sorusuyla biter, cevap Cuma bölümünün ilk saniyesinde; Cuma
+  bölümü yeni soruyla biter, cevap Salı bölümünün ilk saniyesinde. Hikâye tek yönlü, oy/anket yok.
+- **Geçiş kuralı (4-3):** bkz. bölüm 2.
+- Öncelik uygulama tanıtımı; hesap bir hikâye kanalı değil. Hikâye (Kilitli Kapı) 2 gün, tanıtım 5 gün.
+- Metinlerde yapay zekâdan söz edilmez; hashtag uydurulmaz (yalnızca `#ingilizcekelime
+  #ingilizceöğren #kilitkelime`); bölüm sayısı yazılmaz. Bölümün son kartı: **"Devamı gelecek..."**.
 
 ## 1. Neden bu yön (veriler)
 
 | Veri | Okuma |
 |---|---|
-| 82 takipçi. Reklamla 9 → 82 (₺340, profil ziyareti hedefli) ama **kurulum getirmedi** | Profil ziyareti hedefi takipçi topladı, kurulum değil. Bırakılır (bkz. 6). |
-| Kilitli Kapı, reklamsız bölümler 100–270 görüntülenme | Hikâye kanalı olarak büyümüyor; yan format olarak tutulur. |
-| Android 26.11'de yayında; yeni kurulumların yarısından fazlası Android | Her tanıtım iOS **ve** Android'i anmalı; "Artık Android'de" kendi başına bir gönderi. |
-| iOS deneme → satın alma çalışıyor (ASC, 6 IAP) | Kurulum getirmek yeterli; ürün tarafı çalışıyor. Darboğaz: izlenme → link dokunuşu. |
-| Başka projeden kanıtlanmış kurgu (Firefly Grow, 28–29.11): ort. izlenme 5 → 16 sn, görüntülenme 334 → 1.200 | Aşağıdaki "kurgu kuralları" tüm gönderilere uygulanır. Oylama orada çalışmadı (1.200 görüntülenmede 2 oy): oy/anket istemeyiz, **tahmin** sorusu cevabı sonraki videoda verir. |
+| 82 takipçi. Reklamla 9 → 82 (₺340, profil ziyareti hedefli) ama **kurulum getirmedi** | Profil ziyareti hedefi takipçi topladı, kurulum değil. Bırakılır (bkz. 7). |
+| Kilitli Kapı, reklamsız bölümler 100–270 görüntülenme | Tek başına büyütmüyor; haftada 2 gün, tahmin zinciriyle düzenli izleyici için. |
+| Android 26.11'de yayında (`docs/SYNC.md`: Android 1.3.0 (7) yayında); yeni kurulumların yarısından fazlası Android | Tanıtımlar iOS **ve** Android'i anar. |
+| iOS deneme → satın alma çalışıyor | Darboğaz: izlenme → link dokunuşu. |
+| Başka projeden kurgu dersi (Firefly Grow, 28–29.11): ort. izlenme 5 → 16 sn, görüntülenme 334 → 1.200 | Aşağıdaki "bölüm biçimi" bu derse ve kullanıcının "Hikaye Dizisi Kısa Rehber" PDF'ine dayanır. Oylama orada çalışmadı; biz **tahmin** istiyoruz. |
 
-### Kurgu kuralları (her Reels için)
+## 2. İçerik karışımı ve geçiş kuralı
 
-1. **"Sen" anlatımı**: izleyici kahraman ("Telefonunu açtın…"), "ben/biz" yok.
-2. **İlk cümle bir olay**: somut nesne, somut an. Atmosfer cümlesi, "merhaba", logo yok.
-3. **2–3 sn'de bir kesme**; 30–45 sn'lik videoda 12–16 sahne.
-4. **Ortada, büyük, kelime kelime altyazı**; önemli kelime renkli (İngilizce kelime hep vurgu rengi).
-5. **Aydınlık, sıcak görseller** (krem zemin, açık kilit ekranı). Koyu lacivert sahneler azaltılır.
-6. **Üstte soru kartı** (ekranın üst bandında tek cümle soru).
-7. Son 2–5 sn: tek net istek (tahmin ya da "profildeki linke dokun"). Tek istek.
-8. Sessiz anlaşılır; sesli videolarda **tek anlatıcı** sesi.
+| Tür | Haftada | Gün | Amaç |
+|---|---|---|---|
+| **Tanıtım** (F1–F7) | 5 | Pzt, Çar, Per, Cmt, Paz | İzleyiciyi kuruluma götürmek |
+| **Kilitli Kapı** | 2 | **Salı, Cuma** | Düzenli izleyici, "kelime" ile uygulamayı ilişkilendirme |
 
-## 2. İçerik karışımı (haftada 7 gönderi: 5 tanıtım, 2 Kilitli Kapı)
+Tanıtım ölçütü (Insights): profil ziyareti / erişim, link dokunuşu / profil ziyareti, gönderme, ort.
+izlenme. 72. saatte link dokunuşu ≥ 3 ya da gönderme ≥ 3: formatı tekrarla; 0 link ve ort. izlenme < 4 sn:
+bırak. Eşikler bizim iç eşiğimizdir, Instagram değeri değildir.
 
-| Tür | Haftada | Amaç | Ölçüt (Insights) | Karar kuralı (bizim eşiğimiz) |
-|---|---|---|---|---|
-| **Tanıtım / fayda** (kilit ekranı, demo, Android, mini-quiz, YDS) | 5 | İzleyiciyi kuruluma götürmek: "bu uygulama ne yapıyor, neden indireyim" | **Profil ziyareti / erişim**, **link dokunuşu / profil ziyareti** (profil → mağaza), gönderme (DM) sayısı, ortalama izlenme | 72. saatte link dokunuşu ≥ 3 ya da gönderme ≥ 3: formatı tekrarla. 0 link ve ort. izlenme < 4 sn: bırak. |
-| **Kilitli Kapı** (yan format) | 2 | Mevcut izleyiciyi tutmak, "kelime" ile uygulamayı ilişkilendirmek; ucuz paylaşım ve kaydetme | **Ortalama izlenme süresi** (hedef ≥ 16 sn; 5 sn'den 16 sn'ye çıkan Firefly eşiği), **gönderme**, bir sonraki bölümün izlenmesi | Ort. izlenme ≥ 16 sn ve görüntülenme ≥ 300: devam. İki bölüm üst üste < 150: sezon durur, hafta tamamen tanıtıma döner. |
+### Geçiş kuralı: Pazar da hikâye olur (4-3)
 
-Ortak: 24. saatte takipçi olmayan oranı (hedef %60+), 72. saatte erişim. Eşikler bizim iç eşiğimizdir,
-Instagram'ın yayımladığı bir değer değildir; 1–2 hafta veriyle güncellenir.
+- **Ölçüm penceresi:** 2 hafta = 30.11–13.12 (4 hikâye bölümü, 10 tanıtım). **İlk karar: Pazartesi 14.12.**
+  Bir gönderi, paylaşımından 72 saat geçmeden hesaba girmez.
+- **Ölçüt A (izlenme süresi):** 4 bölümün Insights "ortalama izlenme süresi" ortalaması > 10 tanıtım
+  Reels'inin aynı ortalaması. (Tanıtım carousel'i varsa hesaba girmez; süre yalnız Reels'te var.)
+- **Ölçüt B (takip):** Insights "bu gönderiden takipçi" toplamı, **gönderi başına ortalama** olarak
+  hikâye bölümlerinde > tanıtımlarda.
+- **Her ikisi de sağlanırsa:** Pazar (20.12'den itibaren) üçüncü hikâye günü olur (hikâye Salı–Cuma–Pazar,
+  tanıtım Pzt–Çar–Per–Cmt). **Biri sağlanmazsa** ya da eşitse 5-2 sürer ve 2 hafta sonra yeniden bakılır.
+- Güvenlik: bölümlerin biri 150 görüntülenmenin altındaysa o bölüm hesapta ortalamayı bozmasın diye
+  medyan da yazılır; karar ortalamaya göre, medyan not düşülür.
+- Veriyi Android oturumu Insights'tan okur (Instagram Mac'te açılmıyor); lead kıyası yapar.
 
-## 3. Düşük yüklü, tekrar edilebilir tanıtım formatları
+## 3. Bölüm biçimi (Kilitli Kapı, "Hikaye Dizisi Kısa Rehber" uyarlaması)
 
-"Kullanıcıdan istek" sütunu: **Yok** = mevcut araçlarla (render.mjs + assets.js + words.js + `shots/`)
-hiçbir şey istenmeden üretilir. **Kayıt** = ekran kaydı gerekir (bkz. bölüm 4).
+1. **İlk cümle olayın kendisi**: somut nesne, büyük değer, yer. Atmosfer ve "merhaba" yok.
+2. **"Sen" anlatımı** (izleyici kahraman), tek anlatıcı (Kapıcı sesi).
+3. **18–22 kısa paragraf**, her biri en fazla 2 cümle, **tek olay zinciri**. Süre **45–60 sn**.
+4. **Görüntü 2–3 sn'de bir değişir**; görsellerde yavaş yakınlaşma. Yeni görsel bölüm başına **en fazla 2**;
+   gerisi mevcut Kilitli Kapı görselleri (`kilitli-kapi/ep*/R1, R3, R6, R7, R12, R14, R15`) farklı
+   kırpma/yakınlaşmayla (2–3 sn kesme için aynı görselden birden çok çekim).
+5. **Altyazı ortada, büyük, tek kelime**; önemli kelime renkli (İngilizce kelime hep vurgu rengi).
+6. **Üst kart**: soru ya da sohbet balonu.
+7. **Müzik alçak**, tek anlatıcı.
+8. **Son 5 sn: ekranda iki seçenek düğmesi** (bizde seçim değil **tahmin**: iki İngilizce kelime), altında
+   "Devamı gelecek...".
+9. **Açıklama kısa:** kanca + soru + "yorumlara yaz".
+10. **Metin oturmadan görsel/ses kredisi harcanmaz.** Senaryo bir kez sert editör gözüyle okunur (bölüm
+    4'te yapıldı: 20 paragraf 17'ye indi; "kapıya yürüdün" ve "Pirinç bekliyor" tekrarı çıktı).
+11. Her bölümün bir İngilizce kelimesi kilit ekranında (gerçek ekran görüntüsü) görünür; kelime, anlam,
+    örnek cümle `Content/`'ten.
+12. Açıklamada bölüm numarası yazılmaz. Bölüm 1 hem sezonu hem uygulamayı tanıtan "yeni izleyici" bölümüdür.
+
+### Google Flow kredisi
+
+Bilgi (kullanıcı): ~**900 kredi**; 4 sn klip ≈ 12, 8 sn ≈ 24 kredi. Gemini AI Pro'da günde ayrıca ~50 kredi
+yenileniyor (Firefly notuna göre; **teyitsiz**, bütçeye katılmadı).
+
+- **Bölüm başına en fazla 2 Flow klibi: tercihen 1 × 8 sn açılış + 1 × 4 sn doruk = 36 kredi.**
+  Mod: kareden videoya; başlangıç karesi **onaylı durağan görsel** (önce N1/N2 görseli onaylanır).
+- **Tanıtımda Flow yalnızca gerekirse** (ör. kilit ekranı animasyonu); varsayılan kullanılmaz.
+
+| Senaryo | Haftalık | Kredi 900'den kaç hafta |
+|---|---|---|
+| 2 bölüm × 36 kr, tanıtımda Flow yok | 72 kr | 12 hafta (900/72 = 12,5) |
+| 2 bölüm × 36 kr + 1 tanıtım klibi (4 sn, 12 kr) | 84 kr | 10 hafta |
+| Bölüm başına 1 klip (8 sn) | 48 kr | 18 hafta |
+| Pazar da hikâye olursa (3 bölüm × 36) | 108 kr | 8 hafta |
+
+Yeniden üretim (kötü klip) bütçenin dışındadır; haftalık payın %25'i yedek sayılırsa 2 bölümlük plan
+~9–10 hafta yeter.
+
+## 4. Kilitli Kapı sezon 2
+
+Sezon özeti: sezon 1 sonunda eski anahtarın etiketinde **senin adın** yazıyordu; bina seni tanıyor,
+sen onu hatırlamıyorsun. Kapıcı sana binayı sırayla gezdirir; her kapı tek bir İngilizce kelimeyle açılır
+ve kapının arkasında senden bir parça vardır. Pirinç (asma kilit) kapıların bekçisidir. Sezonun sonunda
+etiketteki adın sahibi ortaya çıkar (tek yönlü, seçimsiz).
+
+### Salı 01.12, bölüm 1 (yeni izleyici bölümü)
+
+**~51 sn: 17 paragraf + son kart (5 sn).** Anlatıcı: Kapıcı, tek ses, 17 satır. Kelime (uygulama anı):
+**foster** (fiil · teşvik etmek, geliştirmek; C1; `shots/kilit-2.png`). **Tahmin: CURIOUS mu BRAVE mi?**
+(curious = meraklı B1, brave = cesur B1; ikisi de `Content/cards.json`'da doğrulandı.) Ön tasarımdaki
+CAUTIOUS `Content/`'te **yok**, bu yüzden BRAVE ile değiştirildi.
+
+Not: kilit ekranında görünen kelime (foster) tahminin cevabı **değil**; cevap ipucuyla (notta
+"MERAKLI") bulunur, kilit ekranı yalnızca uygulamayı gösterir. Cevap Cuma bölümünün ilk saniyesinde.
+
+| # | sn | Görsel | Ekranda ortada (tek kelime, kelime kelime) | Anlatıcı (Kapıcı, "sen") | Üst kart |
+|---|---|---|---|---|---|
+| 1 | 0–2.7 | **Flow 8 sn klip** (N1 elin anahtarı, yavaş itiş) | ANAHTAR, ADIN | "Anahtarın etiketinde kendi adını okudun." | Kapıyı açar mısın? |
+| 2 | 2.7–5.4 | Flow klip devam | BİNA, SENİ, TANIYOR | "Bu bina seni tanıyor. Sen onu hatırlamıyorsun." | |
+| 3 | 5.4–8 | Flow klip son | KAPIYI, ÇALDIN | "Kapıyı çaldın. Kimse açmadı." | |
+| 4 | 8–10.7 | R3 yakın, yavaş yakınlaşma | KİLİT, GÖZÜNÜ, AÇTI | "Kilit gözünü açtı. Seni süzdü." | |
+| 5 | 10.7–13.4 | R1 kilit yüzü, yakınlaşma | ANAHTAR, YETMEZ | "Pirinç dedi ki: anahtar yetmez." | Pirinç ne istiyor? |
+| 6 | 13.4–16 | R6 | BİR, KELİME, LAZIM | "Bir kelime lazım. Ben söylemem." | |
+| 7 | 16–18.7 | R3 farklı kırpma (kapı kolu) | ALTINDA, BİR, ŞEY | "Kapının altında beyaz bir köşe vardı." | |
+| 8 | 18.7–22.7 | **Flow 4 sn klip** (N2 not kayıyor) | NOT, ÇIKTI | "Bir not kayarak çıktı." | |
+| 9 | 22.7–25.4 | N2 yakın (durağan, yakınlaşma) | MERAKLI, OLANI, SEVER | "Üstünde şunu yazıyordu: Bu kapı, MERAKLI olanı sever." | |
+| 10 | 25.4–28 | R7 | TELEFONUNU, AÇTIN | "Telefonunu açtın." | |
+| 11 | 28–30.7 | `kilit-2.png` yakınlaşma (**foster**) | **foster** (vurgu rengi) | "Kilit ekranında bir kelime vardı. Foster." | |
+| 12 | 30.7–33.4 | Aynı ekran, anlam bölgesine yakınlaşma | TEŞVİK, ETMEK | "Teşvik etmek, geliştirmek. Yeni öğrendin." | |
+| 13 | 33.4–36 | R14 | KİLİT, SARSILDI | "Kilit sarsıldı. Ama açılmadı." | |
+| 14 | 36–38.7 | R15 | BİR, KELİME, DAHA | "Not Türkçeydi. Kilit İngilizce istiyor." | |
+| 15 | 38.7–41.4 | R12 | MERAKLI, İNGİLİZCESİ? | "Meraklı. İngilizcesi hangisi?" | |
+| 16 | 41.4–44 | R1 geri çekilme | İKİ, KELİME | "İki kelime var. Yalnızca biri kilidi açar." | |
+| 17 | 44–46.2 | R15 yakın | SEÇ | "Dikkatli seç." | |
+| 18 | 46.2–51 | **Son kart** (açık zemin) | **iki düğme: CURIOUS · BRAVE**, altında "Devamı gelecek..." | (sessiz, 1 sn tik) | Kapı hangi kelimeyle açılır? |
+
+(Paragraf 14 "Not Türkçeydi" tahminin neden İngilizce olduğunu söyler; kural: izleyici öğrenir.)
+
+**Yeni görsel (2):**
+- **N1** (kısa ad: *elde anahtar*): "Close-up of a hand holding an old brass key with a paper tag, warm morning light, same wooden door blurred behind it, vertical 9:16, no text" (R1 referans olarak yüklenir).
+- **N2** (kısa ad: *kapı altı not*): "Floor-level view of the bottom of the same wooden door, a folded paper note sliding out, warm light, vertical 9:16, no text".
+
+**Flow:** 1 × 8 sn (N1'den) + 1 × 4 sn (N2'den) = 36 kredi. **Ses:** tek anlatıcı, 17 satır (paragraf 1–17;
+"Foster." İngilizce okunur); satırlar paragraf sırasıyla ayrı dosya.
+
+**Açıklama:**
+```
+Anahtarının etiketinde kendi adın yazıyor. Bu kapı hangi kelimeyle açılır?
+CURIOUS mu, BRAVE mi? Tahminini yorumlara yaz, cevap Cuma'daki bölümün ilk saniyesinde.
+Bu kelimeleri kilit ekranında görmek için profildeki linke dokun.
+#ingilizcekelime #ingilizceöğren #kilitkelime
+```
+**Sabit yorum:** `Tahminin? CURIOUS (meraklı) mı, BRAVE (cesur) mi? Cevap Cuma'da.`
+
+### Cuma 04.12, bölüm 2 (özet senaryo)
+
+İlk saniye: üst kart "Cevap: CURIOUS" + ekranda MERAKLI, sonra olay: kapı açılır; içeride duvarda yüzlerce
+etiketli anahtar, en eskisinde senin adın. Pirinç: "Unutan geçemez." Kelime (kilit ekranı, gerçek ekran):
+**memory** (isim · anı, hafıza; A2, `Content`'te doğrulandı) ya da elde varsa mevcut ekran. **Tahmin:
+REMEMBER · FORGET** (remember = hatırlamak A2, forget = unutmak A2; `Content`'te doğrulandı). Son kart:
+iki düğme + "Devamı gelecek...". 18–22 paragraf, 45–60 sn, 2 yeni görsel (**N3** anahtar duvarı, **N4**
+en eski anahtar), 1×8 + 1×4 sn Flow. Tam senaryo **Çarşamba 02.12 akşamı** yazılır (görsel/ses istekleri
+o gün gider). Not: Cuma bölümünün kilit ekranı için `memory` ekran görüntüsü yoksa Çarşamba'da kullanıcıdan
+istenir; yoksa mevcut `kilit-3.png` (intrinsic) kullanılır ve senaryo ona uyarlanır.
+
+## 5. Tanıtım formatları (düşük yük)
+
+"Kullanıcıdan": **Yok** = mevcut araçlarla hiçbir şey istenmeden üretilir.
 
 | Kod | Format | Süre | Nasıl üretilir | Kullanıcıdan |
 |---|---|---|---|---|
-| **F1** | **Kilit ekranında bugünün kelimesi**: açık kilit ekranı, saat, kelime + anlam belirir | 8–12 sn | `shots/kilit-*.png` + `words.js` kelimesi, `assets.js`'te yeni giriş; kelime `Content/`'ten `make_words.py` ile | Yok |
-| **F2** | **"Telefonunu açtın" demosu**: telefon her uyanışta başka kelime (3–4 kilit ekranı kesmesi) | 10–14 sn | F1 kesmeleri art arda, üstte soru kartı | Yok |
-| **F3** | **Mini-quiz**: kelime + 2 anlam seçeneği, 3 sn geri sayım, cevap ekranı | 10–15 sn | `words.js` (anlam, örnek cümle, seviye aynen), mevcut p4/p8 yapısı | Yok |
-| **F4** | **YDS/YÖKDİL kelime listesi** (reels ya da carousel; 6 kelime) | 15 sn / 6–8 slayt | `words.js` `decks` içinde `yds` olanlardan; mevcut `YDS` dizisi | Yok |
-| **F5** | **"Artık Android'de"** | 10–15 sn | Hazır: `android_story.mjs` şablonu (1080×1920) kart olarak. Gerçek ekranla güçlenir | Yok (kart) / **Kayıt K1, K2** (güçlü sürüm) |
-| **F6** | **Oyun mini-demo**: Kelime Avı ya da Günün Bulmacası'nda bir kelimeyi bulma | 10–15 sn | Ekran kaydı üstüne büyük altyazı + soru kartı | **Kayıt K3 / K4** |
-| **F7** | **Hızlı Tekrar / Eşleştir tek tur** | 8–10 sn | `shots/tekrar-soru.png`, `eslestir.png` hazır; hareketli sürüm için kayıt | Yok (still) / **Kayıt K5** (hareketli) |
+| **F1** | Kilit ekranında bugünün kelimesi | 12 sn | `shots/kilit-bos/-kart/-cumle.png`, `W.hypothesis` | Yok (**hazır**) |
+| **F2** | "Telefonunu açtın" demosu: her bakışta başka kelime | 9–12 sn | `kilit-kart/-2/-3.png` (hypothesis, foster, intrinsic) kesmeleri | Yok |
+| **F3** | Mini-quiz (reluctant, 3 sn geri sayım) | 12–15 sn | `words.js`, mevcut p4/p8 yapısı | Yok |
+| **F4** | YDS kelime listesi carousel (6 kelime) | 6–8 slayt | `words.js` `YDS` dizisi | Yok |
+| **F5** | "Artık Android'de" | 10–15 sn | `android_story.mjs` kartı; güçlüsü K1, K2 ile | Yok (kart) / K1, K2 |
+| **F6** | Oyun mini-demo (Kelime Avı) | 10–15 sn | Ekran kaydı üstüne altyazı | K3 |
 
-Kural: bir gönderi **tek kelime / tek fikir**; cümle başı kancası "sen" ile.
+Düzeltme: ilk planda F1/F2 kelimeleri (curious, thirsty, abroad, pretend, sensitive) kilit ekranında
+göstermeyi varsayıyordu, ama `shots/` içinde yalnızca **hypothesis, foster, intrinsic** ve hypothesis
+cümlesi var; elle çizim yapılmaz. Bu yüzden F1 hypothesis ile yapıldı, F2 3 kelimeli oldu. Başka kelime
+isteniyorsa kullanıcıdan yeni kilit ekranı görüntüsü gerekir.
 
-## 4. Kullanıcıdan istenen ekran kayıtları (tek liste)
+Kayıtlar (kullanıcıdan, `shots/yeni/`): **K1** Android kilit ekranı (6 sn), **K2** Play Store sayfası
+(5 sn), **K3** Kelime Avı (10 sn). Gelmezse F5 kart, F6 yerine F4.
 
-Hepsi dikey, telefonun kendi ekran kaydı; sessiz; saat/bildirim çubuğu temiz (Rahatsız Etme açık).
-Tüm kayıtlar `marketing/instagram/shots/yeni/` altına konur. **Kayıt gelmezse** ilgili gönderi planda
-yazan yedekle çıkar; elle çizim yok.
+## 6. Trial Reels
 
-| # | Cihaz | Ne çekilecek | Süre | Hangi gönderi |
-|---|---|---|---|---|
-| **K1** | Android | Kilit ekranı: ekran kapalı → güç tuşu → kilit ekranında kelime widget'ı görünür; kelimeyi 2 sn tut | 6 sn | Cum (Android) |
-| **K2** | Android | Play Store'da Kilit Kelime sayfası, yukarıdan aşağı yavaş kaydır, "Yükle"ye basmadan dur | 5 sn | Cum (Android) |
-| **K3** | iPhone | Kelime Avı: ızgarada bir kelimeyi parmakla sürükleyerek bul, bulunca vurgunun görünmesi | 10 sn | Pzr (oyun) |
-| **K4** | iPhone | Günün Bulmacası: 1–2 harf gir, ipucuna bak, bir sözcüğü tamamla | 10 sn | Pzr (yedek / sonraki hafta) |
-| **K5** | iPhone | Hızlı Tekrar: 3 kart, biri yanlış cevap, yanlışta ekran tepkisi | 8 sn | İsteğe bağlı, sonraki hafta |
-
-Öncelik: **K1, K2** (Cuma), sonra **K3** (Pazar). K4, K5 bu hafta zorunlu değil.
-
-## 5. Kilitli Kapı: 2. sezon
-
-### Sezon kuralları (Firefly dersleri + tahmin sorusu)
-
-- **"Sen" anlatımı, tek anlatıcı** (yaşlı, yorgun, sıcak Kapıcı sesi; tek ses dosyası). Elif artık
-  "o" değil "sen"dir. Çok sesli kurgu yok (üretim yükü).
-- İlk cümle olaydır; 2–3 sn kesme; ortada büyük kelime kelime altyazı; aydınlık görsel; üstte soru kartı.
-- **Süre 30–45 sn** (sezon 1'in uzun bölümlerinden kısa).
-- **Bölüm başına en fazla 2 yeni görsel**; geri kalanı mevcut karakter/mekân görsellerinden
-  (`kilitli-kapi/ep*/R1, R3, R6, R7, R12, R14, R15`) yeniden kullanılır (kırpma, yakınlaşma, renk).
-- **Bölüm sonu tahmin kartı**: son 4–5 sn'de üstte soru, ortada iki İngilizce kelime (örn. OPEN / UNLOCK).
-  Oy düğmesi/anket yok; izleyici yorumda tahmin eder ya da kendi kendine. **Cevap sonraki
-  bölümün ilk saniyesinde** ("Cevap: …") söylenir ve kelime anlamıyla gösterilir.
-- Her bölümün tek bir İngilizce kelimesi vardır ve o kelime bölümde kilit ekranında görünür
-  (uygulamanın işi tam budur). Kelime, anlam ve örnek cümle `Content/`'ten alınır.
-- Açıklamada bölüm numarası yazılmaz.
-- Kanca: bölüm 1 hem sezonu hem uygulamayı tanıtan "yeni izleyici" bölümüdür; önceki sezonu bilmek gerekmez.
-
-### Sezon özeti (5–6 satır)
-
-1. Sezon 1 sonunda eski anahtarın etiketinde senin adın yazıyordu: bu bina seni tanıyor, sen onu hatırlamıyorsun.
-2. Sezon 2: Kapıcı sana binayı sırayla gezdirir; her kilit tek bir İngilizce kelimeyle açılır ve kilidin arkasında senden bir parça var.
-3. Her bölümde bir kapı, bir kelime, bir tahmin: hangi kelime? Cevap sonraki bölümün ilk saniyesinde.
-4. Pirinç (asma kilit) kapıların bekçisi; Kapıcı, senin eski halini bilir ama hepsini söylemez.
-5. Her kelime, kilit ekranında gerçekten görünen, uygulamanın kelime kartlarından biridir; hikâye ile ürün aynı şey.
-6. Sezonun sonu: etiketteki adın sahibi ortaya çıkar (tek yönlü, seçimsiz).
-
-### Bölüm 1 (sezon 2) ayrıntılı senaryo
-
-**Başlık kartı yok.** Süre ~38 sn, 14 sahne. Anlatıcı: Kapıcı (tek ses). Kelime: **curious** (meraklı;
-örnek: "I was curious about their decision." / "Kararlarını merak ediyordum."; B1: `words.js`/`Content`
-ile birebir). Tahmin kartı: **CURIOUS mu, CAUTIOUS mu?** (cautious = temkinli; yanlış seçenek, render
-öncesi `Content/` ile doğrulanır).
-
-| # | sn | Görsel | Ekranda ortada (kelime kelime) | Anlatıcı (Kapıcı, "sen") | Üst kart |
-|---|---|---|---|---|---|
-| 1 | 0–2.5 | R1 (kapı + asma kilit), yakın | **Anahtarda ADIN yazıyor.** | "Anahtarın etiketinde kendi adını okudun." | Bu kapıyı açar mısın? |
-| 2 | 2.5–5 | N1 yeni: elin anahtarı tutuşu, sıcak ışık | Bu bina seni tanıyor. | "Ama bu bina seni tanıyor. Sen onu değil." | |
-| 3 | 5–7.5 | R3 yakın (karakter), aydınlık ton | Kapıyı çaldın. | "Kapıyı çaldın. Kimse açmadı." | |
-| 4 | 7.5–10 | R1 kilit yüzü yakınlaşma | Kilit gözünü açtı. | "Kilit gözünü açtı. Seni süzdü." | |
-| 5 | 10–12.5 | R6 | "Anahtar yetmez." | "Pirinç dedi ki: anahtar yetmez." | |
-| 6 | 12.5–15 | R12 | Bir kelime lazım. | "Bir kelime lazım. Ben söylemem." | |
-| 7 | 15–17.5 | N2 yeni: kapının altından çıkan not, sıcak ışık | Bir not çıktı. | "Kapının altından bir not çıktı." | |
-| 8 | 17.5–20 | N2 yakınlaşma, not metni okunur | **"Bu kapı, her şeyi MERAK EDENİ sever."** | "Üstünde şunu yazıyordu." | |
-| 9 | 20–22.5 | R7 | Telefonuna baktın. | "Telefonunu açtın. Kilit ekranında bir kelime vardı." | |
-| 10 | 22.5–25.5 | `shots/kilit-*.png` stili açık kilit ekranı, kelime **curious** | **curious** | "Curious." | |
-| 11 | 25.5–28 | Aynı ekran, anlam gelir | **meraklı** | "Meraklı. Anlamını yeni öğrendin." | |
-| 12 | 28–30.5 | R14 | Kilit sarsıldı. | "Kilit sarsıldı… ama açılmadı." | |
-| 13 | 30.5–33 | R15 | Bir seçenek daha var. | "Çünkü bir kelime daha vardı elinde. Hangisi doğru?" | |
-| 14 | 33–38 | Tahmin kartı (açık zemin, iki büyük kelime) | **CURIOUS · CAUTIOUS** | (sessiz, 1 sn tik sesi) | Kapı hangi kelimeyle açılır? |
-
-Not: sahne 8'deki not "meraklı" cevabı Türkçe verir; tahmin, kelimeyi İngilizcesiyle eşleştirmektir
-(izleyici öğrenir, tahmin eder). Cevap bölüm 2'nin ilk saniyesinde: "Cevap: CURIOUS. Meraklı."
-**Yeni görsel (2):** N1 elin anahtarı tutması, N2 kapı altı not. Prompt (mevcut ışık/stile uyumlu,
-R1 yüklenerek): N1 "Close-up of a hand holding an old brass key with a paper tag, warm morning light, same wooden door blurred behind it, vertical 9:16, no text"; N2 "Floor-level view of the bottom of the same wooden door, a folded paper note sliding out, warm light, vertical 9:16, no text". Ses: tek dosya, tek anlatıcı; kelime telaffuzu için "curious" satırı İngilizce okunur.
-
-**Açıklama (bölüm 1):**
-```
-İngilizce kelime öğrenmenin hikâyeli yolu: bu kapı tek bir kelimeyle açılıyor. Sen hangisini seçersin?
-Kilit ekranında gördüğün kelime burada işe yarıyor: curious = meraklı.
-Cevap bir sonraki videonun ilk saniyesinde.
-Bu kelimeyi kilit ekranında görmek için profildeki linke dokun.
-#ingilizcekelime #ingilizceöğren #kilitkelime
-```
-**Sabit yorum:** `Tahminin? CURIOUS mu CAUTIOUS mu? Cevap sonraki videoda. (curious = meraklı)`
-
-## 6. Trial Reels kullanımı
-
-Hesapta "Deneme" seçeneği görünüyorsa (82 takipçide açık olmayabilir; önceki haftalarda görünmüyordu)
-şu sıra ile **önce deneme**, public'e geçiş kararı 24 saat sonra (ortalama izlenme ve gönderme):
-
-1. **F1 (Pzt 30.11)** — yeni kancayı ("Telefonunu açtın") test eder.
-2. **F2 (Per 03.12)** — F1'in kanca varyantı; ikisinin kıyası.
-3. **F5 Android (Cum 04.12)** — K1 ile güçlenmiş sürüm; ilk gün deneme, kazanırsa reklam adayı.
-4. **Kilitli Kapı bölüm 1**: **deneme yok** (zaten kendi izleyicisine; ilk bölümde "yeni izleyici" kancası ayrı test edilemez); bölüm 2'den itibaren sezon kancası denenebilir.
-
-Deneme görünmüyorsa hepsi normal paylaşılır; planı değiştirmez. Önce deneme olan her şey Insights
-24. saat sonucuna göre public yapılır ya da bırakılır.
+Hesapta "Deneme" görünüyorsa önce deneme, 24 saat sonra ortalama izlenme ve gönderme ile public karar:
+F1 (Pzt), F2 (Per), F5 (Cmt). Kilitli Kapı bölümlerinde deneme yok. Deneme görünmüyorsa hepsi normal
+paylaşılır; plan değişmez.
 
 ## 7. Reklam
 
 - **Profil ziyareti hedefli reklam bırakılır** (₺340 → 73 takipçi, kurulum yok).
-- Yalnızca **organik olarak tutan bir tanıtım Reels'ine**, hedef **"web sitesi ziyareti"** (trafik; mağaza
-  linki). Hangi Reels? Aşağıdaki koşulu geçen tek video.
-- **Ne zaman:** tanıtım Reels'i ilk 48 saatte (a) ortalama izlenme ≥ 8 sn **ve** (b) link dokunuşu ≥ 3
-  ya da gönderme ≥ 3 (bizim eşiğimiz). Haftanın ilk adayı: Pzt F1 / Per F2 / Cum Android; en erken
-  reklam **Cum 04.12** (Pzt–Çar sonuçlarına göre), tercihen hafta sonu.
-- **Ne kadar:** toplam **₺200**, 2 gün (₺100/gün), yalnız Türkiye, Reels yerleşimi, 18–34. Kampanya
-  bütçe limiti ₺200'ün üstüne çıkamaz. Önceki toplam harcamayla birlikte Apple Ads/IG sınırı
-  aşılmaz (ana oturum kontrol eder).
-- **Durdurma kuralı:** ilk ₺100'de link dokunuşu < 10 ise dur; kurulum (ASC / Play) tek başına
-  karar için küçük, dokunuş sayısı ve maliyeti ile bak. Başarıda bir sonraki hafta ₺200'ü tekrarlama
-  ancak yeni karar ile.
-- Açık soru (lead): link tek; kullanıcının cihazına göre iOS/Android'e yönlendiren bir sayfa
-  (`site/`) var mı? Yarı kurulum Android olduğundan reklam linki cihaza göre mağazaya gitmeli.
-  Yoksa reklamdan önce kurulmalı; yoksa Android'liler iOS sayfasına düşer.
+- Yalnızca **organik olarak tutan bir tanıtım Reels'ine**, hedef **"web sitesi ziyareti"** (trafik).
+  `site/indir.html` cihaza göre mağazaya yönlendiriyor (son commit), reklam linki bu sayfa olabilir.
+- **Ne zaman:** tanıtım Reels'i ilk 48 saatte (a) ort. izlenme ≥ 8 sn **ve** (b) link dokunuşu ≥ 3 ya da
+  gönderme ≥ 3. Aday sırası: F1 (Pzt 18:15; 48. saat Çar 18:15), F2 (Per), F5 (Cmt). **En erken reklam
+  Perşembe 03.12** (F1 sonucuna göre), yoksa F2/F5 ile sonraki gün.
+- **Ne kadar:** toplam **₺200**, 2 gün (₺100/gün), yalnız Türkiye, Reels yerleşimi, 18–34; bütçe limiti ₺200.
+  Toplam harcama sınırını ana oturum kontrol eder.
+- **Durdurma:** ilk ₺100'de link dokunuşu < 10 ise dur. Başarıda tekrar yalnız yeni kararla.
 
-## 8. 7 günlük takvim (30.11 – 06.12)
+## 8. 7 günlük takvim (30.11 – 06.12), 5-2 düzeni
 
-Saatler: tanıtım **12:30**, Kilitli Kapı **19:30**. Her gönderide açıklamanın son satırı
-"Bu kelimeyi kilit ekranında görmek için profildeki linke dokun." (açıklamaya link konmaz). Hashtag:
-`#ingilizcekelime #ingilizceöğren #kilitkelime`. Yedek = kayıt gelmezse.
+Saat: **hepsi 18:15** (18:00–18:45 penceresi). Her açıklamanın son satırı "…profildeki linke dokun."
+(açıklamaya link konmaz). Hashtag: `#ingilizcekelime #ingilizceöğren #kilitkelime`.
 
-| Gün | Tür | Kod | Kanca (ilk 3 sn, ekran yazısı + söz) | Kullanıcıdan |
-|---|---|---|---|---|
-| **Pzt 30.11** | Tanıtım (deneme) | F1 | "Telefonunu açtın. Ekranda 'curious' yazıyor." | Yok |
-| **Sal 01.12** | Tanıtım | F3 | "Bu kelimeyi biliyor musun? 3 saniyen var." | Yok |
-| **Çar 02.12** | Kilitli Kapı | S2 bölüm 1 | "Anahtarında kendi adın yazıyor." | Ses + 2 görsel (bkz. son bölüm) |
-| **Per 03.12** | Tanıtım (deneme) | F2 | "Telefonunu bugün kaç kez açtın? Her seferinde bir kelime görsen?" | Yok |
-| **Cum 04.12** | Tanıtım (reklam adayı) | F5 | "Artık Android'de." / "Android telefonun kilit ekranı İngilizce öğretsin." | K1, K2 (yoksa kart) |
-| **Cmt 05.12** | Kilitli Kapı | S2 bölüm 2 | "Cevap: CURIOUS. Ama kapı açılmadı." | Ses + 2 görsel |
-| **Paz 06.12** | Tanıtım | F4 (carousel) ya da F6 | "YDS'de çıkan 6 kelime. Kaçını biliyorsun?" / F6: "Bu kelimeyi 10 saniyede bul." | F6 için K3 (yoksa F4) |
+| Gün | Saat | Tür | Kod | Kanca (ilk 3 sn) | Kullanıcıdan |
+|---|---|---|---|---|---|
+| **Pzt 30.11** | 18:15 | Tanıtım (deneme) | F1 | "Telefonunu açtın. Ekranda 'hypothesis' yazıyor." | Yok, **hazır** |
+| **Sal 01.12** | 18:15 | **Kilitli Kapı** | bölüm 1 | "Anahtarının etiketinde kendi adın yazıyor." | 2 görsel + 17 ses satırı (Pazar akşamı istenir) |
+| **Çar 02.12** | 18:15 | Tanıtım | F3 | "Bu kelimeyi biliyor musun? 3 saniyen var." | Yok |
+| **Per 03.12** | 18:15 | Tanıtım (deneme) | F2 | "Telefonunu bugün kaç kez açtın? Her seferinde bir kelime görsen?" | Yok |
+| **Cum 04.12** | 18:15 | **Kilitli Kapı** | bölüm 2 | "Cevap: CURIOUS. Ama kapı açılmadı." | 2 görsel + ses (Çarşamba akşamı istenir) |
+| **Cmt 05.12** | 18:15 | Tanıtım (deneme, reklam adayı) | F5 | "Artık Android'de." / "Android telefonun kilit ekranı İngilizce öğretsin." | K1, K2 (yoksa kart) |
+| **Paz 06.12** | 18:15 | Tanıtım | F4 (ya da F6) | "YDS'de çıkan 6 kelime. Kaçını biliyorsun?" | F6 için K3 (yoksa F4) |
 
-### Gün gün gönderi
+Android duyurusu Cuma'dan **Cumartesi**'ye taşındı (Cuma bölüm günü).
 
-**Pzt 30.11 (F1, 8–12 sn, Reels)**
-- Kanca: "Telefonunu açtın. Ekranda 'curious' yazıyor."
-- Sahneler (2–3 sn): kilit ekranı kararır → parmak ekrana değer → kelime belirir (**curious**, vurgu rengi) → "meraklı" → örnek cümle "I was curious about their decision." / "Kararlarını merak ediyordum." → son kart "Her açışta yeni kelime".
-- Üst kart: "Bu kelimeyi biliyor muydun?"
-- Açıklama: `İngilizce kelime öğren: telefonu her açtığında kilit ekranında bir kelime görürsün. Bugünün kelimesi: curious = meraklı. / Bu kelimeyi kilit ekranında görmek için profildeki linke dokun. / #ingilizcekelime #ingilizceöğren #kilitkelime`
-- Sabit yorum: `Örnek cümle: I was curious about their decision. = Kararlarını merak ediyordum. Hangi kelimeyi istersin yarın?`
+### Gün gün
 
-**Sal 01.12 (F3, 12–15 sn)**
-- Kanca: "Bu kelimeyi biliyor musun? 3 saniyen var." Kelime: **reluctant** (B2). Seçenekler: "isteksiz" / "kararlı" (yanlış seçenek, anlam `Content`'ten teyit). 3-2-1 geri sayım, cevap: isteksiz; örnek: "He was reluctant to accept the offer." / "Teklifi kabul etmeye isteksizdi."
-- Açıklama: `İngilizce kelime testi: reluctant ne demek? 3 saniyede seç. / Cevap videonun sonunda. / Bu kelimeyi kilit ekranında görmek için profildeki linke dokun. / hashtag`
-- Sabit yorum: `Cevap: reluctant = isteksiz, gönülsüz. Yanlış bildiysen kilit ekranında bu hafta yeniden görürsün.` (Yeniden gösterme yalnız yanlış cevaplanan kelime için; yeni kelime davranışı için `docs/SYNC.md`'den teyit.)
+**Pzt 30.11 (F1, 12,4 sn):** hazır. Sahneler: boş kilit ekranı ("Telefonunu açtın.") → ekran
+**hypothesis** (vurgu rengi) + "hipotez" → "The experiment supports the hypothesis." / "Deney hipotezi
+destekliyor." → "Her açışta yeni kelime." → kapanış (iPhone ve Android). Üst kart: "Bu kelimeyi biliyor
+musun?" Açıklama ve sabit yorum: `out/h3-gun1-pazartesi/aciklama.txt`.
 
-**Çar 02.12 (Kilitli Kapı bölüm 1, 38 sn)**: bölüm 5'teki senaryo. Kanca: "Anahtarın etiketinde kendi adını okudun." Açıklama ve sabit yorum bölüm 5'te.
+**Çar 02.12 (F3, 12–15 sn):** kelime **reluctant** (B2; isteksiz, gönülsüz). Seçenekler: "isteksiz" /
+"kararlı" (**determined = kararlı**, `Content`'te doğrulandı). 3-2-1, cevap: isteksiz; örnek: "He was
+reluctant to accept the offer." / "Teklifi kabul etmeye isteksizdi." Açıklama: `İngilizce kelime testi:
+reluctant ne demek? 3 saniyede seç. / Cevap videonun sonunda. / Bu kelimeyi kilit ekranında görmek için
+profildeki linke dokun. / hashtag`. Sabit yorum: `Cevap: reluctant = isteksiz, gönülsüz. Hangisini
+seçtin?` ("yanlışı tekrar gösterir" cümlesi kaldırıldı; davranış `docs/SYNC.md`'den teyitsiz.)
 
-**Per 03.12 (F2, 10–14 sn, deneme)**
-- Kanca: "Telefonunu bugün kaç kez açtın? Her seferinde bir kelime görsen?" ("günde 100 kez" gibi rakam kaynak doğrulanana kadar kullanılmaz.)
-- 4 kesme: kilit ekranı 1 (**thirsty** = susamış), 2 (**abroad** = yurt dışında), 3 (**pretend** = gibi davranmak), 4 (**sensitive** = hassas); her biri 2.5 sn, üstte sayaç "1… 2… 3… 4…". Kelimeler `words.js`'ten.
-- Açıklama: `İngilizce kelime ezberlemeden öğren: telefonu her açtığında yeni bir kelime. Bugün 4 kelime. / Bu kelimeyi kilit ekranında görmek için profildeki linke dokun. / hashtag`
-- Sabit yorum: `Hangisini daha önce görmüştün? thirsty, abroad, pretend, sensitive.`
+**Per 03.12 (F2, ~9 sn):** 3 kilit ekranı kesmesi (2.5 sn): **hypothesis** (hipotez), **foster**
+(teşvik etmek, geliştirmek), **intrinsic** (içsel, özünde olan); sayaç "1… 2… 3…". Kanca rakamsız ("günde X
+kez" yok). Açıklama: `İngilizce kelime ezberlemeden öğren: telefonu her açtığında yeni bir kelime. Bugün 3
+kelime. / Bu kelimeyi kilit ekranında görmek için profildeki linke dokun. / hashtag`. Sabit yorum:
+`Hangisini daha önce görmüştün? hypothesis, foster, intrinsic.`
 
-**Cum 04.12 (F5, 10–15 sn)**
-- Kanca: "Android telefonun kilit ekranı İngilizce öğretsin." (ekran yazısı: "Artık Android'de").
-- Sahneler: K1 (Android kilit ekranı kelimeyle) → K2 (Play Store sayfası) → son kart "iPhone ve Android'de". Yedek: `android_story` şablonu kart olarak.
-- Açıklama: `Android'de İngilizce kelime: Kilit Kelime artık Android'de. Kilit ekranında kelime, bulmaca, oyunlar. / Android ve iPhone için profildeki linke dokun.` (Ek cümle yok; kurulum sayısı/puan yazılmaz.)
-- Sabit yorum: `Android'de kilit ekranı widget'ı ekleme adımlarını merak edersen yaz, ayrı videoda gösterelim.`
-- Reklam adayı (bölüm 7).
+**Cmt 05.12 (F5, 10–15 sn):** K1 → K2 → son kart "iPhone ve Android'de"; yedek `android_story` kartı.
+Açıklama: `Android'de İngilizce kelime: Kilit Kelime artık Android'de. Kilit ekranında kelime, bulmaca,
+oyunlar. / Android ve iPhone için profildeki linke dokun.` (kurulum sayısı/puan yazılmaz.) Sabit yorum:
+`Android'de kilit ekranı widget'ı ekleme adımlarını merak edersen yaz, ayrı videoda gösterelim.`
+Kayıtta gösterilen özellik, mağazadaki 1.3.0 (7) sürümünde olmalı.
 
-**Cmt 05.12 (Kilitli Kapı bölüm 2, 30–40 sn)**
-- İlk saniye: üst kart "Cevap: CURIOUS" + "meraklı", sonra olay: kapı açılır, içeride yeni bir şey (yeni görsel 1–2). Bölüm sonu yeni tahmin (kelime: örn. **resilient** = dirençli, B2/C1; yanlış seçenek `Content` ile teyit). Senaryo bölüm 1 bittikten sonra yazılır (sonuca bağlı: eşik karşılanmazsa sezon durur).
-- Kanca: "Cevap: CURIOUS. Ama kapı açılmadı."
+**Paz 06.12 (F4 carousel; K3 gelirse F6):** kapak "YDS'de çıkan 6 kelime. Kaçını biliyorsun?"
+Kelimeler: significant (önemli, belirgin), consequence (sonuç), inevitable (kaçınılmaz), comprehensive
+(kapsamlı), substantial (önemli, büyük), plausible (akla yatkın): hepsi `Content`'te `yds` destesinde.
+"Sınavda kesin çıkar" denmez.
 
-**Paz 06.12 (F4 carousel; K3 gelirse F6)**
-- F4 kanca (kapak): "YDS'de çıkan 6 kelime. Kaçını biliyorsun?" Kelimeler: significant, consequence, inevitable, comprehensive, substantial, plausible (`words.js` `YDS` dizisi; anlamlar `Content`'ten). Sabit yorum: anlam listesi. Not: "YDS'de çıkan" iddiası kelimelerin YDS destesinde (uygulama destesi) olduğuna dayanır; "sınavda kesin çıkar" denmez.
-- F6 kanca: "Bu kelimeyi 10 saniyede bul." K3 kaydı + büyük altyazı, ızgaradaki kelime vurgulanır.
+## 9. Haftalık akış
 
-## 9. Üretim ve ölçüm özeti
+1. **Pazar (ya da Pazartesi sabahı): haftanın 5 tanıtım gönderisi, kullanıcıdan bir şey istenmeden**
+   render edilip `marketing/instagram/out/` (iCloud) altına `h<hafta>-gunN-…/` klasörlerine, her biri
+   `aciklama.txt` (açıklama + sabit yorum) ve kapakla konur; `PAYLASIM.md` güncellenir.
+2. **Pazar akşamı kullanıcıya** yalnızca **Salı bölümü** için istek gider: eksik görsel promptları + ses
+   satırları + (gerekirse) ekran görüntüleri. **Çarşamba akşamı** aynı biçimde **Cuma bölümü** için.
+3. **Kullanıcı Pazar akşamı tanıtımları Instagram'da 18:15'e zamanlar.** Kilitli Kapı bölümleri hazır
+   olunca (görsel/ses/Flow gelince) ayrıca zamanlanır; Salı bölümü en geç Pazartesi gece hazırlanmış olmalı.
+4. Her gönderi sonrası 24. ve 72. saat Insights (Android oturumu okur). Pazartesi: hafta kıyası + geçiş
+   kuralı sayacı (bölüm 2).
 
-- Çıkmadan üretilebilenler (kullanıcıdan hiçbir şey istemeden): **Pzt F1, Sal F3, Per F2, Paz F4**.
-- Kullanıcıdan gerekenler: Cuma için **K1, K2** (yedek: kart), Pazar için **K3** (yedek: F4), Çar ve Cmt Kilitli Kapı için **2 görsel + tek anlatıcı ses** (bölüm 1: N1, N2).
-- Her gönderi sonrası 24. ve 72. saat Insights ekran görüntüsü: izlenme, ort. izlenme, erişim, gönderme, profil ziyareti, link dokunuşu. Pazar akşamı bu hafta kıyası: hangi tür kazandı.
-- Hafta sonu kararı: kazanan format haftada 3'e çıkar; eşik altı olanlar bırakılır.
+## 10. `story.mjs` / `story_audio.py` için gereken değişiklikler (bu görevde kod yazılmadı)
+
+`story.mjs`/`story.js` bugün yüz görselleri üzerinde dudak senkronu ve cümle altyazısı için kurulu.
+Gereken:
+
+1. **Görsel yükleme:** `story.mjs` yalnızca `R\d+.jpg` ve `[a-z]+.png` okuyor; `N1.jpg/N2.jpg` ve
+   `kilit-2.png` gibi adlar için regex genişletilmeli; kilit ekranı görüntüsü yüz geometrisi olmadan
+   (`geo` yok, dudak senkronu kapalı) bir `SHOT` olarak çalışmalı.
+2. **Tek kelime altyazı:** ortada büyük, **kelime kelime** (cfg'de kelime zamanları ya da chunk
+   süresine eşit bölünmüş), vurgu kelimesi renkli. Bugünkü `subtitle()` cümle blokları yazıyor.
+3. **Üst kart:** soru/sohbet balonu çizen yeni bir katman (cfg'de `[başlangıç, bitiş, metin]`).
+4. **Son 5 sn iki düğme:** `endCard()` yerine iki seçenek düğmesi (cfg'de `choices: ["CURIOUS","BRAVE"]`) ve
+   altında "Devamı gelecek..."; `endText` varsayılanı ("Devamı bu akşam 20:30") kaldırılmalı.
+5. **Birden çok Flow klibi:** `kling` yalnızca tek klip klasörü okuyor, kare üst sınırı sabit (755); iki
+   klip (8 sn + 4 sn), kendi kare klasörleri ve sınırsız kare ile desteklenmeli.
+6. **2–3 sn kesme:** `SHOTS` bunu zaten destekliyor; 17 çekimlik cfg ve aynı görselden birden çok
+   kırpma için sadece yeni `story_eps/epN.json` yazılır.
+7. **Ses:** `story_audio.py` karanlık uğultu + vuruş/riser üretiyor; `cfg.riser` zorunlu. İsteğe bağlı
+   yapılmalı, alçak müzik yatağı (ya da yalnızca hafif ambiyans) ve seçenek kartında 1 sn tik eklenmeli.
+8. **Görünüm:** vinyet/koyu ton azaltma ayarı (aydınlık görsel kuralı).
 
 ## Doğrulanacak kaynaklar
 
-- "Günde X kez telefon açıyorsun" gibi rakam: kaynak doğrulanmadı; kanca rakamsız kuruldu. Kullanılacaksa araştırmacıdan tarihli, yöntemi açık bir kaynak istenir.
-- Kurgu dersi (5 → 16 sn, 334 → 1.200): `~/game/marketing/ANALYSIS.md` sonu ve `DECISIONS.md` 28–29.11 (kendi projemiz, Instagram Insights). Oylamanın işlememesi aynı kaynakta.
-- Eşikler (≥ 16 sn, ≥ 8 sn, ≥ 3 link): bizim iç eşiğimiz; kaynağı yok.
-- Deneme (Trial) Reels'in bu hesapta açık olup olmadığı: Instagram uygulamasında paylaşım ekranından görülür.
-- Meta Ads Manager'da hedef adı ("Trafik" ve web sitesi ziyareti) ve mağaza linkinin bu hedefle kabulü: kurulum sırasında teyit.
-- Android'in yayında oluşu (26.11): kullanıcı beyanı; `docs/SYNC.md` sürüm tablosu "kapalı test" gösteriyor olabilir, "yayında" yazmadan önce güncel tablo kontrol edilir.
-- Yanlış seçenekler (cautious = temkinli; reluctant tuzağı "kararlı"): `Content/` ile doğrulanmadan render edilmez.
-- Kelime, anlam ve örnek cümleler `marketing/instagram/words.js`'ten (= `Content/`): curious, reluctant, thirsty, abroad, pretend, sensitive, YDS kelimeleri.
+- "Günde X kez telefon açıyorsun" gibi rakam kaynaksız; kullanılmıyor.
+- Kurgu dersi (5 → 16 sn, 334 → 1.200): `~/game/marketing/ANALYSIS.md` sonu, `DECISIONS.md` 28–29.11
+  (kendi projemiz). "Hikaye Dizisi Kısa Rehber": kullanıcının PDF'i (özeti kullanıcıdan alındı).
+- Eşikler (≥ 16 sn, ≥ 8 sn, ≥ 3 link) ve geçiş kuralı ölçütleri: bizim iç eşiğimiz, kaynağı yok.
+- Flow kredi maliyeti (4 sn ≈ 12, 8 sn ≈ 24) ve ~900 bakiye: kullanıcı beyanı; günde ~50 yenilenen kredi
+  **teyitsiz** (Firefly notundan), bütçeye katılmadı.
+- "Bu gönderiden takipçi" ve "ortalama izlenme süresi" metriklerinin hesapta/Reels'te görünürlüğü:
+  Insights'tan teyit.
+- Deneme (Trial) Reels'in bu hesapta açık olup olmadığı: paylaşım ekranından görülür.
+- Meta Ads hedef adı ("Trafik / web sitesi ziyareti") ve mağaza linkinin kabulü: kurulumda teyit.
+- Android yayında (26–27.11): `docs/SYNC.md` sürüm tablosu "1.3.0 (7) yayında" diyor.
+- Kelime, anlam, örnek cümleler `Content/cards.json`'dan doğrulandı: hypothesis, foster, intrinsic,
+  curious, brave, reluctant, determined, memory, remember, forget, YDS kelimeleri. **cautious `Content/`'te
+  yok**, kullanılmadı.

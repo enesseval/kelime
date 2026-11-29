@@ -1044,3 +1044,61 @@ video(OUT2 + "s21", "h2-s21-ipad/s21-ipad-geldi.mp4", 16, root => {
     if (t >= 14.5) close(t - 14.5);
   };
 }, Object.values(IPAD));
+
+// ---------- 3. hafta · Pzt 30.11 · F1: kilit ekranında bugünün kelimesi ----------
+// Gerçek ekran görüntüleri (shots/): kilit-bos, kilit-kart (hypothesis), kilit-cumle (örnek cümle). Kelime/anlam/cümle Content'ten (W.hypothesis).
+
+/** 3. hafta kapanışı: iPhone ve Android (Android 26.11'de yayında). */
+function closing3(root) {
+  const c = add(root, h("div", "fill cream center", null, { opacity: 0, color: "var(--ink)" }));
+  const icon = add(c, img("icon.png", null, { width: "260px", height: "260px", borderRadius: "58px", boxShadow: "0 30px 70px rgba(0,0,0,.15)" }));
+  const name = add(c, h("div", "title", "Kilit Kelime", { fontSize: "92px", marginTop: "56px" }));
+  const line = add(c, h("div", "body", "Her açışta yeni bir kelime", { fontSize: "46px", marginTop: "18px", color: "var(--ink2)" }));
+  const cta = add(c, h("div", "pill", "Profildeki linke dokun · iPhone ve Android", { background: "var(--blue)", color: "#fff", marginTop: "70px", fontSize: "34px", padding: "22px 40px" }));
+  return (t) => {
+    c.style.opacity = easeOut(seg(t, 0, .35));
+    const p = easeOut(seg(t, .05, .6));
+    icon.style.transform = `scale(${lerp(.8, 1, p)})`;
+    rise(name, t, .15); rise(line, t, .3); rise(cta, t, .45);
+  };
+}
+
+still("h3-g1-f1-kapak", "h3-gun1-pazartesi/f1-kapak.png", S, root =>
+  cover(root, { bg: "cream", lines: "Ekranda<br>“hypothesis”<br>yazıyor", shotName: "kilit-kart.png", rot: -4 }), ["kilit-kart.png"]);
+
+video("h3-g1-f1", "h3-gun1-pazartesi/f1-kilit-ekrani-kelime.mp4", 12.4, root => {
+  theme(root, "dark");
+  const lock = n => img(n, "fill", { width: "100%", height: "100%", objectFit: "cover" });
+  const sh = { color: "#fff", textShadow: "0 4px 30px rgba(0,0,0,.55)" };
+  const bos = add(root, lock("kilit-bos.png"));
+  const kart = add(root, lock("kilit-kart.png")); kart.style.transformOrigin = "22% 80%";
+  const cumle = add(root, lock("kilit-cumle.png")); cumle.style.transformOrigin = "22% 80%";
+  const shade = add(root, h("div", "fill", null, { background: "rgba(0,0,0,.42)" }));
+  const q = text(root, "abs pill", "Bu kelimeyi biliyor musun?", { left: "90px", top: "250px", background: "#fff", color: "var(--ink)", fontSize: "38px", padding: "18px 38px" });
+  const t1 = text(root, "abs title", "", { left: "90px", right: "90px", top: "400px", fontSize: "100px", ...sh });
+  const wordEl = text(root, "abs en", "hypothesis", { left: 0, right: 0, top: "860px", textAlign: "center", fontSize: "190px", lineHeight: 1, color: "var(--orange)", textShadow: "0 6px 40px rgba(0,0,0,.6)" });
+  const mean = text(root, "abs title", "hipotez", { left: 0, right: 0, top: "1110px", textAlign: "center", fontSize: "110px", ...sh });
+  const ex = text(root, "abs en", "The experiment supports the <span style='color:var(--orange)'>hypothesis</span>.", { left: "90px", right: "90px", top: "820px", textAlign: "center", fontSize: "92px", lineHeight: 1.12, ...sh });
+  const exTr = text(root, "abs title", "Deney hipotezi destekliyor.", { left: "90px", right: "90px", top: "1130px", textAlign: "center", fontSize: "60px", fontWeight: 600, ...sh });
+  const end = add(root, h("div", "fill blue center", null, { opacity: 0 }));
+  text(end, "title", "Her açışta<br>yeni kelime.", { fontSize: "130px", color: "#fff" });
+  const close = closing3(root);
+  return t => {
+    bos.style.opacity = t < 2.8 ? 1 : 0;
+    bos.style.transform = `scale(${lerp(1, 1.05, seg(t, 0, 2.8))})`;
+    kart.style.opacity = t >= 2.8 && t < 6.2 ? 1 : 0;
+    kart.style.transform = `scale(${lerp(1, 1.4, easeInOut(seg(t, 2.8, 6.2)))})`;
+    cumle.style.opacity = t >= 6.2 && t < 9.4 ? 1 : 0;
+    cumle.style.transform = `scale(${lerp(1, 1.4, easeInOut(seg(t, 6.2, 9.4)))})`;
+    shade.style.opacity = t < 9.4 ? 1 : 0;
+    q.style.opacity = t < 9.4 ? rise(q, t, .1, .4, 20) : 0;
+    t1.style.opacity = t < 9.4 ? 1 : 0;
+    typeText(t1, t < 2.8 ? "Telefonunu açtın." : t < 6.2 ? "Ekranda şu yazıyor:" : "Cümle içinde:", t < 2.8 ? seg(t, .2, 1.4) : t < 6.2 ? seg(t, 2.9, 3.6) : seg(t, 6.3, 6.8));
+    wordEl.style.opacity = t >= 3.4 && t < 6.2 ? rise(wordEl, t, 3.4, .45, 50) : 0;
+    mean.style.opacity = t >= 4.9 && t < 6.2 ? rise(mean, t, 4.9, .4, 40) : 0;
+    ex.style.opacity = t >= 6.6 && t < 9.4 ? rise(ex, t, 6.6, .45, 50) : 0;
+    exTr.style.opacity = t >= 8.0 && t < 9.4 ? rise(exTr, t, 8.0, .4, 40) : 0;
+    window_(end, t, 9.4, 10.6, .15);
+    if (t >= 10.6) close(t - 10.6);
+  };
+}, ["kilit-bos.png", "kilit-kart.png", "kilit-cumle.png"]);
