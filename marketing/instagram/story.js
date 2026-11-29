@@ -32,8 +32,30 @@ const CFG = window.STORY.cfg || null;
 let JOLTS = [], HOOK = { text: "3 GÜNDÜR KİLİTLİ", end: 3.75, prev: null }, END_AT = 16.75, MOUTH_REF = 0.2;
 if (CFG) {
   KNOCKS = CFG.knocks.map(k => k[0]); BLINKS = CFG.blinks || []; CARDS = CFG.cards; SHOTS = CFG.shots; DIPS = CFG.dips;
-  LINES = CFG.voice.flatMap(v => v.chunks.map(c => [v.at + c[0], v.at + c[1], c[2], v.who]));
-  JOLTS = CFG.jolts || []; HOOK = CFG.hook; END_AT = CFG.endAt; MOUTH_REF = CFG.mouthRef || 0.28;
+  LINES = CFG.voice.flatMap(v => (v.chunks || []).map(c => [v.at + c[0], v.at + c[1], c[2], v.who]));
+  JOLTS = CFG.jolts || []; HOOK = CFG.hook || { text: "", end: 0 }; END_AT = CFG.endAt; MOUTH_REF = CFG.mouthRef || 0.28;
+}
+// ---- v2 (cfg.v2 = true): one big centred word at a time, question card on top, two guess buttons at the end, light look ----
+// cfg: voice[{file, at, who, text, span?}] (span = [start, end] of the speech inside the file, else lines.json from story_audio.py, else estimated),
+//      accent: ["foster"], qcards: [[a, b, text]], choices: ["CURIOUS","BRAVE"], endText, look: {vignette, grain, lift}
+const V2 = !!(CFG && CFG.v2);
+const LOOK = Object.assign({ vignette: 1, grain: .17, lift: 0 }, V2 ? { vignette: .22, grain: .09, lift: .07 } : {}, (CFG && CFG.look) || {});
+let WORDS = [];
+if (V2) {
+  LINES = []; KNOCKS = []; BLINKS = [];
+  const meta = Object.fromEntries(((window.STORY.lines) || []).map(l => [l.file, l]));
+  const letters = w => w.replace(/[^\p{L}\p{N}]/gu, "").length;
+  for (const v of CFG.voice) {
+    const words = v.text.split(/\s+/).filter(Boolean);
+    const sp = v.span || (meta[v.file] && [meta[v.file].start, meta[v.file].end]) || [0.1, 0.1 + 0.25 + 0.34 * words.length];
+    // weight = letters + a pause allowance after a sentence end, so the words land with the voice
+    const wt = words.map(w => Math.max(2, letters(w)) + (/[.?!:]$/.test(w) ? 3 : 0)), tot = wt.reduce((x, y) => x + y, 0);
+    let acc = 0;
+    words.forEach((w, i) => { const a = v.at + sp[0] + (sp[1] - sp[0]) * acc / tot; acc += wt[i];
+      const b = v.at + sp[0] + (sp[1] - sp[0]) * (acc - (/[.?!:]$/.test(w) ? 3 : 0)) / tot;
+      const bare = w.replace(/[^\p{L}\p{N}]/gu, "").toLocaleLowerCase("tr");
+      WORDS.push({ a, b, t: w.replace(/[.,:;]+$/, ""), accent: (CFG.accent || []).includes(bare), last: i === words.length - 1 }); });
+  }
 }
 // Kling stretches (muted, from kling_frames/): [out start, out end, Kling source start] in seconds. Final cut only.
 window.KLING = (window.STORY.kling || []);
@@ -169,12 +191,13 @@ const grainTiles = [0, 1, 2, 3].map(n => { const c = document.createElement("can
   const id = x.createImageData(360, 360); for (let i = 0; i < id.data.length; i += 4) { const v = (rnd(i * .37 + n * 1000) * 255) | 0; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
   x.putImageData(id, 0, 0); return c; });
 function finish(t, fi, flick) {
-  ctx.save(); ctx.globalCompositeOperation = "overlay"; ctx.globalAlpha = .17;
+  ctx.save(); ctx.globalCompositeOperation = "overlay"; ctx.globalAlpha = LOOK.grain;
   const g = grainTiles[fi % 4], ox = (rnd(fi) * 360) | 0, oy = (rnd(fi + 99) * 360) | 0;
   for (let y = -360 + oy; y < H; y += 360) for (let x = -360 + ox; x < W; x += 360) ctx.drawImage(g, x, y, 360, 360);
   ctx.restore();
   const v = ctx.createRadialGradient(W / 2, H * .47, H * .28, W / 2, H * .5, H * .72);
-  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.62)"); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, `rgba(0,0,0,${.62 * LOOK.vignette})`); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  if (LOOK.lift) { ctx.save(); ctx.globalCompositeOperation = "soft-light"; ctx.fillStyle = `rgba(255,205,140,${LOOK.lift * 4})`; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = `rgba(255,214,160,${LOOK.lift})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }
   if (flick) { ctx.fillStyle = `rgba(0,0,0,${flick})`; ctx.fillRect(0, 0, W, H); }
 }
 
@@ -187,6 +210,7 @@ function shadowText(txt, x, y, font, fill, o = {}) {
 }
 const CX = 540; // true centre; 800 px max line width keeps text clear of the Reels buttons
 function hook(t) {
+  if (!HOOK.text) return;
   const a = 1 - seg(t, HOOK.end - .3, HOOK.end);
   if (a <= 0) return;
   ctx.save(); ctx.globalAlpha = a;
@@ -254,11 +278,65 @@ function endCard(t) {
   ctx.restore();
 }
 
+function wrapLines(txt, font, maxW) {
+  ctx.font = font; const out = []; let cur = "";
+  for (const w of txt.split(" ")) { const tt = cur ? cur + " " + w : w; if (cur && ctx.measureText(tt).width > maxW) { out.push(cur); cur = w; } else cur = tt; }
+  out.push(cur); return out;
+}
+function qcard(t) { // question / chat bubble in the top fifth (y 190-380)
+  for (const [a, b, txt] of (CFG.qcards || [])) {
+    if (t < a || t > b) continue;
+    const p = easeOut(seg(t, a, a + .3)), o = Math.min(p, b > 90 ? 1 : 1 - seg(t, b - .25, b));
+    const font = "800 58px Hanken", ln = wrapLines(txt, font, 780), lh = 72, bh = ln.length * lh + 56;
+    ctx.font = font; const bw = Math.min(880, Math.max(...ln.map(l => ctx.measureText(l).width)) + 96), bx = CX - bw / 2, by = 200 + (1 - p) * -18;
+    ctx.save(); ctx.globalAlpha = o;
+    ctx.fillStyle = "rgba(251,246,236,.96)"; ctx.shadowColor = "rgba(40,24,8,.35)"; ctx.shadowBlur = 28; ctx.shadowOffsetY = 8;
+    ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 44); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(CX - 26, by + bh - 2); ctx.lineTo(CX, by + bh + 30); ctx.lineTo(CX + 26, by + bh - 2); ctx.closePath(); ctx.fill(); // bubble tail
+    ctx.shadowColor = "transparent"; ctx.fillStyle = "#2A1D10"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ln.forEach((l, i) => ctx.fillText(l, CX, by + 28 + lh / 2 + i * lh + 2));
+    ctx.restore();
+  }
+}
+function bigWord(t) { // one word, centre of the frame (y 1000), accent colour on the keyword
+  if (t >= END_AT) return;
+  let i = -1; for (let j = 0; j < WORDS.length; j++) if (WORDS[j].a - .02 <= t) i = j;
+  if (i < 0) return;
+  { const w0 = WORDS[i]; if (t >= (w0.last ? w0.b + .18 : WORDS[i + 1].a - .02)) return; }
+  const w = WORDS[i], txt = w.t.toLocaleUpperCase("tr");
+  const p = easeOut(seg(t, w.a - .02, w.a + .09)), o = w.last ? Math.min(p, 1 - seg(t, w.b + .05, w.b + .18)) : p;
+  let size = 168; ctx.font = `900 ${size}px Hanken`; const mw = ctx.measureText(txt).width; if (mw > 900) size = Math.floor(size * 900 / mw);
+  ctx.save(); ctx.globalAlpha = o; ctx.translate(CX, 1000); const sc = 1 + .1 * (1 - p); ctx.scale(sc, sc); ctx.translate(-CX, -1000);
+  ctx.font = `900 ${size}px Hanken`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+  ctx.shadowColor = "rgba(30,16,4,.55)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 6;
+  ctx.lineWidth = 18; ctx.strokeStyle = "rgba(34,20,8,.85)"; ctx.strokeText(txt, CX, 1000);
+  ctx.shadowColor = "transparent"; ctx.fillStyle = w.accent ? "#FFB43A" : "#FFF8EA"; ctx.fillText(txt, CX, 1000);
+  ctx.restore();
+}
+function choiceCard(t) { // last seconds: light card, two guess buttons, "Devamı gelecek..."
+  const a = easeOut(seg(t, END_AT, END_AT + .5)); if (a <= 0) return;
+  ctx.fillStyle = `rgba(249,242,228,${.95 * a})`; ctx.fillRect(0, 0, W, H);
+  const ch = CFG.choices || [], cols = ["#E49839", "#335AA6"], bw = 420, bh = 200, gap = 40, x0 = CX - (bw * ch.length + gap * (ch.length - 1)) / 2;
+  ch.forEach((c, i) => {
+    const p = easeOut(seg(t, END_AT + .35 + i * .2, END_AT + .8 + i * .2)); if (p <= 0) return;
+    const bx = x0 + i * (bw + gap), by = 880 + (1 - p) * 30;
+    ctx.save(); ctx.globalAlpha = p; ctx.fillStyle = cols[i % 2]; ctx.shadowColor = "rgba(40,24,8,.3)"; ctx.shadowBlur = 26; ctx.shadowOffsetY = 10;
+    ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 56); ctx.fill(); ctx.shadowColor = "transparent";
+    ctx.fillStyle = "#FFF8EA"; ctx.font = "900 62px Hanken"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(c, bx + bw / 2, by + bh / 2 + 3);
+    ctx.restore();
+  });
+  const q = easeOut(seg(t, END_AT + 1.1, END_AT + 1.6));
+  ctx.save(); ctx.globalAlpha = q; ctx.fillStyle = "#2A1D10"; ctx.font = "700 54px Hanken"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(STORY.endText || "Devamı gelecek...", CX, 1200); ctx.restore();
+  ctx.save(); ctx.globalAlpha = .6 * a; ctx.fillStyle = "#2A1D10"; ctx.font = "700 34px Hanken"; ctx.letterSpacing = "6px"; ctx.textAlign = "center"; ctx.fillText("KİLİTLİ KAPI", CX + 3, 1420); ctx.restore();
+}
+
 function finishAll(t, fi, sh) {
   // torch / lamp flicker + dips to black
   const flick = (sh.img === "R3" || sh.img === "R8" || (CFG && (CFG.flicker || []).includes(sh.img))) ? .06 * (.5 + .5 * Math.sin(t * 23) * Math.sin(t * 7.3)) : .02 * (.5 + .5 * Math.sin(t * 11));
   let dip = 0; for (const d of DIPS) dip = Math.max(dip, 1 - seg(Math.abs(t - d), 0, .1));
-  finish(t, fi, flick + dip * .98);
+  finish(t, fi, flick * (V2 ? .4 : 1) + dip * .98);
+  if (V2) { choiceCard(t); qcard(t); bigWord(t); return; }
   endCard(t); hook(t); wordCard(t); subtitle(t);
 }
 
@@ -288,11 +366,12 @@ window.draw = (t) => {
   window.subLow = !!sh.phone;
   if (sh.phone) { drawPhone(t, sh); ctx.restore(); finishAll(t, fi, sh); return; }
   if (window.kimg) { ctx.drawImage(window.kimg, 0, 0, W, H); ctx.restore(); finishAll(t, fi, sh); return; }
-  const k = S0 * cam.z;
+  // focus/zoom stay in "768-wide" coordinates; images of other sizes (N1/N2 from Flow, phone screenshots) are mapped by u
+  const u = img.width / 768, imgH = img.height / u, k = S0 * cam.z / u;
   ctx.translate(W / 2 + cam.sx, H / 2 + cam.sy); ctx.rotate(cam.rot); ctx.scale(k, k);
-  const hx = 384 / cam.z, hy = 960 / (S0 * cam.z);
-  const fx = clamp(cam.fx, hx, 768 - hx), fy = clamp(cam.fy, hy, 1376 - hy);
-  ctx.translate(-fx, -fy);
+  const hx = 384 / cam.z, hy = Math.min(960 / (S0 * cam.z), imgH / 2);
+  const fx = clamp(cam.fx, hx, 768 - hx), fy = clamp(cam.fy, hy, imgH - hy);
+  ctx.translate(-fx * u, -fy * u);
   ctx.imageSmoothingQuality = "high";
   const swing = (sh.img === "R4" || !g) ? null : { a: cam.shear, y0: sh.img === "R1" ? 420 : 470, y1: sh.img === "R1" ? 760 : 700 };
   drawBase(img, swing);

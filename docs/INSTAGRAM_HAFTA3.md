@@ -256,7 +256,9 @@ Kelimeler: significant (önemli, belirgin), consequence (sonuç), inevitable (ka
 4. Her gönderi sonrası 24. ve 72. saat Insights (Android oturumu okur). Pazartesi: hafta kıyası + geçiş
    kuralı sayacı (bölüm 2).
 
-## 10. `story.mjs` / `story_audio.py` için gereken değişiklikler (bu görevde kod yazılmadı)
+## 10. `story.mjs` / `story_audio.py` için gereken değişiklikler (29.11: uygulandı, aşağıdaki madde listesi tarihçedir)
+
+Uygulama: config'te `"v2": true` (örnek `marketing/instagram/story_eps/s2ep1.json`); eski bölümler (ep1-ep7) etkilenmez. Altyazı zamanı: ses dosyasından ölçülen konuşma aralığı (`lines.json`) içinde harf sayısına orantılı (seg.py kullanılmadı). Flow kareleri: `swift flow_frames.swift <klip.mp4> <ep>/flow1_frames`; cfg `flow` dizisi. Test: `STORY_CFG=<cfg> node story.mjs <ep-dir> <out-dir> <t...>`.
 
 `story.mjs`/`story.js` bugün yüz görselleri üzerinde dudak senkronu ve cümle altyazısı için kurulu.
 Gereken:
