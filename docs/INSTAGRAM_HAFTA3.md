@@ -203,9 +203,11 @@ Saat: **hepsi 18:15** (18:00–18:45 penceresi). Her açıklamanın son satırı
 
 | Gün | Saat | Tür | Kod | Kanca (ilk 3 sn) | Kullanıcıdan |
 |---|---|---|---|---|---|
-| **Pzt 30.11** | 18:15 | Tanıtım (deneme) | F1 | "Telefonunu açtın. Ekranda 'hypothesis' yazıyor." | Yok, **hazır** |
+| **Pzt 30.11** | 18:15 | Tanıtım (kanca) | **A "yanlış arkadaşlar"** | "SYMPATHETIC sempatik demek DEĞİL." Soru: SENSIBLE = DUYARLI mı MANTIKLI mı? | Yok, **hazır** (`h3-gun1-pazartesi/yanlis-arkadaslar.mp4`, 28,8 sn; F1 hypothesis videosu kullanılmıyor, `-ESKI`) |
 | **Sal 01.12** | 18:15 | **Kilitli Kapı** | bölüm 1 | "Anahtarının etiketinde kendi adın yazıyor." | 2 görsel + 17 ses satırı (Pazar akşamı istenir) |
 | **Çar 02.12** | 18:15 | Tanıtım | F3 | "Bu kelimeyi biliyor musun? 3 saniyen var." | Yok |
+
+> **Çarşamba notu:** Pazartesi Reels'inin cevabı: **sensible = mantıklı, makul** (duyarlı = sensitive). Çarşamba gönderisinin başında / sabit yorumda açıkla; en çok yanlış yazılan seçeneği de an. Kelimeler `Content/`'te yok (sympathetic, sensible): standart sözlük anlamı; actually/eventually `Content/cards.json`.
 | **Per 03.12** | 18:15 | Tanıtım (deneme) | F2 | "Telefonunu bugün kaç kez açtın? Her seferinde bir kelime görsen?" | Yok |
 | **Cum 04.12** | 18:15 | **Kilitli Kapı** | bölüm 2 | "Cevap: CURIOUS. Ama kapı açılmadı." | 2 görsel + ses (Çarşamba akşamı istenir) |
 | **Cmt 05.12** | 18:15 | Tanıtım (deneme, reklam adayı) | F5 | "Artık Android'de." / "Android telefonun kilit ekranı İngilizce öğretsin." | K1, K2 (yoksa kart) |
