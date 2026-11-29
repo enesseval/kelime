@@ -3,6 +3,19 @@
 İki platformda da `[x]` olan, yani kapanmış maddeler. En yeni en üstte. `docs/SYNC.md` yalnızca
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
+### 2026-11-29 · Android: notificationOn telemetrisi düzeltildi + Kilit ekranı sayfasına Widget ekle düğmesi (requestPinAppWidget; iOS'ta karşılığı yok)
+iOS [x] (iOS: n/a) Android [x]
+
+`Usage.notificationOn`: bildirim izni Kilit ekranı sayfasında yeni verilince de gider; iki yolda da
+kurulum başına bir kez (anahtar `usage.notificationOn`).
+
+Kilit ekranı › 2 · Widget'lar satırında "Widget ekle" düğmesi Kart widget'ını sabitlemeyi ister
+(`requestPinAppWidget`). Başlatıcı desteklemiyorsa (`isRequestPinAppWidgetSupported` false) düğme
+gizlenir, "uzun bas" satırı kalır. Android arayüzü yalnız Türkçe olduğu için İngilizce metin yok.
+Cihazda denenmedi; 1.3.1 ile çıkacak.
+
+Dosyalar: Android `analytics/Analytics.kt`, `ui/profile/LockSetupScreen.kt`.
+
 ### 2026-11-21 · Kaynak açılıp kapanınca widget'taki kelime hemen değişir
 iOS [x] Android [x]
 

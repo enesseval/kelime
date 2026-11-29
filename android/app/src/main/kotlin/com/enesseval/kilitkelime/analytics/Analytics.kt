@@ -48,6 +48,14 @@ object Analytics {
         runCatching { TelemetryDeck.signal("Usage.${event.name}", parameters) }
     }
 
+    /** `Usage.notificationOn`, once per install: from the toggle or from a fresh permission grant. */
+    fun notificationOn(context: android.content.Context) {
+        val prefs = context.getSharedPreferences("usage", android.content.Context.MODE_PRIVATE)
+        if (prefs.getBoolean("usage.notificationOn", false)) return
+        prefs.edit().putBoolean("usage.notificationOn", true).apply()
+        send(Event.notificationOn)
+    }
+
     fun signal(name: String, parameters: Map<String, String> = emptyMap()) {
         runCatching { TelemetryDeck.signal(name, parameters) }
     }

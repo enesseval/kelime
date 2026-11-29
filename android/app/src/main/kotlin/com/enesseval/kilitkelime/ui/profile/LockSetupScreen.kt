@@ -2,6 +2,7 @@ package com.enesseval.kilitkelime.ui.profile
 
 import android.Manifest
 import android.app.StatusBarManager
+import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Bitmap
@@ -76,9 +77,11 @@ import com.enesseval.kilitkelime.ui.components.SegmentedPicker
 import com.enesseval.kilitkelime.ui.components.SettingsRow
 import com.enesseval.kilitkelime.ui.components.SettingsSection
 import com.enesseval.kilitkelime.ui.components.SettingsToggle
+import com.enesseval.kilitkelime.ui.components.TintedButton
 import com.enesseval.kilitkelime.ui.loadData
 import com.enesseval.kilitkelime.ui.theme.KelimeType
 import com.enesseval.kilitkelime.ui.theme.Palette
+import com.enesseval.kilitkelime.widget.CardWidgetReceiver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -112,6 +115,7 @@ fun LockSetupContent(showTitle: Boolean, onboarding: Boolean = false) {
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) scope.launch {
             app.model.prefs.update { it.copy(notificationEnabled = true) }
+            Analytics.notificationOn(context)
             app.lockScreen.refresh("notification-on")
         }
     }
@@ -227,7 +231,17 @@ fun LockSetupContent(showTitle: Boolean, onboarding: Boolean = false) {
         }
         Gap(18.dp)
         SettingsSection("2 · WIDGET'LAR") {
-            SettingsRow("Kart, Hangisi? ve Büyük", "Ana ekranda boş bir yere uzun bas › Widget'lar › Kilit Kelime.")
+            // Some launchers can't pin from an app; there only the long-press instructions show.
+            val widgets = remember { AppWidgetManager.getInstance(context) }
+            val canPin = remember { widgets.isRequestPinAppWidgetSupported }
+            SettingsRow(
+                "Kart, Hangisi? ve Büyük", "Ana ekranda boş bir yere uzun bas › Widget'lar › Kilit Kelime.",
+                trailing = {
+                    if (canPin) TintedButton("Widget ekle", modifier = Modifier.padding(start = 10.dp), fullWidth = false) {
+                        widgets.requestPinAppWidget(ComponentName(context, CardWidgetReceiver::class.java), null, null)
+                    }
+                },
+            )
             if (Build.VERSION.SDK_INT >= 33) {
                 Divider()
                 SettingsRow("Hızlı Ayarlar kutucuğu", "Bildirim panelinden tek dokunuşla Hızlı Tekrar.", onClick = {
@@ -247,7 +261,7 @@ fun LockSetupContent(showTitle: Boolean, onboarding: Boolean = false) {
                     scope.launch { app.model.prefs.update { it.copy(notificationsRequested = true) } }
                 } else scope.launch {
                     app.model.prefs.update { it.copy(notificationEnabled = on) }
-                    if (on) Analytics.send(Analytics.Event.notificationOn)
+                    if (on) Analytics.notificationOn(context)
                     app.lockScreen.refresh("notification-$on")
                 }
             }
