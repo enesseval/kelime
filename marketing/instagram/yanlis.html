@@ -1,74 +1,142 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="lib.css">
 <style>
 body{margin:0;background:#000}
-#root{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:"Hanken",sans-serif}
-#bg{position:absolute;inset:0}
-.top{position:absolute;left:70px;right:70px;top:270px;border-radius:44px;padding:34px 44px;text-align:center;font-weight:800;font-size:52px;line-height:1.15;letter-spacing:-.01em;box-shadow:0 24px 60px rgba(0,0,0,.18)}
-#cap{position:absolute;left:0;right:0;top:640px;height:380px;display:flex;align-items:center;justify-content:center;text-align:center}
-#cap span{display:block;font-weight:900;letter-spacing:-.03em;line-height:1;white-space:nowrap}
-.low{position:absolute;left:70px;right:70px;top:1120px;text-align:center}
-.chip{display:inline-block;border-radius:36px;padding:26px 44px;font-weight:700;font-size:54px;line-height:1.2}
-.chip b{font-family:"News",serif;font-style:italic;font-weight:600}
-.ex{margin-top:26px;border-radius:36px;padding:28px 40px;font-size:46px;line-height:1.3;font-weight:600}
-.ex .en2{font-family:"News",serif;font-style:italic;font-size:50px;font-weight:600;display:block;margin-bottom:10px}
-.ex .tr2{opacity:.8;font-size:44px}
-.btns{display:flex;gap:28px;justify-content:center}
-.btn{flex:1;border-radius:40px;padding:56px 10px;font-weight:900;font-size:62px;letter-spacing:.02em;text-align:center}
-.cta{margin-top:44px;font-weight:800;font-size:44px;text-align:center}
-#end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;text-align:center}
-</style></head><body><div id="root"><div id="bg"></div><div id="ui"></div><div id="end" style="display:none"></div></div>
+#root{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:"Hanken",sans-serif;color:#fff}
+#stage{position:absolute;inset:0;will-change:transform}
+canvas{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#ui{position:absolute;inset:0}
+.abs{position:absolute;left:0;right:0;text-align:center}
+.top{position:absolute;left:70px;right:70px;top:170px;border-radius:44px;padding:34px 40px;text-align:center;font-weight:800;font-size:56px;line-height:1.15;letter-spacing:-.01em;background:#fff;color:#14122b;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.L{display:inline-block;font-weight:900;letter-spacing:-.02em;line-height:.95}
+.glass{position:absolute;left:70px;right:70px;border-radius:44px;padding:34px 44px;background:rgba(255,255,255,.13);border:2px solid rgba(255,255,255,.28);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.glass .en2{font-family:"News",serif;font-style:italic;font-size:52px;font-weight:600;display:block;margin-bottom:10px;line-height:1.2}
+.glass .tr2{opacity:.88;font-size:44px;font-weight:600}
+.bub{display:inline-block;border-radius:52px;padding:30px 44px;font-size:62px;font-weight:700;line-height:1.15;max-width:760px}
+</style></head><body><div id="root"><div id="stage"><canvas id="bg" width="540" height="960"></canvas><div id="ui"></div><canvas id="fx" width="1080" height="1920"></canvas></div><div id="flash" style="position:absolute;inset:0;pointer-events:none;opacity:0"></div><div id="wipe" style="position:absolute;left:-260px;top:-400px;width:1600px;height:2720px;pointer-events:none;transform:rotate(14deg);display:none"></div></div>
 <script>
-const P={cream:["#F4F1EB","#1B1916"],dark:["#1B1916","#F4F1EB"],blue:["#335AA6","#FFFFFF"],orange:["#E49839","#1B1916"]};
-const OR="#E49839",RED="#FF6B4A";
-const ICON=window.ICON;
-// beats: background changes every ~2.5 s
-const BG=[[0,1.5,"dark"],[1.5,3.4,"blue"],[3.4,5.6,"cream"],[5.6,7.8,"dark"],[7.8,10.2,"blue"],[10.2,12.8,"cream"],[12.8,15.2,"dark"],[15.2,17.8,"orange"],[17.8,20,"blue"],[20,21.8,"dark"],[21.8,24.3,"cream"],[24.3,26.8,"dark"],[26.8,29,"cream"]];
-// one-word captions: [from,to,text,kind]  kind: en = English word (accent), no = negation (red), ok = meaning (accent2), n = normal
-const CAP=[
-[0,0.9,"SYMPATHETIC","en"],[0.9,1.6,"Sempatik","n"],[1.6,2.2,"demek","n"],[2.2,3.4,"DEĞİL.","no"],
-[3.4,4.5,"Anlayışlı","ok"],[4.5,5.3,"halden","n"],[5.3,7.8,"anlayan.","ok"],
-[7.8,8.9,"ACTUALLY","en"],[8.9,9.6,"aktüel","n"],[9.6,10.3,"değil.","no"],[10.3,12.8,"Aslında.","ok"],
-[12.8,13.9,"EVENTUALLY","en"],[13.9,14.7,"eventüel","n"],[14.7,15.3,"değil.","no"],[15.3,17.8,"Sonunda.","ok"],
-[17.8,18.4,"Peki","n"],[18.4,18.9,"bu","n"],[18.9,19.8,"kelime?","n"],[19.8,26.8,"SENSIBLE","en"]];
-const TOP=[[0,3.4,"Yıllardır yanlış kullanıyorsun."],[3.4,7.8,"Peki doğrusu ne?"],[7.8,12.8,"Bu da aynı tuzak."],[12.8,17.8,"Bir tane daha."],[17.8,21.8,"Son soru. Kendini dene."],[21.8,26.8,"SENSIBLE ne demek?"]];
-const LOW=[
-[0.5,3.4,{chip:"<b>sympathetic</b> ≠ sempatik"}],
-[3.4,5.5,{chip:"<b>sympathetic</b> = anlayışlı"}],
-[5.5,7.8,{chip:"<b>sympathetic</b> = anlayışlı",en:"She was very sympathetic when I lost my job.",tr:"İşimi kaybettiğimde çok anlayışlıydı."}],
-[7.8,10.3,{chip:"<b>actually</b> ≠ aktüel"}],
-[10.3,12.8,{chip:"<b>actually</b> = aslında",en:"He seems angry, but actually he is very friendly.",tr:"Kızgın görünüyor ama aslında çok cana yakın."}],
-[12.8,15.3,{chip:"<b>eventually</b> ≠ eventüel (olası)"}],
-[15.3,17.8,{chip:"<b>eventually</b> = sonunda",en:"She eventually found a suitable job.",tr:"Sonunda uygun bir iş buldu."}],
-];
-const ez=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
-const back=x=>{x=Math.min(1,Math.max(0,x));const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
-const pick=(arr,t)=>arr.find(a=>t>=a[0]&&t<a[1]);
-const ui=document.getElementById("ui"),bg=document.getElementById("bg"),endEl=document.getElementById("end");
+const TL=window.TL,B=60/TL.bpm,ICON=window.ICON,SHOT=window.SHOT;
+const CL=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ez=x=>1-Math.pow(1-CL(x),3);
+const spring=x=>{x=CL(x);return x>=1?1:1-Math.exp(-7*x)*Math.cos(11*x)};
+function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const mix=(a,b,k)=>{const A=hex(a),Bc=hex(b);return `rgb(${A.map((v,i)=>Math.round(v+(Bc[i]-v)*k)).join(",")})`};
+const SC=[[0,"s1"],[8,"s2"],[16,"s3"],[24,"s4"],[32,"q"],[44.5,"end"],[49,"x"]];
+const PAL={
+s1:["#070B24","#1B1450","#3B5BFF","#7A2CFF","#FF2D55","#FF4D4D"],
+s2:["#081A4D","#0E3C9C","#2EA8FF","#6C4DFF","#00D1B2","#2EA8FF"],
+s3:["#1E0B4D","#5B1D9C","#B14DFF","#FF4DA6","#5B6BFF","#B14DFF"],
+s4:["#3A0F08","#B24A0A","#FF9A2E","#FF4D2E","#FFD23F","#FF9A2E"],
+q:["#0B0F3A","#3A1480","#7A5CFF","#2EA8FF","#FF4DA6","#7A5CFF"],
+end:["#0A1030","#2A1068","#8A6BFF","#3B8BFF","#FF9A2E","#8A6BFF"],x:["#0A1030","#2A1068","#8A6BFF","#3B8BFF","#FF9A2E","#8A6BFF"]};
+const Y="#FFD23F",G="#3DF2A0",R="#FF4D4D";
+const AMP=TL.hits;
+function sceneAt(b){let i=0;for(let k=0;k<SC.length-1;k++)if(b>=SC[k][0])i=k;return i}
+function pal(b){const i=sceneAt(b),cur=PAL[SC[i][1]];if(i>0){const d=b-SC[i][0];if(d<.6){const pv=PAL[SC[i-1][1]],k=d/.6;return cur.map((c,j)=>mix(pv[j],c,k))}}return cur.map(c=>mix(c,c,0))}
+const bgc=document.getElementById("bg"),bx=bgc.getContext("2d"),fxc=document.getElementById("fx"),fx=fxc.getContext("2d");
+const noise=document.createElement("canvas");noise.width=noise.height=256;{const n=noise.getContext("2d"),d=n.createImageData(256,256),r=mul(5);for(let i=0;i<d.data.length;i+=4){const v=r()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}n.putImageData(d,0,0)}
+const PR=mul(11),parts=Array.from({length:70},()=>({x:PR(),y:PR(),s:PR(),r:1+PR()*3.5,p:PR()*6}));
+function drawBg(t,b){
+ const P=pal(b),W=540,H=960;bx.globalCompositeOperation="source-over";bx.globalAlpha=1;
+ const a=t*.12,cx=W/2,cy=H/2,g=bx.createLinearGradient(cx+Math.cos(a)*700,cy+Math.sin(a)*700,cx-Math.cos(a)*700,cy-Math.sin(a)*700);
+ g.addColorStop(0,P[0]);g.addColorStop(1,P[1]);bx.fillStyle=g;bx.fillRect(0,0,W,H);
+ const pulse=1+.07*Math.exp(-((b%1))*5);bx.globalCompositeOperation="lighter";
+ [[2,.9,.6,.5],[3,.7,.45,.7],[4,1.0,.5,.4]].forEach(([ci,sx,sy,sp],i)=>{
+  const x=W*(.5+.42*Math.sin(t*.35*sx+i*2.1)),y=H*(.5+.38*Math.cos(t*.27*sy+i*1.3)),r=(300+60*i)*pulse;
+  const c=P[ci].match(/\d+/g).map(Number),gr=bx.createRadialGradient(x,y,0,x,y,r);
+  gr.addColorStop(0,`rgba(${c},${ci==2?.55:.42})`);gr.addColorStop(1,`rgba(${c},0)`);bx.fillStyle=gr;bx.fillRect(0,0,W,H)});
+ bx.globalCompositeOperation="source-over";
+ for(const p of parts){const y=((p.y-t*.02*(.4+p.s))%1+1)%1,x=p.x+.02*Math.sin(t*.8+p.p);bx.fillStyle=`rgba(255,255,255,${.12+.25*p.s*(.5+.5*Math.sin(t*2+p.p))})`;bx.beginPath();bx.arc(x*W,y*H,p.r,0,7);bx.fill()}
+ const vg=bx.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,H*.7);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.45)");bx.fillStyle=vg;bx.fillRect(0,0,W,H);
+ bx.globalAlpha=.07;bx.globalCompositeOperation="overlay";const ox=Math.floor(Math.random()*256),oy=Math.floor(Math.random()*256);
+ for(let x=-ox;x<W;x+=256)for(let y=-oy;y<H;y+=256)bx.drawImage(noise,x,y);bx.globalAlpha=1;bx.globalCompositeOperation="source-over";
+}
+function drawFx(t,b){
+ fx.clearRect(0,0,1080,1920);
+ for(const [hb,ty] of TL.sfx){const d=t-hb*B;
+  if((ty==="stamp"||ty==="boom"||ty==="thud")&&d>=0&&d<.35){const k=Math.exp(-d*9),r=mul(Math.floor(hb*100));fx.strokeStyle=`rgba(255,255,255,${.7*k})`;
+   for(let i=0;i<46;i++){const an=r()*6.283,r0=180+r()*260+d*1500,r1=r0+120+r()*380*(1-d*2);fx.lineWidth=2+r()*5;fx.beginPath();fx.moveTo(540+Math.cos(an)*r0,960+Math.sin(an)*r0*1.1);fx.lineTo(540+Math.cos(an)*r1,960+Math.sin(an)*r1*1.1);fx.stroke()}}
+  if(ty==="burst"&&d>=0&&d<1.6){const r=mul(77);const cols=[Y,G,"#fff","#FF4DA6","#2EA8FF","#FF9A2E"];
+   for(let i=0;i<110;i++){const an=-Math.PI/2+(r()-.5)*3.6,v=500+r()*1100,x=540+Math.cos(an)*v*d,y=1060+Math.sin(an)*v*d+1500*d*d,rot=r()*9+d*(r()*14-7);
+    fx.save();fx.translate(x,y);fx.rotate(rot);fx.globalAlpha=CL(1.5-d);fx.fillStyle=cols[i%6];fx.fillRect(-12,-7,24,14);fx.restore()}}}
+}
+const letterP=(x)=>{if(x<=0)return null;const x1=CL(x);return{s:x1<.45?.55+.55*ez(x1/.45):1.1-.1*ez((x1-.45)/.55),o:CL(x*6),bl:(1-CL(x*3))*16,st:1+.35*(1-CL(x*2.5))}};
+const letter=(ch,x,css)=>{const p=letterP(x);if(!p)return `<span class="L" style="opacity:0;${css}">${ch}</span>`;return `<span class="L" style="${css};opacity:${p.o};transform:scale(${p.s},${p.s*p.st});filter:blur(${p.bl}px)">${ch}</span>`};
+const card=(txt,b,b0)=>{const k=spring((b-b0)/.5);return `<div class="top" style="transform:translateY(${(1-k)*-260}px) scale(${.92+.08*k});opacity:${CL((b-b0)*5)}">${txt}</div>`};
+const lowCard=(en,tr,key,b,b0,top)=>{const k=spring((b-b0)/.45);return `<div class="glass" style="top:${top}px;opacity:${CL((b-b0)*5)};transform:translateY(${(1-k)*90}px)"><span class="en2">${en.replace(key,`<b style="color:${Y}">${key}</b>`)}</span><span class="tr2">${tr}</span></div>`};
+const neq=p=>{const L=[[20,45,120,45],[20,95,120,95],[105,10,35,130]].map(([a,b2,c,d],i)=>{const len=Math.hypot(c-a,d-b2),k=CL(p*3-i);return `<line x1="${a}" y1="${b2}" x2="${c}" y2="${d}" stroke="${i==2?"#fff":R}" stroke-width="${i==2?14:18}" stroke-linecap="round" stroke-dasharray="${len}" stroke-dashoffset="${len*(1-k)}"/>`}).join("");return `<svg width="150" height="140" viewBox="0 0 150 140">${L}</svg>`};
+function wordScene(b,s0,c){
+ const u=b-s0,mv=ez((u-2)/.6),y=960+(c.y2-960)*mv,sc=1+(c.sc-1)*mv,ml=Math.max(...c.lines.map(l=>l.reduce((a,s)=>a+s[0].length,0))),fs=Math.min(c.fs,880/(ml*.7));
+ let h=card(c.top,b,s0+.1);
+ let wl="";for(const line of c.lines){let l="";for(const [txt,sb] of line)for(let i=0;i<txt.length;i++)l+=letter(txt[i],(u-sb-i*.08)/.4,`font-size:${fs}px;color:${Y};text-shadow:0 10px 0 rgba(0,0,0,.35),0 0 60px ${c.glow}`);wl+=`<div style="line-height:.92">${l}</div>`}
+ h+=`<div class="abs" style="top:${y-330}px;height:660px;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:scale(${sc})">${wl}</div>`;
+ if(u>=2.4){const pk=CL((u-2.4)/.5),x=letterP((u-2.5)/.4),st=ez((u-3)/.4),op=1-.5*ez((u-3.2)/.3);
+  h+=`<div class="abs" style="top:765px;display:flex;justify-content:center;align-items:center;gap:20px"><div style="opacity:${CL((u-2.4)*6)}">${neq(pk)}</div><div style="position:relative;font-size:130px;font-weight:800;letter-spacing:-.02em;opacity:${x?x.o*op:0};transform:scale(${x?x.s:1})">${c.wrong}<div style="position:absolute;left:-10px;top:52%;height:16px;width:calc(100% + 20px);background:${R};border-radius:8px;transform:scaleX(${st}) rotate(-3deg);transform-origin:left;box-shadow:0 0 30px ${R}"></div></div></div>`}
+ const ua=u-c.ansAt;
+ if(c.bar&&u>=c.bar[0]&&u<c.ansAt){const x=CL((u-c.bar[0])/(c.ansAt-c.bar[0])),p=.99*(1-Math.pow(1-x,2.6)),shake=x>.9?Math.sin(u*90)*5*(x-.9)*10:0;
+  h+=`<div class="abs" style="top:960px;transform:translateX(${shake}px) scale(${spring((u-c.bar[0])/.4)})"><div style="font-size:52px;font-weight:800;margin-bottom:26px;opacity:.9">bekleniyor…  <span style="color:${Y}">${Math.floor(p*100)}%</span></div><div style="margin:0 auto;width:820px;height:76px;border-radius:40px;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.35);overflow:hidden"><div style="width:${p*100}%;height:100%;border-radius:40px;background:linear-gradient(90deg,#FFD23F,#FF9A2E,#FF4D2E);box-shadow:0 0 40px #FF9A2E"></div></div></div>`}
+ if(ua>=0){const fs2=Math.min(190,860/(c.right.length*.68));let r="";for(let i=0;i<c.right.length;i++){const x=CL((ua-i*.07)/.4),e=ez(x);r+=`<span class="L" style="font-size:${fs2}px;color:${G};opacity:${CL(x*4)};transform:translateY(${(1-e)*80}px) scale(${1+(1-e)*.3});filter:blur(${(1-e)*14}px);text-shadow:0 10px 0 rgba(0,0,0,.35),0 0 ${50+30*Math.exp(-ua*3)}px ${G}">${c.right[i]}</span>`}
+  h+=`<div class="abs" style="top:${c.ry}px">${r}<div style="margin:8px auto 0;height:12px;width:${ez((ua-.3)/.5)*780}px;border-radius:6px;background:linear-gradient(90deg,${Y},${G})"></div></div>`}
+ h+=c.extra(b,u);return h}
+const SYMP={top:"Doğrusu ne?",lines:[[["SYM",8],["PA",8.5]],[["THE",9],["TIC",9.5]]].map(l=>l.map(([a,s])=>[a,s-8])),fs:210,y2:540,sc:.62,glow:"#2EA8FF",wrong:"sempatik",right:"ANLAYIŞLI",ry:1010,ansAt:4,
+ extra:(b,u)=>u>=5.5?lowCard("She was very sympathetic when I lost my job.","İşimi kaybettiğimde çok anlayışlıydı.","sympathetic",b,8+5.5,1330):""};
+const ACT={top:"Bu da aynı tuzak.",lines:[[["AC",0],["TU",.5]],[["AL",1],["LY",1.5]]],fs:260,y2:540,sc:.6,glow:"#B14DFF",wrong:"aktüel",right:"ASLINDA",ry:1010,ansAt:4,
+ extra:(b,u)=>{let h="";if(u>=5){const k=spring((u-5)/.4);
+  if(u<5.6)h+=`<div style="position:absolute;left:90px;top:1310px;opacity:${k};transform:scale(${k})"><div class="bub" style="background:#2c2f4a;padding:30px 46px">${[0,1,2].map(i=>`<span style="display:inline-block;width:26px;height:26px;margin:0 8px;border-radius:50%;background:#aab;transform:translateY(${-14*Math.max(0,Math.sin(u*14-i*1.2))}px)"></span>`).join("")}</div></div>`;
+  else{const k2=spring((u-5.6)/.4);h+=`<div style="position:absolute;left:90px;top:1310px;opacity:${CL((u-5.6)*6)};transform:translateX(${(1-k2)*-200}px) scale(${.7+.3*k2});transform-origin:left"><div class="bub" style="background:#2c2f4a">Actually, I'm busy 😅</div></div>`}}
+ if(u>=6.6&&u<7.1){const k=spring((u-6.6)/.4);h+=`<div style="position:absolute;right:90px;top:1520px;opacity:${k};transform:translateX(${(1-k)*200}px)"><div class="bub" style="background:#5B5BF0;position:relative">Aktüel meşgulüm 🙄<div style="position:absolute;left:20px;right:20px;top:54%;height:10px;background:${R};border-radius:5px;transform:scaleX(${ez((u-6.8)/.2)});transform-origin:left"></div></div></div>`}
+ if(u>=7.1){const k=spring((u-7.1)/.35);h+=`<div style="position:absolute;right:90px;top:1520px;transform:scale(${.6+.4*k});opacity:${CL((u-7.1)*8)};transform-origin:right"><div class="bub" style="background:#16A870;color:#fff;box-shadow:0 0 50px #3DF2A0">Aslında meşgulüm ✓</div></div>`}return h}};
+const EVT={top:"Bir tane daha.",lines:[[["EV",0],["EN",.4]],[["TU",.8],["AL",1.2],["LY",1.6]]],fs:250,y2:540,sc:.6,glow:"#FF9A2E",wrong:"eventüel",right:"SONUNDA!",ry:1010,ansAt:6.5,bar:[3.8],
+ extra:(b,u)=>u>=7?lowCard("She eventually found a suitable job.","Sonunda uygun bir iş buldu.","eventually",b,24+7,1330).replace("padding:34px 44px","padding:26px 40px"):""};
+function chat(b){
+ let h=`<div style="position:absolute;left:70px;right:70px;top:440px;height:1000px;border-radius:60px;background:rgba(14,16,36,.86);border:2px solid rgba(255,255,255,.14);box-shadow:0 40px 90px rgba(0,0,0,.5);padding:36px 40px;overflow:hidden">
+ <div style="display:flex;align-items:center;gap:24px;padding-bottom:26px;border-bottom:2px solid rgba(255,255,255,.1)"><div style="width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#FF9A2E,#FF4DA6);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:48px">D</div><div><div style="font-weight:800;font-size:46px">Deniz</div><div style="font-size:32px;opacity:.6">çevrimiçi</div></div></div>`;
+ const k=spring((b-.15)/.35);
+ h+=`<div style="text-align:right;margin-top:90px;opacity:${CL((b-.15)*8)};transform:translateY(${(1-k)*110}px) scale(${.75+.25*k});transform-origin:right"><div class="bub" style="background:linear-gradient(135deg,#5B5BF0,#7A4DFF)">You're so sympathetic 😊</div></div>`;
+ if(b>=.9)h+=`<div style="text-align:right;font-size:32px;color:#6FE3FF;margin-top:10px;opacity:${CL((b-.9)*4)}">✓✓ gönderildi</div>`;
+ if(b>=1.3&&b<2.6)h+=`<div style="margin-top:70px"><div class="bub" style="background:#2c2f4a;padding:30px 44px">${[0,1,2].map(i=>`<span style="display:inline-block;width:28px;height:28px;margin:0 9px;border-radius:50%;background:#aab;transform:translateY(${-16*Math.max(0,Math.sin(b*9-i*1.1))}px)"></span>`).join("")}</div></div>`;
+ if(b>=2.6){const k2=spring((b-2.6)/.35);h+=`<div style="margin-top:70px;opacity:${CL((b-2.6)*8)};transform:translateX(${(1-k2)*-160}px) scale(${.75+.25*k2});transform-origin:left"><div class="bub" style="background:#2c2f4a">…thanks? 😐</div></div>`}
+ return h+`</div>`}
+function s1(b){
+ let h=b<4.5?card("Sempatik dedin sandın.",b,0):card("Yıllardır yanlış kullanıyorsun.",b,4.6);
+ let tr="";if(b>=3.8&&b<4.3)tr=`transform:translateX(${Math.sin(b*160)*26}px);filter:hue-rotate(${Math.sin(b*90)*70}deg) contrast(1.4)`;
+ const after=b>=4?`filter:saturate(.55) brightness(.7) blur(${1.5*ez((b-4)/.3)}px);transform:scale(${1-.04*ez((b-4)/.3)});`:"";
+ h+=`<div style="position:absolute;inset:0;${tr}${after}">${chat(b)}</div>`;
+ if(b>=4){const d=(b-4)/.55,k=spring(d);h+=`<div class="abs" style="top:850px;"><div style="display:inline-block;border:18px solid ${R};border-radius:34px;padding:0 50px;color:${R};font-weight:900;font-size:236px;line-height:1.1;letter-spacing:-.02em;background:rgba(255,255,255,.08);transform:rotate(-9deg) scale(${3.4-2.4*k});opacity:${CL(d*6)};text-shadow:0 0 60px ${R};box-shadow:0 0 90px rgba(255,77,77,.6)">YANLIŞ</div></div>`}
+ if(b>=5.4){const k=spring((b-5.4)/.45);h+=`<div class="abs" style="top:1560px;opacity:${CL((b-5.4)*5)};transform:translateY(${(1-k)*80}px)"><span style="display:inline-block;background:#fff;color:#14122b;border-radius:40px;padding:26px 46px;font-size:58px;font-weight:800"><i style="font-family:News,serif;font-weight:700">sympathetic</i> <span style="color:${R}">≠</span> sempatik</span></div>`}
+ return h}
+function q(b){
+ const u=b-32;let h=card("Son soru. Kendini dene.",b,32.6),L="SENSIBLE",fs=165;
+ h+=`<div class="abs" style="top:560px;white-space:nowrap">${[...L].map((c,i)=>letter(c,(u-1-i*.2)/.45,`font-size:${fs}px;color:${Y};text-shadow:0 10px 0 rgba(0,0,0,.35),0 0 60px #FF4DA6`)).join("")}</div>`;
+ if(u>=2.4)h+=`<div class="abs" style="top:790px;font-size:50px;font-weight:700;opacity:${CL((u-2.4)*4)*.9}">ne demek?</div>`;
+ if(u>=2){const k=spring((u-2)/.5),ph=b%1,pl=Math.exp(-ph*6)*.07,ev=Math.floor(b)%2;
+  const btn=(txt,bg,col,sh,on)=>`<div style="flex:1;border-radius:56px;padding:78px 10px;font-weight:900;font-size:64px;letter-spacing:0;text-align:center;background:${bg};color:${col};box-shadow:0 0 ${40+90*(on?pl*8:0)}px ${sh},0 30px 60px rgba(0,0,0,.35);transform:scale(${1+(on?pl:0)})">${txt}</div>`;
+  h+=`<div style="position:absolute;left:60px;right:60px;top:960px;display:flex;gap:30px;opacity:${CL((u-2)*6)};transform:translateY(${(1-k)*320}px)">${btn("DUYARLI","linear-gradient(135deg,#FFD23F,#FF9A2E)","#1B1916","#FF9A2E",ev==0)}${btn("MANTIKLI","linear-gradient(135deg,#5B7BFF,#8A4DFF)","#fff","#6C4DFF",ev==1)}</div>`;
+  h+=`<div style="position:absolute;left:490px;top:1075px;width:100px;height:100px;border-radius:50%;background:#fff;color:#14122b;font-size:78px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(255,255,255,.7);opacity:${CL((u-2)*6)};transform:rotateY(${b*200}deg) scale(${1+pl})">?</div>`;}
+ const rs=34*B,t=b*B,rp=CL((t-rs)/5);
+ if(rp>0||t>=rs){const left=Math.max(1,Math.ceil(5-(t-rs))),dig=(t-rs)%1,sz=1+.25*Math.exp(-dig*7),C=2*Math.PI*105,show=t-rs<5.05;
+  h+=`<div style="position:absolute;left:440px;top:1330px;width:200px;height:200px;opacity:${CL((t-rs)*5)*(show?1:0)}"><svg width="200" height="200" viewBox="0 0 220 220" style="transform:rotate(-90deg)"><circle cx="110" cy="110" r="105" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="14"/><circle cx="110" cy="110" r="105" fill="none" stroke="${rp>.7?R:Y}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*rp}" style="filter:drop-shadow(0 0 12px ${Y})"/></svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:96px;font-weight:900;transform:scale(${sz})">${left}</div></div>`}
+ if(u>=6){const k=spring((u-6)/.45);h+=`<div class="abs" style="top:1640px;font-weight:800;font-size:54px;opacity:${CL((u-6)*5)};transform:translateY(${(1-k)*60}px)">Yorumlara yaz, <span style="color:${Y}">cevap Çarşamba.</span></div>`}
+ return h}
+function end(b){
+ const u=(b-44.5)*B,k=spring(u/.85),rot=(1-ez(u/.8))*720,sc=.25+.75*k;
+ let h=`<div style="position:absolute;left:${540-245}px;top:150px;width:490px;height:1060px;border-radius:78px;background:#0b0b12;padding:14px;box-shadow:0 0 0 4px #3a3a52,0 50px 120px rgba(0,0,0,.6),0 0 140px rgba(138,107,255,.55);transform:perspective(1800px) rotateY(${rot}deg) scale(${sc});opacity:${CL(u*8)}"><img src="${SHOT}" style="width:100%;height:100%;border-radius:66px;object-fit:cover;display:block"></div>`;
+ const k2=spring((u-.7)/.5);
+ h+=`<div class="abs" style="top:1290px;opacity:${CL((u-.7)*5)};transform:translateY(${(1-k2)*70}px)"><img src="${ICON}" style="width:150px;height:150px;border-radius:36px;box-shadow:0 20px 50px rgba(0,0,0,.4)"><div style="font-weight:900;font-size:86px;letter-spacing:-.02em;margin-top:18px">Kilit Kelime</div><div style="font-weight:600;font-size:52px;line-height:1.3;margin-top:10px;color:#E7E3FF">Her gün bir tanesi kilit ekranında</div></div>`;
+ return h}
+const ui=document.getElementById("ui"),stage=document.getElementById("stage"),flash=document.getElementById("flash"),wipe=document.getElementById("wipe");
 window.draw=function(t){
- const b=pick(BG,t)||BG[BG.length-1], [bgc,fg]=P[b[2]];
- bg.style.background=bgc; bg.style.transform=`scale(${1+0.02*((t-b[0])/(b[1]-b[0]))})`;
- const light=b[2]==="cream"||b[2]==="orange";
- if(t>=26.8){ui.innerHTML="";endEl.style.display="flex";const k=ez((t-26.8)/0.5);
-  endEl.style.color="#1B1916";endEl.innerHTML=`<img src="${ICON}" style="width:260px;height:260px;border-radius:58px;box-shadow:0 30px 70px rgba(0,0,0,.15);transform:scale(${0.8+0.2*k});opacity:${k}"><div style="font-weight:800;font-size:92px;letter-spacing:-.02em;opacity:${k}">Kilit Kelime</div><div style="font-weight:600;font-size:52px;line-height:1.3;opacity:${k};padding:0 90px">Her gün bir tanesi<br>kilit ekranında</div>`;return}
- endEl.style.display="none";
- let h="";
- const tp=pick(TOP,t);
- if(tp){const k=back((t-tp[0])/0.35);const tc=(light?"#FFFFFF":"#FFFFFF");const tcol=(b[2]==="cream")?"#1B1916":"#1B1916";
-  h+=`<div class="top" style="background:#FFFFFF;color:${tcol};transform:scale(${0.9+0.1*k});opacity:${Math.min(1,k*1.5)}">${tp[2]}</div>`}
- const c=pick(CAP,t);
- if(c){const k=back((t-c[0])/0.22);const len=c[2].length;const fs=len>8?170:len>5?210:250;
-  const col=c[3]==="en"?OR:c[3]==="no"?RED:c[3]==="ok"?(light?"#335AA6":"#7FB0FF"):fg;
-  const fam=c[3]==="en"?"font-family:'News',serif;font-style:italic;font-weight:700;":"";
-  const size=c[3]==="en"?Math.min(len>10?108:len>8?140:len>6?190:240,240):fs;
-  h+=`<div id="cap"><span style="${fam}font-size:${size}px;color:${col};transform:scale(${0.7+0.3*k});opacity:${Math.min(1,k*2)}">${c[2]}</span></div>`}
- const lw=pick(LOW,t);
- if(lw){const o=lw[2],k=ez((t-lw[0])/0.3);const cb=light?"#1B1916":"#F4F1EB",cf=light?"#F4F1EB":"#1B1916";
-  h+=`<div class="low" style="opacity:${k};transform:translateY(${(1-k)*30}px)"><div class="chip" style="background:${cb};color:${cf}">${o.chip}</div>`;
-  if(o.en)h+=`<div class="ex" style="background:rgba(${light?"27,25,22":"244,241,235"},.1);color:${fg}"><span class="en2">${o.en}</span><span class="tr2">${o.tr}</span></div>`;
-  h+=`</div>`}
- if(t>=21.8&&t<26.8){const k=ez((t-21.8)/0.35),k2=ez((t-22.6)/0.35);
-  h+=`<div class="low" style="top:1200px"><div class="btns" style="opacity:${k};transform:translateY(${(1-k)*40}px)"><div class="btn" style="background:${OR};color:#1B1916">DUYARLI</div><div class="btn" style="background:#335AA6;color:#fff">MANTIKLI</div></div><div class="cta" style="color:${fg};opacity:${k2}">Yorumlara yaz, cevap Çarşamba.</div></div>`}
+ const b=t/B;drawBg(t,b);drawFx(t,b);
+ const i=sceneAt(b),nm=SC[i][1];let h="";
+ if(nm==="s1")h=s1(b);else if(nm==="s2")h=wordScene(b,8,SYMP);else if(nm==="s3")h=wordScene(b,16,ACT);else if(nm==="s4")h=wordScene(b,24,EVT);else if(nm==="q")h=q(b);else h=end(b);
  ui.innerHTML=h;
+ let sx=0,sy=0,fa=0,fc="255,255,255";
+ for(const [hb,ty] of TL.sfx){const A=AMP[ty];if(!A)continue;const d=t-hb*B;if(d<0||d>.5)continue;const e=Math.exp(-d*10)*A;sx+=e*Math.sin(d*95+hb*3);sy+=e*Math.cos(d*80+hb*5);
+  if(ty==="stamp"){fa=Math.max(fa,.75*Math.exp(-d*7));fc="255,40,60"}else if(ty==="boom")fa=Math.max(fa,.3*Math.exp(-d*9))}
+ stage.style.transform=`translate(${sx}px,${sy}px) scale(${1+Math.min(.03,Math.abs(sx)*.001)})`;
+ flash.style.background=`rgb(${fc})`;flash.style.opacity=fa;
+ let wp=-1;for(let k=1;k<SC.length-1;k++){const p=(b-(SC[k][0]-.45))/.9;if(p>=0&&p<=1){wp=p;wipe.dataset.to=SC[k][1]}}
+ if(wp>=0){const P=PAL[wipe.dataset.to];wipe.style.display="block";wipe.style.background=`linear-gradient(90deg,rgba(255,255,255,0) 0%,#fff 8%,${P[2]} 12%,${P[1]} 55%,${P[0]} 100%)`;wipe.style.transform=`translateX(${(wp-.5)*3200}px) rotate(14deg)`}else wipe.style.display="none";
 };
 window.ready=new Promise(r=>document.fonts.ready.then(r));
 </script></body></html>
