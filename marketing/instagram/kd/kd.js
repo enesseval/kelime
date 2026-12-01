@@ -51,6 +51,15 @@ function phoneScene(t, p, fx) { // blurred warm backdrop (R7) + phone mockup wit
   ctx.save(); wrapRR(-pw / 2, -ph / 2, pw, ph, 70); ctx.clip();
   ctx.filter = "sepia(.85) saturate(1.5) hue-rotate(-22deg) brightness(.92) contrast(1.05)"; ctx.drawImage(ls, -pw / 2, -ph / 2, pw, ph); ctx.filter = "none";
   ctx.fillStyle = "rgba(255,150,40,.16)"; ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+  // hide the widget word (foster + meaning) behind blur + frost, show "?"; replace the date with "1 Ara Sal"
+  const k = pw / ls.width, sx = v => -pw / 2 + v * k, sy = v => -ph / 2 + v * k;
+  const mask = (x, y, w, h, frost) => { ctx.save(); wrapRR(sx(x), sy(y), w * k, h * k, 14 * k); ctx.clip();
+    ctx.filter = "blur(22px) sepia(.85) saturate(1.5) hue-rotate(-22deg) brightness(.95)"; ctx.drawImage(ls, -pw / 2, -ph / 2, pw, ph); ctx.filter = "none";
+    ctx.fillStyle = `rgba(255,225,185,${frost})`; ctx.fillRect(sx(x), sy(y), w * k, h * k); ctx.restore(); };
+  mask(40, 1370, 520, 120, .5);
+  ctx.fillStyle = "rgba(60,30,10,.8)"; ctx.font = `800 ${58 * k}px Hanken`; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText("?", sx(80), sy(1432));
+  mask(285, 200, 260, 56, .15);
+  ctx.fillStyle = "#FFEBD2"; ctx.font = `600 ${40 * k}px Hanken`; ctx.textAlign = "center"; ctx.fillText("1 Ara Sal", sx(414), sy(230));
   ctx.restore();
   // glow ring on the word (foster) when Elif says "kelimeyi"
   const w = L[6].words.find(x => x.t.toLowerCase().startsWith("kelimeyi")), gp = seg(t, w.a - .1, w.a + .2) * (1 - seg(t, L[6].e - .3, L[6].e + .1));
