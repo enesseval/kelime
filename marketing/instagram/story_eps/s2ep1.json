@@ -1,9 +1,9 @@
 {
  "v2": true,
- "total": 51,
- "endAt": 46.2,
+ "total": 63.0,
+ "endAt": 58.22,
  "endText": "Devamı gelecek...",
- "tick": 46.8,
+ "tick": 58.82,
  "bed": "soft",
  "look": {
   "vignette": 0.22,
@@ -20,16 +20,16 @@
  "qcards": [
   [
    0.2,
-   8,
+   8.54,
    "Kapıyı açar mısın?"
   ],
   [
-   10.8,
-   16,
+   14.74,
+   21.27,
    "Pirinç ne istiyor?"
   ],
   [
-   44.2,
+   56.1,
    99,
    "Kapı hangi kelimeyle açılır?"
   ]
@@ -38,116 +38,116 @@
   {
    "dir": "flow1_frames",
    "a": 0,
-   "b": 8,
+   "b": 8.0,
    "src": 0
   },
   {
    "dir": "flow2_frames",
-   "a": 18.7,
-   "b": 22.7,
+   "a": 23.94,
+   "b": 27.94,
    "src": 0
   }
  ],
  "voice": [
   {
    "file": "01_kapici.mp3",
-   "at": 0.15,
+   "at": 0.21,
    "who": "K",
    "text": "Anahtarın etiketinde kendi adını okudun."
   },
   {
    "file": "02_kapici.mp3",
-   "at": 2.85,
+   "at": 4.03,
    "who": "K",
    "text": "Bu bina seni tanıyor. Sen onu hatırlamıyorsun."
   },
   {
    "file": "03_kapici.mp3",
-   "at": 5.55,
+   "at": 8.53,
    "who": "K",
    "text": "Kapıyı çaldın. Kimse açmadı."
   },
   {
    "file": "04_kapici.mp3",
-   "at": 8.15,
+   "at": 11.43,
    "who": "K",
    "text": "Kilit gözünü açtı. Seni süzdü."
   },
   {
    "file": "05_kapici.mp3",
-   "at": 10.85,
+   "at": 14.72,
    "who": "K",
    "text": "Pirinç dedi ki: anahtar yetmez."
   },
   {
    "file": "06_kapici.mp3",
-   "at": 13.55,
+   "at": 18.08,
    "who": "K",
    "text": "Bir kelime lazım. Ben söylemem."
   },
   {
    "file": "07_kapici.mp3",
-   "at": 16.15,
+   "at": 21.2,
    "who": "K",
    "text": "Kapının altında beyaz bir köşe vardı."
   },
   {
    "file": "08_kapici.mp3",
-   "at": 18.85,
+   "at": 24.16,
    "who": "K",
    "text": "Bir not kayarak çıktı."
   },
   {
    "file": "09_kapici.mp3",
-   "at": 22.85,
+   "at": 25.89,
    "who": "K",
    "text": "Üstünde şunu yazıyordu: Bu kapı, MERAKLI olanı sever."
   },
   {
    "file": "10_kapici.mp3",
-   "at": 25.55,
+   "at": 31.63,
    "who": "K",
    "text": "Telefonunu açtın."
   },
   {
    "file": "11_kapici.mp3",
-   "at": 28.15,
+   "at": 33.26,
    "who": "K",
    "text": "Kilit ekranında bir kelime vardı. Foster."
   },
   {
    "file": "12_kapici.mp3",
-   "at": 30.85,
+   "at": 37.35,
    "who": "K",
    "text": "Teşvik etmek, geliştirmek. Yeni öğrendin."
   },
   {
    "file": "13_kapici.mp3",
-   "at": 33.55,
+   "at": 41.24,
    "who": "K",
    "text": "Kilit sarsıldı. Ama açılmadı."
   },
   {
    "file": "14_kapici.mp3",
-   "at": 36.15,
+   "at": 44.62,
    "who": "K",
    "text": "Not Türkçeydi. Kilit İngilizce istiyor."
   },
   {
    "file": "15_kapici.mp3",
-   "at": 38.85,
+   "at": 48.3,
    "who": "K",
    "text": "Meraklı. İngilizcesi hangisi?"
   },
   {
    "file": "16_kapici.mp3",
-   "at": 41.55,
+   "at": 51.43,
    "who": "K",
    "text": "İki kelime var. Yalnızca biri kilidi açar."
   },
   {
    "file": "17_kapici.mp3",
-   "at": 44.15,
+   "at": 56.16,
    "who": "K",
    "text": "Dikkatli seç."
   }
@@ -162,7 +162,7 @@
   {
    "img": "N1",
    "a": 0,
-   "b": 8,
+   "b": 8.54,
    "z": [
     1.0,
     1.12
@@ -181,8 +181,8 @@
   },
   {
    "img": "R3",
-   "a": 8,
-   "b": 10.7,
+   "a": 8.54,
+   "b": 11.44,
    "z": [
     1.5,
     1.9
@@ -201,8 +201,8 @@
   },
   {
    "img": "R1",
-   "a": 10.7,
-   "b": 13.4,
+   "a": 11.44,
+   "b": 18.01,
    "z": [
     1.5,
     1.7
@@ -221,8 +221,8 @@
   },
   {
    "img": "R6",
-   "a": 13.4,
-   "b": 16,
+   "a": 18.01,
+   "b": 21.21,
    "z": [
     1.3,
     1.6
@@ -241,8 +241,8 @@
   },
   {
    "img": "R3",
-   "a": 16,
-   "b": 18.7,
+   "a": 21.21,
+   "b": 24.11,
    "z": [
     1.6,
     1.8
@@ -261,8 +261,8 @@
   },
   {
    "img": "N2",
-   "a": 18.7,
-   "b": 22.7,
+   "a": 24.11,
+   "b": 31.65,
    "z": [
     1.0,
     1.12
@@ -280,29 +280,9 @@
    "geo": null
   },
   {
-   "img": "N2",
-   "a": 22.7,
-   "b": 25.4,
-   "z": [
-    1.2,
-    1.6
-   ],
-   "f": [
-    [
-     384,
-     760
-    ],
-    [
-     384,
-     800
-    ]
-   ],
-   "geo": null
-  },
-  {
    "img": "R7",
-   "a": 25.4,
-   "b": 28,
+   "a": 31.65,
+   "b": 33.27,
    "z": [
     1.15,
     1.5
@@ -321,8 +301,8 @@
   },
   {
    "img": "kilit-2",
-   "a": 28,
-   "b": 30.7,
+   "a": 33.27,
+   "b": 41.25,
    "z": [
     1.7,
     1.9
@@ -340,29 +320,9 @@
    "geo": null
   },
   {
-   "img": "kilit-2",
-   "a": 30.7,
-   "b": 33.4,
-   "z": [
-    1.9,
-    1.95
-   ],
-   "f": [
-    [
-     204,
-     1180
-    ],
-    [
-     204,
-     1200
-    ]
-   ],
-   "geo": null
-  },
-  {
    "img": "R14",
-   "a": 33.4,
-   "b": 36,
+   "a": 41.25,
+   "b": 44.55,
    "z": [
     1.1,
     1.45
@@ -381,8 +341,8 @@
   },
   {
    "img": "R15",
-   "a": 36,
-   "b": 38.7,
+   "a": 44.55,
+   "b": 48.23,
    "z": [
     1.15,
     1.5
@@ -401,8 +361,8 @@
   },
   {
    "img": "R12",
-   "a": 38.7,
-   "b": 41.4,
+   "a": 48.23,
+   "b": 51.4,
    "z": [
     1.2,
     1.45
@@ -421,8 +381,8 @@
   },
   {
    "img": "R1",
-   "a": 41.4,
-   "b": 44,
+   "a": 51.4,
+   "b": 56.12,
    "z": [
     1.7,
     1.2
@@ -441,7 +401,7 @@
   },
   {
    "img": "R15",
-   "a": 44,
+   "a": 56.12,
    "b": 99,
    "z": [
     1.5,
