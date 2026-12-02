@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kilit Kelime · İndir</title>
+<link rel="stylesheet" href="style.css">
+<script>
+(function () {
+  var ua = navigator.userAgent || "";
+  var ios = "https://apps.apple.com/app/id6823302964";
+  var play = "https://play.google.com/store/apps/details?id=com.enesseval.kilitkelime";
+  if (/android/i.test(ua)) location.replace(play);
+  else if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document)) location.replace(ios);
+})();
+</script>
+</head>
+<body>
+<main>
+<h1>Kilit Kelime</h1>
+<p class="muted">Kilit ekranında, gün boyu bir İngilizce kelime.</p>
+<div class="card">
+<p><a href="https://apps.apple.com/app/id6823302964">App Store'dan indir (iPhone)</a></p>
+<p><a href="https://play.google.com/store/apps/details?id=com.enesseval.kilitkelime">Google Play'den indir (Android)</a></p>
+</div>
+</main>
+</body>
+</html>
