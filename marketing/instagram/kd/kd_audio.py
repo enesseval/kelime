@@ -13,7 +13,9 @@ LINES = [("v2_01_elif.mp3","E","Bu anahtarda benim adım yazıyor... ama ben bu 
  ("v2_06_pirinc.mp3","P","Türkçe olmaz. İngilizcesini söyle. Yanlış söylersen... bir daha açılmam."),
  ("v2_07_elif.mp3","E","Dur... bu kelimeyi dün kilit ekranımda görmüştüm!"),
  ("v2_08_pirinc.mp3","P","Üç saniyen var.")]
-MAXGAP, GAP, H = 0.45, 0.04, SR // 100
+_cfg=os.path.join(ep,"kd_lines.json")
+if os.path.exists(_cfg): LINES=[tuple(x) for x in json.load(open(_cfg))]
+MAXGAP, GAP, H = (0.28 if os.path.exists(_cfg) else 0.45), 0.04, SR // 100
 def load(f):
     subprocess.check_call(["afconvert","-f","WAVE","-d",f"LEI16@{SR}","-c","1",os.path.join(ep,f),"/tmp/kd_x.wav"])
     w = wave.open("/tmp/kd_x.wav"); return np.frombuffer(w.readframes(w.getnframes()),"<i2").astype(np.float32)/32768
@@ -59,7 +61,7 @@ for k,(f,who,text) in enumerate(LINES):
 last=tl[-1]["e"]; CD=last+0.2   # countdown 3 at CD
 FRZ=CD+3.0; DARK=FRZ+0.25; TOTAL=round(FRZ+2.2,2)
 cuts=[]  # filled by kd.mjs-independent list: computed here so audio and picture agree
-json.dump({"lines":tl,"cd":round(CD,3),"frz":round(FRZ,3),"dark":round(DARK,3),"total":TOTAL},open(os.path.join(ep,"kd_timeline.json"),"w"),ensure_ascii=False,indent=1)
+json.dump({"variant":("cold" if os.path.exists(_cfg) else ""),"lines":tl,"cd":round(CD,3),"frz":round(FRZ,3),"dark":round(DARK,3),"total":TOTAL},open(os.path.join(ep,"kd_timeline.json"),"w"),ensure_ascii=False,indent=1)
 print("total",TOTAL,[ (l["s"],l["e"]) for l in tl])
 
 # ---- audio mix ----
@@ -88,7 +90,9 @@ def tick(p=1.0):
     return (th+0.7*cl).astype(np.float32)
 for c in CUTS: at(whoosh(),c-0.12,0.55)
 bt=CUTS[0] if len(CUTS)>0 else tl[1]["s"]
-at(boom(),tl[1]["s"]-0.03,1.7); at(whoosh(.2),tl[2]["s"]-0.1,.6)
+at(boom(),tl[1]["s"]-0.03,1.7)
+if os.path.exists(_cfg): at(boom(),max(0,tl[0]["s"]-0.03),1.7)
+at(whoosh(.2),tl[2]["s"]-0.1,.6)
 at(boom()*0.6,tl[2]["s"]-0.03,0.9)
 # red-pulse heartbeat under "bir daha açılmam"
 w6=tl[5]["words"]; hb=[x for x in w6 if x["t"].lower().startswith("bir")][-1]["a"]

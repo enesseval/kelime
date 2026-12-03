@@ -97,6 +97,15 @@ function subtitles(t) { // bottom third, 2-4 words at a time, active word highli
   ctx.restore();
 }
 
+function hookCard(t) { // frame 0 fully drawn; fades out at the first cut to Elif
+  const a = 1 - seg(t, P.hook.end, P.hook.end + .3), ls = P.hook.lines, fs = 118, lh = 128, y0 = 330;
+  ctx.save(); ctx.globalAlpha = a; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+  ls.forEach((s, i) => { const y = y0 + i * lh, big = i === 1; ctx.font = `900 ${big ? fs + 10 : fs}px Hanken`;
+    ctx.lineWidth = 22; ctx.strokeStyle = "rgba(20,10,3,.95)"; ctx.shadowColor = "rgba(0,0,0,.7)"; ctx.shadowBlur = 30; ctx.strokeText(s, CX, y); ctx.shadowColor = "transparent";
+    ctx.fillStyle = big ? "#FFB347" : "#FFF3DF"; ctx.fillText(s, CX, y); });
+  ctx.restore();
+}
+
 function ending(t) {
   if (t < lastShotStart) return;
   const a = easeOut(seg(t, lastShotStart + .05, lastShotStart + .4));
@@ -147,6 +156,7 @@ window.draw = function (t) {
   // cut flash
   for (const c of P.cuts) { const d = t - c; if (d >= 0 && d < .12) { ctx.fillStyle = `rgba(255,236,200,${.32 * (1 - d / .12)})`; ctx.fillRect(0, 0, W, H); } }
   if (t >= DARK) { const a = easeOut(seg(t, DARK, DARK + .5)) * .86; ctx.fillStyle = `rgba(14,8,3,${a})`; ctx.fillRect(0, 0, W, H); }
+  if (P.hook && t < P.hook.end + .3) hookCard(t);
   if (!window.NOSUB) subtitles(t);
   ending(t);
   if (t >= FRZ) { const f = 1 - seg(t, FRZ, FRZ + .3); if (f > 0) { ctx.fillStyle = `rgba(255,240,215,${f})`; ctx.fillRect(0, 0, W, H); }
