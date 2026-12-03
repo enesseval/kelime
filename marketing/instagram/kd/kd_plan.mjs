@@ -2,9 +2,10 @@
 export function makePlan(tl) {
   const L = tl.lines, b = i => +(L[i].s - 0.03).toFixed(3), end = tl.total;
   const w = (i, pre) => L[i].words.find(x => x.t.toLowerCase().replace(/[^\p{L}]/gu, "").startsWith(pre));
+  if (tl.variant === "ep2") return ep2Plan(tl, L, b, end, w);
+  if (tl.variant === "cold") return coldPlan(tl, L, b, end, w);
   const tBu = w(3, "bu") && L[3].words.filter(x => x.t.toLowerCase() === "bu")[0].a - 0.03;
   const tYan = w(5, "yanlış").a - 0.03;
-  if (tl.variant === "cold") return coldPlan(tl, L, b, end, w);
   const shots = [
     { a: 0, b: b(1), kind: "flow", dir: "flow1_frames", src: 0, z: [1.0, 1.1], f: [[.5, .58], [.46, .64]] },
     { a: b(1), b: b(2), kind: "flow", dir: "flow3_frames", src: 0, z: [1.0, 1.18], f: [[.5, .6], [.5, .62]] },
@@ -55,4 +56,35 @@ function coldPlan(tl, L, b, end, w) {
   const hb = L[5].words.filter(x => x.t.toLowerCase() === "bir").pop().a;
   return { shots, punches, shakes, cuts: shots.slice(1).map(s => +s.a.toFixed(3)), red: [hb, hb + .38, hb + .76], redEnd: L[5].e, tYan,
     hook: { lines: ["BU KAPI", "TEK KELİMEYLE", "AÇILIR"], end: b(1) } };
+}
+
+// S2E2 "Unutan geçemez": key wall on frame 0 with hook, Pirinç / Elif / phone, REMEMBER vs REMIND.
+function ep2Plan(tl, L, b, end, w) {
+  const a = (i, pre) => w(i, pre).a - 0.03;
+  const tAnahtar = a(0, "anahtar"), tUnutan = a(0, "unutan"), tAma = a(1, "ama"), tVe = a(2, "ve"), tUnuttun = a(2, "unuttun");
+  const tHat = a(3, "hatırlamam"), tYan = a(4, "yanlış"), tAnahtarin = a(4, "anahtarın");
+  const shots = [
+    { a: 0, b: tAnahtar, kind: "flow", dir: "flow1_frames", src: 0, z: [1.0, 1.06], f: [[.5, .5], [.5, .5]] },
+    { a: tAnahtar, b: tUnutan, kind: "flow", dir: "flow1_frames", src: 3.2, z: [1.0, 1.1], f: [[.5, .5], [.5, .5]] },
+    { a: tUnutan, b: b(1), kind: "flow", dir: "flow3_frames", src: 5.9, z: [1.1, 1.3], f: [[.5, .6], [.5, .6]], anc: [.5, .6] },
+    { a: b(1), b: tAma, kind: "img", key: "m3", z: [1.05, 1.22], f: [[.5, .45], [.5, .43]] },
+    { a: tAma, b: b(2), kind: "flow", dir: "flow2_frames", src: 0, z: [1.0, 1.12], f: [[.5, .55], [.5, .55]] },
+    { a: b(2), b: tVe, kind: "flow", dir: "flow3_frames", src: 6.2, z: [1.7, 1.95], f: [[.5, .52], [.5, .52]] },
+    { a: tVe, b: tUnuttun, kind: "img", key: "m1", z: [1.1, 1.45], f: [[.5, .5], [.5, .5]] },
+    { a: tUnuttun, b: b(3), kind: "img", key: "m3", z: [1.3, 1.5], f: [[.5, .42], [.5, .42]] },
+    { a: b(3), b: tHat, kind: "phone", z: [1.0, 1.6] },
+    { a: tHat, b: b(4), kind: "img", key: "m3", z: [1.5, 1.7], f: [[.5, .4], [.5, .4]] },
+    { a: b(4), b: tYan, kind: "flow", dir: "flow3_frames", src: 6.4, z: [1.0, 1.2], f: [[.5, .6], [.5, .6]] },
+    { a: tYan, b: tAnahtarin, kind: "flow", dir: "flow2_frames", src: 1.2, z: [1.2, 1.45], f: [[.5, .55], [.5, .55]] },
+    { a: tAnahtarin, b: end + 1, kind: "flow", dir: "flow3_frames", src: 5.9, z: [1.05, 1.45], f: [[.5, .6], [.5, .6]], anc: [.5, .62] },
+  ];
+  const punches = [{ t: a(1, "adım"), amp: .1 }, { t: tUnuttun, amp: .09 }, { t: a(3, "görmüştüm"), amp: .08 }, { t: a(4, "hangisi"), amp: .07 }, { t: a(4, "kalır"), amp: .08 }];
+  const shakes = [{ t: 0.08, amp: 22, dur: .5 }, { t: a(1, "adım"), amp: 16, dur: .35 }, { t: L[2].s, amp: 12, dur: .3 }, { t: tl.frz, amp: 34, dur: .45 }];
+  const hb = w(4, "söylersen").a;
+  return { shots, punches, shakes, cuts: shots.slice(1).map(s => +s.a.toFixed(3)), red: [hb, hb + .38, hb + .76], redEnd: L[4].e, tYan,
+    imgs: ["R1", "R7", "m1", "m2", "m3"],
+    hook: { lines: ["UNUTAN", "GEÇEMEZ"], end: tUnutan },
+    corner: { text: "Geçen bölüm: CURIOUS ✓", end: tAnahtar + 0.6 },
+    phone: { date: null, glow: { line: 3, pre: "kilit" }, extraMasks: [[20, 45, 220, 60, .35]] },
+    ending: { q: "“Hatırlamak” hangisi?", ch: ["REMEMBER", "REMIND"], fs: 74, y: 300, cdY: 820 } };
 }

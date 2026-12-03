@@ -41,11 +41,11 @@ function phoneScene(t, p, fx) { // blurred warm backdrop (R7) + phone mockup wit
   const bg = IM.R7, ls = IM["kilit-2"];
   ctx.save(); ctx.filter = "blur(26px) brightness(.62) saturate(1.2) sepia(.35)"; drawCover(bg, 1.35, .5, .5, .5, .5, fx.dx * .4, fx.dy * .4, 0); ctx.restore();
   const pw = 600, ph = Math.round(pw * ls.height / ls.width), z = lerp(1.0, 1.5, easeIO(p));
-  const slide = 1 - easeOut(seg(t, P.shots[8].a, P.shots[8].a + .45));
+  const PS = P.shots.find(s => s.kind === "phone"), slide = 1 - easeOut(seg(t, PS.a, PS.a + .45));
   ctx.save(); ctx.translate(CX + fx.dx, 720 + slide * 900 + fx.dy);
   // zoom toward the word (bottom-left of the screen)
   const tx = -pw * .26, ty = ph * .29; ctx.translate(tx * (z - 1) * -1, ty * (z - 1) * -1); ctx.scale(z * fx.sc, z * fx.sc);
-  ctx.rotate(lerp(-.05, -.012, easeOut(seg(t, P.shots[8].a, P.shots[8].a + .6))));
+  ctx.rotate(lerp(-.05, -.012, easeOut(seg(t, PS.a, PS.a + .6))));
   ctx.shadowColor = "rgba(0,0,0,.65)"; ctx.shadowBlur = 70; ctx.shadowOffsetY = 30;
   wrapRR(-pw / 2 - 16, -ph / 2 - 16, pw + 32, ph + 32, 84); ctx.fillStyle = "#16100A"; ctx.fill(); ctx.shadowColor = "transparent";
   ctx.save(); wrapRR(-pw / 2, -ph / 2, pw, ph, 70); ctx.clip();
@@ -58,11 +58,13 @@ function phoneScene(t, p, fx) { // blurred warm backdrop (R7) + phone mockup wit
     ctx.fillStyle = `rgba(255,225,185,${frost})`; ctx.fillRect(sx(x), sy(y), w * k, h * k); ctx.restore(); };
   mask(40, 1370, 520, 120, .5);
   ctx.fillStyle = "rgba(60,30,10,.8)"; ctx.font = `800 ${58 * k}px Hanken`; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText("?", sx(80), sy(1432));
-  mask(285, 200, 260, 56, .15);
-  ctx.fillStyle = "#FFEBD2"; ctx.font = `600 ${40 * k}px Hanken`; ctx.textAlign = "center"; ctx.fillText("1 Ara Sal", sx(414), sy(230));
+  const ph2 = P.phone || {}, date = ph2.date === undefined ? "1 Ara Sal" : ph2.date;
+  for (const m of ph2.extraMasks || []) mask(...m);
+  if (date) { mask(285, 200, 260, 56, .15);
+    ctx.fillStyle = "#FFEBD2"; ctx.font = `600 ${40 * k}px Hanken`; ctx.textAlign = "center"; ctx.fillText(date, sx(414), sy(230)); }
   ctx.restore();
   // glow ring on the word (foster) when Elif says "kelimeyi"
-  const w = L[6].words.find(x => x.t.toLowerCase().startsWith("kelimeyi")), gp = seg(t, w.a - .1, w.a + .2) * (1 - seg(t, L[6].e - .3, L[6].e + .1));
+  const gl = (P.phone && P.phone.glow) || { line: 6, pre: "kelimeyi" }, gL = L[gl.line], w = gL.words.find(x => x.t.toLowerCase().startsWith(gl.pre)), gEnd = Math.min(gL.e, PS.b), gp = seg(t, w.a - .1, w.a + .2) * (1 - seg(t, gEnd - .3, gEnd + .1));
   if (gp > 0) { const gx = -pw / 2 + pw * .28, gy = -ph / 2 + ph * .795, pul = .5 + .5 * Math.sin(t * 9);
     ctx.globalAlpha = gp; ctx.strokeStyle = `rgba(255,190,80,${.55 + .35 * pul})`; ctx.lineWidth = 6; ctx.shadowColor = "rgba(255,170,60,.9)"; ctx.shadowBlur = 34;
     wrapRR(gx - pw * .22, gy - 38, pw * .44, 82, 40); ctx.stroke(); }
@@ -106,17 +108,25 @@ function hookCard(t) { // frame 0 fully drawn; fades out at the first cut to Eli
   ctx.restore();
 }
 
+function cornerCard(t) { // small "previous answer" pill under the hook
+  const a = 1 - seg(t, P.corner.end, P.corner.end + .3); ctx.save(); ctx.globalAlpha = a;
+  ctx.font = "800 44px Hanken"; const tw = ctx.measureText(P.corner.text).width + 70, y = 590;
+  wrapRR(CX - tw / 2, y, tw, 78, 39); ctx.fillStyle = "rgba(22,12,5,.8)"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "rgba(232,163,58,.85)"; ctx.stroke();
+  ctx.fillStyle = "#FFE9C4"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(P.corner.text, CX, y + 41); ctx.restore();
+}
+
 function ending(t) {
   if (t < lastShotStart) return;
   const a = easeOut(seg(t, lastShotStart + .05, lastShotStart + .4));
   // dark question card (only top element)
   ctx.save(); ctx.globalAlpha = a; ctx.translate(0, (1 - a) * -30);
-  ctx.font = "800 54px Hanken"; const q = "Kapı hangi kelimeyle açılır?", w = ctx.measureText(q).width + 100;
-  ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 30; wrapRR(CX - w / 2, 180, w, 112, 56); ctx.fillStyle = "rgba(22,12,5,.78)"; ctx.fill(); ctx.shadowColor = "transparent";
+  const EN = P.ending || { q: "Kapı hangi kelimeyle açılır?", ch: ["CURIOUS", "BRAVE"], fs: 54, y: 180 }, bh0 = EN.fs * 2.1;
+  ctx.font = `800 ${EN.fs}px Hanken`; const q = EN.q, w = ctx.measureText(q).width + EN.fs * 1.9;
+  ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 30; wrapRR(CX - w / 2, EN.y, w, bh0, bh0 / 2); ctx.fillStyle = "rgba(22,12,5,.78)"; ctx.fill(); ctx.shadowColor = "transparent";
   ctx.lineWidth = 3; ctx.strokeStyle = "rgba(232,163,58,.8)"; ctx.stroke();
-  ctx.fillStyle = "#FFE9C4"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(q, CX, 238); ctx.restore();
+  ctx.fillStyle = "#FFE9C4"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(q, CX, EN.y + bh0 / 2 + 2); ctx.restore();
   // buttons slam in
-  const ch = ["CURIOUS", "BRAVE"], cols = ["#E49839", "#2E5B86"], bw = 440, bh = 150, gap = 36, x0 = CX - (bw * 2 + gap) / 2;
+  const ch = EN.ch, cols = ["#E49839", "#2E5B86"], bw = 440, bh = 150, gap = 36, x0 = CX - (bw * 2 + gap) / 2;
   ch.forEach((c, i) => { const s0 = lastShotStart + .12 + i * .14, p = seg(t, s0, s0 + .4); if (p <= 0) return;
     const sc = lerp(1.9, 1, backOut(p)), by = 1520, bx = x0 + i * (bw + gap);
     ctx.save(); ctx.translate(bx + bw / 2, by + bh / 2); ctx.scale(sc, sc); ctx.globalAlpha = Math.min(1, p * 3);
@@ -125,7 +135,7 @@ function ending(t) {
     ctx.fillStyle = i ? "#FFF3DF" : "#2A1A0C"; ctx.font = "900 62px Hanken"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(c, 0, 3); ctx.restore(); });
   // countdown 3-2-1
   if (t >= CD && t < FRZ && !window.NOSUB) { const n = 3 - Math.floor(t - CD), p = (t - CD) % 1, k = lerp(1.7, 1, easeOut(seg(p, 0, .22))) * (1 + .04 * p);
-    ctx.save(); ctx.translate(CX, 500); ctx.scale(k, k); ctx.globalAlpha = Math.min(1, p * 8) * (1 - seg(p, .85, 1) * .35);
+    ctx.save(); ctx.translate(CX, (P.ending && P.ending.cdY) || 500); ctx.scale(k, k); ctx.globalAlpha = Math.min(1, p * 8) * (1 - seg(p, .85, 1) * .35);
     ctx.font = "900 300px Hanken"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
     ctx.shadowColor = "rgba(255,140,30,.7)"; ctx.shadowBlur = 60; ctx.lineWidth = 34; ctx.strokeStyle = "rgba(30,14,4,.9)"; ctx.strokeText(n, 0, 0); ctx.shadowColor = "transparent";
     ctx.fillStyle = n === 1 ? "#FF7A2E" : "#FFD27A"; ctx.fillText(n, 0, 0);
@@ -157,6 +167,7 @@ window.draw = function (t) {
   for (const c of P.cuts) { const d = t - c; if (d >= 0 && d < .12) { ctx.fillStyle = `rgba(255,236,200,${.32 * (1 - d / .12)})`; ctx.fillRect(0, 0, W, H); } }
   if (t >= DARK) { const a = easeOut(seg(t, DARK, DARK + .5)) * .86; ctx.fillStyle = `rgba(14,8,3,${a})`; ctx.fillRect(0, 0, W, H); }
   if (P.hook && t < P.hook.end + .3) hookCard(t);
+  if (P.corner && t < P.corner.end + .3) cornerCard(t);
   if (!window.NOSUB) subtitles(t);
   ending(t);
   if (t >= FRZ) { const f = 1 - seg(t, FRZ, FRZ + .3); if (f > 0) { ctx.fillStyle = `rgba(255,240,215,${f})`; ctx.fillRect(0, 0, W, H); }

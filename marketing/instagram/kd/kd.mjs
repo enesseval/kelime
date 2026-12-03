@@ -8,7 +8,7 @@ const ep = path.resolve(process.argv[2]), outFile = path.resolve(process.argv[3]
 const tl = JSON.parse(fs.readFileSync(path.join(ep, "kd_timeline.json"))), plan = makePlan(tl);
 fs.writeFileSync(path.join(ep, "kd_cuts.json"), JSON.stringify(plan.cuts));
 const uri = f => `data:image/${f.endsWith(".png") ? "png" : "jpeg"};base64,` + fs.readFileSync(path.join(ep, f)).toString("base64");
-const imgs = Object.fromEntries(["R1", "R3", "R7", "R12"].map(k => [k, uri(k + ".jpg")]).concat([["kilit-2", uri("kilit-2.png")]]));
+const imgs = Object.fromEntries((plan.imgs || ["R1", "R3", "R7", "R12"]).map(k => [k, uri(k + ".jpg")]).concat([["kilit-2", uri("kilit-2.png")]]));
 const FPS = 30, TOTAL = tl.total;
 const browser = await puppeteer.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", args: ["--allow-file-access-from-files", "--font-render-hinting=none"] });
 const page = await browser.newPage(); await page.setViewport({ width: 1080, height: 1920, deviceScaleFactor: 1 });
