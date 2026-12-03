@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="lib.css">
+<style>
+body{margin:0;background:#000}
+#root{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:"Hanken",sans-serif;color:#fff;background:#120d2a}
+.abs{position:absolute;left:0;right:0;text-align:center}
+.shot{position:absolute;left:0;top:0;width:1080px;will-change:transform}
+.hook{font-weight:900;letter-spacing:-.02em;line-height:1.02;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 40px rgba(0,0,0,.6)}
+.call{display:inline-block;background:#F7F3EA;color:#1B1916;border-radius:48px;padding:40px 70px 44px;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+.call .en{font-family:"News",serif;font-size:150px;font-weight:500;line-height:1}
+.call .tr{font-size:58px;font-weight:700;color:#6B655C;margin-top:14px}
+</style></head><body><div id="root"><div id="stage" style="position:absolute;inset:0"></div><div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0"></div></div>
+<script>
+const TL=window.TL,B=60/TL.bpm,S=window.SHOT,ICON=window.ICON;
+const CL=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ez=x=>1-Math.pow(1-CL(x),3),spring=x=>{x=CL(x);return x>=1?1:1-Math.exp(-7*x)*Math.cos(11*x)};
+const W=[["hypothesis","hipotez"],["foster","teşvik etmek, geliştirmek"],["intrinsic","içsel, özünde olan"]];
+const CUT=[0,5.5,10.5,15.5].map(b=>b*B),END=CUT[3];
+const stage=document.getElementById("stage"),flash=document.getElementById("flash");
+window.draw=function(t){
+ let h="";
+ if(t<END){const i=t<CUT[1]?0:t<CUT[2]?1:2,u=t-CUT[i],len=CUT[i+1]-CUT[i],p=u/len;
+  // full-bleed lock screen, slow push toward the widget word (bottom-left)
+  const z=1.06+.16*ez(p),ox=-(z-1)*1080*.18,oy=-(z-1)*2337*.78-200,kick=i>0?(1-ez(u/.25))*.08:0;
+  h+=`<img class="shot" src="${S[i]}" style="transform:translate(${ox}px,${oy}px) scale(${z+kick});transform-origin:0 0">`;
+  h+=`<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,6,30,.55) 0%,rgba(10,6,30,.05) 38%,rgba(10,6,30,.05) 60%,rgba(10,6,30,.5) 100%)"></div>`;
+  // hook text: full on frame 0
+  const top=i===0?`<div class="hook" style="font-size:112px">Telefonunu</div><div class="hook" style="font-size:112px">her açtığında</div><div class="hook" style="font-size:132px;color:#FFD23F">yeni kelime.</div>`
+   :`<div class="hook" style="font-size:120px">${i+1}. açılış</div>`;
+  const tk=i===0?1:spring(u/.35);
+  h+=`<div class="abs" style="top:300px;transform:scale(${.85+.15*tk});opacity:${i===0?1:CL(u*6)}">${top}</div>`;
+  // word callout (real widget word, repeated big)
+  const ck=i===0?1:spring((u-.1)/.4);
+  h+=`<div class="abs" style="top:1060px;opacity:${i===0?1:CL((u-.1)*6)};transform:translateY(${(1-ck)*120}px) scale(${.9+.1*ck})"><div class="call"><div class="en">${W[i][0]}</div><div class="tr">${W[i][1]}</div></div></div>`;
+  // arrow toward the real widget
+  h+=`<div style="position:absolute;left:150px;top:1440px;font-size:80px;opacity:${.85*CL(u*3)};transform:translateY(${Math.sin(t*7)*10}px)">↓</div>`;
+ } else {
+  const u=t-END,k=spring(u/.5);
+  h+=`<div style="position:absolute;inset:0;background:#F7F3EA"></div>`;
+  h+=`<div class="abs" style="top:520px;color:#1B1916;opacity:${CL(u*5)};transform:translateY(${(1-k)*80}px)"><img src="${ICON}" style="width:190px;height:190px;border-radius:46px;box-shadow:0 20px 50px rgba(0,0,0,.18)"><div style="font-weight:900;font-size:110px;letter-spacing:-.02em;margin-top:30px">Kilit Kelime</div><div style="font-family:News,serif;font-style:italic;font-size:76px;margin-top:18px;color:#335AA6">Kilit ekranında İngilizce</div></div>`;
+  if(u>.5){const k2=spring((u-.5)/.4),pill=x=>`<span style="display:inline-block;margin:0 14px;padding:22px 50px;border-radius:44px;background:#1B1916;color:#F7F3EA;font-size:50px;font-weight:800">${x}</span>`;
+   h+=`<div class="abs" style="top:1240px;opacity:${CL((u-.5)*5)};transform:scale(${.7+.3*k2})">${pill("iPhone")}${pill("Android")}</div>`}
+ }
+ stage.innerHTML=h;
+ let fa=0;for(const c of CUT.slice(1)){const d=t-c;if(d>=0&&d<.15)fa=Math.max(fa,.55*(1-d/.15))}
+ flash.style.opacity=fa;
+};
+window.ready=new Promise(r=>document.fonts.ready.then(r));
+</script></body></html>
