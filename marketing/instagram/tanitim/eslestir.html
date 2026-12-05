@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib.css">
+<style>
+body{margin:0;background:#000}
+#root{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:"Hanken",sans-serif;color:#fff;background:radial-gradient(120% 70% at 50% 35%,#1d2236 0%,#0d0f17 70%)}
+.abs{position:absolute;left:0;right:0;text-align:center}
+.hook{font-weight:900;letter-spacing:-.02em;line-height:1.02;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 40px rgba(0,0,0,.6)}
+.rec{position:absolute;top:400px;border-radius:40px;box-shadow:0 0 0 3px rgba(255,255,255,.08),0 40px 100px rgba(0,0,0,.6)}
+.chip{display:inline-block;background:#F7F3EA;color:#1B1916;border-radius:40px;padding:22px 46px 26px;box-shadow:0 24px 60px rgba(0,0,0,.5);white-space:nowrap}
+.chip b{font-family:"News",serif;font-weight:500;font-size:88px;line-height:1}
+.chip span{font-size:46px;font-weight:700;color:#6B655C;margin-left:22px}
+.pill{display:inline-block;padding:16px 34px;border-radius:40px;font-weight:800;font-size:48px}
+</style></head><body><div id="root"><img id="rec" class="rec"><div id="stage" style="position:absolute;inset:0"></div><div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0"></div></div>
+<script>
+const TL=window.TL,ICON=window.ICON,SG=TL.seg,MT=TL.mt;
+const CL=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ez=x=>1-Math.pow(1-CL(x),3),spring=x=>{x=CL(x);return x>=1?1:1-Math.exp(-7*x)*Math.cos(11*x)};
+const stage=document.getElementById("stage"),flash=document.getElementById("flash"),rec=document.getElementById("rec");
+rec.style.left=TL.card.left+"px";rec.style.width=TL.card.width+"px";
+const lin=(t,a,b,x,y)=>x+(t-a)/(b-a)*(y-x);
+window.srcAt=t=>t<SG.A[1]?lin(t,SG.A[0],SG.A[1],TL.src.A[0],TL.src.A[1]):t<SG.D[0]?lin(t,SG.B[0],SG.B[1],TL.src.B[0],TL.src.B[1]):TL.src.D;
+const outAt=s=>s<TL.src.B[0]?s-TL.src.A[0]:SG.B[0]+(s-TL.src.B[0])/(TL.src.B[1]-TL.src.B[0])*(SG.B[1]-SG.B[0]);
+const FLASH=[SG.B[0],SG.D[0],SG.E[0]];
+window.draw=async function(t,frame){
+ let h="";
+ if(t<SG.E[0]){
+  if(frame){rec.src=frame;await rec.decode().catch(()=>{});}
+  rec.style.display="block";
+  const inD=t>=SG.D[0],u=inD?t-SG.D[0]:0,k=inD?spring(u/.45):0;
+  rec.style.transform=inD?`scale(${.94+.06*k})`:`none`;
+  if(t<SG.B[0]){
+   h+=`<div class="abs" style="top:70px"><div class="hook" style="font-size:104px;color:#FFD23F">60 saniyede</div><div class="hook" style="font-size:86px">kaç kelime</div><div class="hook" style="font-size:86px">eşleştirirsin?</div></div>`;
+  } else if(!inD){
+   const s=srcAt(t),n=MT.filter(x=>s>=x).length,last=n?outAt(MT[n-1]):0,since=t-last,bump=1+.2*(1-ez(since/.22));
+   const sec=Math.max(0,Math.round(63.5-s));
+   h+=`<div class="abs" style="top:120px"><div class="hook" style="font-size:170px;color:#fff;transform:scale(${bump})">${n}<span style="font-size:60px;color:#8a90a8;margin-left:16px">eşleşme</span></div></div>`;
+   h+=`<div style="position:absolute;right:50px;top:190px"><span class="pill" style="background:#FFD23F;color:#1B1916">⏱ 0:${String(sec).padStart(2,"0")}</span></div>`;
+  } else {
+   h+=`<div class="abs" style="top:110px;opacity:${CL(u*6)};transform:scale(${.85+.15*k})"><div class="hook" style="font-size:120px">40 eşleşme.</div><div class="hook" style="font-size:80px;color:#FFD23F;margin-top:14px">Rekorunu yorumlara yaz</div></div>`;
+  }
+ } else {
+  rec.style.display="none";
+  const u=t-SG.E[0],k=spring(u/.5);
+  h+=`<div style="position:absolute;inset:0;background:#F7F3EA"></div>`;
+  h+=`<div class="abs" style="top:470px;color:#1B1916;opacity:${CL(u*5)};transform:translateY(${(1-k)*80}px)"><img src="${ICON}" style="width:190px;height:190px;border-radius:46px;box-shadow:0 20px 50px rgba(0,0,0,.18)"><div style="font-weight:900;font-size:110px;letter-spacing:-.02em;margin-top:30px">Kilit Kelime</div><div style="font-family:News,serif;font-style:italic;font-size:76px;margin-top:18px;color:#335AA6">Oynayarak kelime öğren</div></div>`;
+  if(u>.5){const k2=spring((u-.5)/.4),pill=x=>`<span style="display:inline-block;margin:0 14px;padding:22px 50px;border-radius:44px;background:#1B1916;color:#F7F3EA;font-size:50px;font-weight:800">${x}</span>`;
+   h+=`<div class="abs" style="top:1200px;opacity:${CL((u-.5)*5)};transform:scale(${.7+.3*k2})">${pill("iPhone")}${pill("Android")}</div>`}
+ }
+ stage.innerHTML=h;
+ let fa=0;for(const c of FLASH){const d=t-c;if(d>=0&&d<.15)fa=Math.max(fa,.5*(1-d/.15))}
+ flash.style.opacity=fa;
+};
+window.ready=new Promise(r=>document.fonts.ready.then(r));
+</script></body></html>

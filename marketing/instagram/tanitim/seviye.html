@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib.css">
+<style>
+body{margin:0;background:#000}
+#root{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:"Hanken",sans-serif;color:#fff;background:radial-gradient(120% 70% at 50% 35%,#1d2236 0%,#0d0f17 70%)}
+.abs{position:absolute;left:0;right:0;text-align:center}
+.hook{font-weight:900;letter-spacing:-.02em;line-height:1.02;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 40px rgba(0,0,0,.6)}
+.rec{position:absolute;top:400px;border-radius:40px;box-shadow:0 0 0 3px rgba(255,255,255,.08),0 40px 100px rgba(0,0,0,.6)}
+.chip{display:inline-block;background:#F7F3EA;color:#1B1916;border-radius:40px;padding:22px 46px 26px;box-shadow:0 24px 60px rgba(0,0,0,.5);white-space:nowrap}
+.chip b{font-family:"News",serif;font-weight:500;font-size:88px;line-height:1}
+.chip span{font-size:46px;font-weight:700;color:#6B655C;margin-left:22px}
+.pill{display:inline-block;padding:16px 34px;border-radius:40px;font-weight:800;font-size:48px}
+</style></head><body><div id="root"><img id="rec" class="rec"><img id="rec2" class="rec"><div id="stage" style="position:absolute;inset:0"></div><div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0"></div></div>
+<script>
+const TL=window.TL,ICON=window.ICON,SG=TL.seg;
+const CL=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ez=x=>1-Math.pow(1-CL(x),3),spring=x=>{x=CL(x);return x>=1?1:1-Math.exp(-7*x)*Math.cos(11*x)};
+const stage=document.getElementById("stage"),flash=document.getElementById("flash"),rec=document.getElementById("rec"),rec2=document.getElementById("rec2");
+for(const r of [rec,rec2]){r.style.left=TL.card.left+"px";r.style.width=TL.card.width+"px"}rec.style.top="390px";rec2.style.top=TL.card.top2+"px";
+const lin=(t,a,b,x,y)=>x+(t-a)/(b-a)*(y-x);
+const QS=TL.qstart;
+window.srcAt=t=>t<SG.B[0]?TL.src.hold:t<SG.D[0]?lin(t,SG.B[0],SG.B[1],TL.src.B[0],TL.src.B[1]):TL.src.D;
+const qn=s=>QS.filter(x=>s>=x).length;
+const FLASH=[SG.B[0],SG.D[0],SG.E[0]];
+window.draw=async function(t,frame){
+ let h="";
+ if(t<SG.E[0]){
+  if(frame){rec.src=frame[0];rec2.src=frame[1];await Promise.all([rec.decode().catch(()=>{}),rec2.decode().catch(()=>{})]);}
+  rec.style.display=rec2.style.display="block";
+  const inD=t>=SG.D[0],u=inD?t-SG.D[0]:0,k=inD?spring(u/.45):0;
+  rec.style.transform=rec2.style.transform=inD?`scale(${.94+.06*k})`:`none`;
+  if(t<SG.B[0]){
+   h+=`<div class="abs" style="top:110px"><div class="hook" style="font-size:90px">İngilizce seviyeni</div><div class="hook" style="font-size:116px;color:#FFD23F">2 dakikada bul.</div></div>`;
+   const c=3-Math.floor(t/.8);
+   h+=`<div style="position:absolute;left:90px;top:795px"><div class="chip" style="padding:14px 40px 18px"><b style="font-size:62px">Sen de cevapla</b></div></div>`;
+   h+=`<div style="position:absolute;right:110px;top:760px;width:200px;text-align:center"><div class="hook" style="font-size:170px;color:#FFD23F;transform:scale(${1.25-.25*ez((t%.8)/.25)})">${c}</div></div>`;
+  } else if(!inD){
+   const q=qn(srcAt(t)),st=QS[q-1]||0,since=t-(SG.B[0]+(Math.max(st,TL.src.B[0])-TL.src.B[0])/(TL.src.B[1]-TL.src.B[0])*(SG.D[0]-SG.B[0]));
+   const bump=1+.18*(1-ez(since/.25));
+   h+=`<div class="abs" style="top:130px"><div class="hook" style="font-size:150px;transform:scale(${bump})">${q}<span style="color:#8a90a8">/10</span></div></div>`;
+   h+=`<div style="position:absolute;right:60px;top:170px"><span class="pill" style="background:#FFD23F;color:#1B1916">⏩ 4x</span></div>`;
+  } else {
+   h+=`<div class="abs" style="top:120px;opacity:${CL(u*6)};transform:scale(${.85+.15*k})"><div class="hook" style="font-size:112px">Senin seviyen</div><div class="hook" style="font-size:128px;color:#FFD23F;margin-top:10px">ne çıktı?</div></div>`;
+  }
+
+ } else {
+  rec.style.display=rec2.style.display="none";
+  const u=t-SG.E[0],k=spring(u/.5);
+  h+=`<div style="position:absolute;inset:0;background:#F7F3EA"></div>`;
+  h+=`<div class="abs" style="top:470px;color:#1B1916;opacity:${CL(u*5)};transform:translateY(${(1-k)*80}px)"><img src="${ICON}" style="width:190px;height:190px;border-radius:46px;box-shadow:0 20px 50px rgba(0,0,0,.18)"><div style="font-weight:900;font-size:110px;letter-spacing:-.02em;margin-top:30px">Kilit Kelime</div><div style="font-family:News,serif;font-style:italic;font-size:76px;margin-top:18px;color:#335AA6">Seviyene göre kelimeler</div></div>`;
+  if(u>.5){const k2=spring((u-.5)/.4),pill=x=>`<span style="display:inline-block;margin:0 14px;padding:22px 50px;border-radius:44px;background:#1B1916;color:#F7F3EA;font-size:50px;font-weight:800">${x}</span>`;
+   h+=`<div class="abs" style="top:1200px;opacity:${CL((u-.5)*5)};transform:scale(${.7+.3*k2})">${pill("iPhone")}${pill("Android")}</div>`}
+ }
+ stage.innerHTML=h;
+ let fa=0;for(const c of FLASH){const d=t-c;if(d>=0&&d<.15)fa=Math.max(fa,.5*(1-d/.15))}
+ flash.style.opacity=fa;
+};
+window.ready=new Promise(r=>document.fonts.ready.then(r));
+</script></body></html>
