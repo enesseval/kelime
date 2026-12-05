@@ -24,14 +24,34 @@ class ListImportTest {
                 "abandon" to "terk etmek", "bold" to "cesur", "calm" to "sakin; dingin", "dim" to "loş",
                 "eager" to "istekli", "fair" to "adil, güzel", "well-known" to "", "goal" to "amaç",
             ),
-            ListImport.parse(text).map { it.word to it.meaning },
+            ListImport.parse(text).lines.map { it.word to it.meaning },
         )
     }
 
-    @Test fun countsRepeatsOnceAndKeepsTheLimits() {
-        assertEquals(listOf("Apple"), ListImport.parse("Apple - elma\n\napple - elma\n APPLE ").map { it.word })
-        assertEquals(200, ListImport.parse((1..250).joinToString("\n\n") { "word$it - x" }).size)
-        assertEquals(listOf("a".repeat(40)), ListImport.parse("a".repeat(40) + "\n" + "b".repeat(41)).map { it.word })
+    @Test fun reportsEverythingItLeavesOut() {
+        val repeated = ListImport.parse("Apple - elma\n\napple - elma\n APPLE ")
+        assertEquals(listOf("Apple"), repeated.lines.map { it.word })
+        assertEquals(listOf("apple", "APPLE"), repeated.repeats)
+
+        val long = ListImport.parse("a".repeat(40) + "\n" + "b".repeat(41))
+        assertEquals(listOf("a".repeat(40)), long.lines.map { it.word })
+        assertEquals(listOf("b".repeat(41)), long.tooLong)
+
+        val many = ListImport.parse((1..250).joinToString("\n\n") { "word$it - x" })
+        assertEquals(200 to 50, many.lines.size to many.overLimit)
+        assertEquals(listOf(":yalnız anlam"), ListImport.parse(":yalnız anlam").lines.map { it.word })
+    }
+
+    @Test fun countsSkippedWordsForTheMessageButNotRepeats() {
+        val text = (listOf("qwxz", "c".repeat(41), "flumph - balon", "flumph - balon") + (1..198).map { "w$it - x" }).joinToString("\n")
+        val preview = ListImport.preview(text, CEFRLevel.A1, emptyMap())
+        assertEquals(listOf("qwxz"), preview.noMeaning)
+        assertEquals(1, preview.tooLong.size)
+        assertEquals(listOf("flumph"), preview.repeats)
+        assertEquals(2, preview.overLimit)
+        assertEquals(4, preview.skipped)
+        assertEquals("L eklendi · ${preview.count} kelime · 4 atlandı", ListImport.message("L", preview))
+        assertEquals("L eklendi · 1 kelime", ListImport.message("L", ListImport.preview("a - b\na - b", CEFRLevel.A1, emptyMap())))
     }
 
     @Test fun readsCsvWithQuotesAndHeader() {
@@ -48,7 +68,7 @@ class ListImportTest {
         val preview = ListImport.preview("ZORBLE - yok sayılır\nqwxz\nflumph - uçan şey, balon, top, dört\ntwo words - iki, ,\nvrr - ,", CEFRLevel.B2, index)
         assertEquals("t-C1", preview.entries[0].card?.id)
         assertEquals("t-A2", ListImport.preview("zorble", CEFRLevel.A1, index).entries[0].card?.id)
-        assertEquals(listOf("qwxz", "vrr"), preview.skipped)
+        assertEquals(listOf("qwxz", "vrr"), preview.noMeaning)
         assertEquals(Triple(3, 1, 2), Triple(preview.count, preview.matched, preview.custom))
 
         val list = ListImport.create("  ", preview, CEFRLevel.B2, false, db)

@@ -21,22 +21,45 @@ object ListImport {
     /** An app card to link, or [card] == null for an own word with [meaning]. */
     data class Entry(val word: String, val meaning: String, val card: Card?)
 
-    data class Preview(val entries: List<Entry>, val skipped: List<String>) {
+    /** Nothing is dropped silently: whatever is not in [lines] is in one of the other three. */
+    data class Parsed(val lines: List<Line>, val tooLong: List<String>, val repeats: List<String>, val overLimit: Int)
+
+    data class Preview(
+        val entries: List<Entry>,
+        val noMeaning: List<String>,
+        val tooLong: List<String> = emptyList(),
+        /** Shown, but not counted in [skipped]: the word is in the list once. */
+        val repeats: List<String> = emptyList(),
+        /** Non-blank lines past [MAX_LINES]. */
+        val overLimit: Int = 0,
+    ) {
         val count: Int get() = entries.size
         val matched: Int get() = entries.count { it.card != null }
         val custom: Int get() = count - matched
+        val skipped: Int get() = noMeaning.size + tooLong.size + overLimit
     }
 
-    /** One word per line; blank lines and repeats are dropped, words over [MAX_WORD] are skipped. */
-    fun parse(text: String): List<Line> {
+    /** One word per line; blank lines are ignored. */
+    fun parse(text: String): Parsed {
+        val all = text.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
         val seen = mutableSetOf<String>()
-        return text.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.take(MAX_LINES).mapNotNull { raw ->
+        val lines = mutableListOf<Line>()
+        val tooLong = mutableListOf<String>()
+        val repeats = mutableListOf<String>()
+        for (raw in all.take(MAX_LINES)) {
             val line = raw.replaceFirst(numbering, "")
             val cut = separators.mapNotNull { sep -> line.indexOf(sep).takeIf { it >= 0 }?.let { it to sep.length } }.minByOrNull { it.first }
             val word = (if (cut == null) line else line.substring(0, cut.first)).trim()
             val meaning = if (cut == null) "" else line.substring(cut.first + cut.second).trim()
-            if (word.isEmpty() || word.length > MAX_WORD || !seen.add(word.lowercase())) null else Line(word, meaning)
-        }.toList()
+            when {
+                // A line that starts with a separator has no word: show the line itself.
+                word.isEmpty() -> lines += Line(raw, "")
+                !seen.add(word.lowercase()) -> repeats += word
+                word.length > MAX_WORD -> tooLong += word
+                else -> lines += Line(word, meaning)
+            }
+        }
+        return Parsed(lines, tooLong, repeats, (all.size - MAX_LINES).coerceAtLeast(0))
     }
 
     /** The app's cards by lowercased word, for [preview]. */
@@ -46,17 +69,22 @@ object ListImport {
 
     fun preview(text: String, level: CEFRLevel, index: Map<String, List<Card>>): Preview {
         val entries = mutableListOf<Entry>()
-        val skipped = mutableListOf<String>()
-        for (line in parse(text)) {
+        val noMeaning = mutableListOf<String>()
+        val parsed = parse(text)
+        for (line in parsed.lines) {
             val card = index[line.word.lowercase()]?.minByOrNull { abs(it.level.ordinal - level.ordinal) }
             when {
                 card != null -> entries += Entry(line.word, line.meaning, card)
                 line.meaning.split(",").any { it.isNotBlank() } -> entries += Entry(line.word, line.meaning, null)
-                else -> skipped += line.word
+                else -> noMeaning += line.word
             }
         }
-        return Preview(entries, skipped)
+        return Preview(entries, noMeaning, parsed.tooLong, parsed.repeats, parsed.overLimit)
     }
+
+    /** "{ad} eklendi · {N} kelime", plus "· {Z} atlandı" when something was left out. */
+    fun message(title: String, preview: Preview): String =
+        "$title eklendi · ${preview.count} kelime" + if (preview.skipped > 0) " · ${preview.skipped} atlandı" else ""
 
     /** Creates the learner's own list under the same free limit as "Yeni liste". Call inside one write. */
     fun create(title: String, preview: Preview, level: CEFRLevel, isPro: Boolean, db: SqlDb, now: Instant = Instant.now()): UserList {

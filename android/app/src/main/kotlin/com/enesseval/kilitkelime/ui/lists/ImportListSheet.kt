@@ -115,7 +115,7 @@ fun ImportListSheet(onClose: () -> Unit) {
                     Analytics.Event.listImported,
                     mapOf("count" to "${ready.count}", "matched" to "${ready.matched}", "custom" to "${ready.custom}", "source" to source),
                 )
-                router.toast = "${list.title} eklendi · ${ready.count} kelime"
+                router.toast = ListImport.message(list.title, ready)
                 onClose()
                 router.openList(list.id)
                 app.account.sync()
@@ -159,10 +159,14 @@ fun ImportListSheet(onClose: () -> Unit) {
                 },
                 style = KelimeType.ui(14.sp), color = c.ink2,
             )
-            if (preview.skipped.isNotEmpty()) {
-                Text("Atlandı: ${preview.skipped.size} (anlamı yok)", style = KelimeType.ui(13.sp), color = c.amberInk)
-                Text(preview.skipped.joinToString(", "), style = KelimeType.ui(13.sp), color = c.ink2)
+            val small = KelimeType.ui(13.sp)
+            if (preview.skipped > 0) {
+                Text("Atlandı: ${preview.skipped}", style = small, color = c.amberInk)
+                if (preview.noMeaning.isNotEmpty()) Text("Anlamı yok: ${preview.noMeaning.joinToString(", ")}", style = small, color = c.ink2)
+                if (preview.tooLong.isNotEmpty()) Text("Çok uzun (40+ harf): ${preview.tooLong.joinToString(", ")}", style = small, color = c.ink2)
+                if (preview.overLimit > 0) Text("İlk ${ListImport.MAX_LINES} satır alındı, ${preview.overLimit} satır alınmadı", style = small, color = c.ink2)
             }
+            if (preview.repeats.isNotEmpty()) Text("Tekrar: ${preview.repeats.joinToString(", ")}", style = small, color = c.ink2)
         }
         PrimaryButton("Listeyi oluştur", enabled = !busy && (preview?.count ?: 0) > 0) { create() }
     }

@@ -62,9 +62,9 @@ dokunulur.
 ## Değişiklik günlüğü
 
 ### 2026-12-05 · Listeler: "İçe aktar" (yapıştır ya da dosya seç) · 1.3.1
-iOS [ ] Android [ ] (Android fec65e7 uygulandı; atlananların gösterimi eklendi, bkz. "Hiçbir atlama sessiz değildir")
+iOS [ ] Android [x]
 Android notu: ücretsiz sınır düğmede değil "Listeyi oluştur"da denetlenir (böylece `.kelimelist` her
-zaman alınır); 40 karakteri aşan kelime listede gösterilmeden atlanır; UTF-8 olmayan dosya
+zaman alınır); 200 satırı aşan satırlar da "Atlandı: Z" sayısına girer; UTF-8 olmayan dosya
 Windows-1254 okunur. Kod: `core/.../ListImport.kt` (+ `ListImportTest`), `ui/lists/ImportListSheet.kt`.
 
 Kullanıcı: "liste içeri aktarma buton/sayfası eklenmeli". Bugün liste yalnızca birinin paylaştığı
