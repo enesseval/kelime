@@ -34,8 +34,8 @@ defteridir. Kök dizindeki `CLAUDE.md` her oturumu buraya yönlendirir. Kapanan 
 
 | | iOS | Android |
 |---|---|---|
-| Sürüm | 1.3.0 | 1.3.0 |
-| Build | 44 (kaynak kapanınca widget kelimesi hemen değişir; arşivlendi ama gönderilmedi, sonraki sürümle (1.3.1) çıkacak; 43 = 1.3.0 yayında, 22.11; iPad ödeme ekranı ortada kart; 42 = büyük sayfa, beğenilmedi; 41 = TestFlight'ta test edildi, iPhone sorunsuz; 40 = Keşfet düzeltmesi öncesi; 39 = iPad, TestFlight'ta; 36 = 1.2.0 yayında) | versionCode 7 (1.3.0; kaynak kapanınca widget kelimesi hemen değişir, Play'e yüklendi 22.11; üretim erişimi onaylandı, 26.11'de üretimde incelemeye gönderildi, 177 ülke + dünyanın geri kalanı; 6 = Keşfet düzeltmesi, 5 öncesi) |
+| Sürüm | 1.3.0 | 1.3.1 |
+| Build | 44 (kaynak kapanınca widget kelimesi hemen değişir; arşivlendi ama gönderilmedi, sonraki sürümle (1.3.1) çıkacak; 43 = 1.3.0 yayında, 22.11; iPad ödeme ekranı ortada kart; 42 = büyük sayfa, beğenilmedi; 41 = TestFlight'ta test edildi, iPhone sorunsuz; 40 = Keşfet düzeltmesi öncesi; 39 = iPad, TestFlight'ta; 36 = 1.2.0 yayında) | versionCode 8 (1.3.1; henüz build alınmadı); 7 (1.3.0; kaynak kapanınca widget kelimesi hemen değişir, Play'e yüklendi 22.11; üretim erişimi onaylandı, 26.11'de üretimde incelemeye gönderildi, 177 ülke + dünyanın geri kalanı; 6 = Keşfet düzeltmesi, 5 öncesi) |
 | Dal | `v1.1.1` | `v1.1.1` |
 | Mağazada | 1.3.0 (43) yayında (22 Kasım; 1.2.0 (36) 16 Kasım; 1.0.0 `main` 10 Kasım) | 1.3.0 (7) yayında (Play üretim, 26–27 Kasım) |
 
@@ -62,7 +62,10 @@ dokunulur.
 ## Değişiklik günlüğü
 
 ### 2026-12-05 · Listeler: "İçe aktar" (yapıştır ya da dosya seç) · 1.3.1
-iOS [ ] Android [ ]
+iOS [ ] Android [x]
+Android notu: ücretsiz sınır düğmede değil "Listeyi oluştur"da denetlenir (böylece `.kelimelist` her
+zaman alınır); 40 karakteri aşan kelime listede gösterilmeden atlanır; UTF-8 olmayan dosya
+Windows-1254 okunur. Kod: `core/.../ListImport.kt` (+ `ListImportTest`), `ui/lists/ImportListSheet.kt`.
 
 Kullanıcı: "liste içeri aktarma buton/sayfası eklenmeli". Bugün liste yalnızca birinin paylaştığı
 `.kelimelist` dosyası açılınca ekleniyor; uygulamanın içinden bir yol yok. YDS öğrencisinin
@@ -104,7 +107,7 @@ Dosyalar: iOS `App/Lists/UserListViews.swift`, `Packages/KelimeCore/.../UserList
 Android `ui/` listeler ekranı.
 
 ### 2026-12-05 · Seviye testi: doğru ve yanlış cevap net görünsün · 1.3.1
-iOS [ ] Android [ ]
+iOS [ ] Android [x]
 
 Kullanıcı: "seviye belirleme ekranında doğru ve yanlış cevap çok net değil". Şu an doğru şık
 %55 opak yeşil, seçilen yanlış şık %55 opak amber; 650 ms sonra geçiyor, fark zor seçiliyor.
@@ -123,7 +126,7 @@ Kurallar (kırmızı yok, paletin "never red" kuralı geçerli):
 Dosyalar: iOS `App/Onboarding/PlacementTestView.swift`; Android seviye testi ekranı.
 
 ### 2026-12-05 · Sürüm 1.3.1
-iOS [ ] Android [ ]
+iOS [ ] Android [x]
 
 İki madde yukarıdakiyle 1.3.1 çıkar. iOS build 44 (arşivli, gönderilmedi) yerine yeni build;
 Android versionCode 8. Build/archive yalnızca kullanıcı isteyince.

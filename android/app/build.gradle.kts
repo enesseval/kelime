@@ -46,8 +46,8 @@ android {
         applicationId = "com.enesseval.kilitkelime"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.3.0"
+        versionCode = 8
+        versionName = "1.3.1"
         // RevenueCat's public Android SDK key (Play Store app in the "Kelime Widget" project). Public,
         // like the OAuth client id below; local.properties `revenuecat.androidKey` can override it.
         val revenueCatKey = local("revenuecat.androidKey").ifEmpty { "goog_wAWHTSsguZehSEAiNjhzwDVAAfz" }

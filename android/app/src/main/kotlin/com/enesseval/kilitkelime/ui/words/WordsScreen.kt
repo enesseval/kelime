@@ -388,6 +388,7 @@ private data class ListsData(
  * Listeler (iOS WordsView.lists): KENDİ LİSTELERİM first, then KURS (the course card, a note and
  * the units) and SINAV LİSTELERİ in two columns. The last source that is on can't be switched off.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ListsView() {
     val app = LocalApp.current
@@ -396,6 +397,7 @@ private fun ListsView() {
     val scope = rememberCoroutineScope()
     val pro by app.model.isPro.collectAsState()
     var creating by remember { mutableStateOf(false) }
+    var importing by rememberSaveable { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<UserListSummary?>(null) }
     val data by loadData { db ->
         ListsData(Curriculum.state(db), DeckQueries.courseEnabled(db), DeckQueries.progress(db), UserLists.summaries(db))
@@ -444,6 +446,7 @@ private fun ListsView() {
                         Text(if (d.lists.isEmpty()) "İlk listeni oluştur" else "Yeni liste", style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = c.accent)
                     }
                 }
+                TintedButton("İçe aktar", height = 48.dp) { importing = true }
                 if (d.lists.isEmpty()) Text("Kendi kelimelerini topla; widget'ta kursla birlikte dönsün.", style = KelimeType.ui(13.sp), color = c.ink2)
             }
             Caption("KURS")
@@ -482,6 +485,15 @@ private fun ListsView() {
                     if (last) DeckQueries.setCourse(true, db)
                 }
             }
+        }
+    }
+
+    if (importing) {
+        ModalBottomSheet(
+            onDismissRequest = { importing = false }, containerColor = c.background,
+            sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        ) {
+            com.enesseval.kilitkelime.ui.lists.ImportListSheet { importing = false }
         }
     }
 

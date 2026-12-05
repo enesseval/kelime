@@ -1,5 +1,19 @@
 package com.enesseval.kilitkelime.ui.onboarding
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.size
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
@@ -216,6 +230,9 @@ private fun PlacementStep(onDone: (CEFRLevel) -> Unit, onCancel: () -> Unit) {
     var indexInLevel by remember { mutableIntStateOf(0) }
     var current by remember { mutableStateOf<CEFRLevel?>(null) }
     var result by remember { mutableStateOf<CEFRLevel?>(null) }
+    // The tapped option while its colours show; "" is "Bilmiyorum".
+    var picked by remember { mutableStateOf<String?>(null) }
+    val haptics = LocalHapticFeedback.current
     val (questions, levels) = data ?: return
     val available = levels.filter { questions.containsKey(it) }
     LaunchedEffect(available) { if (current == null && result == null) current = PlacementTest.nextLevel(scores, available) }
@@ -254,15 +271,62 @@ private fun PlacementStep(onDone: (CEFRLevel) -> Unit, onCancel: () -> Unit) {
                 } else current = next
             }
         }
-        for (option in question.options) {
-            Box(
-                Modifier.fillMaxWidth().heightIn(min = 54.dp).clip(RoundedCornerShape(14.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(14.dp))
-                    .clickable { answer(option == question.answer) }.padding(horizontal = 16.dp),
-                contentAlignment = Alignment.CenterStart,
-            ) { Text(option, style = KelimeType.ui(16.sp), color = c.ink) }
+        fun pick(option: String) {
+            if (picked != null) return
+            picked = option
+            if (option.isNotEmpty()) {
+                haptics.performHapticFeedback(if (option == question.answer) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
+            }
         }
-        TintedButton("Bilmiyorum") { answer(false) }
+        LaunchedEffect(picked) {
+            val chosen = picked ?: return@LaunchedEffect
+            delay(1100)
+            picked = null
+            answer(chosen == question.answer)
+        }
+        for (option in question.options) {
+            PlacementOption(option, picked, question.answer) { pick(option) }
+        }
+        TintedButton("Bilmiyorum", Modifier.alpha(if (picked == null) 1f else 0.35f)) { pick("") }
+        // TalkBack reads the outcome.
+        val outcome = when (picked) {
+            null -> ""
+            question.answer -> "Doğru"
+            else -> "Yanlış, doğrusu ${question.answer}"
+        }
+        Box(Modifier.size(1.dp).semantics { liveRegion = LiveRegionMode.Polite; contentDescription = outcome })
         Box(Modifier.weight(1f))
         Text("Vazgeç", style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = c.ink2, modifier = Modifier.align(Alignment.CenterHorizontally).clickable(onClick = onCancel).padding(10.dp))
+    }
+}
+
+/** One answer: after a pick the right one turns green, a wrong pick amber, the rest fade. Never red. */
+@Composable
+private fun PlacementOption(option: String, picked: String?, answer: String, onClick: () -> Unit) {
+    val c = Palette.current
+    val answered = picked != null
+    val right = answered && option == answer
+    val wrong = answered && option == picked && option != answer
+    val scale by animateFloatAsState(if (answered && option == picked) 1.03f else 1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy), label = "scale")
+    val ink = when {
+        right -> Color.White
+        wrong -> Color.Black.copy(alpha = 0.85f)
+        else -> c.ink
+    }
+    val fill = when {
+        right -> c.green
+        wrong -> c.amber
+        else -> c.surface
+    }
+    Row(
+        Modifier.fillMaxWidth().scale(scale).alpha(if (answered && !right && !wrong) 0.35f else 1f)
+            .heightIn(min = 54.dp).clip(RoundedCornerShape(14.dp)).background(fill)
+            .border(1.dp, if (right || wrong) fill else c.line, RoundedCornerShape(14.dp))
+            .clickable(enabled = !answered, onClick = onClick).padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(option, style = KelimeType.ui(16.sp), color = ink, modifier = Modifier.weight(1f))
+        if (right) Icon(Icons.Filled.CheckCircle, null, tint = ink)
+        if (wrong) Icon(Icons.Filled.Cancel, null, tint = ink)
     }
 }
