@@ -59,6 +59,11 @@ struct MainTabView: View {
             router.handle(url)
         }
         .toast($importMessage)
+        .onChange(of: model.pendingToast) { _, message in
+            guard let message else { return }
+            importMessage = message
+            model.pendingToast = nil
+        }
         .paywallPresentation(item: $router.paywall) { request in
             WidgetPaywall(request: request).environment(model)
         }

@@ -62,7 +62,7 @@ dokunulur.
 ## Değişiklik günlüğü
 
 ### 2026-12-05 · Listeler: "İçe aktar" (yapıştır ya da dosya seç) · 1.3.1
-iOS [ ] Android [x]
+iOS [x] Android [x]
 Android notu: ücretsiz sınır düğmede değil "Listeyi oluştur"da denetlenir (böylece `.kelimelist` her
 zaman alınır); 200 satırı aşan satırlar da "Atlandı: Z" sayısına girer; UTF-8 olmayan dosya
 Windows-1254 okunur. Kod: `core/.../ListImport.kt` (+ `ListImportTest`), `ui/lists/ImportListSheet.kt`.
@@ -107,11 +107,11 @@ Kurallar:
 Testler: ayrıştırma (ayraçlar, numara silme, virgüllü anlam, tekrarlar, boş satır, 200 sınırı,
 csv tırnak ve başlık), eşleşme (büyük harf, birden çok kart, anlamsız yeni kelime atlanır).
 
-Dosyalar: iOS `App/Lists/UserListViews.swift`, `Packages/KelimeCore/.../UserLists.swift`;
+Dosyalar: iOS `App/Lists/UserListViews.swift`, `App/Lists/ImportListSheet.swift`, `Packages/KelimeCore/.../Learning/ListImport.swift` (ayrıştırma, csv, eşleşme, oluşturma; testler `ListImportTests.swift`), `UsageSignal.listImported`;
 Android `ui/` listeler ekranı.
 
 ### 2026-12-05 · Seviye testi: doğru ve yanlış cevap net görünsün · 1.3.1
-iOS [ ] Android [x]
+iOS [x] Android [x]
 
 Kullanıcı: "seviye belirleme ekranında doğru ve yanlış cevap çok net değil". Şu an doğru şık
 %55 opak yeşil, seçilen yanlış şık %55 opak amber; 650 ms sonra geçiyor, fark zor seçiliyor.
@@ -130,7 +130,7 @@ Kurallar (kırmızı yok, paletin "never red" kuralı geçerli):
 Dosyalar: iOS `App/Onboarding/PlacementTestView.swift`; Android seviye testi ekranı.
 
 ### 2026-12-05 · Sürüm 1.3.1
-iOS [ ] Android [x]
+iOS [x] Android [x]
 
 İki madde yukarıdakiyle 1.3.1 çıkar. iOS build 44 (arşivli, gönderilmedi) yerine yeni build;
 Android versionCode 8. Build/archive yalnızca kullanıcı isteyince.

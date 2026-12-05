@@ -18,6 +18,8 @@ final class AppModel {
 
     /// Bumped after every write, so screens reload what they show.
     private(set) var dataVersion = 0
+    /// A message for the main screen's toast, set by sheets that close right after an action.
+    var pendingToast: String?
     /// True until the user finishes onboarding.
     private(set) var showOnboarding = false
 
@@ -319,6 +321,32 @@ final class AppModel {
         await WidgetRefresher.rebuild(database)
         UsageCounter.count(.listImported)
         return id
+    }
+
+    /// "Liste içe aktar": makes the learner's own list from pasted or file text. Opens the list
+    /// and asks for a message; a full free quota opens the paywall instead.
+    enum TextImportResult { case done(listID: String, message: String), limit, failed }
+
+    func importWords(title: String, text: String, source: String) async -> TextImportResult {
+        guard let database else { return .failed }
+        let pro = isPro
+        do {
+            let (list, plan) = try await database.writer.write { db -> (UserList, ListImport.Plan) in
+                let level = try Preferences.load(db).level
+                let plan = try ListImport.plan(ListImport.parse(text), level: level, db: db)
+                return (try ListImport.create(title: title, plan: plan, isPro: pro, level: level, db: db), plan)
+            }
+            dataVersion += 1
+            await WidgetRefresher.rebuild(database)
+            Task { await account.sync() }
+            UsageCounter.count(.listImported, signal: .listImported(count: plan.count, matched: plan.matched.count, custom: plan.custom.count, source: source))
+            let skipped = plan.skippedCount > 0 ? " · \(plan.skippedCount) atlandı" : ""
+            return .done(listID: list.id, message: "\(list.title) eklendi · \(plan.count) kelime\(skipped)")
+        } catch UserListError.limitReached {
+            return .limit
+        } catch {
+            return .failed
+        }
     }
 
     /// Writes the list to a temporary `.kelimelist` file to share.

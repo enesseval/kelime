@@ -22,6 +22,11 @@ public struct UsageSignal: Equatable, Sendable {
         UsageSignal("Usage.paywallShown", ["source": trigger.rawValue])
     }
 
+    /// A list was made from pasted text or a file; `source` is paste, txt or csv.
+    public static func listImported(count: Int, matched: Int, custom: Int, source: String) -> UsageSignal {
+        UsageSignal("Usage.listImported", ["count": String(count), "matched": String(matched), "custom": String(custom), "source": source])
+    }
+
     /// A purchase went through; `product` is the store product id.
     public static func purchase(kind: PurchaseKind, product: String) -> UsageSignal {
         UsageSignal("Usage.purchase", ["kind": kind.rawValue, "product": product])

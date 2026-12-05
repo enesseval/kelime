@@ -70,17 +70,30 @@ struct PlacementTestView: View {
                 .lineLimit(1)
             Spacer(minLength: 8)
             ForEach(question.options, id: \.self) { option in
+                let state = optionState(option, question: question)
                 Button { answer(option, for: question) } label: {
-                    Text(option)
-                        .font(KelimeFont.ui(17, weight: .medium, relativeTo: .body))
-                        .foregroundStyle(.white)
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
-                        .padding(.horizontal, 18)
-                        .background(background(for: option, question: question), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    HStack(spacing: 10) {
+                        Text(option)
+                            .font(KelimeFont.ui(17, weight: .medium, relativeTo: .body))
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        switch state {
+                        case .correct: Image(systemName: "checkmark.circle.fill").font(.system(size: 22))
+                        case .wrong: Image(systemName: "xmark.circle.fill").font(.system(size: 22))
+                        default: EmptyView()
+                        }
+                    }
+                    .foregroundStyle(foreground(state))
+                    .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+                    .padding(.horizontal, 18)
+                    .background(background(state), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .opacity(state == .dimmed ? 0.35 : 1)
+                    .scaleEffect(picked == option ? 1.03 : 1)
+                    .animation(.spring(response: 0.3, dampingFraction: 0.6), value: picked)
                 }
                 .buttonStyle(.plain)
                 .disabled(picked != nil)
+                .accessibilityLabel(accessibilityText(option, state: state, question: question))
             }
             Button("Bilmiyorum") { answer("", for: question) }
                 .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
@@ -90,14 +103,44 @@ struct PlacementTestView: View {
         }
         .id(question.id)
         .transition(.opacity)
-        .sensoryFeedback(.selection, trigger: picked)
+        .sensoryFeedback(trigger: picked) { _, new in
+            guard let new else { return nil }
+            return new == question.answer ? .success : .warning
+        }
     }
 
-    private func background(for option: String, question: PlacementQuestion) -> AnyShapeStyle {
-        guard let picked else { return AnyShapeStyle(.ultraThinMaterial) }
-        if option == question.answer { return AnyShapeStyle(Palette.green.opacity(0.55)) }
-        if option == picked { return AnyShapeStyle(Palette.amber.opacity(0.55)) }
-        return AnyShapeStyle(.ultraThinMaterial)
+    private enum OptionState { case idle, correct, wrong, dimmed }
+
+    /// After an answer the right option is green, a wrong pick is amber and the rest fade. "Bilmiyorum" lights only the right one.
+    private func optionState(_ option: String, question: PlacementQuestion) -> OptionState {
+        guard let picked else { return .idle }
+        if option == question.answer { return .correct }
+        if option == picked { return .wrong }
+        return .dimmed
+    }
+
+    private func background(_ state: OptionState) -> AnyShapeStyle {
+        switch state {
+        case .correct: AnyShapeStyle(Palette.green)
+        case .wrong: AnyShapeStyle(Palette.amber)
+        case .idle, .dimmed: AnyShapeStyle(.ultraThinMaterial)
+        }
+    }
+
+    private func foreground(_ state: OptionState) -> Color {
+        switch state {
+        case .correct: .white
+        case .wrong: .black.opacity(0.85)
+        case .idle, .dimmed: .white
+        }
+    }
+
+    private func accessibilityText(_ option: String, state: OptionState, question: PlacementQuestion) -> String {
+        switch state {
+        case .correct: "\(option), Doğru"
+        case .wrong: "\(option), Yanlış, doğrusu \(question.answer)"
+        case .idle, .dimmed: option
+        }
     }
 
     private func resultView(_ result: CEFRLevel) -> some View {
@@ -131,7 +174,7 @@ struct PlacementTestView: View {
         picked = option.isEmpty ? "—" : option
         let correct = option == question.answer
         Task {
-            try? await Task.sleep(for: .milliseconds(650))
+            try? await Task.sleep(for: .milliseconds(1100))
             if correct { correctInLevel += 1 }
             picked = nil
             guard let current = level else { return }

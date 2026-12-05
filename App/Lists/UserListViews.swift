@@ -10,6 +10,7 @@ struct OwnListsSection: View {
     /// The only source that is on: switching it off would leave the widget empty.
     let keepOn: (UserListSummary) -> Bool
     @State private var naming = false
+    @State private var importing = false
     @State private var title = ""
     /// The row whose delete button is showing, and the list waiting for confirmation.
     @State private var openRow: String?
@@ -61,11 +62,28 @@ struct OwnListsSection: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            Button { importing = true } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "square.and.arrow.down")
+                    Text("İçe aktar")
+                    Spacer()
+                }
+                .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
+                .foregroundStyle(Palette.accent)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 52)
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Palette.line, style: StrokeStyle(lineWidth: 1, dash: [4, 4])))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
             if lists.isEmpty {
                 Text("Kendi kelimelerini topla; widget'ta kursla birlikte dönsün.")
                     .font(KelimeFont.ui(13, relativeTo: .footnote))
                     .foregroundStyle(Palette.ink2)
             }
+        }
+        .sheet(isPresented: $importing) {
+            ImportListSheet().environment(model).presentationBackground(Palette.background)
         }
         .alert("Yeni liste", isPresented: $naming) {
             TextField("Örn. İş toplantısı", text: $title)
