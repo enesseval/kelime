@@ -62,7 +62,7 @@ dokunulur.
 ## Değişiklik günlüğü
 
 ### 2026-12-05 · Listeler: "İçe aktar" (yapıştır ya da dosya seç) · 1.3.1
-iOS [ ] Android [x]
+iOS [ ] Android [ ] (Android fec65e7 uygulandı; atlananların gösterimi eklendi, bkz. "Hiçbir atlama sessiz değildir")
 Android notu: ücretsiz sınır düğmede değil "Listeyi oluştur"da denetlenir (böylece `.kelimelist` her
 zaman alınır); 40 karakteri aşan kelime listede gösterilmeden atlanır; UTF-8 olmayan dosya
 Windows-1254 okunur. Kod: `core/.../ListImport.kt` (+ `ListImportTest`), `ui/lists/ImportListSheet.kt`.
@@ -86,9 +86,13 @@ Kurallar:
   kartı varsa kullanıcının seviyesine en yakın olanı seçilir. Tekrarlar bir kez sayılır.
 - Uygulamada olmayan kelime: anlam yazılmışsa kullanıcının kendi kelimesi olarak eklenir
   (`user-` kimliği, tür "phrase" değil; kelime boşluk içeriyorsa phrase). Anlam yoksa **atlanır**.
-- Sınırlar: en çok 200 satır işlenir; kelime en çok 40 karakter, daha uzunsa atlanır.
+- Sınırlar: en çok 200 satır işlenir; kelime en çok 40 karakter, daha uzunsa atlanır. **Hiçbir
+  atlama sessiz değildir** (kullanıcı 2026-12-05): atlanan her kelime önizlemede sebebiyle görünür.
 - Canlı önizleme (yazdıkça): "**N kelime** · X uygulamada · Y yeni" ve atlananlar varsa
-  "Atlandı: Z (anlamı yok)" ile atlanan kelimelerin listesi. N = 0 iken "Listeyi oluştur" pasif.
+  "Atlandı: Z" ve altında sebebe göre gruplu liste: "Anlamı yok: …", "Çok uzun (40+ harf): …",
+  200 satırı aşınca "İlk 200 satır alındı, K satır alınmadı". Tekrarlar "Tekrar: …" olarak gösterilir
+  ama atlanan sayısına girmez. Liste oluşunca mesaj atlanan varsa: "{ad} eklendi · {N} kelime ·
+  {Z} atlandı". N = 0 iken "Listeyi oluştur" pasif.
 - **"Dosyadan seç"** düğmesi: `.txt`, `.csv`, `.kelimelist`. txt/csv metin alanına yüklenir
   (csv'de ilk sütun kelime, ikinci sütun anlam; ayraç virgül ya da noktalı virgül, tırnaklı alan
   desteklenir; ilk satır "word/kelime" başlığıysa atlanır). `.kelimelist` doğrudan mevcut içe
