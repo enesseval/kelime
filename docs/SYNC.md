@@ -61,3 +61,70 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2026-12-05 · Listeler: "İçe aktar" (yapıştır ya da dosya seç) · 1.3.1
+iOS [ ] Android [ ]
+
+Kullanıcı: "liste içeri aktarma buton/sayfası eklenmeli". Bugün liste yalnızca birinin paylaştığı
+`.kelimelist` dosyası açılınca ekleniyor; uygulamanın içinden bir yol yok. YDS öğrencisinin
+hocasından aldığı listeyi koyabilmesi için.
+
+Kurallar:
+- Kelimelerim › Listeler'de "Yeni liste"nin yanında **"İçe aktar"** düğmesi. Sayfa başlığı
+  "Liste içe aktar".
+- Alanlar: **Liste adı** (varsayılan "İçe aktarılan liste", en çok 40 karakter, mevcut kural) ve
+  çok satırlı metin alanı. Yer tutucu: "Her satıra bir kelime yaz ya da yapıştır.\nAnlamını da
+  ekleyebilirsin: abandon - terk etmek".
+- Satır ayrıştırma: satır kırpılır, boşsa atlanır. Kelime ile anlam, satırdaki **ilk** şu
+  ayraçtan bölünür: sekme, " - ", " – ", " — ", ":", "=", ";". Ayraç yoksa satırın tamamı kelime.
+  Anlamdaki virgüller anlamları ayırır, en çok 3 (mevcut `addCustom` kuralı). Başta numara varsa
+  ("1. ", "1) ", "- ", "• ") silinir.
+- Eşleşme: kelime büyük/küçük harf duyarsız, kırpılmış hâliyle uygulamadaki kartların `word`'üne
+  bakılır. Uygulamada varsa o kart bağlanır (yazılan anlam yok sayılır). Aynı kelimenin birden çok
+  kartı varsa kullanıcının seviyesine en yakın olanı seçilir. Tekrarlar bir kez sayılır.
+- Uygulamada olmayan kelime: anlam yazılmışsa kullanıcının kendi kelimesi olarak eklenir
+  (`user-` kimliği, tür "phrase" değil; kelime boşluk içeriyorsa phrase). Anlam yoksa **atlanır**.
+- Sınırlar: en çok 200 satır işlenir; kelime en çok 40 karakter, daha uzunsa atlanır.
+- Canlı önizleme (yazdıkça): "**N kelime** · X uygulamada · Y yeni" ve atlananlar varsa
+  "Atlandı: Z (anlamı yok)" ile atlanan kelimelerin listesi. N = 0 iken "Listeyi oluştur" pasif.
+- **"Dosyadan seç"** düğmesi: `.txt`, `.csv`, `.kelimelist`. txt/csv metin alanına yüklenir
+  (csv'de ilk sütun kelime, ikinci sütun anlam; ayraç virgül ya da noktalı virgül, tırnaklı alan
+  desteklenir; ilk satır "word/kelime" başlığıysa atlanır). `.kelimelist` doğrudan mevcut içe
+  aktarma yoluna gider.
+- "Listeyi oluştur": kullanıcının **kendi** listesi olarak oluşur (düzenlenebilir, açık), widget
+  havuzu yenilenir, liste sayfası açılır, mesaj: "{ad} eklendi · {N} kelime".
+- Ücretsiz/Pro: yeni liste oluşturma kuralıyla aynı (ücretsizde 1 kendi listesi); sınır doluysa
+  paywall (`paywall.moment` mevcut yol).
+- Telemetri: `Usage.listImported` (mevcut) ve parametreler `count`, `matched`, `custom`,
+  `source` = paste | txt | csv.
+
+Testler: ayrıştırma (ayraçlar, numara silme, virgüllü anlam, tekrarlar, boş satır, 200 sınırı,
+csv tırnak ve başlık), eşleşme (büyük harf, birden çok kart, anlamsız yeni kelime atlanır).
+
+Dosyalar: iOS `App/Lists/UserListViews.swift`, `Packages/KelimeCore/.../UserLists.swift`;
+Android `ui/` listeler ekranı.
+
+### 2026-12-05 · Seviye testi: doğru ve yanlış cevap net görünsün · 1.3.1
+iOS [ ] Android [ ]
+
+Kullanıcı: "seviye belirleme ekranında doğru ve yanlış cevap çok net değil". Şu an doğru şık
+%55 opak yeşil, seçilen yanlış şık %55 opak amber; 650 ms sonra geçiyor, fark zor seçiliyor.
+
+Kurallar (kırmızı yok, paletin "never red" kuralı geçerli):
+- Cevaptan sonra **doğru şık**: tam opak `Palette.green` dolgu, beyaz metin, sağda
+  `checkmark.circle.fill` simgesi.
+- **Seçilen yanlış şık**: tam opak `Palette.amber` dolgu, koyu metin (`amberInk` değil siyah
+  %85), sağda `xmark.circle.fill`.
+- Diğer şıklar %35 opaklığa iner.
+- "Bilmiyorum" seçilirse yalnız doğru şık yeşil yanar, diğerleri %35.
+- Seçilen şık hafifçe büyür (1.03, yay animasyonu); haptik doğruda success, yanlışta warning.
+- Sonraki soruya geçiş 650 ms → **1100 ms**.
+- Erişilebilirlik: VoiceOver "Doğru" / "Yanlış, doğrusu {şık}" okur.
+
+Dosyalar: iOS `App/Onboarding/PlacementTestView.swift`; Android seviye testi ekranı.
+
+### 2026-12-05 · Sürüm 1.3.1
+iOS [ ] Android [ ]
+
+İki madde yukarıdakiyle 1.3.1 çıkar. iOS build 44 (arşivli, gönderilmedi) yerine yeni build;
+Android versionCode 8. Build/archive yalnızca kullanıcı isteyince.
+
