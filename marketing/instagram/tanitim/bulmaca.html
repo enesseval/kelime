@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib.css">
+<style>
+body{margin:0;background:#000}
+#root{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:"Hanken",sans-serif;color:#fff;background:radial-gradient(120% 70% at 50% 35%,#1d2236 0%,#0d0f17 70%)}
+.abs{position:absolute;left:0;right:0;text-align:center}
+.hook{font-weight:900;letter-spacing:-.02em;line-height:1.02;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 40px rgba(0,0,0,.6)}
+.rec{position:absolute;left:40px;top:400px;width:1000px;border-radius:40px;box-shadow:0 0 0 3px rgba(255,255,255,.08),0 40px 100px rgba(0,0,0,.6)}
+.chip{display:inline-block;background:#F7F3EA;color:#1B1916;border-radius:40px;padding:22px 46px 26px;box-shadow:0 24px 60px rgba(0,0,0,.5);white-space:nowrap}
+.chip b{font-family:"News",serif;font-weight:500;font-size:88px;line-height:1}
+.chip span{font-size:46px;font-weight:700;color:#6B655C;margin-left:22px}
+.pill{display:inline-block;padding:16px 34px;border-radius:40px;font-weight:800;font-size:48px}
+</style></head><body><div id="root"><img id="rec" class="rec"><div id="stage" style="position:absolute;inset:0"></div><div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0"></div></div>
+<script>
+const TL=window.TL,ICON=window.ICON,SG=TL.seg,WD=TL.words;
+const CL=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ez=x=>1-Math.pow(1-CL(x),3),spring=x=>{x=CL(x);return x>=1?1:1-Math.exp(-7*x)*Math.cos(11*x)};
+const stage=document.getElementById("stage"),flash=document.getElementById("flash"),rec=document.getElementById("rec");
+// app stopwatch: source seconds - 2.7
+window.srcAt=t=>t<SG.B[0]?TL.src.A:t<SG.C[0]?TL.src.B[0]+(t-SG.B[0])/(SG.B[1]-SG.B[0])*(TL.src.B[1]-TL.src.B[0]):t<SG.D[0]?TL.src.C[0]+(t-SG.C[0])/(SG.C[1]-SG.C[0])*(TL.src.C[1]-TL.src.C[0]):TL.src.D;
+window.draw=async function(t,frame){
+ let h="";
+ if(t<SG.E[0]){
+  if(frame){rec.src=frame;await rec.decode().catch(()=>{});}
+  rec.style.display="block";
+  const inD=t>=SG.D[0],u=inD?t-SG.D[0]:0,k=inD?spring(u/.45):0;
+  rec.style.transform=inD?`scale(${.94+.06*k})`:`none`;
+  const solved=WD.filter(w=>t>=w[0]),n=solved.length;
+  if(t<SG.B[0]){
+   // frame 0 full: hook + quiz pill + countdown
+   h+=`<div class="abs" style="top:120px"><div class="hook" style="font-size:96px">Türkçe ipucu,</div><div class="hook" style="font-size:112px;color:#FFD23F">İngilizce kelime.</div></div>`;
+   const c=3-Math.floor(t/.8);
+   h+=`<div class="abs" style="top:1080px"><div class="chip"><b>“uzun”</b><span>4 harf · bil bakalım</span></div></div>`;
+   h+=`<div class="abs" style="top:1300px"><div class="hook" style="font-size:220px;color:#FFD23F;transform:scale(${1.25-.25*ez((t%.8)/.25)})">${c}</div></div>`;
+  } else if(!inD){
+   const sec=Math.max(0,Math.floor(srcAt(t)-2.7));
+   h+=`<div class="abs" style="top:130px"><div class="hook" style="font-size:150px">${n}<span style="color:#8a90a8">/7</span></div></div>`;
+   h+=`<div style="position:absolute;right:60px;top:170px" class="pill" style=""><span class="pill" style="background:#FFD23F;color:#1B1916">⏱ 0:${String(sec).padStart(2,"0")}</span></div>`;
+   const last=solved[n-1];
+   if(last){const a=t-last[0],kk=spring(a/.35),big=last[1].length>6?72:88;
+    h+=`<div class="abs" style="top:1405px;opacity:${CL(a*8)};transform:translateY(${(1-kk)*60}px) scale(${.8+.2*kk})"><div class="chip"><b style="font-size:${big}px">${last[1]}</b><span>= ${last[2]}</span></div></div>`;}
+  } else {
+   h+=`<div class="abs" style="top:120px;opacity:${CL(u*6)};transform:scale(${.85+.15*k})"><div class="hook" style="font-size:104px">7 kelime, 25 saniye.</div><div class="hook" style="font-size:96px;color:#FFD23F;margin-top:14px">Sen kaç saniyede?</div></div>`;
+  }
+ } else {
+  rec.style.display="none";
+  const u=t-SG.E[0],k=spring(u/.5);
+  h+=`<div style="position:absolute;inset:0;background:#F7F3EA"></div>`;
+  h+=`<div class="abs" style="top:470px;color:#1B1916;opacity:${CL(u*5)};transform:translateY(${(1-k)*80}px)"><img src="${ICON}" style="width:190px;height:190px;border-radius:46px;box-shadow:0 20px 50px rgba(0,0,0,.18)"><div style="font-weight:900;font-size:110px;letter-spacing:-.02em;margin-top:30px">Kilit Kelime</div><div style="font-family:News,serif;font-style:italic;font-size:76px;margin-top:18px;color:#335AA6">Her gün yeni bulmaca</div></div>`;
+  if(u>.5){const k2=spring((u-.5)/.4),pill=x=>`<span style="display:inline-block;margin:0 14px;padding:22px 50px;border-radius:44px;background:#1B1916;color:#F7F3EA;font-size:50px;font-weight:800">${x}</span>`;
+   h+=`<div class="abs" style="top:1200px;opacity:${CL((u-.5)*5)};transform:scale(${.7+.3*k2})">${pill("iPhone")}${pill("Android")}</div>`}
+ }
+ stage.innerHTML=h;
+ let fa=0;for(const c of [SG.B[0],SG.D[0],SG.E[0]]){const d=t-c;if(d>=0&&d<.15)fa=Math.max(fa,.5*(1-d/.15))}
+ flash.style.opacity=fa;
+};
+window.ready=new Promise(r=>document.fonts.ready.then(r));
+</script></body></html>
