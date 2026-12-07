@@ -8,8 +8,15 @@
 <script>
 (function () {
   var ua = navigator.userAgent || "";
-  var ios = "https://apps.apple.com/app/id6823302964";
-  var play = "https://play.google.com/store/apps/details?id=com.enesseval.kilitkelime";
+  var m = /[?&]c=([A-Za-z0-9_-]{1,40})/.exec(location.search);
+  var c = m ? m[1] : "indir";
+  var ios = "https://apps.apple.com/app/apple-store/id6823302964?pt=128410144&ct=" + c + "&mt=8";
+  var play = "https://play.google.com/store/apps/details?id=com.enesseval.kilitkelime&referrer=" +
+    encodeURIComponent("utm_source=" + (m ? "instagram" : "site") + "&utm_medium=" + (m ? "paid" : "link") + "&utm_campaign=" + c);
+  document.addEventListener("DOMContentLoaded", function () {
+    var a = document.getElementById("ios"), b = document.getElementById("play");
+    if (a) a.href = ios; if (b) b.href = play;
+  });
   if (/android/i.test(ua)) location.replace(play);
   else if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document)) location.replace(ios);
 })();
@@ -20,8 +27,8 @@
 <h1>Kilit Kelime</h1>
 <p class="muted">Kilit ekranında, gün boyu bir İngilizce kelime.</p>
 <div class="card">
-<p><a href="https://apps.apple.com/app/id6823302964">App Store'dan indir (iPhone)</a></p>
-<p><a href="https://play.google.com/store/apps/details?id=com.enesseval.kilitkelime">Google Play'den indir (Android)</a></p>
+<p><a id="ios" href="https://apps.apple.com/app/id6823302964">App Store'dan indir (iPhone)</a></p>
+<p><a id="play" href="https://play.google.com/store/apps/details?id=com.enesseval.kilitkelime">Google Play'den indir (Android)</a></p>
 </div>
 </main>
 </body>
