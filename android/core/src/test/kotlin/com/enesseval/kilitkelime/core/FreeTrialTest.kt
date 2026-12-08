@@ -89,6 +89,13 @@ class FreeTrialTest {
         assertFalse(FreeTrial.summaryDue(db, t0 + 75 * hour))
     }
 
+    @Test fun theFlagOfOlderVersionsDoesNotCount() {
+        val db = TestSupport.database()
+        FreeTrial.startIfNeeded(db, t0)
+        db.execute("INSERT INTO settings (key, value) VALUES ('trial_summary_shown', '1')")
+        assertTrue(FreeTrial.summaryDue(db, t0 + 73 * hour))
+    }
+
     @Test fun noSummaryForABuyer() {
         val db = TestSupport.database()
         FreeTrial.startIfNeeded(db, t0)

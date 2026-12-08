@@ -82,7 +82,7 @@ object FreeTrial {
         return true
     }
 
-    /** The one-time summary page: the trial ended, nothing was bought, it was not shown yet. */
+    /** The one-time summary page: the trial ended, nothing was bought, it was not on screen yet. */
     fun summaryDue(db: SqlDb, nowMs: Long): Boolean =
         status(db, nowMs).ended && !Settings.bool(db, SettingKey.PURCHASED) && !Settings.bool(db, SettingKey.TRIAL_SUMMARY_SHOWN)
 

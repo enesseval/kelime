@@ -38,7 +38,8 @@ enum class SettingKey(val key: String) {
     /** 1.2: the free trial (docs/V1_2_PLAN.md §2): start and latest time seen, epoch ms; summary and end-signal flags. */
     TRIAL_START("trial_start"),
     TRIAL_SEEN("trial_seen"),
-    TRIAL_SUMMARY_SHOWN("trial_summary_shown"),
+    /** 1.4: a new key. Up to 1.3.1 "trial_summary_shown" was set even when the page never opened. */
+    TRIAL_SUMMARY_SHOWN("trial_summary_seen"),
     TRIAL_ENDED_SENT("trial_ended_sent"),
     /** 1.2: what the trial used, for the summary page. */
     TRIAL_ARCHIVE_DAYS("trial_archive_days"),

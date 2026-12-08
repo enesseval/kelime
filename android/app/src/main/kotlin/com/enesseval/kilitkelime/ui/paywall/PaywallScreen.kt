@@ -203,7 +203,13 @@ fun PaywallScreen(trigger: PaywallTrigger) {
     var plansOpen by remember { mutableStateOf(trigger != PaywallTrigger.TRIAL_ENDED) }
     if (!plansOpen) {
         val summary = trialSummary
-        if (summary != null) TrialEndedPage(summary, onPro = { plansOpen = true }, onContinue = { router.back() })
+        if (summary != null) {
+            // Marked only once the page is really on screen; on the app's scope so closing it can't cancel.
+            LaunchedEffect(Unit) {
+                app.model.scope.launch { app.model.write("trial-summary") { db -> com.enesseval.kilitkelime.core.model.FreeTrial.markSummaryShown(db) } }
+            }
+            TrialEndedPage(summary, onPro = { plansOpen = true }, onContinue = { router.back() })
+        }
         else Box(Modifier.fillMaxSize().background(Color(0xFF080D24)))
         return
     }

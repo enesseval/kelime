@@ -217,11 +217,10 @@ fun MainScaffold() {
     LaunchedEffect(summaryPending, route) {
         if (!summaryPending || route.isEmpty() || fullScreen.any { route.startsWith(it) }) return@LaunchedEffect
         kotlinx.coroutines.delay(600)
+        val due = app.model.read { db -> com.enesseval.kilitkelime.core.model.FreeTrial.summaryDue(db, app.model.clock.now.toEpochMilli()) }
+        // Last: it is a key of this effect, so nothing that suspends may follow it (up to 1.3.1 the page
+        // was marked shown and then the cancelled effect never opened it). The page records itself.
         app.model.trialSummaryPending.value = false
-        val due = app.model.write("trial-summary") { db ->
-            val now = app.model.clock.now.toEpochMilli()
-            (com.enesseval.kilitkelime.core.model.FreeTrial.summaryDue(db, now)).also { if (it) com.enesseval.kilitkelime.core.model.FreeTrial.markSummaryShown(db) }
-        }
         if (due) router.showPaywall(PaywallTrigger.TRIAL_ENDED)
     }
 
