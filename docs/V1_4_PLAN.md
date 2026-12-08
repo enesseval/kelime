@@ -109,7 +109,8 @@ Yeni oyun değil; tekrarın görünen hali. Ücretsiz. Görseller kodla çizilir
   eklediği) nötr ton. Aynı aşamada 3 çizim çeşidi, kart kimliğinin özetinden (hash) seçilir; aynı
   kart her zaman aynı çeşittir.
 - **Sıra:** önce susamışlar, sonra aşama büyükten küçüğe, sonra son cevap tarihi yeniye göre.
-- **Yer:** ana ekranda seri kartının altında **"Bahçen"** kartı: "N bitki · M susamış" ve en
+- **Yer:** ana ekranda günün kelimesi (hero) kartının hemen altında, bölüm (kurs) kartının
+  üstünde **"Bahçen"** kartı (ayrı bir seri kartı yok; en alta konmaz, görünür olsun): "N bitki · M susamış" ve en
   büyük 5 bitkinin küçük çizimi. Dokununca Bahçe ekranı açılır.
 - **Bahçe ekranı:** üstte "N bitki · M susamış" ve aşama sayıları; 5 sütunlu ızgara (tembel
   yükleme). Bitkiye dokununca kelime detayı açılır.
