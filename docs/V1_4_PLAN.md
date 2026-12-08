@@ -168,7 +168,8 @@ ya da bulanıklık yok. Bulut, yıldız ve benzeri kodla çizilen süsler kaldı
   (aynı dosyalar, şerit yüksekliğine sığacak tek ölçekle, taban çizgisine hizalı). Kart temadan
   etkilenmez.
 - Paylaşım görseli (1080×1920): seçili temanın zemini + aynı yerleşim (hücre = 216) + "N bitki" +
-  uygulama adı, tema yazı rengiyle.
+  uygulama adı, tema yazı rengiyle. En çok 5 sıra: sıralamadaki ilk 25 bitki çizilir, fazlası
+  çizilmez; başlık toplam sayıyı yazar.
 - Tema seçici küçük önizlemeleri zemin görselinin üst yarısından alınır.
 
 ## 6. Puan isteme
