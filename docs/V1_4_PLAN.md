@@ -88,7 +88,8 @@ Tek değişiklik, A/B yok; öncesi–sonrası `paywall.purchaseStarted source=tr
 
 ## 5. Bahçe
 
-Yeni oyun değil; tekrarın görünen hali. Ücretsiz. Görseller kodla çizilir (dosya yok).
+Yeni oyun değil; tekrarın görünen hali. Ücretsiz. Görseller dosyadır (`design/bahce/`); kurallar
+aşağıda "Bahçe görselleri" başlığında. Kodla çizim kaldırılır.
 
 **Bitki:** kullanıcının durumu `struggling` ya da `learned` olan her kartı bir bitkidir. Hiç
 çalışılmamış kartlar bahçede yoktur.
@@ -105,9 +106,8 @@ Yeni oyun değil; tekrarın görünen hali. Ücretsiz. Görseller kodla çizilir
 - **Susamış:** `learned` ve `SpacedReview.isDue` (tekrar günü gelmiş). Bitki eğik çizilir, yanında
   su damlası. Bitki solmaz, ölmez, geri küçülmez; yanlış cevapta kart `struggling` olursa mevcut
   kural gereği Tohum'a döner (ayrı ceza yok).
-- **Renk:** seviyeye göre altı ton (A1, A2, B1, B2, C1, C2); seviyesi olmayan kart (kullanıcının
-  eklediği) nötr ton. Aynı aşamada 3 çizim çeşidi, kart kimliğinin özetinden (hash) seçilir; aynı
-  kart her zaman aynı çeşittir.
+- **Renk:** bitki seviyeye göre boyanmaz (08.12'de kaldırıldı); seviye kelime detayında görünür.
+  Çeşitlilik çizimle değil yerleşimle sağlanır (aşağıda).
 - **Sıra:** önce susamışlar, sonra aşama büyükten küçüğe, sonra son cevap tarihi yeniye göre.
 - **Yer:** ana ekranda günün kelimesi (hero) kartının hemen altında, bölüm (kurs) kartının
   üstünde **"Bahçen"** kartı (ayrı bir seri kartı yok; en alta konmaz, görünür olsun): "N bitki · M susamış" ve en
@@ -121,6 +121,55 @@ Yeni oyun değil; tekrarın görünen hali. Ücretsiz. Görseller kodla çizilir
   `share.card kind="Bahçe"` ve `garden.shared`.
 - **Pro:** bahçe temaları. **Gündüz** ücretsiz; **Gece** ve **Sonbahar** Pro (ödeme ekranı
   `source=garden`). Tema yalnızca zemin ve gökyüzü renklerini değiştirir.
+
+### Bahçe görselleri (08.12, kodla çizimin yerine)
+
+Dosyalar `design/bahce/` içinde; her platform kendi kaynak klasörüne kopyalar, yeniden boyutlamaz.
+
+| Dosya | Ne |
+|---|---|
+| `garden_plant_1.png` … `garden_plant_6.png` | Tohum, Filiz, Fidan, Çiçek, Ağaç, Meyveli ağaç (saydam zemin) |
+| `garden_plant_2_thirsty.png` … `garden_plant_6_thirsty.png` | Aynı bitkinin susamış hali (Tohum susamaz) |
+| `garden_bg_day.jpg`, `garden_bg_night.jpg`, `garden_bg_autumn.jpg` | Zemin, 1290×2395; alt kenarı düz renge erir |
+
+**Bitki boyutu:** hücre = ekran genişliği / 5. Bitki, dosyadaki piksel boyutu × (hücre / 570) ölçüsünde
+çizilir (en-boy oranı korunur; aşamalar birbirine göre doğru büyüklükte kalır). Taban çizgisine alttan
+hizalanır.
+
+**Yerleşim (ızgara yerine dağınık):** 5 sütun, satır aralığı = hücre. Tek sayılı satırlar (2., 4., …)
+sağa hücre / 4 kayar. Her bitkiye kart kimliğinin özetinden (hash) sabit değerler: yatay kayma
+±hücre × 0,09, dikey kayma ±hücre × 0,08, ölçek 0,92–1,08, yatay çevirme (yarısı). Aynı kart her açılışta
+aynı yerde ve aynı görünür. Bitki ekran kenarından taşmaz (merkez, kenardan en az hücre × 0,45 içeride).
+Arkadaki satır önce çizilir (öndeki bitki arkadakinin üstüne biner). Her bitkinin altında yumuşak oval
+gölge: genişlik = bitki genişliği, yükseklik = hücre × 0,13, tema gölge rengi.
+
+**Susamış:** `_thirsty` dosyası çizilir (eğme/soldurma kodu kalkar) ve bitkinin sağ üstünde su damlası
+durur: yükseklik = hücre × 0,20, renk `#4AA3DF`. Damla dokunma alanını değiştirmez.
+
+**Zemin:** görsel ekran genişliğine oturtulur ve içerikle birlikte kayar (sabit durmaz). Üst %12'si
+kırpılır (gökyüzü kısalır); ufuk çizgisi görselin %37,5'indedir. İlk satırın taban çizgisi ufuktan
+hücre × 0,95 aşağıdadır. Görsel bittikten sonra aşağısı temanın düz rengiyle devam eder.
+
+| Tema | Düz zemin rengi | Yazı rengi | Gölge |
+|---|---|---|---|
+| Gündüz | `#C3D59D` | `#233C2D` | `#28461E` %24 |
+| Gece | `#415847` | `#EBEEE1` | `#050F14` %35 |
+| Sonbahar | `#CEBB73` | `#503723` | `#5A5014` %24 |
+
+Başlık ("N bitki · M susamış", aşama sayıları) gökyüzünün üstünde, tema yazı rengiyle; arkasında kutu
+ya da bulanıklık yok. Bulut, yıldız ve benzeri kodla çizilen süsler kaldırılır (görselde var).
+
+**Düzeltmeler (08.12 ekran incelemesi):**
+- M = 0 iken "· 0 susamış" yazılmaz; yalnızca "N bitki".
+- **"Bahçeni paylaş"** üst çubukta paylaş simgesi olur (sayfanın altında kalmasın). "Sula (M)" altta
+  sabit düğme olarak kalır.
+- iOS: sol alttaki bulanık leke kaldırılır.
+- Ana ekrandaki **"Bahçen"** kartı: Gündüz düz zemin renginde bir şerit üzerinde en büyük 5 bitki
+  (aynı dosyalar, şerit yüksekliğine sığacak tek ölçekle, taban çizgisine hizalı). Kart temadan
+  etkilenmez.
+- Paylaşım görseli (1080×1920): seçili temanın zemini + aynı yerleşim (hücre = 216) + "N bitki" +
+  uygulama adı, tema yazı rengiyle.
+- Tema seçici küçük önizlemeleri zemin görselinin üst yarısından alınır.
 
 ## 6. Puan isteme
 
