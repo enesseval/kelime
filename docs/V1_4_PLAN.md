@@ -131,6 +131,16 @@ Yeni oyun değil; tekrarın görünen hali. Ücretsiz. Görseller kodla çizilir
 - Android: `review.prompted` hiç gelmemiş (0 olay). Uygulama içi puan isteğinin neden
   tetiklenmediği bulunur ve düzeltilir.
 
+## Uygulama notları (08.12, iki platformda aynı)
+
+- Puan isteme: serinin 3. ve 7. günü anında (tur kapanınca) doğruluk şartı aranmaz; diğer
+  sınırlar geçerlidir. "Oturumda ödeme ekranı gösterildi" bilgisi 30 dakika aradan sonra sıfırlanır.
+- Bahçe temaları ödeme ekranı (`source=garden`): başlık **"Bahçe temaları"**, alt metin **"Gece ve
+  Sonbahar temaları Pro ile açılır; bahçen ve Gündüz teması ücretsiz."**
+- `placement.skipped at=0`: testi açmadan "Devam" denmesi.
+- Deneme bitiş ekranı: denemesi bitip satın almamış herkes yeni ekranı bir kez görür (Android'de
+  eski hatadan dolayı görmüş sayılanlar da).
+
 ## Sürüm dışı (lead yürütür)
 
 - App Store sayfa testi (simge, ilk ekran görüntüleri) ve reklamlar için oyun odaklı özel ürün
