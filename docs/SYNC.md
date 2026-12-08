@@ -70,7 +70,7 @@ Seviyeye göre bitki rengi kaldırıldı.
 
 | # | Madde | iOS | Android |
 |---|---|---|---|
-| 7 | Bahçe görselleri: dosyadan bitki ve zemin, dağınık yerleşim, düzeltmeler | [ ] | [ ] |
+| 7 | Bahçe görselleri: dosyadan bitki ve zemin, dağınık yerleşim, düzeltmeler | [ ] | [x] |
 
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 

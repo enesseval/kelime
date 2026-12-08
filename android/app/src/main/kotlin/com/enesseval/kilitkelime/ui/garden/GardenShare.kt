@@ -4,15 +4,16 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.Shader
+import android.graphics.RectF
 import android.graphics.Typeface
 import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.createBitmap
 import com.enesseval.kilitkelime.R
 import com.enesseval.kilitkelime.analytics.Analytics
+import com.enesseval.kilitkelime.core.garden.Garden
+import com.enesseval.kilitkelime.core.garden.GardenLayout
 import com.enesseval.kilitkelime.core.garden.GardenTheme
 import com.enesseval.kilitkelime.core.garden.Plant
 import java.io.File
@@ -21,8 +22,7 @@ import java.io.File
 object GardenShare {
     private const val WIDTH = 1080
     private const val HEIGHT = 1920
-    private const val COLUMNS = 5
-    private const val ROWS = 6
+    private const val ROWS = 5
 
     fun share(context: Context, plants: List<Plant>, theme: GardenTheme) {
         val dir = File(context.cacheDir, "share").apply { mkdirs() }
@@ -39,33 +39,39 @@ object GardenShare {
 
     private fun render(context: Context, plants: List<Plant>, theme: GardenTheme): Bitmap {
         val colors = theme.colors()
+        val width = WIDTH.toFloat()
         val bitmap = createBitmap(WIDTH, HEIGHT)
         val canvas = Canvas(bitmap)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        paint.shader = LinearGradient(0f, 0f, 0f, 760f, colors.skyTop, colors.skyBottom, Shader.TileMode.CLAMP)
-        canvas.drawRect(0f, 0f, WIDTH.toFloat(), HEIGHT.toFloat(), paint)
-        paint.shader = null
-        paint.color = colors.ground
-        canvas.drawRect(0f, 460f, WIDTH.toFloat(), HEIGHT.toFloat(), paint)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        canvas.drawColor(colors.ground)
+        val top = -GardenLayout.cropped(width)
+        canvas.drawBitmap(PlantArt.bitmap(context, colors.background), null, RectF(0f, top, width, top + GardenLayout.backgroundHeight(width)), paint)
 
         paint.textAlign = Paint.Align.CENTER
         paint.typeface = ResourcesCompat.getFont(context, R.font.newsreader) ?: Typeface.SERIF
         paint.color = colors.ink
         paint.textSize = 120f
-        canvas.drawText("${plants.size} bitki", WIDTH / 2f, 330f, paint)
+        canvas.drawText("${plants.size} bitki", width / 2, 300f, paint)
 
-        // The biggest plants first, centred rows of five.
-        val cell = 200f
-        plants.sortedByDescending { it.stage }.take(COLUMNS * ROWS).chunked(COLUMNS).forEachIndexed { row, line ->
-            val left = (WIDTH - line.size * cell) / 2f
-            line.forEachIndexed { column, plant -> PlantArt.draw(canvas, plant, left + column * cell, 520f + row * cell, cell, colors.soil) }
-        }
+        // The screen's own layout; a big garden shows its biggest plants, as many as fit above the name.
+        val cell = GardenLayout.cell(width)
+        val shown = Garden.order(Garden.biggest(plants, GardenLayout.COLUMNS * ROWS))
+        shown.mapIndexed { i, plant -> plant to GardenLayout.spot(plant.cardID, i, width) }
+            .sortedWith(compareBy({ it.second.row }, { it.second.dy }))
+            .forEach { (plant, spot) ->
+                val picture = PlantArt.picture(context, plant)
+                val scale = cell / GardenLayout.FILE_CELL * spot.scale
+                PlantArt.draw(
+                    canvas, picture, plant.thirsty, spot.centerX, GardenLayout.firstBaseline(width) + spot.row * cell + spot.dy,
+                    picture.width * scale, picture.height * scale, cell, spot.flipped, colors.shadow,
+                )
+            }
 
         paint.typeface = ResourcesCompat.getFont(context, R.font.hankengrotesk) ?: Typeface.SANS_SERIF
         paint.color = colors.ink
         paint.textSize = 52f
         paint.isFakeBoldText = true
-        canvas.drawText("Kilit Kelime", WIDTH / 2f, HEIGHT - 90f, paint)
+        canvas.drawText("Kilit Kelime", width / 2, HEIGHT - 70f, paint)
         return bitmap
     }
 }
