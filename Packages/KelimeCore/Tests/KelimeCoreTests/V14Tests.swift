@@ -31,24 +31,9 @@ struct V14Tests {
         #expect(!Garden.isThirsty(state(.learned, streak: 1, last: nil), on: today))
     }
 
-    @Test func tints() {
-        #expect(Garden.tint(level: .b2) == .b2)
-        #expect(Garden.tint(level: nil) == .neutral)
-        #expect(Garden.tint(cardID: "user-123", level: .a1) == .neutral)
-        #expect(Garden.tint(cardID: "a1-001", level: .a1) == .a1)
-    }
-
-    @Test func variantIsStableAndSpread() {
-        // Fixed values: a hash that changed between launches or releases would redraw the garden.
-        #expect(Garden.variant(cardID: "a1-001") == Garden.variant(cardID: "a1-001"))
-        let counts = (0..<300).reduce(into: [0, 0, 0]) { $0[Garden.variant(cardID: "card-\($1)")] += 1 }
-        #expect(counts.allSatisfy { $0 > 60 })
-        #expect(Garden.variant(cardID: "") == Int(UInt64(0xcbf2_9ce4_8422_2325) % 3))
-    }
-
     @Test func sortOrder() {
         func plant(_ id: String, _ stage: PlantStage, thirsty: Bool = false, last: LocalDate? = nil) -> Plant {
-            Plant(cardID: id, word: id, stage: stage, thirsty: thirsty, tint: .a1, variant: 0, lastAnsweredOn: last)
+            Plant(cardID: id, word: id, stage: stage, thirsty: thirsty, lastAnsweredOn: last)
         }
         let plants = [
             plant("a", .tree, last: today),
@@ -59,8 +44,8 @@ struct V14Tests {
         ]
         #expect(Garden.sorted(plants).map(\.cardID) == ["e", "c", "a", "d", "b"])
         #expect(Garden.thirstyIDs(Garden.sorted(plants)) == ["e", "c"])
-        #expect(Garden.preview(plants).count == 5)
-        #expect(Garden.preview(plants).first?.cardID == "e")
+        #expect(Garden.preview(Garden.sorted(plants)).count == 5)
+        #expect(Garden.preview(Garden.sorted(plants)).first?.cardID == "e")
     }
 
     @Test func themesAreProExceptDay() {
@@ -84,7 +69,6 @@ struct V14Tests {
         #expect(plants.map(\.cardID) == ["b1-avoid", "b1-proud", "b1-quite"])
         #expect(plants.first?.thirsty == true)
         #expect(plants.map(\.stage) == [.sprout, .fruitTree, .seed])
-        #expect(plants.allSatisfy { $0.tint == .b1 })
         let counts = try db.reader.read { try Garden.thirstyCounts(db: $0, from: today, days: 3) }
         #expect(counts == [1, 1, 1])
     }

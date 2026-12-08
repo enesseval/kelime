@@ -176,7 +176,7 @@ struct GardenCard: View {
         let stripHeight: CGFloat = 96
         return GeometryReader { geo in
             // One scale for all: the tallest plant fits the strip, the widest fits a fifth of it.
-            let sizes = shown.map { GardenLayout.pixelSize(stage: $0.stage, thirsty: false) }
+            let sizes = shown.map { GardenLayout.pixelSize(stage: $0.stage, thirsty: $0.thirsty) }
             let maxH = sizes.map(\.height).max() ?? 155
             let maxW = sizes.map(\.width).max() ?? 283
             let k: CGFloat = min((stripHeight - 22) / CGFloat(maxH), (geo.size.width / 5 - 4) / CGFloat(maxW))
@@ -189,13 +189,13 @@ struct GardenCard: View {
                         .position(x: geo.size.width / 2, y: stripHeight - 12 - 155 * k / 2)
                 } else {
                     ForEach(Array(shown.enumerated()), id: \.element.cardID) { index, plant in
-                        let s = GardenLayout.pixelSize(stage: plant.stage, thirsty: false)
+                        let s = GardenLayout.pixelSize(stage: plant.stage, thirsty: plant.thirsty)
                         let w = CGFloat(s.width) * k, h = CGFloat(s.height) * k
                         let cx = slot * (CGFloat(index) + 0.5)
                         Ellipse().fill(Color(hex: day.shadow).opacity(day.shadowOpacity))
                             .frame(width: w, height: 12)
                             .position(x: cx, y: stripHeight - 12)
-                        Image(GardenLayout.assetName(stage: plant.stage, thirsty: false)).resizable()
+                        Image(GardenLayout.assetName(stage: plant.stage, thirsty: plant.thirsty)).resizable()
                             .frame(width: w, height: h)
                             .position(x: cx, y: stripHeight - 12 - h / 2)
                     }
@@ -210,15 +210,29 @@ struct GardenCard: View {
 
 // MARK: - Garden screen
 
-/// The soft fade iOS 26 puts under the top bar would wash out the sky.
+/// Hiding the back button turns the edge-swipe off; this turns it back on.
+private struct SwipeBackEnabler: UIViewControllerRepresentable {
+    final class Controller: UIViewController {
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            navigationController?.interactivePopGestureRecognizer?.delegate = nil
+            navigationController?.interactivePopGestureRecognizer?.isEnabled = true
+        }
+    }
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+    func updateUIViewController(_ controller: Controller, context: Context) {}
+}
+
+/// The soft fades iOS 26 puts under the top bar and above the bottom button would wash out the picture.
 private struct NoTopEdgeEffect: ViewModifier {
     func body(content: Content) -> some View {
-        if #available(iOS 26, *) { content.scrollEdgeEffectHidden(true, for: .top) } else { content }
+        if #available(iOS 26, *) { content.scrollEdgeEffectHidden(true, for: .all) } else { content }
     }
 }
 
 struct GardenView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
     @State private var data: GardenData?
     @State private var sharing = false
     @AppStorage("garden.theme") private var themeName = Garden.Theme.day.rawValue
@@ -254,21 +268,27 @@ struct GardenView: View {
                 .frame(minHeight: geo.size.height + geo.safeAreaInsets.top)
             }
             .background(p.ground.ignoresSafeArea())
+            .modifier(NoTopEdgeEffect())
             .ignoresSafeArea(.container, edges: .top)
         }
+        .overlay(alignment: .bottom) { if !plants.isEmpty { waterBar(p, thirsty: thirsty) } }
         .background(p.ground.ignoresSafeArea())
-        .safeAreaInset(edge: .bottom, spacing: 0) { if !plants.isEmpty { waterBar(p, thirsty: thirsty) } }
         .navigationTitle("")
+        .navigationBarBackButtonHidden()
+        .background(SwipeBackEnabler())
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
-        .modifier(NoTopEdgeEffect())
         .toolbarColorScheme(p.isDark ? .dark : .light, for: .navigationBar)
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button { dismiss() } label: { Image(systemName: "chevron.left").font(.system(size: 17, weight: .semibold)).foregroundStyle(p.ink) }
+                    .accessibilityLabel("Geri")
+            }
             ToolbarItem(placement: .principal) { themePicker(p) }
             if !plants.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { sharing = true } label: { Image(systemName: "square.and.arrow.up") }
+                    Button { sharing = true } label: { Image(systemName: "square.and.arrow.up").foregroundStyle(p.ink) }
                         .accessibilityLabel(Garden.shareButton)
                 }
             }
@@ -382,7 +402,13 @@ struct GardenView: View {
         .padding(.top, 10)
         .padding(.bottom, 8)
         .readableWidth(700)
-        .background(LinearGradient(colors: [p.ground.opacity(0), p.ground.opacity(0.95), p.ground], startPoint: .top, endPoint: .center).ignoresSafeArea())
+        .background(alignment: .bottom) {
+            // The solid ground runs on below the button, under the home indicator.
+            ZStack(alignment: .bottom) {
+                p.ground.mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .center))
+                p.ground.frame(height: 300).offset(y: 300)
+            }
+        }
     }
 }
 
@@ -406,16 +432,14 @@ struct GardenShareCard: View {
             GardenBackgroundImage(name: p.background, width: w).frame(maxHeight: .infinity, alignment: .top)
             GardenField(plants: shown, width: w, firstBaseline: baseline, palette: p, lazy: false)
                 .frame(maxHeight: .infinity, alignment: .top)
-            Text(Garden.countLine(plants.count))
-                .font(KelimeFont.english(44))
-                .foregroundStyle(p.ink)
-                .frame(maxHeight: .infinity, alignment: .top)
-                .padding(.top, 70)
-            Text(AppDisplayName.value)
-                .font(KelimeFont.ui(14, weight: .semibold))
-                .foregroundStyle(p.ink)
-                .frame(maxHeight: .infinity, alignment: .bottom)
-                .padding(.bottom, 24)
+            VStack(spacing: 4) {
+                Text(Garden.countLine(plants.count))
+                    .font(KelimeFont.english(44))
+                Text(AppDisplayName.value)
+                    .font(KelimeFont.ui(14, weight: .semibold))
+            }
+            .foregroundStyle(p.ink)
+            .padding(.top, 64)
         }
         .frame(width: w, height: Self.size.height, alignment: .top)
         .clipped()

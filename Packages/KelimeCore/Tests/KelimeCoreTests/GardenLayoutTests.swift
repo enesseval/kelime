@@ -7,9 +7,9 @@ struct GardenLayoutTests {
     @Test func cellAndBackgroundNumbers() {
         #expect(GardenLayout.cell(width: 390) == 78)
         let w = 1290.0
-        #expect(abs(GardenLayout.backgroundHeight(width: w) - 2395 * 0.88) < 1e-9)
-        #expect(abs(GardenLayout.horizon(width: w) - 2395 * 0.255) < 1e-9)
-        #expect(abs(GardenLayout.firstBaseline(width: w) - (2395 * 0.255 + 0.95 * 258)) < 1e-9)
+        #expect(abs(GardenLayout.backgroundHeight(width: w) - 2395) < 1e-9)
+        #expect(abs(GardenLayout.horizon(width: w) - 2395 * 0.375) < 1e-9)
+        #expect(abs(GardenLayout.firstBaseline(width: w) - (2395 * 0.375 + 0.95 * 258)) < 1e-9)
     }
 
     @Test func plantSizeFollowsFilePixels() {
@@ -53,5 +53,37 @@ struct GardenLayoutTests {
         #expect(Garden.shareMaxPlants == 25 && Garden.countLine(40) == "40 bitki")
         #expect(Garden.summaryLine(plants: 12, thirsty: 0) == "12 bitki")
         #expect(Garden.summaryLine(plants: 12, thirsty: 3) == "12 bitki · 3 susamış")
+    }
+}
+
+struct GardenPreviewTests {
+    func plant(_ id: String, _ stage: PlantStage, thirsty: Bool = false) -> Plant {
+        Plant(cardID: id, word: id, stage: stage, thirsty: thirsty, lastAnsweredOn: nil)
+    }
+
+    @Test func thirstyFirstThenOnePerStageFromTheBiggest() {
+        let plants = Garden.sorted([
+            plant("a", .fruitTree), plant("b", .fruitTree), plant("c", .tree), plant("d", .flower),
+            plant("e", .sapling), plant("f", .sprout), plant("g", .seed), plant("t", .sapling, thirsty: true),
+        ])
+        #expect(Garden.preview(plants).map(\.cardID) == ["t", "a", "c", "d", "f"])
+    }
+
+    @Test func thirstyStageIsNotTakenTwice() {
+        let plants = Garden.sorted([plant("t", .tree, thirsty: true), plant("a", .tree), plant("b", .flower), plant("c", .seed)])
+        #expect(Garden.preview(plants).map(\.cardID) == ["t", "b", "c", "a"])
+    }
+
+    @Test func noThirstyStartsWithTheBiggestStage() {
+        let plants = Garden.sorted([plant("a", .fruitTree), plant("b", .fruitTree), plant("c", .seed), plant("d", .tree)])
+        #expect(Garden.preview(plants).map(\.cardID) == ["a", "d", "c", "b"])
+    }
+
+    @Test func fillsWithTheNextPlantsAndNeverRepeats() {
+        let plants = Garden.sorted((0..<8).map { plant("p\($0)", .fruitTree) })
+        let picks = Garden.preview(plants).map(\.cardID)
+        #expect(picks == ["p0", "p1", "p2", "p3", "p4"])
+        #expect(Garden.preview([]).isEmpty)
+        #expect(Garden.preview([plant("x", .seed, thirsty: false)]).count == 1)
     }
 }

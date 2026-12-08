@@ -21,11 +21,6 @@ public enum PlantStage: Int, Sendable, CaseIterable, Comparable {
     }
 }
 
-/// Six tints by CEFR level, and a neutral one for words without a level (the learner's own).
-public enum PlantTint: String, Sendable, CaseIterable {
-    case a1, a2, b1, b2, c1, c2, neutral
-}
-
 /// One word in the garden.
 public struct Plant: Sendable, Equatable, Identifiable {
     public var id: String { cardID }
@@ -34,18 +29,13 @@ public struct Plant: Sendable, Equatable, Identifiable {
     public let stage: PlantStage
     /// A learned word whose review day has come: drawn drooping, with a water drop.
     public let thirsty: Bool
-    public let tint: PlantTint
-    /// 0, 1 or 2: one of three drawings per stage, stable for a card.
-    public let variant: Int
     public let lastAnsweredOn: LocalDate?
 
-    public init(cardID: String, word: String, stage: PlantStage, thirsty: Bool, tint: PlantTint, variant: Int, lastAnsweredOn: LocalDate?) {
+    public init(cardID: String, word: String, stage: PlantStage, thirsty: Bool, lastAnsweredOn: LocalDate?) {
         self.cardID = cardID
         self.word = word
         self.stage = stage
         self.thirsty = thirsty
-        self.tint = tint
-        self.variant = variant
         self.lastAnsweredOn = lastAnsweredOn
     }
 }
@@ -53,7 +43,6 @@ public struct Plant: Sendable, Equatable, Identifiable {
 /// The garden's rules as pure functions: every card the learner has studied (`struggling` or
 /// `learned`) is a plant; never-studied cards are not in the garden.
 public enum Garden {
-    public static let variants = 3
     /// Small drawings on the main screen's card.
     public static let previewCount = 5
 
@@ -78,35 +67,6 @@ public enum Garden {
         state.state == .learned && SpacedReview.isDue(state, on: day)
     }
 
-    /// The tint of a level; no level (a card of the learner's own) is neutral.
-    public static func tint(level: CEFRLevel?) -> PlantTint {
-        switch level {
-        case .a1: .a1
-        case .a2: .a2
-        case .b1: .b1
-        case .b2: .b2
-        case .c1: .c1
-        case .c2: .c2
-        case nil: .neutral
-        }
-    }
-
-    /// The tint of a card: its level, or neutral for the learner's own cards (`user-…` ids).
-    public static func tint(cardID: String, level: CEFRLevel) -> PlantTint {
-        cardID.hasPrefix(UserLists.customPrefix) ? .neutral : tint(level: level)
-    }
-
-    /// 0..<3 from a stable hash of the card id (FNV-1a over UTF-8). Swift's `hashValue` changes
-    /// from launch to launch, so it must not be used here: the same card always looks the same.
-    public static func variant(cardID: String) -> Int {
-        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
-        for byte in cardID.utf8 {
-            hash ^= UInt64(byte)
-            hash = hash &* 0x0000_0100_0000_01b3
-        }
-        return Int(hash % UInt64(variants))
-    }
-
     /// Thirsty first, then bigger stage first, then the most recent answer first; the card id
     /// breaks ties so the order never jumps around.
     public static func sorted(_ plants: [Plant]) -> [Plant] {
@@ -127,7 +87,7 @@ public enum Garden {
     /// The whole garden, in display order.
     public static func plants(db: Database, today: LocalDate) throws -> [Plant] {
         let rows = try Row.fetchAll(db, sql: """
-            SELECT c.id, c.word, c.level, s.state, s.correct_streak, s.last_answered_on
+            SELECT c.id, c.word, s.state, s.correct_streak, s.last_answered_on
             FROM card_state s JOIN card c ON c.id = s.card_id
             WHERE s.state IN ('struggling', 'learned')
             """)
@@ -139,9 +99,7 @@ public enum Garden {
             let state = CardState(cardID: id, state: LearningState(rawValue: row["state"]) ?? .new,
                                   correctStreak: row["correct_streak"], lastAnsweredOn: last)
             guard let stage = stage(of: state) else { continue }
-            let level = CEFRLevel(rawValue: row["level"] ?? "") ?? .a1
-            plants.append(Plant(cardID: id, word: row["word"], stage: stage, thirsty: isThirsty(state, on: today),
-                                tint: tint(cardID: id, level: level), variant: variant(cardID: id), lastAnsweredOn: last))
+            plants.append(Plant(cardID: id, word: row["word"], stage: stage, thirsty: isThirsty(state, on: today), lastAnsweredOn: last))
         }
         return sorted(plants)
     }
@@ -151,13 +109,19 @@ public enum Garden {
         Dictionary(grouping: plants, by: \.stage).mapValues(\.count)
     }
 
-    /// The biggest `previewCount` plants for the main screen's card (thirsty ones do not come
-    /// first here: the card shows the garden at its best).
+    /// The five plants of the main screen's card, from `plants` in garden order: one thirsty plant
+    /// first (if any), then one plant of each other stage from the biggest down (the thirsty plant's stage is not taken twice), then, if fewer than five,
+    /// the next plants in order (docs/V1_4_PLAN.md §5).
     public static func preview(_ plants: [Plant]) -> [Plant] {
-        Array(plants.sorted { a, b in
-            if a.stage != b.stage { return a.stage > b.stage }
-            return a.cardID < b.cardID
-        }.prefix(previewCount))
+        var picks: [Plant] = []
+        func has(_ p: Plant) -> Bool { picks.contains { $0.cardID == p.cardID } }
+        let thirstyStage = plants.first(where: \.thirsty)?.stage
+        if let thirsty = plants.first(where: \.thirsty) { picks.append(thirsty) }
+        for stage in PlantStage.allCases.reversed() where picks.count < previewCount && stage != thirstyStage {
+            if let next = plants.first(where: { $0.stage == stage && !has($0) }) { picks.append(next) }
+        }
+        for plant in plants where picks.count < previewCount && !has(plant) { picks.append(plant) }
+        return picks
     }
 
     /// How many plants are thirsty on each of the next `days` days (index 0 = today), counting

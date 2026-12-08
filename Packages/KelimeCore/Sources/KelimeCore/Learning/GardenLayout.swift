@@ -20,9 +20,9 @@ public enum GardenLayout {
     public static let columns = 5
     /// A plant file is drawn at `pixels × (cell / referenceCell)`.
     public static let referenceCell = 570.0
-    /// Theme background image: 1290 × 2395 px, top 12% cropped, horizon at 37.5% of the image.
+    /// Theme background image: 1290 × 2395 px, not cropped, horizon at 37.5% of the image.
     public static let backgroundAspect = 2395.0 / 1290.0
-    public static let backgroundCrop = 0.12
+    public static let backgroundCrop = 0.0
     public static let horizonFraction = 0.375
     /// The first row's baseline sits this many cells below the horizon.
     public static let firstRowBelowHorizon = 0.95
@@ -33,13 +33,13 @@ public enum GardenLayout {
     /// Cell = screen width / 5.
     public static func cell(width: Double) -> Double { width / Double(columns) }
 
-    /// Height of the cropped background image when it is fitted to `width`.
+    /// Height of the background image when it is fitted to `width`.
     public static func backgroundHeight(width: Double) -> Double { width * backgroundAspect * (1 - backgroundCrop) }
 
-    /// Horizon from the top of the cropped image.
+    /// Horizon from the top of the image.
     public static func horizon(width: Double) -> Double { width * backgroundAspect * (horizonFraction - backgroundCrop) }
 
-    /// First row's baseline from the top of the cropped image.
+    /// First row's baseline from the top of the image.
     public static func firstBaseline(width: Double) -> Double { horizon(width: width) + firstRowBelowHorizon * cell(width: width) }
 
     /// FNV-1a over UTF-8, then a splitmix64 finish. Not Swift's `hashValue` (changes every launch).

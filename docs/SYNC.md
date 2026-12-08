@@ -61,19 +61,6 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
-### 2026-12-08 · 1.4.0 Bahçe görselleri, düzeltme turu (kurallar `docs/V1_4_PLAN.md` § 5 "Bahçe görselleri")
-
-iOS ekran görüntülerinde görülenler; plan güncellendi, iki tarafta aynen:
-- Zemin görseli artık kırpılmaz (%12 kırpma kalktı); başlık ve aşama sayıları ufuk çizgisinin üstünde biter.
-- Üst çubuk simgeleri (geri, paylaş) tema yazı rengiyle.
-- Düz zemin rengi ekranın alt kenarına kadar iner ("Sula" altında başka renk şerit yok).
-- "Bahçen" kartı: önce bir susamış (varsa), sonra en büyük aşamadan küçüğe her aşamadan birer bitki, 5'e
-  tamamlanmazsa sıralamadaki sonrakiler.
-
-| # | Madde | iOS | Android |
-|---|---|---|---|
-| 8 | Bahçe görselleri düzeltme turu | [ ] | [x] |
-
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
 Sürüm adı iki tarafta 1.4.0 olur. Her alt madde planın aynı numaralı bölümüdür; sayılar, sinyal

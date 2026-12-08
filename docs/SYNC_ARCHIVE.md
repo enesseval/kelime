@@ -3,6 +3,26 @@
 İki platformda da `[x]` olan, yani kapanmış maddeler. En yeni en üstte. `docs/SYNC.md` yalnızca
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
+### 2026-12-08 · 1.4.0 Bahçe görselleri, düzeltme turu (kurallar `docs/V1_4_PLAN.md` § 5 "Bahçe görselleri")
+
+iOS ekran görüntülerinde görülenler; plan güncellendi, iki tarafta aynen:
+- Zemin görseli artık kırpılmaz (%12 kırpma kalktı); başlık ve aşama sayıları ufuk çizgisinin üstünde biter.
+- Üst çubuk simgeleri (geri, paylaş) tema yazı rengiyle.
+- Düz zemin rengi ekranın alt kenarına kadar iner ("Sula" altında başka renk şerit yok).
+- "Bahçen" kartı: önce bir susamış (varsa), sonra en büyük aşamadan küçüğe her aşamadan birer bitki, 5'e
+  tamamlanmazsa sıralamadaki sonrakiler.
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 8 | Bahçe görselleri düzeltme turu | [x] | [x] |
+
+iOS notları (8): `GardenLayout.backgroundCrop = 0` (görsel yüksekliği = genişlik×2395/1290, ufuk = bunun %37,5'i, ilk taban = ufuk + 0,95×hücre);
+testler `GardenLayoutTests`. Kart seçimi `Garden.preview(sıralı bitkiler)`: susamış varsa ilki; sonra aşamalar büyükten küçüğe (susamışın aşaması
+atlanır), her aşamadan sıradaki bir bitki; 5'e tamamlanmazsa sıralamadaki seçilmemişler; test `GardenPreviewTests`. Kartta susamış bitki `_thirsty`
+dosyasıyla çizilir. `Plant.tint/variant`, `PlantTint`, `Garden.tint/variant` ve testleri kaldırıldı. Üst çubuk: geri ve paylaş simgeleri tema yazı
+rengi (geri düğmesi özel, kenardan kaydırma geri açık). Alttaki şerit: iOS 26'nın kenar solması kapatıldı, "Sula" çubuğu `safeAreaInset` değil overlay,
+zemin rengi alt kenara kadar. Paylaşım görselinde "Kilit Kelime" gökyüzünde "N bitki"nin altında. Dosyalar: `Garden.swift`, `GardenLayout.swift`, `GardenViews.swift`.
+
 ### 2026-12-08 · 1.4.0 Bahçe görselleri (kurallar `docs/V1_4_PLAN.md` § 5 "Bahçe görselleri")
 
 Kodla çizilen bahçe zayıf kaldı (tekdüze ızgara, bulut ve yıldız yazının üstünde, "0 susamış"). Bitkiler ve
