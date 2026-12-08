@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib.css">
+<style>
+body{margin:0;background:#000}
+#root{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:"Hanken",sans-serif;color:#fff;background:radial-gradient(120% 70% at 50% 35%,#1d2236 0%,#0d0f17 70%)}
+.abs{position:absolute;left:0;right:0;text-align:center}
+.hook{font-weight:900;letter-spacing:-.02em;line-height:1.02;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 40px rgba(0,0,0,.6)}
+#rec{position:absolute;border-radius:40px;box-shadow:0 0 0 3px rgba(255,255,255,.08),0 40px 100px rgba(0,0,0,.6)}
+.chip{display:inline-block;background:#F7F3EA;color:#1B1916;border-radius:40px;padding:22px 46px 26px;box-shadow:0 24px 60px rgba(0,0,0,.5);white-space:nowrap}
+.chip b{font-family:"News",serif;font-weight:500;line-height:1}
+.chip span{font-size:46px;font-weight:700;color:#6B655C;margin-left:22px}
+.pill{display:inline-block;padding:16px 34px;border-radius:40px;font-weight:800;font-size:48px}
+</style></head><body><div id="root"><div id="wrap" style="position:absolute;inset:0"><img id="rec"><div id="stage" style="position:absolute;inset:0"></div><div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0"></div></div></div>
+<script src="promo.js"></script>
+<script>
+// Cum 11.12 Kelime Avı tanıtımı
+const gt=s=>s<=96?s-5:91+(s-96)*(10/11.5);
+window.overlay=(t,s,m,cover)=>{
+ let h="";
+ const n=TL.found.filter(f=>s>=f[0]).length;
+ if(t<2.0||cover){
+  h+=`<div class="abs" style="top:50px">${hook("6 kelime saklı.",104)}${hook("Kaç saniyede",90,"#FFD23F","margin-top:6px")}${hook("bulursun?",90,"#FFD23F")}</div>`;
+ } else if(t<11.6){
+  h+=`<div class="abs" style="top:110px;text-align:left;padding-left:90px"><div class="hook" style="font-size:170px">${n}<span style="color:#8a90a8">/6</span></div></div>`;
+  h+=`<div style="position:absolute;right:90px;top:150px"><span class="pill" style="background:#FFD23F;color:#1B1916;font-size:64px;padding:18px 40px">⏱ ${mmss(gt(s))}</span></div>`;
+ } else {
+  const u=t-11.6,k=spring(u/.45);
+  h+=`<div class="abs" style="top:90px;opacity:${CL(u*6)};transform:scale(${.85+.15*k})">${hook("6/6 kelime.",116)}${hook("1:41.",150,"#FFD23F","margin-top:6px")}</div>`;
+  h+=`<div class="abs" style="top:1330px;opacity:${CL((u-.4)*5)}">${hook("Sen kaç saniyede?",90)}</div>`;
+ }
+ for(const c of TL.chips||[])if(t>=c.o[0]&&t<c.o[1]&&t>=2.0)h+=chip(c.en,c.tr,t-c.o[0],1480,92);
+ return h;
+};
+</script></body></html>

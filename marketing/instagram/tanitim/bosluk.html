@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib.css">
+<style>
+body{margin:0;background:#000}
+#root{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:"Hanken",sans-serif;color:#fff;background:radial-gradient(120% 70% at 50% 35%,#1d2236 0%,#0d0f17 70%)}
+.abs{position:absolute;left:0;right:0;text-align:center}
+.hook{font-weight:900;letter-spacing:-.02em;line-height:1.02;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 40px rgba(0,0,0,.6)}
+#rec{position:absolute;border-radius:40px;box-shadow:0 0 0 3px rgba(255,255,255,.08),0 40px 100px rgba(0,0,0,.6)}
+.chip{display:inline-block;background:#F7F3EA;color:#1B1916;border-radius:40px;padding:22px 46px 26px;box-shadow:0 24px 60px rgba(0,0,0,.5);white-space:nowrap}
+.chip b{font-family:"News",serif;font-weight:500;line-height:1}
+.chip span{font-size:46px;font-weight:700;color:#6B655C;margin-left:22px}
+.pill{display:inline-block;padding:16px 34px;border-radius:40px;font-weight:800;font-size:48px}
+</style></head><body><div id="root"><div id="wrap" style="position:absolute;inset:0"><img id="rec"><div id="stage" style="position:absolute;inset:0"></div><div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0"></div></div></div>
+<script src="promo.js"></script>
+<script>
+// Per 10.12 Boşluğu Doldur tanıtımı
+window.overlay=(t,s,m,cover)=>{
+ let h="";
+ const left=Math.max(0,Math.round(64.5-s));
+ if(t<2.0||cover){
+  h+=`<div class="abs" style="top:50px">${hook("Kelimeyi biliyorsun.",80)}${hook("Cümlede de",98,"#FFD23F","margin-top:6px")}${hook("biliyor musun?",98,"#FFD23F")}</div>`;
+ } else if(t<10.2){
+  h+=`<div class="abs" style="top:110px"><div class="hook" style="font-size:150px;color:${left<=10?"#FF6B5E":"#FFD23F"}">0:${String(left).padStart(2,"0")}</div><div class="hook" style="font-size:54px;margin-top:4px;color:#C9CDE0">${t<10.2?"Boşluğu Doldur · 60 saniye":""}</div></div>`;
+ }
+ for(const c of TL.chips||[])if(t>=c.o[0]&&t<c.o[1]+.0&&t<10.2)h+=chip(c.en,c.tr,t-c.o[0],1500,70,true);
+ if(t>=10.2){const u=t-10.2,k=spring(u/.45);
+  h+=`<div class="abs" style="top:110px;opacity:${CL(u*6)};transform:scale(${.85+.15*k})">${hook("60 saniyede",98)}${hook("15 doğru.",150,"#FFD23F","margin-top:8px")}</div>`;
+  h+=`<div class="abs" style="top:1560px;opacity:${CL((u-.5)*5)}">${hook("Sen kaç yaparsın?",84)}</div>`;}
+ return h;
+};
+</script></body></html>

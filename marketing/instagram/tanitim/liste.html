@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib.css">
+<style>
+body{margin:0;background:#000}
+#root{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:"Hanken",sans-serif;color:#fff;background:radial-gradient(120% 70% at 50% 35%,#1d2236 0%,#0d0f17 70%)}
+.abs{position:absolute;left:0;right:0;text-align:center}
+.hook{font-weight:900;letter-spacing:-.02em;line-height:1.02;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 40px rgba(0,0,0,.6)}
+#rec{position:absolute;border-radius:40px;box-shadow:0 0 0 3px rgba(255,255,255,.08),0 40px 100px rgba(0,0,0,.6)}
+.chip{display:inline-block;background:#F7F3EA;color:#1B1916;border-radius:40px;padding:22px 46px 26px;box-shadow:0 24px 60px rgba(0,0,0,.5);white-space:nowrap}
+.chip b{font-family:"News",serif;font-weight:500;line-height:1}
+.chip span{font-size:46px;font-weight:700;color:#6B655C;margin-left:22px}
+.pill{display:inline-block;padding:16px 34px;border-radius:40px;font-weight:800;font-size:48px}
+</style></head><body><div id="root"><div id="wrap" style="position:absolute;inset:0"><img id="rec"><div id="stage" style="position:absolute;inset:0"></div><div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0"></div></div></div>
+<script src="promo.js"></script>
+<script>
+// Çar 09.12 liste içe aktarma tanıtımı
+window.overlay=(t,s,m,cover)=>{
+ let h="";const hookEnd=TL.hookEnd;
+ const sw=Math.round(CL(s-TL.stopStart,0,TL.stopEnd)),done=s>=10.6||t>=5.8;
+ if(t<hookEnd||cover){
+  h+=`<div class="abs" style="top:60px">${hook("Hocanın kelime listesi",74)}${hook("10 saniyede",128,"#FFD23F")}${hook("kilit ekranında.",104)}</div>`;
+ } else if(t<7.2){
+  const label=done?"Liste hazır · 11 kelime":"içe aktarıyor…";
+  h+=`<div class="abs" style="top:90px"><div class="hook" style="font-size:170px;color:${done?"#7FE0A0":"#FFD23F"};transform:scale(${done?1+.12*(1-ez((t-5.8)/.3)):1})">⏱ ${mmss(sw)}</div><div class="hook" style="font-size:56px;margin-top:6px;color:#C9CDE0">${label}</div></div>`;
+ } else if(t<8.8){
+  h+=`<div class="abs" style="top:110px">${hook("Liste widget'ta.",104)}${hook("Kurs yerine listen açık.",62,"#FFD23F","margin-top:12px")}</div>`;
+ } else {
+  h+=`<div class="abs" style="top:110px">${hook("Kilit ekranında:",96)}${hook(t<9.6?"önce kursun kelimesi,":"sonra listenden.",78,"#FFD23F","margin-top:10px")}</div>`;
+  if(t>=9.8)h+=chip("overwhelm","bunaltmak, altından kalkamamak · listenden",t-9.8,1640,92,true);
+ }
+ const cp=["Listen bir dosyada.","Kelimelerim › Listeler › İçe aktar","Dosyadan seç, oluştur.","","","",""][TL.map.indexOf(m)];
+ if(cp&&!cover)h+=cap(cp,m,t-m.o[0]);
+ return h;
+};
+</script></body></html>
