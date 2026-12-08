@@ -206,7 +206,6 @@ public enum Garden {
 
     // MARK: - Texts
 
-    public static func summaryLine(plants: Int, thirsty: Int) -> String { "\(plants) bitki · \(thirsty) susamış" }
     public static func waterButton(_ thirsty: Int) -> String { "Sula (\(thirsty))" }
     public static let allWatered = "Bugün hepsi sulandı."
     public static let emptyLine = "İlk tohumun için bir kelime çalış."

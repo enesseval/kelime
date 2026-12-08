@@ -61,17 +61,6 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
-### 2026-12-08 · 1.4.0 Bahçe görselleri (kurallar `docs/V1_4_PLAN.md` § 5 "Bahçe görselleri")
-
-Kodla çizilen bahçe zayıf kaldı (tekdüze ızgara, bulut ve yıldız yazının üstünde, "0 susamış"). Bitkiler ve
-zeminler artık dosya: `design/bahce/` (11 bitki PNG, 3 zemin JPG). Boyut, dağınık yerleşim, susamış
-görseli + damla, zemin kırpma, tema renkleri ve düzeltmeler planda sayılarıyla yazılı; aynen uygulanır.
-Seviyeye göre bitki rengi kaldırıldı.
-
-| # | Madde | iOS | Android |
-|---|---|---|---|
-| 7 | Bahçe görselleri: dosyadan bitki ve zemin, dağınık yerleşim, düzeltmeler | [ ] | [x] |
-
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
 Sürüm adı iki tarafta 1.4.0 olur. Her alt madde planın aynı numaralı bölümüdür; sayılar, sinyal

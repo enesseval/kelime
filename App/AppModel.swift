@@ -128,7 +128,7 @@ final class AppModel {
                 }
             }
             // `-seedGarden 60` fills the garden with that many studied words (Debug only).
-            if case let count = UserDefaults.standard.integer(forKey: "seedGarden"), count > 0 {
+            if UserDefaults.standard.object(forKey: "seedGarden") != nil, case let count = UserDefaults.standard.integer(forKey: "seedGarden"), count >= 0 {
                 let today = clock.today
                 try? await db.writer.write { db in
                     try Settings.set(.onboardingDone, true, in: db)
@@ -137,7 +137,7 @@ final class AppModel {
                     for (index, id) in ids.enumerated() {
                         let state = index % 7 == 0 ? "struggling" : "learned"
                         let streak = state == "learned" ? 1 + index % 6 : 0
-                        let last = today.adding(days: -(index % 5 == 0 ? 9 : index % 4))
+                        let last = today.adding(days: -(index % 5 == 0 ? 60 : index % 4))
                         try db.execute(sql: "INSERT INTO card_state (card_id, state, correct_streak, last_answered_on, times_shown, favorite) VALUES (?, ?, ?, ?, 1, 0)",
                                        arguments: [id, state, streak, last.string])
                     }

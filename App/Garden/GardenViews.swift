@@ -8,124 +8,159 @@ struct GardenData: Sendable {
     var thirsty: Int { plants.filter(\.thirsty).count }
 }
 
-/// Sky and ground colours of a garden theme. Themes change nothing else.
-struct GardenPalette {
-    let skyTop: Color
-    let skyBottom: Color
-    let ground: Color
-    let groundEdge: Color
-    let soil: Color
-    let ink: Color
-    let ink2: Color
-    let cardFill: Color
-    let isDark: Bool
-
-    private static func hex(_ value: UInt32) -> Color {
-        Color(red: Double((value >> 16) & 0xFF) / 255, green: Double((value >> 8) & 0xFF) / 255, blue: Double(value & 0xFF) / 255)
-    }
-
-    static func palette(_ theme: Garden.Theme) -> GardenPalette {
-        switch theme {
-        case .day:
-            GardenPalette(skyTop: hex(0xCFE3F5), skyBottom: hex(0xF4EEDD), ground: hex(0xE8DFC4), groundEdge: hex(0xD6CBA6),
-                          soil: hex(0x8B6B4E), ink: hex(0x1B1916), ink2: hex(0x5F584D), cardFill: .white.opacity(0.55), isDark: false)
-        case .night:
-            GardenPalette(skyTop: hex(0x0E1530), skyBottom: hex(0x2A3560), ground: hex(0x26304F), groundEdge: hex(0x1B2340),
-                          soil: hex(0x4B3B34), ink: hex(0xF2EEE7), ink2: hex(0xB4B9D0), cardFill: .white.opacity(0.08), isDark: true)
-        case .autumn:
-            GardenPalette(skyTop: hex(0xF6D9B0), skyBottom: hex(0xFBEBD0), ground: hex(0xE7C896), groundEdge: hex(0xD2AE74),
-                          soil: hex(0x7B5638), ink: hex(0x2A1D12), ink2: hex(0x74583A), cardFill: .white.opacity(0.5), isDark: false)
-        }
+private extension Color {
+    init(hex value: UInt32) {
+        self.init(red: Double((value >> 16) & 0xFF) / 255, green: Double((value >> 8) & 0xFF) / 255, blue: Double(value & 0xFF) / 255)
     }
 }
 
-/// The sky, a few stars at night, and a soft hill.
-struct GardenBackdrop: View {
-    let theme: Garden.Theme
+/// Colours of a garden theme (docs/V1_4_PLAN.md §5): the solid ground under the picture, the text
+/// colour and the plant shadow. Everything else comes from the background file.
+struct GardenPalette {
+    let ground: Color
+    let ink: Color
+    let shadow: Color
+    let isDark: Bool
+    let background: String
+
+    static func palette(_ theme: Garden.Theme) -> GardenPalette {
+        let c = GardenLayout.colors(theme)
+        return GardenPalette(ground: Color(hex: c.ground), ink: Color(hex: c.ink),
+                             shadow: Color(hex: c.shadow).opacity(c.shadowOpacity),
+                             isDark: theme == .night, background: GardenLayout.backgroundName(theme))
+    }
+}
+
+/// The theme picture fitted to `width`, top 12% cropped.
+struct GardenBackgroundImage: View {
+    let name: String
+    let width: CGFloat
 
     var body: some View {
-        let p = GardenPalette.palette(theme)
-        ZStack {
-            LinearGradient(colors: [p.skyTop, p.skyBottom], startPoint: .top, endPoint: .bottom)
-            Canvas { context, size in
-                switch theme {
-                case .night:
-                    for i in 0..<28 {
-                        let x = CGFloat((i * 97) % 100) / 100 * size.width
-                        let y = CGFloat((i * 53) % 55) / 100 * size.height
-                        let r: CGFloat = i % 5 == 0 ? 1.8 : 1.1
-                        context.fill(Path(ellipseIn: CGRect(x: x, y: y, width: r * 2, height: r * 2)), with: .color(.white.opacity(0.55)))
-                    }
-                    context.fill(Path(ellipseIn: CGRect(x: size.width * 0.78, y: size.height * 0.07, width: 38, height: 38)), with: .color(Color(red: 0.97, green: 0.94, blue: 0.82)))
-                case .day:
-                    context.fill(Path(ellipseIn: CGRect(x: size.width * 0.76, y: size.height * 0.06, width: 46, height: 46)), with: .color(Color(red: 1, green: 0.93, blue: 0.7).opacity(0.9)))
-                    for (x, y, w) in [(0.12, 0.1, 90.0), (0.45, 0.17, 70.0)] {
-                        context.fill(Path(roundedRect: CGRect(x: size.width * x, y: size.height * y, width: w, height: 18), cornerRadius: 9), with: .color(.white.opacity(0.7)))
-                    }
-                case .autumn:
-                    context.fill(Path(ellipseIn: CGRect(x: size.width * 0.74, y: size.height * 0.07, width: 50, height: 50)), with: .color(Color(red: 1, green: 0.8, blue: 0.5).opacity(0.85)))
-                    for i in 0..<9 {
-                        let x = CGFloat((i * 71) % 100) / 100 * size.width
-                        let y = CGFloat((i * 37) % 45 + 8) / 100 * size.height
-                        var leaf = context
-                        leaf.translateBy(x: x, y: y)
-                        leaf.rotate(by: .degrees(Double(i * 40)))
-                        leaf.fill(Path(ellipseIn: CGRect(x: -5, y: -2.5, width: 10, height: 5)), with: .color(Color(red: 0.84, green: 0.45, blue: 0.2).opacity(0.7)))
-                    }
-                }
+        Image(name)
+            .resizable()
+            .scaledToFill()
+            .frame(width: width, height: GardenLayout.backgroundHeight(width: width), alignment: .bottom)
+            .clipped()
+    }
+}
+
+private struct DropShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let r = rect.width / 2
+        let c = CGPoint(x: rect.midX, y: rect.maxY - r)
+        p.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        p.addCurve(to: CGPoint(x: c.x + r, y: c.y), control1: CGPoint(x: rect.midX + r * 0.15, y: rect.minY + r * 0.9), control2: CGPoint(x: c.x + r, y: c.y - r * 0.8))
+        p.addArc(center: c, radius: r, startAngle: .zero, endAngle: .degrees(180), clockwise: false)
+        p.addCurve(to: CGPoint(x: rect.midX, y: rect.minY), control1: CGPoint(x: c.x - r, y: c.y - r * 0.8), control2: CGPoint(x: rect.midX - r * 0.15, y: rect.minY + r * 0.9))
+        return p
+    }
+}
+
+/// The plants of a garden, one row per view, positioned with `GardenLayout`. The first row's
+/// baseline is `firstBaseline` below the top of this view. Rows are lazy on the screen (hundreds
+/// of plants) and eager for the share image.
+struct GardenField: View {
+    let plants: [Plant]
+    let width: CGFloat
+    let firstBaseline: CGFloat
+    let palette: GardenPalette
+    var lazy = true
+    var onTap: ((Plant) -> Void)?
+
+    var body: some View {
+        let cell = CGFloat(GardenLayout.cell(width: Double(width)))
+        let slots = GardenLayout.slots(cardIDs: plants.map(\.cardID), width: Double(width))
+        let rows = GardenLayout.rowCount(plants: plants.count)
+        let content = Group {
+            Color.clear.frame(width: width, height: max(0, firstBaseline - cell))
+            ForEach(0..<rows, id: \.self) { row in
+                let range = (row * GardenLayout.columns)..<min(plants.count, (row + 1) * GardenLayout.columns)
+                row_(plants: Array(plants[range]), slots: Array(slots[range]), cell: cell)
             }
         }
-        .ignoresSafeArea()
+        if lazy {
+            LazyVStack(spacing: 0, content: { content })
+        } else {
+            VStack(spacing: 0, content: { content })
+        }
+    }
+
+    /// One row: a `cell`-high band whose bottom edge is the row's baseline.
+    private func row_(plants: [Plant], slots: [GardenSlot], cell: CGFloat) -> some View {
+        ZStack {
+            ForEach(Array(zip(plants, slots)), id: \.0.cardID) { plant, slot in
+                sprite(plant, slot, cell: cell)
+            }
+        }
+        .frame(width: width, height: cell)
+    }
+
+    @ViewBuilder
+    private func sprite(_ plant: Plant, _ slot: GardenSlot, cell: CGFloat) -> some View {
+        let size = GardenLayout.size(stage: plant.stage, thirsty: plant.thirsty, cell: Double(cell), scale: slot.scale)
+        let w = CGFloat(size.width), h = CGFloat(size.height)
+        let x = CGFloat(slot.x)
+        // `slot.baseline` counts from the first row; inside the row band only the jitter remains.
+        let base = cell + CGFloat(slot.baseline) - CGFloat(slot.row) * cell
+        Ellipse()
+            .fill(palette.shadow)
+            .frame(width: w, height: cell * CGFloat(GardenLayout.shadowHeight))
+            .position(x: x, y: base)
+        let image = Image(GardenLayout.assetName(stage: plant.stage, thirsty: plant.thirsty))
+            .resizable()
+            .frame(width: w, height: h)
+            .scaleEffect(x: slot.flipped ? -1 : 1, y: 1)
+        Group {
+            if let onTap {
+                Button { onTap(plant) } label: { image.contentShape(Rectangle()) }
+                    .buttonStyle(.plain)
+            } else {
+                image
+            }
+        }
+        .accessibilityElement()
+        .accessibilityLabel("\(plant.word), \(plant.stage.title)" + (plant.thirsty ? ", susamış" : ""))
+        .position(x: x, y: base - h / 2)
+        if plant.thirsty {
+            let dh = cell * CGFloat(GardenLayout.dropHeight)
+            DropShape()
+                .fill(Color(hex: GardenLayout.dropColor))
+                .frame(width: dh * 0.72, height: dh)
+                .allowsHitTesting(false)
+                .position(x: x + w / 2 - dh * 0.36, y: base - h + dh / 2)
+        }
     }
 }
 
 // MARK: - Main screen card
 
-/// "Bahçen" on Bugün, below the word of the day: the counts and the five biggest plants.
+/// "Bahçen" on Bugün, below the word of the day: the counts, and the five biggest plants on a
+/// strip of the Gündüz ground colour (not affected by the theme).
 struct GardenCard: View {
     let plants: [Plant]
-    @AppStorage("garden.theme") private var themeName = Garden.Theme.day.rawValue
-    @Environment(AppModel.self) private var model
 
     var body: some View {
         let thirsty = plants.filter(\.thirsty).count
-        let theme = Garden.effectiveTheme(Garden.Theme(rawValue: themeName) ?? .day, isPro: model.isPro)
-        let p = GardenPalette.palette(theme)
         NavigationLink(value: Route.garden) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Bahçen")
                         .font(KelimeFont.ui(13, weight: .bold, relativeTo: .footnote))
                         .tracking(0.8)
-                        .foregroundStyle(p.ink2)
+                        .foregroundStyle(Palette.ink2)
                     Spacer()
-                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(p.ink2)
+                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.ink2)
                 }
                 Text(plants.isEmpty ? Garden.emptyLine : Garden.summaryLine(plants: plants.count, thirsty: thirsty))
                     .font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))
-                    .foregroundStyle(p.ink)
+                    .foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.leading)
-                HStack(alignment: .bottom, spacing: 0) {
-                    let shown = plants.isEmpty ? [] : Garden.preview(plants)
-                    ForEach(shown) { plant in
-                        PlantView(plant: plant, soil: p.soil).frame(maxWidth: .infinity).aspectRatio(1, contentMode: .fit)
-                    }
-                    if shown.count < Garden.previewCount {
-                        ForEach(0..<(Garden.previewCount - shown.count), id: \.self) { _ in
-                            Circle().fill(p.ink2.opacity(0.1)).frame(width: 16, height: 16).frame(maxWidth: .infinity)
-                        }
-                    }
-                }
-                .frame(height: 64)
+                strip
             }
             .padding(16)
-            .background {
-                ZStack(alignment: .bottom) {
-                    LinearGradient(colors: [p.skyTop, p.skyBottom], startPoint: .top, endPoint: .bottom)
-                    Rectangle().fill(p.ground).frame(height: 14)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-            }
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Palette.line))
             .contentShape(Rectangle())
         }
@@ -134,9 +169,53 @@ struct GardenCard: View {
         .accessibilityLabel("Bahçen. " + Garden.summaryLine(plants: plants.count, thirsty: thirsty))
         .accessibilityAddTraits(.isButton)
     }
+
+    private var strip: some View {
+        let day = GardenLayout.colors(.day)
+        let shown = plants.isEmpty ? [] : Garden.preview(plants)
+        let stripHeight: CGFloat = 96
+        return GeometryReader { geo in
+            // One scale for all: the tallest plant fits the strip, the widest fits a fifth of it.
+            let sizes = shown.map { GardenLayout.pixelSize(stage: $0.stage, thirsty: false) }
+            let maxH = sizes.map(\.height).max() ?? 155
+            let maxW = sizes.map(\.width).max() ?? 283
+            let k: CGFloat = min((stripHeight - 22) / CGFloat(maxH), (geo.size.width / 5 - 4) / CGFloat(maxW))
+            let slot: CGFloat = geo.size.width / CGFloat(max(shown.count, 1))
+            ZStack(alignment: .bottomLeading) {
+                Color(hex: day.ground)
+                if shown.isEmpty {
+                    Image(GardenLayout.assetName(stage: .seed, thirsty: false)).resizable()
+                        .frame(width: 283 * k, height: 155 * k)
+                        .position(x: geo.size.width / 2, y: stripHeight - 12 - 155 * k / 2)
+                } else {
+                    ForEach(Array(shown.enumerated()), id: \.element.cardID) { index, plant in
+                        let s = GardenLayout.pixelSize(stage: plant.stage, thirsty: false)
+                        let w = CGFloat(s.width) * k, h = CGFloat(s.height) * k
+                        let cx = slot * (CGFloat(index) + 0.5)
+                        Ellipse().fill(Color(hex: day.shadow).opacity(day.shadowOpacity))
+                            .frame(width: w, height: 12)
+                            .position(x: cx, y: stripHeight - 12)
+                        Image(GardenLayout.assetName(stage: plant.stage, thirsty: false)).resizable()
+                            .frame(width: w, height: h)
+                            .position(x: cx, y: stripHeight - 12 - h / 2)
+                    }
+                }
+            }
+        }
+        .frame(height: stripHeight)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .accessibilityHidden(true)
+    }
 }
 
 // MARK: - Garden screen
+
+/// The soft fade iOS 26 puts under the top bar would wash out the sky.
+private struct NoTopEdgeEffect: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *) { content.scrollEdgeEffectHidden(true, for: .top) } else { content }
+    }
+}
 
 struct GardenView: View {
     @Environment(AppModel.self) private var model
@@ -145,127 +224,132 @@ struct GardenView: View {
     @AppStorage("garden.theme") private var themeName = Garden.Theme.day.rawValue
 
     private var theme: Garden.Theme { Garden.effectiveTheme(Garden.Theme(rawValue: themeName) ?? .day, isPro: model.isPro) }
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 5)
 
     var body: some View {
         let p = GardenPalette.palette(theme)
         let plants = data?.plants ?? []
         let thirsty = data?.thirsty ?? 0
-        ZStack {
-            GardenBackdrop(theme: theme)
+        GeometryReader { geo in
+            let width = geo.size.width
+            let baseline = CGFloat(GardenLayout.firstBaseline(width: Double(width)))
+            let cell = CGFloat(GardenLayout.cell(width: Double(width)))
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    header(p, plants: plants, thirsty: thirsty)
-                    themePicker(p)
+                ZStack(alignment: .top) {
+                    GardenBackgroundImage(name: p.background, width: width)
+                        .frame(maxHeight: .infinity, alignment: .top)
                     if data != nil && plants.isEmpty {
-                        emptyState(p)
+                        emptyState(p, baseline: baseline, cell: cell)
                     } else {
-                        bed(p, plants: plants)
-                    }
-                    if !plants.isEmpty {
-                        Button { sharing = true } label: {
-                            Label(Garden.shareButton, systemImage: "square.and.arrow.up")
-                                .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
-                                .foregroundStyle(p.ink)
-                                .frame(maxWidth: .infinity, minHeight: 46)
-                                .background(p.cardFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        VStack(spacing: 0) {
+                            GardenField(plants: plants, width: width, firstBaseline: baseline, palette: p) { plant in
+                                model.router.openWord(plant.cardID)
+                            }
+                            Color.clear.frame(height: 120)
                         }
-                        .buttonStyle(.plain)
                     }
+                    header(p, plants: plants, thirsty: thirsty, topInset: geo.safeAreaInsets.top)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .padding(.bottom, 110)
-                .readableWidth(700)
+                .frame(width: width)
+                .frame(minHeight: geo.size.height + geo.safeAreaInsets.top)
             }
+            .background(p.ground.ignoresSafeArea())
+            .ignoresSafeArea(.container, edges: .top)
         }
+        .background(p.ground.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) { if !plants.isEmpty { waterBar(p, thirsty: thirsty) } }
-        .navigationTitle("Bahçen")
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbar(.hidden, for: .tabBar)
+        .modifier(NoTopEdgeEffect())
         .toolbarColorScheme(p.isDark ? .dark : .light, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .principal) { themePicker(p) }
+            if !plants.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { sharing = true } label: { Image(systemName: "square.and.arrow.up") }
+                        .accessibilityLabel(Garden.shareButton)
+                }
+            }
+        }
+        .tint(p.ink)
         .task(id: model.dataVersion) {
             let today = model.clock.today
             let loaded = await model.read { db in try Garden.plants(db: db, today: today) } ?? []
             data = GardenData(plants: loaded)
         }
-        .task { Analytics.send(.gardenOpened) }
+        .task {
+            Analytics.send(.gardenOpened)
+            #if DEBUG
+            if UserDefaults.standard.bool(forKey: "openGardenShare") { try? await Task.sleep(for: .seconds(2)); sharing = true }
+            #endif
+        }
         .sheet(isPresented: $sharing) {
             GardenShareSheet(plants: plants, theme: theme)
         }
     }
 
-    private func header(_ p: GardenPalette, plants: [Plant], thirsty: Int) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+    private func header(_ p: GardenPalette, plants: [Plant], thirsty: Int, topInset: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
             Text(Garden.summaryLine(plants: plants.count, thirsty: thirsty))
-                .font(KelimeFont.english(30, relativeTo: .title))
+                .font(KelimeFont.english(28, relativeTo: .title))
                 .foregroundStyle(p.ink)
                 .contentTransition(.numericText())
             if !plants.isEmpty {
                 let counts = Garden.stageCounts(plants)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(PlantStage.allCases, id: \.self) { stage in
-                            HStack(spacing: 4) {
-                                Text(stage.title).font(KelimeFont.ui(12, weight: .medium, relativeTo: .caption))
-                                Text("\(counts[stage] ?? 0)").font(KelimeFont.ui(12, weight: .bold, relativeTo: .caption)).monospacedDigit()
-                            }
-                            .foregroundStyle(p.ink)
-                            .padding(.vertical, 6).padding(.horizontal, 10)
-                            .background(p.cardFill, in: Capsule())
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: 3), alignment: .leading, spacing: 2) {
+                    ForEach(PlantStage.allCases, id: \.self) { stage in
+                        HStack(spacing: 4) {
+                            Text(stage.title)
+                            Text("\(counts[stage] ?? 0)").bold().monospacedDigit()
                         }
+                        .font(KelimeFont.ui(12, weight: .medium, relativeTo: .caption))
+                        .foregroundStyle(p.ink)
                     }
                 }
             }
         }
+        .padding(.horizontal, 16)
+        .padding(.top, topInset + 4)
     }
 
     private func themePicker(_ p: GardenPalette) -> some View {
         HStack(spacing: 8) {
             ForEach(Garden.Theme.allCases) { option in
                 let selected = option == theme
+                let locked = option.isPro && !model.isPro
                 Button {
-                    if option.isPro && !model.isPro { model.router.showPaywall(.garden) } else { themeName = option.rawValue }
+                    if locked { model.router.showPaywall(.garden) } else { themeName = option.rawValue }
                 } label: {
-                    HStack(spacing: 4) {
-                        Text(option.title)
-                        if option.isPro && !model.isPro { Image(systemName: "lock.fill").font(.system(size: 10)) }
+                    VStack(spacing: 0) {
+                        // The top half of the theme's picture.
+                        Image(GardenLayout.backgroundName(option))
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 38, height: 38 * GardenLayout.backgroundAspect / 2, alignment: .top)
+                            .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(selected ? Palette.accent : p.ink.opacity(0.25), lineWidth: selected ? 2 : 1))
+                            .overlay(alignment: .topTrailing) {
+                                if locked {
+                                    Image(systemName: "lock.fill").font(.system(size: 7, weight: .bold)).foregroundStyle(.white)
+                                        .padding(3).background(.black.opacity(0.45), in: Circle()).padding(2)
+                                }
+                            }
                     }
-                    .font(KelimeFont.ui(13, weight: .semibold, relativeTo: .footnote))
-                    .foregroundStyle(selected ? Palette.onAccent : p.ink)
-                    .padding(.vertical, 7).padding(.horizontal, 14)
-                    .background(selected ? AnyShapeStyle(Palette.accent) : AnyShapeStyle(p.cardFill), in: Capsule())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(option.title + (locked ? ", Pro" : ""))
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
     }
 
-    private func bed(_ p: GardenPalette, plants: [Plant]) -> some View {
-        LazyVGrid(columns: columns, spacing: 2) {
-            ForEach(plants) { plant in
-                Button { model.router.openWord(plant.cardID) } label: {
-                    PlantView(plant: plant, soil: p.soil)
-                        .aspectRatio(1, contentMode: .fit)
-                        .padding(2)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(8)
-        .background(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(LinearGradient(colors: [p.ground, p.groundEdge], startPoint: .top, endPoint: .bottom))
-        )
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(p.ink.opacity(0.08)))
-        .animation(.easeInOut(duration: 0.4), value: plants.map(\.cardID))
-    }
-
-    private func emptyState(_ p: GardenPalette) -> some View {
-        VStack(spacing: 18) {
-            PlantView(plant: Plant(cardID: "empty", word: "", stage: .seed, thirsty: false, tint: .a1, variant: 0, lastAnsweredOn: nil), soil: p.soil)
-                .frame(width: 130, height: 130)
+    private func emptyState(_ p: GardenPalette, baseline: CGFloat, cell: CGFloat) -> some View {
+        VStack(spacing: 16) {
+            Image(GardenLayout.assetName(stage: .seed, thirsty: false))
+                .resizable()
+                .frame(width: 283 * cell / 570 * 1.4, height: 155 * cell / 570 * 1.4)
             Text(Garden.emptyLine)
                 .font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))
                 .foregroundStyle(p.ink)
@@ -274,8 +358,7 @@ struct GardenView: View {
                 .frame(maxWidth: 260)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 34)
-        .background(p.cardFill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(.top, baseline - cell * 0.3)
     }
 
     private func waterBar(_ p: GardenPalette, thirsty: Int) -> some View {
@@ -292,55 +375,49 @@ struct GardenView: View {
                     .font(KelimeFont.ui(16, weight: .semibold, relativeTo: .body))
                     .foregroundStyle(p.ink)
                     .frame(maxWidth: .infinity, minHeight: 54)
-                    .background(p.cardFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(p.ink.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
         }
         .padding(.horizontal, 16)
         .padding(.top, 10)
         .padding(.bottom, 8)
         .readableWidth(700)
-        .background(LinearGradient(colors: [p.skyBottom.opacity(0), p.skyBottom.opacity(0.96), p.skyBottom], startPoint: .top, endPoint: .center).ignoresSafeArea())
+        .background(LinearGradient(colors: [p.ground.opacity(0), p.ground.opacity(0.95), p.ground], startPoint: .top, endPoint: .center).ignoresSafeArea())
     }
 }
 
 // MARK: - Share
 
-/// 9:16 share image (360 × 640 pt, rendered at 3× = 1080 × 1920): the garden, "N bitki" and the app name.
+/// 9:16 share image (360 × 640 pt, rendered at 3× = 1080 × 1920, so a cell is 216 px): the theme's
+/// ground and the garden in the same layout, "N bitki" and the app name.
 struct GardenShareCard: View {
     let plants: [Plant]
     let theme: Garden.Theme
+    static let size = CGSize(width: 360, height: 640)
 
     var body: some View {
         let p = GardenPalette.palette(theme)
-        let shown = Array(plants.sorted { a, b in a.stage != b.stage ? a.stage > b.stage : a.cardID < b.cardID }.prefix(48))
-        ZStack {
-            GardenBackdrop(theme: theme)
-            VStack(spacing: 0) {
-                VStack(spacing: 6) {
-                    Text("\(plants.count)")
-                        .font(KelimeFont.english(88))
-                        .tracking(-2)
-                    Text("bitki")
-                        .font(KelimeFont.english(26, italic: true))
-                }
+        let w = Self.size.width
+        let baseline = CGFloat(GardenLayout.firstBaseline(width: Double(w)))
+        // At most 5 rows: the first 25 plants in garden order; the headline counts all of them.
+        let shown = Array(plants.prefix(Garden.shareMaxPlants))
+        ZStack(alignment: .top) {
+            p.ground
+            GardenBackgroundImage(name: p.background, width: w).frame(maxHeight: .infinity, alignment: .top)
+            GardenField(plants: shown, width: w, firstBaseline: baseline, palette: p, lazy: false)
+                .frame(maxHeight: .infinity, alignment: .top)
+            Text(Garden.countLine(plants.count))
+                .font(KelimeFont.english(44))
                 .foregroundStyle(p.ink)
+                .frame(maxHeight: .infinity, alignment: .top)
                 .padding(.top, 70)
-                Spacer(minLength: 0)
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 6), spacing: 0) {
-                    ForEach(shown) { plant in PlantView(plant: plant, soil: p.soil).aspectRatio(1, contentMode: .fit) }
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(p.ground))
-                .padding(.horizontal, 16)
-                Spacer(minLength: 0)
-                Text(AppDisplayName.value)
-                    .font(KelimeFont.ui(14, weight: .semibold))
-                    .foregroundStyle(p.ink2)
-                    .padding(.bottom, 34)
-            }
+            Text(AppDisplayName.value)
+                .font(KelimeFont.ui(14, weight: .semibold))
+                .foregroundStyle(p.ink)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+                .padding(.bottom, 24)
         }
-        .frame(width: 360, height: 640)
+        .frame(width: w, height: Self.size.height, alignment: .top)
         .clipped()
         .environment(\.colorScheme, p.isDark ? .dark : .light)
     }
@@ -386,6 +463,11 @@ struct GardenShareSheet: View {
                 let renderer = ImageRenderer(content: GardenShareCard(plants: plants, theme: theme))
                 renderer.scale = 3
                 image = renderer.uiImage.map { Image(uiImage: $0) }
+                #if DEBUG
+                if UserDefaults.standard.bool(forKey: "saveGardenShare"), let data = renderer.uiImage?.pngData() {
+                    try? data.write(to: URL.documentsDirectory.appending(path: "garden-share.png"))
+                }
+                #endif
             }
         }
         .presentationDetents([.large])

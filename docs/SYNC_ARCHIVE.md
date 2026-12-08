@@ -3,6 +3,31 @@
 İki platformda da `[x]` olan, yani kapanmış maddeler. En yeni en üstte. `docs/SYNC.md` yalnızca
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
+### 2026-12-08 · 1.4.0 Bahçe görselleri (kurallar `docs/V1_4_PLAN.md` § 5 "Bahçe görselleri")
+
+Kodla çizilen bahçe zayıf kaldı (tekdüze ızgara, bulut ve yıldız yazının üstünde, "0 susamış"). Bitkiler ve
+zeminler artık dosya: `design/bahce/` (11 bitki PNG, 3 zemin JPG). Boyut, dağınık yerleşim, susamış
+görseli + damla, zemin kırpma, tema renkleri ve düzeltmeler planda sayılarıyla yazılı; aynen uygulanır.
+Seviyeye göre bitki rengi kaldırıldı.
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 7 | Bahçe görselleri: dosyadan bitki ve zemin, dağınık yerleşim, düzeltmeler | [x] | [x] |
+
+iOS notları (7): özet `h` = FNV-1a 64 (UTF-8 bayt, offset 0xcbf29ce484222325, çarpan 0x100000001b3) ardından splitmix64
+bitişi (`h ^= h>>30; h*=0xbf58476d1ce4e5b9; h ^= h>>27; h*=0x94d049bb133111eb; h ^= h>>31`, 64 bit taşma). Değerler:
+`u(k)` = `(h >> k) & 0xFFFF` / 65535; yatay kayma = `(u(0)*2-1)*hücre*0,09`; dikey = `(u(16)*2-1)*hücre*0,08`;
+ölçek = `0,92 + 0,16*u(32)`; yatay çevirme = `(h>>48)&1 == 1`. Merkez x = `(sütun+0,5)*hücre + (satır tek ? hücre/4 : 0) + kayma`,
+sonra `[0,45*hücre, genişlik-0,45*hücre]` aralığına kısılır. Taban = `satır*hücre + dikey kayma` (ilk satır tabanına göre).
+Dosya piksel boyutları (g×y): 1: 283×155; 2: 286×247 (susamış 286×227); 3: 330×421 (330×342); 4: 316×482 (324×370);
+5: 394×508 (377×472); 6: 438×550 (412×495). Ufuk (kırpılmış görselin tepesinden) = `genişlik*2395/1290*(0,375-0,12)`;
+ilk taban = ufuk + 0,95*hücre. Paylaşım görseli en çok 5 sıra: sıralamadaki ilk 25 bitki, başlık toplam sayı.
+Ana ekran kartı: şerit 96 pt, tek ölçek `min((96-22)/en uzun, (genişlik/5-4)/en geniş)`. Bahçe ekranında sekme çubuğu gizlenir
+(sol alttaki bulanık leke oydu). Debug: `-seedGarden 0` boş bahçe, `-openGardenShare YES -saveGardenShare YES`.
+Taşınacak testler: `GardenLayoutTests` (hücre/zemin sayıları, bitki boyutu, kararlı ve sınır içi yerleşim, tema renkleri,
+"N bitki" / "· M susamış" metni). Dosyalar: `Packages/KelimeCore/Sources/KelimeCore/Learning/GardenLayout.swift`,
+`App/Garden/GardenViews.swift`, `App/Assets.xcassets/garden_*.imageset`; `App/Garden/PlantArt.swift` silindi.
+
 ### 2026-12-05 · Listeler: "İçe aktar" (yapıştır ya da dosya seç) · 1.3.1
 iOS [x] Android [x]
 Android notu: ücretsiz sınır düğmede değil "Listeyi oluştur"da denetlenir (böylece `.kelimelist` her
