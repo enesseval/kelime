@@ -20,15 +20,14 @@ def build(name, endAt, endSub, segs, pops=(), dings=(), extra=None):
     print(name, "süre", round(endAt + 2.3, 1), "sn")
 
 # 1) Liste içe aktar. kayıt: liste.MP4 (Bugün sekmesi 1,5-2,5 sn, atlanır; deneme satırları kısa)
-build("liste", 11.2, "Kendi kelime listen", [
+build("liste", 10.8, "Kendi kelime listen", [
     seg([0, 1.8],   [0.0, 1.8],    [165, 1250], 1000, 380),   # Dosyalar: YDS listesi dosyaları
     seg([1.8, 3.2], [3.2, 5.2],    [190, 1700], 1000, 380),   # Kelimelerim > Listeler > İçe aktar
     seg([3.2, 5.8], [5.4, 10.4],   [190, 1830], 1000, 380),   # içe aktarma kutusu, Dosyadan seç, 11 kelime
     seg([5.8, 7.2], [10.6, 12.6],  [190, 1750], 1000, 380),   # liste ekranı
     seg([7.2, 8.8], [15.8, 17.7],  [190, 1800], 1000, 380),   # Listeler: widget anahtarı
-    seg([8.8, 9.6], [19.0, 19.8],  [190, 2350], 700, 330),    # kilit ekranı: need
-    seg([9.6, 11.2], [20.2, 21.8], [190, 2350], 700, 330),    # kilit ekranı: overwhelm (listeden)
-], pops=[5.9, 9.7], dings=[5.8, 9.9], extra={"stopStart": 5.0, "stopEnd": 5.6, "hookEnd": 3.2})
+    seg([8.8, 10.8], [20.0, 21.8], [190, 2350], 700, 330),    # kilit ekranı: overwhelm (listeden); need atlandı
+], pops=[5.9, 9.1], dings=[5.8, 9.2], extra={"stopStart": 5.0, "stopEnd": 5.6, "hookEnd": 3.2})
 
 # 2) Boşluğu Doldur
 build("bosluk", 12.6, "Cümlede kelime öğren", [

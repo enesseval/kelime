@@ -24,10 +24,10 @@ window.overlay=(t,s,m,cover)=>{
  } else if(t<8.8){
   h+=`<div class="abs" style="top:110px">${hook("Liste widget'ta.",104)}${hook("Kurs yerine listen açık.",62,"#FFD23F","margin-top:12px")}</div>`;
  } else {
-  h+=`<div class="abs" style="top:110px">${hook("Kilit ekranında:",96)}${hook(t<9.6?"önce kursun kelimesi,":"sonra listenden.",78,"#FFD23F","margin-top:10px")}</div>`;
-  if(t>=9.8)h+=chip("overwhelm","bunaltmak, altından kalkamamak · listenden",t-9.8,1640,92,true);
+  h+=`<div class="abs" style="top:110px">${hook("Kilit ekranında",96)}${hook("listenden bir kelime.",78,"#FFD23F","margin-top:10px")}</div>`;
+  if(t>=9.0)h+=chip("overwhelm","bunaltmak, altından kalkamamak · listenden",t-9.0,1640,92,true);
  }
- const cp=["Listen bir dosyada.","Kelimelerim › Listeler › İçe aktar","Dosyadan seç, oluştur.","","","",""][TL.map.indexOf(m)];
+ const cp=["Listen bir dosyada.","Kelimelerim › Listeler › İçe aktar","Dosyadan seç, oluştur.","","",""][TL.map.indexOf(m)];
  if(cp&&!cover)h+=cap(cp,m,t-m.o[0]);
  return h;
 };
