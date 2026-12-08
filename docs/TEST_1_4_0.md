@@ -126,6 +126,13 @@ geri al.
 - [ ] Koyu modda ana ekran kartı ve bahçe düzgün.
 - [ ] Küçük ekranlı ya da büyük yazı tipi ayarlı cihazda bahçe başlığı taşmıyor.
 
+## Kelime Avı (bölüm 7)
+- [ ] Art arda 5 tur oyna: bir turun kelimeleri önceki turlarda çıkmamış.
+- [ ] Kelime sayısı turdan tura değişiyor (6, 7 ya da 8).
+- [ ] Kelimeler yalnızca yatay/dikey değil: çapraz ve ters (sağdan sola, aşağıdan yukarıya) yazılmış
+      kelimeler de var; ters kelimeyi iki yönden çizince de kabul ediyor.
+- [ ] 8 kelimelik turda ipuçlarının hepsi okunuyor (gerekirse liste kayıyor).
+
 ## Bilinen küçük kusurlar (hata olarak yazma)
 - Gece temasında ay, üst çubuktaki tema önizlemelerinin yanına denk geliyor.
 - Bahçe açılışında "Sula" düğmesine yakın son sıra soluk görünüyor; kaydırınca açılıyor.

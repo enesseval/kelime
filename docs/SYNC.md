@@ -61,6 +61,16 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2026-12-09 · 1.4.0 Kelime Avı: tekrar eden kelimeler, 6-8 kelime, 8 yön
+
+Cihaz testinden (kullanıcı): art arda turlarda aynı kelimeler, hep yatay/dikey, hep 6 kelime. Kurallar ve
+testler `docs/V1_4_PLAN.md` bölüm 7'de; sayılar ve ayar adı (`wordsearch_recent`) oradan aynen alınır.
+1.4.0'a yetişecek.
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 11 | Kelime Avı: rastgele 6-8 kelime, havuzdan rastgele seçim, son 3 tur hafızası, 8 yön (önce yön seçilir) | [ ] | [ ] |
+
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
 Sürüm adı iki tarafta 1.4.0 olur. Her alt madde planın aynı numaralı bölümüdür; sayılar, sinyal

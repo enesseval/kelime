@@ -208,6 +208,41 @@ sonraki sayfaların `step` numarası bir kayar (1.4 öncesiyle huni karşılaşt
 - Android: `review.prompted` hiç gelmemiş (0 olay). Uygulama içi puan isteğinin neden
   tetiklenmediği bulunur ve düzeltilir.
 
+## 7. Kelime Avı: tekrar, kelime sayısı, yönler (09.12)
+
+Cihaz testinden: art arda turlarda 6 kelimenin 4-5'i aynı; kelimeler hep yatay ya da dikey; sayı hep 6.
+Kök neden: havuzdan 24 kart alınıp **en uzun 6'sı** yerleştiriliyor (her turda aynı uzun kelimeler), ve
+konum ile yön birlikte rastgele seçildiği için uzun kelimede çapraz seçenek çok az kalıyor.
+
+Kurallar (iki platform aynı):
+
+1. **Kelime sayısı.** Her turda hedef 6, 7 ya da 8; eşit olasılıkla rastgele. Yerleşemeyen kelimenin
+   yerine havuzdaki sıradaki denenir. Hedefe ulaşılamazsa yerleşenlerle oynanır (en az 3, eskisi gibi).
+2. **Kelime seçimi.** Havuz eskisi gibi çalışma sırasından 24 uygun kart (tek kelime, 3 ile ızgara − 1
+   harf). Hedef sayı kadar kart bu 24'ten **rastgele** seçilir; "en uzunlar" seçilmez. Seçilenler
+   ızgaraya uzundan kısaya yerleştirilir (yalnızca yerleştirme sırası).
+3. **Son tur hafızası.** Son 3 turun kelimeleri saklanır (ayarlarda `wordsearch_recent`, en çok 24 kart
+   kimliği, uygulama kapanınca da kalır; tur **açılırken** yazılır, yarıda bırakılan tur da sayılır).
+   Havuz kurulurken bu kartlar dışarıda bırakılır. Dışarıda bırakınca 6 uygun kart kalmıyorsa en eski
+   turun kartlarından başlayarak geri alınır; tur boş kalmaz.
+4. **Yönler.** 8 yön: soldan sağa, sağdan sola, yukarıdan aşağıya, aşağıdan yukarıya ve dört çapraz
+   (sağ aşağı, sol yukarı, sağ yukarı, sol aşağı). Her kelime için **önce yön** seçilir: o ızgarada o
+   ana kadar en az kullanılmış yönlerden, kelimenin sığdığı bir yeri olanlar arasından rastgele; sonra
+   o yönde rastgele konum. Böylece 8 kelimelik ızgarada (hepsi sığıyorsa) her yön bir kez çıkar; düz
+   yatay ve dikey toplamı kelimelerin yarısını geçmez.
+5. Seçim iki yönde de kabul edilir (zaten öyle). "İlk harfi göster" kelimenin **ilk harfinin** hücresini
+   gösterir (ters yazılmış kelimede bu, çizginin sağ ya da alt ucudur).
+6. İpucu listesi 8 anlamla küçük ekranda da görünür kalır; sığmıyorsa liste kaydırılır, ızgara
+   küçülmez.
+7. Sinyal değişmez (`game.wordsearch.finished`). Skor ve "zorlanılan" kuralı aynı.
+
+Testler: (a) 60 uygun kartlık havuzla sabit tohumlu 30 ızgara: kelime sayısı 6, 7 ve 8'in üçü de
+görülür, hiçbiri 6'dan az değil; (b) en çok 6 harfli 8 kelimeyle 10×10 ızgara: 8 yönün hepsi birer kez;
+(c) 30 ızgarada yatay + dikey kelime sayısı her ızgarada toplamın yarısını geçmez; (d) art arda 5 tur,
+60 kartlık havuz: hiçbir tur önceki 3 turla ortak kelime içermez; (e) 8 kartlık havuz: her tur yine en
+az 6 kelime üretir; (f) ters yerleştirilmiş kelime iki yönden de seçilince bulunur ve ipucu ilk harfi
+gösterir.
+
 ## Uygulama notları (08.12, iki platformda aynı)
 
 - Puan isteme: serinin 3. ve 7. günü anında (tur kapanınca) doğruluk şartı aranmaz; diğer
