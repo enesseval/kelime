@@ -55,6 +55,8 @@ enum class SettingKey(val key: String) {
     REVIEW_ROW_TAPPED("review_row_tapped"),
     /** 1.4: the garden's theme. */
     GARDEN_THEME("garden_theme"),
+    /** 1.4: the words of the last Kelime Avı rounds. */
+    WORDSEARCH_RECENT("wordsearch_recent"),
 }
 
 /** Typed access to the `settings` table. Values are stored as text. */

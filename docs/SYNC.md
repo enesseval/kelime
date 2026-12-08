@@ -69,7 +69,7 @@ testler `docs/V1_4_PLAN.md` bölüm 7'de; sayılar ve ayar adı (`wordsearch_rec
 
 | # | Madde | iOS | Android |
 |---|---|---|---|
-| 11 | Kelime Avı: rastgele 6-8 kelime, havuzdan rastgele seçim, son 3 tur hafızası, 8 yön (önce yön seçilir) | [ ] | [ ] |
+| 11 | Kelime Avı: rastgele 6-8 kelime, havuzdan rastgele seçim, son 3 tur hafızası, 8 yön (önce yön seçilir) | [ ] | [x] |
 
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 

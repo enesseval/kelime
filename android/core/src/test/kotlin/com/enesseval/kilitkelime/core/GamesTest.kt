@@ -41,7 +41,7 @@ class GamesTest {
         assertEquals(meanings.sumOf { it.size }, meanings.flatten().toSet().size)
     }
 
-    @Test fun wordHuntHidesForwardWordsUpToSizeMinusOne() {
+    @Test fun wordHuntHidesWordsUpToSizeMinusOne() {
         val db = TestSupport.bundled()
         for (size in listOf(WordHunt.SIZE, WordHunt.SMALL_SIZE)) for (seed in 0uL until 40uL) {
             val rng = SeededGenerator(seed)
@@ -49,13 +49,12 @@ class GamesTest {
             assertNotNull(hunt)
             hunt!!
             assertEquals(size * size, hunt.letters.size)
-            assertTrue(hunt.words.size in 3..WordHunt.WORDS)
+            assertTrue(hunt.words.size in 3..WordHunt.MAX_WORDS)
             for (w in hunt.words) {
                 assertTrue(w.answer.length in 3..size - 1)
                 assertEquals(w, hunt.spelled(w.cells))
                 assertEquals(w, hunt.spelled(w.cells.reversed()))
                 assertNull(hunt.spelled(w.cells, skip = setOf(w.card.id)))
-                assertTrue("forwards only", w.dRow >= 0 && w.dCol >= 0)
                 assertEquals(w.answer, w.cells.joinToString("") { (r, c) -> hunt.letter(r, c).toString() })
                 assertEquals(w, hunt.match(w.cells.last(), w.cells.first()))
                 assertEquals(w.cells.first(), w.firstCell)
@@ -91,6 +90,73 @@ class GamesTest {
         // Same source value as iOS (docs/SYNC.md).
         assertEquals(1, db.int("SELECT COUNT(*) FROM streak_day WHERE source = 'wordSearch'"))
         assertNull(WordHunt.make(listOf(TestSupport.card("cat")), SeededGenerator(1u)))
+    }
+
+    /** Distinct made-up words of [lengths] letters, each its own card. */
+    private fun huntCards(count: Int, lengths: IntRange = 3..9): List<Card> {
+        val random = kotlin.random.Random(7)
+        return (0 until count).map { i ->
+            val word = String(CharArray(lengths.first + i % (lengths.last - lengths.first + 1)) { 'a' + random.nextInt(26) })
+            Card("h$i", word, PartOfSpeech.NOUN, CEFRLevel.A1, listOf("anlam$i"), "", "")
+        }
+    }
+
+    private fun grids(count: Int = 30): List<WordHunt> {
+        val cards = huntCards(60)
+        return (1..count).map { WordHunt.make(cards, SeededGenerator(it.toULong()))!! }
+    }
+
+    // docs/V1_4_PLAN.md §7, tests (a) to (f).
+    @Test fun wordHuntHasSixToEightWords() {
+        assertEquals(setOf(6, 7, 8), grids().map { it.words.size }.toSet())
+    }
+
+    @Test fun eightShortWordsUseEveryDirectionOnce() {
+        for (seed in 1..20) {
+            val hunt = WordHunt.make(huntCards(8, 3..6), SeededGenerator(seed.toULong()), wordCount = 8)!!
+            assertEquals(8, hunt.words.map { it.dRow to it.dCol }.toSet().size)
+        }
+    }
+
+    @Test fun acrossAndDownAreAtMostHalf() {
+        for (hunt in grids()) assertTrue(hunt.words.count { it.dRow == 0 || it.dCol == 0 } * 2 <= hunt.words.size)
+    }
+
+    private fun rounds(cards: List<Card>, count: Int): List<Set<String>> {
+        val rng = SeededGenerator(11u)
+        var recent = emptyList<List<String>>()
+        return (1..count).map {
+            val (hunt, after) = WordHunt.round(recent, rng) { excluded -> cards.filter { it.id !in excluded }.take(WordHunt.POOL) }
+            recent = after
+            hunt!!.words.map { it.card.id }.toSet()
+        }
+    }
+
+    @Test fun aRoundSharesNoWordWithTheThreeBefore() {
+        val played = rounds(huntCards(60), 5)
+        played.forEachIndexed { i, words ->
+            for (earlier in played.subList(maxOf(0, i - 3), i)) assertTrue(words.none { it in earlier })
+        }
+    }
+
+    @Test fun aSmallPoolStillFillsEveryRound() {
+        for (words in rounds(huntCards(8, 3..6), 6)) assertTrue(words.size >= 6)
+    }
+
+    @Test fun aBackwardsWordIsFoundBothWaysAndHintsItsFirstLetter() {
+        val word = grids().flatMap { hunt -> hunt.words.map { hunt to it } }.first { (_, w) -> w.dRow == 0 && w.dCol == -1 }
+        val (hunt, placed) = word
+        assertEquals(placed, hunt.match(placed.cells.first(), placed.cells.last()))
+        assertEquals(placed, hunt.match(placed.cells.last(), placed.cells.first()))
+        assertEquals(placed.answer.first(), hunt.letter(placed.firstCell.first, placed.firstCell.second))
+        assertTrue(placed.firstCell.second > placed.cells.last().second)
+    }
+
+    @Test fun theRememberedRoundsAreSaved() {
+        val db = TestSupport.bundled()
+        val rng = SeededGenerator(3u)
+        val played = (1..4).map { WordHunt.next(db, rng)!!.words.map { it.card.id } }
+        assertEquals(played.takeLast(3), WordHunt.recent(db))
     }
 
     private fun matchCard(i: Int) = Card("c$i", "word$i", PartOfSpeech.NOUN, CEFRLevel.A1, listOf("anlam$i"), "", "")

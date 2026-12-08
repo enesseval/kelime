@@ -14,6 +14,8 @@ import com.enesseval.kilitkelime.core.model.Card
 import com.enesseval.kilitkelime.core.model.LearningState
 import com.enesseval.kilitkelime.core.model.Preferences
 import com.enesseval.kilitkelime.core.model.ReviewSource
+import com.enesseval.kilitkelime.core.model.SettingKey
+import com.enesseval.kilitkelime.core.model.Settings
 import com.enesseval.kilitkelime.core.review.ReviewQuestion
 
 /** The 1.1 games (docs/V1_1_PLAN.md §2). */
@@ -95,9 +97,9 @@ object GameResults {
 }
 
 /**
- * Kelime Avı: a word search. A 10 × 10 grid (9 × 9 on small screens) hides up to 6 words of 3 to
- * (size − 1) plain letters across, down or diagonally, always read forwards (docs/SYNC.md). The clues are the Turkish
- * meanings. Deterministic for a seeded [RandomSource].
+ * Kelime Avı: a word search. A 10 × 10 grid (9 × 9 on small screens) hides 6 to 8 words of 3 to
+ * (size − 1) plain letters in any of the eight directions (docs/V1_4_PLAN.md §7). The clues are the
+ * Turkish meanings. Deterministic for a seeded [RandomSource].
  */
 data class WordHunt(val size: Int, val letters: List<Char>, val words: List<Placed>) {
     data class Placed(val card: Card, val answer: String, val row: Int, val col: Int, val dRow: Int, val dCol: Int) {
@@ -137,34 +139,95 @@ data class WordHunt(val size: Int, val letters: List<Char>, val words: List<Plac
     companion object {
         const val SIZE = 10
         const val SMALL_SIZE = 9
-        const val WORDS = 6
+        const val MIN_WORDS = 6
+        const val MAX_WORDS = 8
         const val MIN_LENGTH = 3
-        private val directions = listOf(0 to 1, 1 to 0, 1 to 1)
+        /** How many study-order cards a round draws from. */
+        const val POOL = 24
+        /** Rounds whose words are kept out of the next one. */
+        const val REMEMBERED = 3
+        /** Right, left, down, up and the four diagonals, as (row step, column step). */
+        private val directions = listOf(0 to 1, 0 to -1, 1 to 0, -1 to 0, 1 to 1, -1 to -1, -1 to 1, 1 to -1)
 
         /** Words of 3 to (size − 1) letters: up to 9 on 10 × 10, 8 on 9 × 9. */
         fun maxLength(size: Int) = size - 1
 
         fun usable(card: Card, size: Int = SIZE) = card.isSingleWord && card.word.length in MIN_LENGTH..maxLength(size)
 
-        fun make(cards: List<Card>, rng: RandomSource, size: Int = SIZE, wordCount: Int = WORDS): WordHunt? {
+        /**
+         * A new round from the learner's words, avoiding the last [REMEMBERED] rounds. The words are
+         * remembered as soon as the round is made, so a round given up counts too.
+         */
+        fun next(db: SqlDb, rng: RandomSource, size: Int = SIZE, today: java.time.LocalDate? = null): WordHunt? {
+            val (hunt, recent) = round(recent(db), rng, size) { excluded ->
+                GameWords.pick(db, rng, POOL, today) { usable(it, size) && it.id !in excluded }
+            }
+            if (hunt != null) {
+                Settings.set(db, SettingKey.WORDSEARCH_RECENT, recent.joinToString("|") { it.joinToString(",") })
+            }
+            return hunt
+        }
+
+        /** Oldest round first. */
+        fun recent(db: SqlDb): List<List<String>> =
+            Settings.string(db, SettingKey.WORDSEARCH_RECENT).orEmpty().split("|").filter { it.isNotEmpty() }.map { it.split(",") }
+
+        /**
+         * One round and the memory after it. [pool] gives the cards to draw from without the excluded
+         * ids; when that leaves too few, the oldest round's words are let back in first.
+         */
+        fun round(
+            recent: List<List<String>>, rng: RandomSource, size: Int = SIZE, pool: (Set<String>) -> List<Card>,
+        ): Pair<WordHunt?, List<List<String>>> {
+            var kept = recent.takeLast(REMEMBERED)
+            var cards = pool(kept.flatten().toSet())
+            while (cards.size < MIN_WORDS && kept.isNotEmpty()) {
+                kept = kept.drop(1)
+                cards = pool(kept.flatten().toSet())
+            }
+            val hunt = make(cards, rng, size) ?: return null to recent
+            return hunt to (recent + listOf(hunt.words.map { it.card.id })).takeLast(REMEMBERED)
+        }
+
+        /** [wordCount] defaults to 6, 7 or 8, each as likely. The words are drawn from [cards] at random. */
+        fun make(cards: List<Card>, rng: RandomSource, size: Int = SIZE, wordCount: Int? = null): WordHunt? {
+            val target = wordCount ?: (MIN_WORDS + rng.intUntil(0, MAX_WORDS - MIN_WORDS + 1))
             val grid = arrayOfNulls<Char>(size * size)
             val placed = mutableListOf<Placed>()
-            for (card in cards.filter { usable(it, size) }.sortedByDescending { it.word.length }) {
-                if (placed.size == wordCount) break
+            val shuffled = cards.filter { usable(it, size) }.shuffledWith(rng)
+            // The drawn words go in longest first; whatever does not fit is replaced from the rest.
+            val order = shuffled.take(target).sortedByDescending { it.word.length } + shuffled.drop(target)
+            val used = IntArray(directions.size)
+            var straight = 0
+            for (card in order) {
+                if (placed.size == target) break
                 val answer = ReviewQuestion.asciiUpper(card.word)
-                val spots = mutableListOf<Placed>()
-                for ((dr, dc) in directions) for (r in 0 until size) for (c in 0 until size) {
-                    val endR = r + dr * (answer.length - 1)
-                    val endC = c + dc * (answer.length - 1)
-                    if (endR >= size || endC >= size) continue
-                    val fits = answer.indices.all { i ->
-                        val existing = grid[(r + dr * i) * size + (c + dc * i)]
-                        existing == null || existing == answer[i]
+                val spots = directions.map { (dr, dc) ->
+                    val found = mutableListOf<Placed>()
+                    for (r in 0 until size) for (c in 0 until size) {
+                        val endR = r + dr * (answer.length - 1)
+                        val endC = c + dc * (answer.length - 1)
+                        if (endR !in 0 until size || endC !in 0 until size) continue
+                        val fits = answer.indices.all { i ->
+                            val existing = grid[(r + dr * i) * size + (c + dc * i)]
+                            existing == null || existing == answer[i]
+                        }
+                        if (fits) found += Placed(card, answer, r, c, dr, dc)
                     }
-                    if (fits) spots += Placed(card, answer, r, c, dr, dc)
+                    found
                 }
-                if (spots.isEmpty()) continue
-                val spot = spots[rng.intUntil(0, spots.size)]
+                // The direction first: one of the least used that has room, then a place in it.
+                val open = directions.indices.filter { spots[it].isNotEmpty() }
+                if (open.isEmpty()) continue
+                // Across and down together never pass half of the words placed so far, however many fit in the end.
+                val straightAllowed = (straight + 1) * 2 <= placed.size + 1
+                val allowed = open.filter { straightAllowed || !isStraight(directions[it]) }.ifEmpty { open }
+                val least = allowed.minOf { used[it] }
+                val choices = allowed.filter { used[it] == least }
+                val direction = choices[rng.intUntil(0, choices.size)]
+                val spot = spots[direction][rng.intUntil(0, spots[direction].size)]
+                used[direction]++
+                if (isStraight(directions[direction])) straight++
                 spot.cells.forEachIndexed { i, (r, c) -> grid[r * size + c] = answer[i] }
                 placed += spot
             }
@@ -173,6 +236,8 @@ data class WordHunt(val size: Int, val letters: List<Char>, val words: List<Plac
             val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
             return WordHunt(size, grid.map { it ?: alphabet[rng.intUntil(0, alphabet.length)] }, placed)
         }
+
+        private fun isStraight(direction: Pair<Int, Int>) = direction.first == 0 || direction.second == 0
     }
 }
 

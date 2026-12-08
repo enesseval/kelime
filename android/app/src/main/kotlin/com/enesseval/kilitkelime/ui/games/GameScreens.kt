@@ -126,7 +126,8 @@ fun WordHuntScreen() {
     LaunchedEffect(round) {
         // A seeded generator keeps the round reproducible (and testable).
         val rng = SeededGenerator(Random.nextLong().toULong())
-        hunt = app.model.read { db -> WordHunt.make(GameWords.pick(db, rng, 24, app.model.clock.today) { WordHunt.usable(it, size) }, rng, size) }
+        // Saves the round's words; not through `write`, nothing on the lock screen changes.
+        hunt = app.model.read { db -> db.transaction { WordHunt.next(db, rng, size, app.model.clock.today) } }
         found = emptySet(); hinted = emptySet(); seconds = 0; recorded = false; loaded = true
         if (hunt != null) Analytics.signal(Game.WORD_HUNT.startedSignal)
     }
@@ -170,8 +171,9 @@ fun WordHuntScreen() {
                     haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                 }, onMiss = { haptics.performHapticFeedback(HapticFeedbackType.Reject) })
             }
-            // Clues: two columns, meaning over "N harf" (or the word once found).
-            Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Clues: two columns, meaning over "N harf" (or the word once found). Eight of them scroll on a
+            // short screen; the grid keeps its size.
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (pair in h.words.chunked(2)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         for (w in pair) {
@@ -190,7 +192,6 @@ fun WordHuntScreen() {
                     }
                 }
             }
-            Box(Modifier.weight(1f))
             Box(Modifier.padding(horizontal = 20.dp).padding(bottom = 12.dp)) {
                 TintedButton("İlk harfi göster", height = 46.dp) {
                     val next = h.words.firstOrNull { it.card.id !in found && it.card.id !in hinted } ?: return@TintedButton
