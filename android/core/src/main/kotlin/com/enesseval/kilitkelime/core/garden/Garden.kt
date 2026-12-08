@@ -42,6 +42,20 @@ object Garden {
         compareByDescending<Plant> { it.stage }.thenByDescending { it.lastAnswered ?: LocalDate.MIN }.thenBy { it.cardID },
     ).take(count)
 
+    /**
+     * The home card's five: a thirsty one first if there is any, then one of each stage from the biggest
+     * down, and the rest of the garden's order if that is not enough.
+     */
+    fun preview(plants: List<Plant>, count: Int = 5): List<Plant> {
+        val ordered = order(plants)
+        val picked = ordered.filter { it.thirsty }.take(1).toMutableList()
+        for (stage in PlantStage.entries.reversed()) {
+            if (picked.none { it.stage == stage }) biggest(ordered, ordered.size).firstOrNull { it.stage == stage }?.let(picked::add)
+        }
+        picked += ordered.filter { it !in picked }
+        return picked.take(count)
+    }
+
     fun plants(db: SqlDb, today: LocalDate): List<Plant> = order(
         db.query(
             """SELECT c.id, c.word, s.state, s.correct_streak, s.last_answered_on

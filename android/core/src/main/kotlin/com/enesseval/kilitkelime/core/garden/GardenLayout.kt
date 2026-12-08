@@ -9,8 +9,6 @@ object GardenLayout {
     /** A plant is drawn at its file size times cell / 570. */
     const val FILE_CELL = 570f
     private const val BACKGROUND_ASPECT = 2395f / 1290f
-    /** The share of the background picture cut off at the top. */
-    private const val CROP = 0.12f
     private const val HORIZON = 0.375f
 
     /** [dy] is measured from the row's base line, downwards. */
@@ -20,10 +18,8 @@ object GardenLayout {
 
     fun backgroundHeight(width: Float): Float = width * BACKGROUND_ASPECT
 
-    fun cropped(width: Float): Float = backgroundHeight(width) * CROP
-
-    /** From the top of the visible picture. */
-    fun horizon(width: Float): Float = backgroundHeight(width) * (HORIZON - CROP)
+    /** From the top of the picture, which is not cropped. */
+    fun horizon(width: Float): Float = backgroundHeight(width) * HORIZON
 
     fun firstBaseline(width: Float): Float = horizon(width) + cell(width) * 0.95f
 

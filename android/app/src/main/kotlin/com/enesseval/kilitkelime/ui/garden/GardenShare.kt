@@ -12,7 +12,6 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.createBitmap
 import com.enesseval.kilitkelime.R
 import com.enesseval.kilitkelime.analytics.Analytics
-import com.enesseval.kilitkelime.core.garden.Garden
 import com.enesseval.kilitkelime.core.garden.GardenLayout
 import com.enesseval.kilitkelime.core.garden.GardenTheme
 import com.enesseval.kilitkelime.core.garden.Plant
@@ -44,18 +43,23 @@ object GardenShare {
         val canvas = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         canvas.drawColor(colors.ground)
-        val top = -GardenLayout.cropped(width)
-        canvas.drawBitmap(PlantArt.bitmap(context, colors.background), null, RectF(0f, top, width, top + GardenLayout.backgroundHeight(width)), paint)
+        canvas.drawBitmap(PlantArt.bitmap(context, colors.background), null, RectF(0f, 0f, width, GardenLayout.backgroundHeight(width)), paint)
 
         paint.textAlign = Paint.Align.CENTER
         paint.typeface = ResourcesCompat.getFont(context, R.font.newsreader) ?: Typeface.SERIF
         paint.color = colors.ink
         paint.textSize = 120f
-        canvas.drawText("${plants.size} bitki", width / 2, 300f, paint)
+        canvas.drawText("${plants.size} bitki", width / 2, 330f, paint)
 
-        // The screen's own layout; a big garden shows its biggest plants, as many as fit above the name.
+        // The name sits in the sky too: five rows of plants reach the bottom edge.
+        paint.typeface = ResourcesCompat.getFont(context, R.font.hankengrotesk) ?: Typeface.SANS_SERIF
+        paint.textSize = 52f
+        paint.isFakeBoldText = true
+        canvas.drawText("Kilit Kelime", width / 2, 430f, paint)
+
+        // The screen's own layout and order; a big garden shows its first five rows.
         val cell = GardenLayout.cell(width)
-        val shown = Garden.order(Garden.biggest(plants, GardenLayout.COLUMNS * ROWS))
+        val shown = plants.take(GardenLayout.COLUMNS * ROWS)
         shown.mapIndexed { i, plant -> plant to GardenLayout.spot(plant.cardID, i, width) }
             .sortedWith(compareBy({ it.second.row }, { it.second.dy }))
             .forEach { (plant, spot) ->
@@ -66,12 +70,6 @@ object GardenShare {
                     picture.width * scale, picture.height * scale, cell, spot.flipped, colors.shadow,
                 )
             }
-
-        paint.typeface = ResourcesCompat.getFont(context, R.font.hankengrotesk) ?: Typeface.SANS_SERIF
-        paint.color = colors.ink
-        paint.textSize = 52f
-        paint.isFakeBoldText = true
-        canvas.drawText("Kilit Kelime", width / 2, HEIGHT - 70f, paint)
         return bitmap
     }
 }

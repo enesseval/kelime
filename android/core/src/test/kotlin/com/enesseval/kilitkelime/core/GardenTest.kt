@@ -67,6 +67,16 @@ class GardenTest {
         assertEquals(listOf(ids[0]), QuickReview.startWatering(db, SystemRandom(), today).map { it.id })
     }
 
+    @Test fun theCardMixesTheStages() {
+        fun plant(id: String, stage: PlantStage, thirsty: Boolean = false) = Plant(id, id, stage, thirsty, today)
+        val garden = listOf(
+            plant("f1", PlantStage.FRUIT), plant("f2", PlantStage.FRUIT), plant("f3", PlantStage.FRUIT),
+            plant("t1", PlantStage.TREE), plant("s1", PlantStage.SPROUT, thirsty = true), plant("seed", PlantStage.SEED),
+        )
+        assertEquals(listOf("s1", "f1", "t1", "seed", "f2"), Garden.preview(garden).map { it.cardID })
+        assertEquals(listOf("f1", "f2", "f3"), Garden.preview(garden.take(3)).map { it.cardID })
+    }
+
     @Test fun noThirstyPlantsNoThirstyCount() {
         assertEquals("1 bitki", Garden.countLine(listOf(Plant("a", "a", PlantStage.TREE, false, today))))
     }
@@ -90,7 +100,7 @@ class GardenTest {
 
     @Test fun theHorizonAndFirstRowFollowThePicture() {
         val height = 1000f * 2395 / 1290
-        assertEquals(height * 0.255f, GardenLayout.horizon(1000f), 0.01f)
-        assertEquals(height * 0.255f + 200f * 0.95f, GardenLayout.firstBaseline(1000f), 0.01f)
+        assertEquals(height * 0.375f, GardenLayout.horizon(1000f), 0.01f)
+        assertEquals(height * 0.375f + 200f * 0.95f, GardenLayout.firstBaseline(1000f), 0.01f)
     }
 }

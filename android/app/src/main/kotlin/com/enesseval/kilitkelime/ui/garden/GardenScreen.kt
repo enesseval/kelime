@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.ui.garden
 
+import android.app.Activity
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -9,14 +10,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -25,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -43,6 +48,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -52,6 +58,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import com.enesseval.kilitkelime.analytics.Analytics
 import com.enesseval.kilitkelime.core.garden.Garden
 import com.enesseval.kilitkelime.core.garden.GardenLayout
@@ -72,7 +79,7 @@ import com.enesseval.kilitkelime.ui.theme.Palette
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-/** Bugün's "Bahçen" card: the counts and the five biggest plants on a strip of day-time grass. */
+/** Bugün's "Bahçen" card: the counts and five plants on a strip of day-time grass. */
 @Composable
 fun GardenCard(plants: List<Plant>, onClick: () -> Unit) {
     val c = Palette.current
@@ -83,7 +90,7 @@ fun GardenCard(plants: List<Plant>, onClick: () -> Unit) {
                 Text("İlk tohumun için bir kelime çalış.", style = KelimeType.ui(13.sp), color = c.ink2)
             } else {
                 Text(Garden.countLine(plants), style = KelimeType.ui(13.sp), color = c.ink2)
-                PlantStrip(Garden.biggest(plants))
+                PlantStrip(Garden.preview(plants))
             }
         }
     }
@@ -111,12 +118,16 @@ private fun PlantStrip(plants: List<Plant>) {
     }
 }
 
-/** The garden (docs/V1_4_PLAN.md §5): counts, themes, the plants on their ground, "Sula". */
+/**
+ * The garden (docs/V1_4_PLAN.md §5): the theme's picture from the very top of the screen and its flat
+ * ground to the very bottom, with the top bar, the plants and "Sula" on it.
+ */
 @Composable
 fun GardenScreen() {
     val app = LocalApp.current
     val router = LocalRouter.current
     val context = LocalContext.current
+    val density = LocalDensity.current
     val c = Palette.current
     val pro by app.model.isPro.collectAsState()
     val data by loadData(pro) { db ->
@@ -128,100 +139,125 @@ fun GardenScreen() {
         if (!counted[0]) Analytics.signal(Analytics.Signal.GARDEN_OPENED)
         counted[0] = true
     }
-
-    Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding().navigationBarsPadding()) {
-        TopBar("Bahçen") {
-            val (plants, theme) = data ?: return@TopBar
-            if (plants.isNotEmpty()) {
-                IconButton(onClick = { GardenShare.share(context, plants, theme) }) {
-                    Icon(Icons.Outlined.IosShare, contentDescription = "Bahçeni paylaş", tint = c.accent)
-                }
-            }
-        }
-        val (plants, theme) = data ?: return@Column
-        if (plants.isEmpty()) {
-            Column(
-                Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-            ) {
-                Text("İlk tohumun için bir kelime çalış.", style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink, textAlign = TextAlign.Center)
-                PrimaryButton("Hızlı Tekrar", height = 52.dp) { router.startQuickReview() }
-            }
-            return@Column
-        }
-        GardenField(plants, theme, pro, Modifier.weight(1f).fillMaxWidth())
-        Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
-            val thirsty = plants.count { it.thirsty }
-            if (thirsty > 0) {
-                PrimaryButton("Sula ($thirsty)", height = 52.dp) { router.startWatering() }
-            } else {
-                Text("Bugün hepsi sulandı.", style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = c.greenInk, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp))
-            }
-        }
-    }
-}
-
-/**
- * A list with one item per row of plants, over a background that scrolls with it. The items are all of a
- * known height, so the background's place follows from the list's position.
- */
-@Composable
-private fun GardenField(plants: List<Plant>, theme: GardenTheme, pro: Boolean, modifier: Modifier) {
-    val context = LocalContext.current
-    val router = LocalRouter.current
-    val density = LocalDensity.current
-    val colors = theme.colors()
-    val background = remember(theme) { PlantArt.bitmap(context, colors.background).asImageBitmap() }
     val state = rememberLazyListState()
+    val (plants, theme) = data ?: run {
+        Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding()) { TopBar("Bahçen") }
+        return
+    }
+    val colors = theme.colors()
+    val ink = Color(colors.ink)
+    val background = remember(theme) { PlantArt.bitmap(context, colors.background).asImageBitmap() }
+    SystemBarIcons(dark = theme != GardenTheme.NIGHT)
 
-    BoxWithConstraints(modifier.clipToBounds().background(Color(colors.ground))) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color(colors.ground)).clipToBounds()) {
         val width = constraints.maxWidth.toFloat()
-        val cell = GardenLayout.cell(width)
-        val rowHeight = cell.roundToInt()
-        // A row's base line is its bottom edge; the header ends one cell above the first one.
-        val headerHeight = (GardenLayout.firstBaseline(width) - rowHeight).roundToInt()
-        val spots = remember(plants, width) { plants.mapIndexed { i, plant -> plant to GardenLayout.spot(plant.cardID, i, width) } }
-        val rows = remember(spots) { spots.chunked(GardenLayout.COLUMNS).map { row -> row.sortedBy { it.second.dy } } }
+        val rowHeight = GardenLayout.cell(width).roundToInt()
+        // The list starts under the top bar; a row's base line is its bottom edge.
+        val barHeight = WindowInsets.statusBars.getTop(density) + with(density) { 52.dp.roundToPx() }
+        val headerHeight = (GardenLayout.firstBaseline(width) - rowHeight - barHeight).roundToInt().coerceAtLeast(0)
 
+        // The picture scrolls with the list: every item has a known height, so its place follows.
         Box(
             Modifier.fillMaxSize().drawBehind {
                 val index = state.firstVisibleItemIndex
                 val scrolled = state.firstVisibleItemScrollOffset + if (index == 0) 0 else headerHeight + (index - 1) * rowHeight
                 drawImage(
                     background,
-                    dstOffset = IntOffset(0, -(GardenLayout.cropped(width).roundToInt() + scrolled)),
+                    dstOffset = IntOffset(0, -scrolled),
                     dstSize = IntSize(width.roundToInt(), GardenLayout.backgroundHeight(width).roundToInt()),
                 )
             },
         )
-        LazyColumn(Modifier.fillMaxSize(), state = state) {
-            item { Box(Modifier.fillMaxWidth().height(with(density) { headerHeight.toDp() })) { GardenHeader(plants, theme, pro) } }
-            items(rows.size) { r ->
-                Box(Modifier.fillMaxWidth().height(with(density) { rowHeight.toDp() })) {
-                    for ((plant, spot) in rows[r]) {
-                        val picture = PlantArt.picture(context, plant)
-                        val scale = cell / GardenLayout.FILE_CELL * spot.scale
-                        val w = picture.width * scale
-                        val h = picture.height * scale
-                        Box(
-                            Modifier
-                                .layout { measurable, _ ->
-                                    val placed = measurable.measure(Constraints.fixed(w.roundToInt(), h.roundToInt()))
-                                    layout(0, 0) { placed.place((spot.centerX - w / 2).roundToInt(), (rowHeight + spot.dy - h).roundToInt()) }
-                                }
-                                .clickable(interactionSource = null, indication = null) { router.openWord(plant.cardID) }
-                                .semantics { contentDescription = "${plant.word}, ${plant.stage.label}" + if (plant.thirsty) ", susamış" else "" }
-                                .drawBehind {
-                                    drawIntoCanvas {
-                                        PlantArt.draw(it.nativeCanvas, picture, plant.thirsty, size.width / 2, size.height, w, h, cell, spot.flipped, colors.shadow)
-                                    }
-                                },
-                        )
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+            TopBar("Bahçen", tint = ink) {
+                if (plants.isNotEmpty()) {
+                    IconButton(onClick = { GardenShare.share(context, plants, theme) }) {
+                        Icon(Icons.Outlined.IosShare, contentDescription = "Bahçeni paylaş", tint = ink)
                     }
                 }
             }
-            item { Box(Modifier.height(with(density) { (rowHeight / 3).toDp() })) }
+            if (plants.isEmpty()) {
+                Column(
+                    Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+                ) {
+                    Text("İlk tohumun için bir kelime çalış.", style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = ink, textAlign = TextAlign.Center)
+                    PrimaryButton("Hızlı Tekrar", height = 52.dp) { router.startQuickReview() }
+                }
+            } else {
+                GardenField(plants, theme, pro, state, width, headerHeight, Modifier.weight(1f).fillMaxWidth())
+                Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
+                    val thirsty = plants.count { it.thirsty }
+                    if (thirsty > 0) {
+                        PrimaryButton("Sula ($thirsty)", height = 52.dp) { router.startWatering() }
+                    } else {
+                        Text("Bugün hepsi sulandı.", style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp))
+                    }
+                }
+            }
         }
+    }
+}
+
+/** Status and navigation bar icons that can be read on the theme; put back on leaving. */
+@Composable
+private fun SystemBarIcons(dark: Boolean) {
+    val view = LocalView.current
+    DisposableEffect(dark) {
+        val window = (view.context as? Activity)?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        val status = controller?.isAppearanceLightStatusBars
+        val navigation = controller?.isAppearanceLightNavigationBars
+        controller?.isAppearanceLightStatusBars = dark
+        controller?.isAppearanceLightNavigationBars = dark
+        onDispose {
+            if (status != null) controller.isAppearanceLightStatusBars = status
+            if (navigation != null) controller.isAppearanceLightNavigationBars = navigation
+        }
+    }
+}
+
+/** One item per row of plants. */
+@Composable
+private fun GardenField(
+    plants: List<Plant>, theme: GardenTheme, pro: Boolean, state: LazyListState, width: Float, headerHeight: Int, modifier: Modifier,
+) {
+    val context = LocalContext.current
+    val router = LocalRouter.current
+    val density = LocalDensity.current
+    val colors = theme.colors()
+    val cell = GardenLayout.cell(width)
+    val rowHeight = cell.roundToInt()
+    val spots = remember(plants, width) { plants.mapIndexed { i, plant -> plant to GardenLayout.spot(plant.cardID, i, width) } }
+    val rows = remember(spots) { spots.chunked(GardenLayout.COLUMNS).map { row -> row.sortedBy { it.second.dy } } }
+
+    LazyColumn(modifier, state = state) {
+        item { Box(Modifier.fillMaxWidth().height(with(density) { headerHeight.toDp() })) { GardenHeader(plants, theme, pro) } }
+        items(rows.size) { r ->
+            Box(Modifier.fillMaxWidth().height(with(density) { rowHeight.toDp() })) {
+                for ((plant, spot) in rows[r]) {
+                    val picture = PlantArt.picture(context, plant)
+                    val scale = cell / GardenLayout.FILE_CELL * spot.scale
+                    val w = picture.width * scale
+                    val h = picture.height * scale
+                    Box(
+                        Modifier
+                            .layout { measurable, _ ->
+                                val placed = measurable.measure(Constraints.fixed(w.roundToInt(), h.roundToInt()))
+                                layout(0, 0) { placed.place((spot.centerX - w / 2).roundToInt(), (rowHeight + spot.dy - h).roundToInt()) }
+                            }
+                            .clickable(interactionSource = null, indication = null) { router.openWord(plant.cardID) }
+                            .semantics { contentDescription = "${plant.word}, ${plant.stage.label}" + if (plant.thirsty) ", susamış" else "" }
+                            .drawBehind {
+                                drawIntoCanvas {
+                                    PlantArt.draw(it.nativeCanvas, picture, plant.thirsty, size.width / 2, size.height, w, h, cell, spot.flipped, colors.shadow)
+                                }
+                            },
+                    )
+                }
+            }
+        }
+        item { Box(Modifier.height(with(density) { (rowHeight / 3).toDp() })) }
     }
 }
 

@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,15 +35,17 @@ import com.enesseval.kilitkelime.ui.theme.Palette
 
 /** A pushed screen: back arrow, centred title, optional actions. */
 @Composable
-fun TopBar(title: String = "", close: Boolean = false, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
-    val c = Palette.current
+fun TopBar(
+    title: String = "", close: Boolean = false, onBack: (() -> Unit)? = null, tint: Color = Palette.current.ink,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
     val router = LocalRouter.current
     Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 4.dp)) {
         IconButton(onClick = onBack ?: { router.back() }, modifier = Modifier.align(Alignment.CenterStart)) {
-            Icon(if (close) Icons.Default.Close else Icons.AutoMirrored.Filled.ArrowBack, contentDescription = if (close) "Kapat" else "Geri", tint = c.ink)
+            Icon(if (close) Icons.Default.Close else Icons.AutoMirrored.Filled.ArrowBack, contentDescription = if (close) "Kapat" else "Geri", tint = tint)
         }
         Text(
-            title, style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            title, style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.Center).padding(horizontal = 64.dp),
         )
         Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically, content = actions)

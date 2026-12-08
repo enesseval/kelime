@@ -72,7 +72,7 @@ iOS ekran görüntülerinde görülenler; plan güncellendi, iki tarafta aynen:
 
 | # | Madde | iOS | Android |
 |---|---|---|---|
-| 8 | Bahçe görselleri düzeltme turu | [ ] | [ ] |
+| 8 | Bahçe görselleri düzeltme turu | [ ] | [x] |
 
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
