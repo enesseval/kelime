@@ -38,6 +38,17 @@ Düzeltilecek boş parametreler (analizde boş geldi):
 - `Usage.widgetInstalled` → `family`.
 - `paywall.moment` → `moment`.
 
+Parametre değerleri (08.12 netleştirme):
+- `onboarding.step` → `step` ortak anahtardır (1'den başlar). `name` platforma özgüdür; Android:
+  `intro`, `level`, `placement`, `lock`. iOS kendi sayfa adlarını kullanır.
+- `paywall.moment` → `moment` = `studyDays` (teklifi açan kural; iki platformda aynı).
+- `Usage.widgetInstalled` → `family` platforma özgüdür: Android `card` / `quiz` / `large`; iOS
+  WidgetKit aile adı (ör. `accessoryRectangular`, `systemSmall`).
+- `Usage.listImported` → `source`: dosya (txt, csv, .kelimelist) = `file`, yapıştırma = `paste`,
+  Keşfet'ten ekleme = `discover`.
+- Android'de sistem bildirim izni kilit ekranı adımında verilmiş olabilir; hatırlatma saati
+  kurulmamışsa soru yine tur sonunda sorulur ve "Hatırlat" yalnızca hatırlatmayı kurar.
+
 Çökme kaydı: iOS'ta MetricKit çökme tanısı, Android'de yakalanmamış hata yakalayıcısı. Kişisel
 veri, kelime ya da liste içeriği gönderilmez; yalnızca tablodaki alanlar.
 
