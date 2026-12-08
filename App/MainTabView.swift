@@ -65,7 +65,7 @@ struct MainTabView: View {
             model.pendingToast = nil
         }
         .paywallPresentation(item: $router.paywall) { request in
-            WidgetPaywall(request: request).environment(model)
+            WidgetPaywall(request: request).trackPaywall(request.trigger).environment(model)
         }
         .sheet(item: $router.trialSummary) { request in
             TrialSummaryView(request: request).environment(model)
@@ -93,6 +93,7 @@ struct MainTabView: View {
         .sheet(isPresented: $router.reminderAskPresented) {
             ReminderAskSheet().environment(model)
         }
+        .onChange(of: router.currentScreen, initial: true) { _, name in ScreenLog.note(name) }
         .onChange(of: router.reviewAskToken) { _, _ in requestReview() }
         .onChange(of: router.roundOpen) { _, roundOpen in
             if !roundOpen { Task { await model.presentTrialSummaryIfDue() } }
@@ -114,7 +115,7 @@ struct MainTabView: View {
                     router.reminderAskPresented = true
                 } else if !model.isPro {
                     router.showPaywall(.moment)
-                    Analytics.signal("paywall.moment")
+                    Analytics.send(.paywallMoment)
                 }
             }
         }
@@ -181,6 +182,7 @@ extension View {
             case .sharedList(let id): SharedListView(listID: id)
             case .paywallGallery: PaywallGalleryView()
             case .streak: StreakView()
+            case .garden: GardenView()
             }
         }
     }

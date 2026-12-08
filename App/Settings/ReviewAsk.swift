@@ -6,8 +6,13 @@ enum ReviewAsk {
     private static let countKey = "reviewAsk.count"
     private static let lastKey = "reviewAsk.last"
     private static let tappedKey = "reviewAsk.tapped"
-    /// A paywall or trial summary showed in this launch.
-    nonisolated(unsafe) static var paywallThisSession = false
+    /// When a paywall or trial summary last showed. It counts as "this session" for 30 minutes;
+    /// after a longer gap the session is over and the rating prompt may come again.
+    nonisolated(unsafe) static var lastPaywallAt: Date?
+    static let sessionGap: TimeInterval = 30 * 60
+    static func paywallThisSession(now: Date = .now) -> Bool {
+        lastPaywallAt.map { now.timeIntervalSince($0) < sessionGap } ?? false
+    }
 
     static let writeReviewURL = URL(string: "https://apps.apple.com/app/id6823302964?action=write-review")!
     static let storeURL = URL(string: "https://apps.apple.com/tr/app/id6823302964")!
@@ -16,7 +21,7 @@ enum ReviewAsk {
     static func shouldAsk(studyDays: Int, accuracy: Double, now: Date = .now) -> Bool {
         let d = UserDefaults.standard
         return ReviewAskRule.shouldAsk(
-            studyDays: studyDays, accuracy: accuracy, paywallThisSession: paywallThisSession,
+            studyDays: studyDays, accuracy: accuracy, paywallThisSession: paywallThisSession(now: now),
             asks: d.integer(forKey: countKey), lastAsk: d.object(forKey: lastKey) as? Date,
             tappedRateRow: d.bool(forKey: tappedKey), now: now)
     }

@@ -10,6 +10,7 @@ struct KelimeWidgetApp: App {
     init() {
         try? Tips.configure()
         Analytics.start()
+        CrashReporter.shared.start()
     }
 
     var body: some Scene {

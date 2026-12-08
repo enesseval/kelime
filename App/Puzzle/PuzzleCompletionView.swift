@@ -69,7 +69,6 @@ struct PuzzleCompletionView: View {
             .padding(.horizontal, 20)
             .padding(.top, 30)
             .padding(.bottom, 24)
-            .askForReview(when: true)
             .sheet(isPresented: $sharing) {
                 ShareImageSheet(title: "Bulmaca sonucu", name: model.title) { style in
                     PuzzleShareCard(game: game, title: model.title, time: model.timeText, style: style)

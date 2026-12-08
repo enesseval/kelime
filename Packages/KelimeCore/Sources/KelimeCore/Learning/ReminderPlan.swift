@@ -26,23 +26,30 @@ public enum ReminderPlan {
     /// - Parameters:
     ///   - streak: the streak as of now.
     ///   - todayStillAhead: today's reminder time hasn't passed yet.
-    public static func items(streak: StreakStatus, todayStillAhead: Bool, daysAhead: Int = daysAhead) -> [Item] {
+    ///   - thirsty: thirsty plants on each day ahead (index 0 = today), see `Garden`; a regular
+    ///     reminder says "Bahçende N bitki susadı." when N > 0.
+    public static func items(streak: StreakStatus, todayStillAhead: Bool, thirsty: [Int] = [], daysAhead: Int = daysAhead) -> [Item] {
         var items: [Item] = []
         for offset in 0..<daysAhead {
             if offset == 0 {
                 // Studied today: no reminder today.
                 guard todayStillAhead, !streak.studiedToday else { continue }
-                items.append(streak.atRisk ? risk(0, streak.current) : regular(0))
+                items.append(streak.atRisk ? risk(0, streak.current) : regular(0, thirsty))
             } else if offset == 1, streak.studiedToday, streak.current > 0 {
                 // Studied today and nothing tomorrow yet: tomorrow evening the streak is at risk.
                 items.append(risk(1, streak.current))
             } else {
-                items.append(regular(offset))
+                items.append(regular(offset, thirsty))
             }
         }
         return items
     }
 
-    private static func regular(_ offset: Int) -> Item { Item(offset: offset, title: regularTitle, body: regularBody) }
+    public static func thirstyBody(_ count: Int) -> String { "Bahçende \(count) bitki susadı." }
+
+    private static func regular(_ offset: Int, _ thirsty: [Int]) -> Item {
+        let count = thirsty.indices.contains(offset) ? thirsty[offset] : 0
+        return Item(offset: offset, title: regularTitle, body: count > 0 ? thirstyBody(count) : regularBody)
+    }
     private static func risk(_ offset: Int, _ days: Int) -> Item { Item(offset: offset, title: riskTitle, body: riskBody(days)) }
 }

@@ -90,6 +90,10 @@ struct PaywallDesignView: View {
     let request: AppRouter.PaywallRequest
 
     var body: some View {
+        design(for: request).trackPaywall(request.trigger)
+    }
+
+    @ViewBuilder private func design(for request: AppRouter.PaywallRequest) -> some View {
         switch design {
         case .sky: PaywallView(request: request)
         case .wordCard: WordCardPaywall(request: request)
@@ -178,6 +182,7 @@ struct PaywallFrame<Content: View>: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.paywallCard) private var card
     @Environment(\.paywallClose) private var paywallClose
+    @Environment(\.paywallSource) private var source
     @State private var contentHeight: CGFloat = 0
     @Binding var plan: PaywallPlan
     /// Lays the content out on one screen without scrolling; a flexible part (the widget
@@ -226,6 +231,7 @@ struct PaywallFrame<Content: View>: View {
         .toast($toast)
         .task { await purchases.loadProducts() }
         .onChange(of: purchases.isPro) { _, pro in if pro { closePaywall() } }
+        .onChange(of: plan) { _, new in Analytics.send(.paywallPlanSelected(plan: new.signalName, source: source)) }
     }
 
     /// Under the button: what is billed and when (App Store guideline 3.1.2), two lines for
@@ -296,12 +302,11 @@ struct PaywallFrame<Content: View>: View {
         guard let package = purchases.package(plan) else { return }
         working = true
         defer { working = false }
-        switch await purchases.purchase(package) {
-        case .purchased(let kind, let product):
-            UsageCounter.count(.purchase, signal: UsageSignal.purchase(kind: kind, product: product))
-            dismiss()
+        switch await purchases.purchase(package, source: source) {
+        case .purchased: dismiss()
         case .pending: toast = "Satın alma onay bekliyor"
-        case .cancelled: if let error = purchases.lastError { toast = error }
+        case .failed: toast = purchases.lastError
+        case .cancelled: break
         }
     }
 
@@ -321,7 +326,7 @@ private func orderedFeatures(for trigger: PaywallTrigger) -> [PaywallView.Featur
     case .rotation: "rotation"
     case .personalPuzzle, .archive: "puzzle"
     case .discover: "discover"
-    case .base, .moment, .trialEnded: nil
+    case .base, .moment, .trialEnded, .garden: nil
     }
     guard let focus else { return PaywallView.features }
     return PaywallView.features.filter { $0.id == focus } + PaywallView.features.filter { $0.id != focus }
@@ -459,6 +464,7 @@ private func subtitle(_ trigger: PaywallTrigger) -> String {
     case .base: "Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro yenilerini ekler."
     case .moment: "Birkaç gündür buradasın. Ücretsiz olan her şey öyle kalır; Pro daha fazlasını açar."
     case .trialEnded: "Ücretsiz olan her şey öyle kalır; Pro denemede kullandıklarını geri açar."
+    case .garden: "Gece ve Sonbahar temaları Pro ile açılır; bahçen ve Gündüz teması ücretsiz."
     }
 }
 

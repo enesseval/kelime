@@ -21,6 +21,26 @@ enum Route: Hashable {
     case sharedList(String)
     case paywallGallery
     case streak
+    case garden
+
+    /// A name without ids for the crash report's last-screen field.
+    var screenName: String {
+        switch self {
+        case .word: "word"
+        case .puzzleArchive: "puzzleArchive"
+        case .widgetMode: "widgetMode"
+        case .rotation: "rotation"
+        case .widgetLog: "widgetLog"
+        case .usageCounters: "usageCounters"
+        case .unit: "unit"
+        case .userList: "userList"
+        case .story: "story"
+        case .sharedList: "sharedList"
+        case .paywallGallery: "paywallGallery"
+        case .streak: "streak"
+        case .garden: "garden"
+        }
+    }
 }
 
 /// The games that open full screen from Oyna.
@@ -44,6 +64,7 @@ enum GameKind: String, Identifiable {
 }
 
 struct TrialSummaryRequest: Identifiable {
+    let wordsStudied: Int
     let tiles: [TrialTile]
     var id: String { "trialSummary" }
 }
@@ -75,6 +96,8 @@ final class AppRouter {
     var reviewPresented = false
     /// The deck of the presented Quick Review, for the exam plan; nil uses the widget's sources.
     var reviewDeck: DeckID?
+    /// The presented Quick Review waters the garden: only thirsty plants, `garden.watered` at the end.
+    var waterMode = false
     /// Presents a crossword full screen.
     var puzzle: PuzzleRequest?
     /// Presents a game full screen.
@@ -86,6 +109,8 @@ final class AppRouter {
     /// A good moment happened inside a full-screen round; ask for the reminder once it closes.
     var reminderAskPending = false
     var reminderAskPresented = false
+    /// Study days at the moment the pending reminder ask came up (for `ReminderAsk.noteAsked`).
+    var reminderAskStudyDays = 1
     /// The learner has studied on enough days; offer Pro once the round closes.
     var paywallMomentPending = false
     /// Bumped when the system rating prompt should appear (`ReviewAsk`).
@@ -96,6 +121,25 @@ final class AppRouter {
 
     /// Another sheet is up; a new one would be refused.
     var sheetShown: Bool { paywall != nil || trialSummary != nil || weeklySummaryPresented || reminderAskPresented }
+    /// The screen on top, as a short name (crash report's `screen`).
+    var currentScreen: String {
+        if let paywall { return "paywall." + paywall.trigger.rawValue }
+        if trialSummary != nil { return "trialSummary" }
+        if weeklySummaryPresented { return "weeklySummary" }
+        if reminderAskPresented { return "reminderAsk" }
+        if puzzle != nil { return "puzzle" }
+        if let game { return "game." + game.rawValue }
+        if reviewPresented { return "quickReview" }
+        let path: [Route] = switch tab {
+        case .today: todayPath
+        case .play: playPath
+        case .words: wordsPath
+        case .discover: discoverPath
+        case .settings: settingsPath
+        }
+        return "\(tab)" + (path.last.map { "." + $0.screenName } ?? "")
+    }
+
     /// Set by `openLists`; Kelimelerim shows Listeler and clears it.
     var listsRequested = false
 
@@ -127,8 +171,15 @@ final class AppRouter {
     /// Opens a Quick Review session. Quick Review is unlimited.
     func startQuickReview(deck: DeckID? = nil) {
         UsageCounter.count(.quickReview)
+        waterMode = false
         reviewDeck = deck
         reviewPresented = true
+    }
+
+    /// The garden's "Sula": a Quick Review of the thirsty plants (words whose review day has come).
+    func startWatering() {
+        startQuickReview()
+        waterMode = true
     }
 
     /// Opens a daily crossword (today by default).

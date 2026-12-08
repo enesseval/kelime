@@ -218,6 +218,7 @@ struct SentenceView: View {
         } ?? nil
         game = loaded
         failed = loaded == nil
+        if loaded != nil { Analytics.send(.gameStarted(.sentence)) }
     }
 
     private func restart() async {
@@ -451,6 +452,7 @@ struct GapFillView: View {
         if let loaded, loaded.0.count >= 3 {
             game = GapFillGame(questions: loaded.0)
             best = loaded.1
+            Analytics.send(.gameStarted(.gapfill))
         } else {
             failed = true
         }

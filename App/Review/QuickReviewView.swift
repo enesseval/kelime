@@ -21,7 +21,10 @@ struct QuickReviewView: View {
                     ReviewSummaryView(session: session) { dismiss() } onMore: {
                         Task { await startAnotherRound() }
                     }
-                    .task(id: session.id) { await model.recordStudy(.quickReview, accuracy: Double(session.score) / Double(max(1, session.questions.count))) }
+                    .task(id: session.id) {
+                        if model.router.waterMode { Analytics.send(.gardenWatered(count: session.score)) }
+                        await model.recordStudy(.quickReview, accuracy: Double(session.score) / Double(max(1, session.questions.count)))
+                    }
                 } else if let question = session.current {
                     questionScreen(question, session: session)
                 }
@@ -39,8 +42,14 @@ struct QuickReviewView: View {
     private func load() async {
         guard session == nil else { return }
         let deck = model.router.reviewDeck, today = model.clock.today
+        let watering = model.router.waterMode
         let questions: [ReviewQuestion] = await model.read { db -> [ReviewQuestion] in
             var rng = SystemRandomNumberGenerator()
+            if watering {
+                // The garden's thirsty plants, in garden order (not the usual study order).
+                let ids = Garden.thirstyIDs(try Garden.plants(db: db, today: today))
+                return try QuickReview.makeQuestions(cardIDs: ids, db: db, using: &rng)
+            }
             return try QuickReview.makeQuestions(db: db, deck: deck, today: today, using: &rng)
         } ?? []
         if questions.isEmpty { dismiss(); return }
@@ -354,7 +363,6 @@ struct ReviewSummaryView: View {
         .padding(.horizontal, 20)
         .padding(.top, 30)
         .padding(.bottom, 24)
-        .askForReview(when: session.score >= 8)
     }
 
     private func chips(_ title: String, words: [Card], ink: Color, background: Color) -> some View {

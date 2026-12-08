@@ -19,6 +19,8 @@ struct TodayData: Sendable {
     var streak: StreakStatus
     /// Last week's summary, when it's a new week and the learner hasn't opened it yet.
     var weeklySummary: WeeklySummary?
+    /// The garden: every studied word as a plant.
+    var plants: [Plant]
 
     static func load(db: Database, clock: AppClock) throws -> TodayData {
         let prefs = try Preferences.load(db)
@@ -45,7 +47,8 @@ struct TodayData: Sendable {
             lockCountdownOn: try Settings.bool(.examCountdownOn, in: db),
             streak: try Streak.status(db: db, clock: clock),
             weeklySummary: try WeeklySummary.isNew(db: db, clock: clock)
-                ? try WeeklySummary.lastWeek(db: db, clock: clock).nonEmpty : nil
+                ? try WeeklySummary.lastWeek(db: db, clock: clock).nonEmpty : nil,
+            plants: try Garden.plants(db: db, today: clock.today)
         )
     }
 }
@@ -71,6 +74,7 @@ struct TodayView: View {
                         Button { model.router.openWord(hero.id) } label: { HeroCard(item: hero) }
                             .buttonStyle(.plain)
                     }
+                    GardenCard(plants: data.plants)
                     Button { model.router.openLists() } label: {
                         HStack(spacing: 6) {
                             (Text("Widget'ında: ").foregroundStyle(Palette.ink2) + Text(data.widgetSources).foregroundStyle(Palette.ink).fontWeight(.semibold))
@@ -104,10 +108,11 @@ struct TodayView: View {
         .task(id: model.dataVersion) {
             let clock = model.clock
             data = await model.read { db in try TodayData.load(db: db, clock: clock) }
-            widgetInstalled = await Self.hasInstalledWidget()
-            if widgetInstalled && !UserDefaults.standard.bool(forKey: "usage.widgetSeen") {
+            let family = await Self.installedWidgetFamily()
+            widgetInstalled = family != nil
+            if let family, !UserDefaults.standard.bool(forKey: "usage.widgetSeen") {
                 UserDefaults.standard.set(true, forKey: "usage.widgetSeen")
-                UsageCounter.count(.widgetInstalled)
+                UsageCounter.count(.widgetInstalled, signal: .widgetInstalled(family: family))
             }
         }
         .sheet(isPresented: $showGuide) { WidgetGuideView() }
@@ -161,11 +166,15 @@ struct TodayView: View {
     }
 
     /// Whether any Kelime widget is on the lock or home screen.
-    static func hasInstalledWidget() async -> Bool {
+    static func hasInstalledWidget() async -> Bool { await installedWidgetFamily() != nil }
+
+    /// The WidgetKit family name of an added widget ("accessoryRectangular", "systemSmall"...),
+    /// nil when none is on the screens.
+    static func installedWidgetFamily() async -> String? {
         await withCheckedContinuation { continuation in
             WidgetCenter.shared.getCurrentConfigurations { result in
                 let configurations = (try? result.get()) ?? []
-                continuation.resume(returning: !configurations.isEmpty)
+                continuation.resume(returning: configurations.first.map { String(describing: $0.family) })
             }
         }
     }

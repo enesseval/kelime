@@ -20,6 +20,8 @@ final class PurchaseManager {
         /// `kind` is trial when the purchase started a free trial of the plan, else paid.
         case purchased(kind: PurchaseKind, product: String)
         case pending, cancelled
+        /// The store reported an error; `PurchaseManager.lastError` has the text for the learner.
+        case failed
     }
 
     /// The current offering's packages: monthly, annual, lifetime.
@@ -141,22 +143,42 @@ final class PurchaseManager {
         }
     }
 
-    func purchase(_ package: Package) async -> PurchaseResult {
+    /// Buys `package` and sends the paywall's purchase signals (`paywall.purchaseStarted`,
+    /// `purchaseCancelled`, `purchaseFailed`, and `Usage.purchase` when it went through), all
+    /// with the paywall's `source`.
+    func purchase(_ package: Package, source: PaywallTrigger) async -> PurchaseResult {
+        let product = package.storeProduct.productIdentifier
+        Analytics.send(.purchaseStarted(product: product, source: source))
+        let (result, reason) = await buy(package)
+        switch result {
+        case .purchased(let kind, let product):
+            UsageCounter.count(.purchase, signal: .purchase(kind: kind, product: product, source: source))
+        case .cancelled:
+            Analytics.send(.purchaseCancelled(product: product, source: source))
+        case .failed:
+            Analytics.send(.purchaseFailed(product: product, source: source, reason: reason ?? "unknown"))
+        case .pending:
+            break
+        }
+        return result
+    }
+
+    private func buy(_ package: Package) async -> (PurchaseResult, reason: String?) {
         lastError = nil
         let eligibleBefore = trialEligible
         do {
             let result = try await Purchases.shared.purchase(package: package)
-            if result.userCancelled { return .cancelled }
+            if result.userCancelled { return (.cancelled, nil) }
             await apply(result.customerInfo)
             let product = package.storeProduct.productIdentifier
             let onTrial = startedTrial(package: package, info: result.customerInfo, eligibleBefore: eligibleBefore)
-            return .purchased(kind: onTrial ? .trial : .paid, product: product)
+            return (.purchased(kind: onTrial ? .trial : .paid, product: product), nil)
         } catch {
             let code = (error as NSError).code
-            if code == ErrorCode.paymentPendingError.rawValue { return .pending }
-            if code == ErrorCode.purchaseCancelledError.rawValue { return .cancelled }
+            if code == ErrorCode.paymentPendingError.rawValue { return (.pending, nil) }
+            if code == ErrorCode.purchaseCancelledError.rawValue { return (.cancelled, nil) }
             lastError = "Satın alma tamamlanamadı"
-            return .cancelled
+            return (.failed, ErrorCode(rawValue: code).map { String(describing: $0) } ?? "code\(code)")
         }
     }
 

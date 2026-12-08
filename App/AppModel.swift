@@ -42,6 +42,7 @@ final class AppModel {
         await updateContent()
         await rescheduleReminder()
         await presentTrialSummaryIfDue()
+        await ReminderPermissionSignal.sendOncePerDay(today: clock.today)
     }
 
     /// After the 3-day trial: once, when no other full-screen page is up, a summary of the Pro
@@ -51,18 +52,21 @@ final class AppModel {
               router.trialSummary == nil, !router.sheetShown, !router.roundOpen else { return }
         let clock = clock
         let usage = purchases.trial.trial?.usage ?? [:]
-        let (own, exam, words, streak) = await read { db -> (Int, Int?, Int, Int) in
+        let (own, exam, words, streak, plants) = await read { db -> (Int, Int?, Int, Int, Int) in
             (try UserList.filter(Column("imported") == false).fetchCount(db),
              try ExamPlan.percentLearned(db: db, clock: clock),
              try Int.fetchOne(db, sql: "SELECT COUNT(DISTINCT card_id) FROM review_log") ?? 0,
-             try Streak.status(db: db, clock: clock).current)
-        } ?? (0, nil, 0, 0)
+             try Streak.status(db: db, clock: clock).current,
+             try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM card_state WHERE state IN ('struggling', 'learned')") ?? 0)
+        } ?? (0, nil, 0, 0, 0)
         // The read took time: something else may have come up, or the learner bought Pro.
         guard purchases.trialSummaryDue, !showOnboarding, router.trialSummary == nil, !router.sheetShown, !router.roundOpen else { return }
         purchases.markTrialSummaryShown()
         UsageCounter.count(.paywallShown, signal: UsageSignal.paywallShown(.trialEnded))
         PaywallMoment.noteShown(.trialEnded)
-        router.trialSummary = TrialSummaryRequest(tiles: TrialSummary.tiles(wordsStudied: words, streakDays: streak, usage: usage, ownLists: own, examPercent: exam))
+        router.trialSummary = TrialSummaryRequest(
+            wordsStudied: words,
+            tiles: TrialSummary.tiles(wordsStudied: words, streakDays: streak, plants: plants, usage: usage, ownLists: own, examPercent: exam))
     }
 
     /// Opens an archive puzzle. Free learners spend one of the week's two, unless the puzzle
@@ -83,10 +87,11 @@ final class AppModel {
     /// without a saved time or without notification permission.
     func rescheduleReminder() async {
         let clock = clock
-        guard let (minutes, streak) = await read({ db -> (Int?, StreakStatus) in
-            (try Settings.int(.reminderTime, in: db), try Streak.status(db: db, clock: clock))
+        guard let (minutes, streak, thirsty) = await read({ db -> (Int?, StreakStatus, [Int]) in
+            (try Settings.int(.reminderTime, in: db), try Streak.status(db: db, clock: clock),
+             try Garden.thirstyCounts(db: db, from: clock.today, days: ReminderPlan.daysAhead))
         }), let minutes, await Reminder.isAuthorized() else { return }
-        await Reminder.schedule(minutes: minutes, streak: streak, now: clock.now, calendar: clock.calendar)
+        await Reminder.schedule(minutes: minutes, streak: streak, thirsty: thirsty, now: clock.now, calendar: clock.calendar)
     }
 
     /// The account sync changed lists: screens and the widget pick them up.
@@ -122,6 +127,25 @@ final class AppModel {
                     router.showPaywall(trigger)
                 }
             }
+            // `-seedGarden 60` fills the garden with that many studied words (Debug only).
+            if case let count = UserDefaults.standard.integer(forKey: "seedGarden"), count > 0 {
+                let today = clock.today
+                try? await db.writer.write { db in
+                    try Settings.set(.onboardingDone, true, in: db)
+                    try db.execute(sql: "DELETE FROM card_state")
+                    let ids = try String.fetchAll(db, sql: "SELECT id FROM card ORDER BY id LIMIT ?", arguments: [count])
+                    for (index, id) in ids.enumerated() {
+                        let state = index % 7 == 0 ? "struggling" : "learned"
+                        let streak = state == "learned" ? 1 + index % 6 : 0
+                        let last = today.adding(days: -(index % 5 == 0 ? 9 : index % 4))
+                        try db.execute(sql: "INSERT INTO card_state (card_id, state, correct_streak, last_answered_on, times_shown, favorite) VALUES (?, ?, ?, ?, 1, 0)",
+                                       arguments: [id, state, streak, last.string])
+                    }
+                }
+                showOnboarding = false
+                dataVersion += 1
+            }
+            if UserDefaults.standard.bool(forKey: "openGarden") { router.todayPath = [.garden] }
             // `-tab words` (today, play, words, discover, settings) opens that tab.
             if let name = UserDefaults.standard.string(forKey: "tab") {
                 let tabs: [String: AppTab] = ["today": .today, "play": .play, "words": .words, "discover": .discover, "settings": .settings]
@@ -138,7 +162,6 @@ final class AppModel {
             ExamLiveActivity.onSwitchedOff = { [weak self] in self?.dataVersion += 1 }
             PhoneWatchSync.shared.start(database: db)
             await applySpeechRate()
-            ReviewPrompt.noteLaunch()
             await WidgetRefresher.refresh(db)
             // The refresh may have moved the learner to the next unit.
             dataVersion += 1
@@ -194,21 +217,26 @@ final class AppModel {
         let before = await read { db in try Streak.status(db: db, clock: clock) }
         await write(rebuildQueue: false) { db in try Streak.record(source, on: clock.today, db: db) }
         // Only the day's first study can add the day or spend a freeze.
+        var streakMoment = false
         if before?.studiedToday == false {
             // Today counts now: drop today's reminder and warn about tomorrow instead.
             await rescheduleReminder()
             Analytics.signal("streak.day", ["source": source.rawValue])
             let after = await read { db in try Streak.status(db: db, clock: clock) }
             if let after, after.frozenDays.count > before?.frozenDays.count ?? 0 { Analytics.signal("streak.freezeUsed") }
+            streakMoment = after.map { ReviewAskRule.isStreakMoment(days: $0.current) } ?? false
         }
-        if let accuracy { await askForReviewIfGood(accuracy: accuracy) }
+        // The rating rule is tried at the end of a good round or finished puzzle (`accuracy`)
+        // and on streak day 3 and 7 (no round accuracy then: the day itself is the moment).
+        if let accuracy { await askForReviewIfGood(accuracy: accuracy) } else if streakMoment { await askForReviewIfGood(accuracy: 1) }
         // The asks wait for the round to close; if it already closed, the next round asks.
         guard router.roundOpen else { return }
-        if !router.reminderAskPending, await ReminderAsk.shouldAsk() {
+        guard !router.reminderAskPending,
+              let days = await read({ db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM streak_day") ?? 0 }) else { return }
+        if await ReminderAsk.nextAsk(studyDays: days) != nil {
+            router.reminderAskStudyDays = days
             router.reminderAskPending = true
-        } else if !router.reminderAskPending, !isPro, !router.paywallMomentPending,
-                  let days = await read({ db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM streak_day") ?? 0 }),
-                  PaywallMoment.shouldOffer(isPro: isPro, studyDays: days) {
+        } else if !isPro, !router.paywallMomentPending, PaywallMoment.shouldOffer(isPro: isPro, studyDays: days) {
             router.paywallMomentPending = true
         }
     }
@@ -319,7 +347,7 @@ final class AppModel {
         guard let id = try? await database.writer.write({ db in try UserLists.import(shared, sourceID: sourceID, db: db).id }) else { return nil }
         dataVersion += 1
         await WidgetRefresher.rebuild(database)
-        UsageCounter.count(.listImported)
+        UsageCounter.count(.listImported, signal: .listImported(source: "discover"))
         return id
     }
 
@@ -378,7 +406,7 @@ final class AppModel {
             return "Liste eklenemedi"
         }
         router.openLists()
-        UsageCounter.count(.listImported)
+        UsageCounter.count(.listImported, signal: .listImported(source: "file"))
         return "\(shared.title) eklendi · \(shared.cards.count) kelime"
     }
 

@@ -213,6 +213,18 @@ public enum QuickReview {
         let ordered = try orderedCardIDs(db: db, deck: deck, today: today, using: &rng)
         let memory = try lastRound(db: db)
         let ids = pickRound(from: ordered, memory: memory, using: &rng)
+        return try questions(for: ids, db: db, using: &rng)
+    }
+
+    /// A round of exactly these cards (the garden's "Sula": thirsty plants, in the given order,
+    /// at most `questionCount`).
+    public static func makeQuestions(
+        cardIDs: [String], db: Database, using rng: inout some RandomNumberGenerator
+    ) throws -> [ReviewQuestion] {
+        try questions(for: Array(cardIDs.prefix(questionCount)), db: db, using: &rng)
+    }
+
+    private static func questions(for ids: [String], db: Database, using rng: inout some RandomNumberGenerator) throws -> [ReviewQuestion] {
         let cards = Dictionary(uniqueKeysWithValues: try Card.fetchAll(db, keys: ids).map { ($0.id, $0) })
 
         var questions: [ReviewQuestion] = []

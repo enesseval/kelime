@@ -20,12 +20,12 @@ enum Reminder {
     /// Schedules (or replaces) the daily reminders at `minutes` after midnight: one per day for
     /// `ReminderPlan.daysAhead` days, none today when today is already studied, and the streak
     /// text when the streak is at risk (docs/V1_1_PLAN.md §1).
-    static func schedule(minutes: Int, streak: StreakStatus, now: Date = .now, calendar: Calendar = .current) async {
+    static func schedule(minutes: Int, streak: StreakStatus, thirsty: [Int] = [], now: Date = .now, calendar: Calendar = .current) async {
         let center = UNUserNotificationCenter.current()
         await cancelAll(center)
         let today = LocalDate(now, calendar: calendar)
         let todayAt = calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: now) ?? now
-        for item in ReminderPlan.items(streak: streak, todayStillAhead: todayAt > now) {
+        for item in ReminderPlan.items(streak: streak, todayStillAhead: todayAt > now, thirsty: thirsty) {
             let day = today.adding(days: item.offset)
             let content = UNMutableNotificationContent()
             content.title = item.title

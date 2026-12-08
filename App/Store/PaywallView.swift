@@ -45,7 +45,7 @@ struct PaywallView: View {
         case .rotation: "rotation"
         case .personalPuzzle, .archive: "puzzle"
         case .discover: "discover"
-        case .base, .moment, .trialEnded: nil
+        case .base, .moment, .trialEnded, .garden: nil
         }
     }
 
@@ -106,6 +106,9 @@ struct PaywallView: View {
             .padding(.top, 8)
         }
         .preferredColorScheme(.dark)
+        .onChange(of: plan) { _, new in
+            Analytics.send(.paywallPlanSelected(plan: new == .annual ? "yearly" : new == .monthly ? "monthly" : "lifetime", source: request.trigger))
+        }
         .toast($toast)
         .task {
             appeared = true
@@ -216,6 +219,7 @@ struct PaywallView: View {
         case .base: "Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro yenilerini ekler."
         case .moment: "Birkaç gündür buradasın. Ücretsiz olan her şey öyle kalır; Pro daha fazlasını açar."
         case .trialEnded: "Ücretsiz olan her şey öyle kalır; Pro denemede kullandıklarını geri açar."
+        case .garden: "Gece ve Sonbahar temaları Pro ile açılır; bahçen ve Gündüz teması ücretsiz."
         }
     }
 
@@ -290,12 +294,11 @@ struct PaywallView: View {
         guard let package = selectedPackage else { return }
         working = true
         defer { working = false }
-        switch await purchases.purchase(package) {
-        case .purchased(let kind, let product):
-            UsageCounter.count(.purchase, signal: UsageSignal.purchase(kind: kind, product: product))
-            dismiss()
+        switch await purchases.purchase(package, source: request.trigger) {
+        case .purchased: dismiss()
         case .pending: toast = "Satın alma onay bekliyor"
-        case .cancelled: if let error = purchases.lastError { toast = error }
+        case .failed: toast = purchases.lastError
+        case .cancelled: break
         }
     }
 

@@ -20,6 +20,9 @@ struct OnboardingView: View {
     @State private var levelsShown = false
     @State private var showHomeSteps = false
     @State private var showPlacement = false
+    /// Steps already reported as `onboarding.step`, and whether the placement test was opened.
+    @State private var reportedSteps: Set<Step> = []
+    @State private var placementOpened = false
 
     var body: some View {
         ZStack {
@@ -42,6 +45,13 @@ struct OnboardingView: View {
         .background(Color.black)
         .preferredColorScheme(.dark)
         .animation(.snappy, value: step)
+        .onChange(of: step, initial: true) { old, new in
+            // Leaving the level step without opening the test: it was skipped before it began.
+            if old == .level, new == .widget, !placementOpened { Analytics.send(.placementSkipped(at: 0)) }
+            ScreenLog.note("onboarding.\(new)")
+            guard reportedSteps.insert(new).inserted else { return }
+            Analytics.send(.onboardingStep(new.rawValue + 1, name: "\(new)"))
+        }
         .task {
             #if DEBUG
             // Screenshots of one step: launch with `-onboardingStep widget` (Debug only).
@@ -169,7 +179,7 @@ struct OnboardingView: View {
 
     private var level: some View {
         page(title: "Seviyen hangisi?", subtitle: "Emin değilsen 2 dakikalık testle bulalım; seviyeni sonra Ayarlar'dan da değiştirebilirsin.") {
-            Button { showPlacement = true } label: {
+            Button { placementOpened = true; showPlacement = true } label: {
                 HStack(spacing: 10) {
                     Image(systemName: "sparkles")
                     Text("Seviyemi bilmiyorum · 2 dk test")

@@ -1,40 +1,46 @@
+import KelimeCore
 import KelimeUI
 import SwiftUI
 import UserNotifications
 
-/// Asks for the daily reminder after a good moment (a finished round, a solved crossword word, a
-/// finished game) instead of during onboarding, where a cold system prompt is mostly declined.
-/// Our own card comes first; the system prompt only opens when the learner says yes to it.
+/// Asks for the daily reminder at the end of the first finished round or game, not during
+/// onboarding where a cold system prompt is mostly declined. Our own card comes first; the
+/// system prompt only opens when the learner says yes to it. After "Şimdi değil" it comes back
+/// on study day 3 and 7, at most 3 asks, and never after the system permission was answered.
+/// The counting rule is `ReminderAskRule` in KelimeCore.
 enum ReminderAsk {
-    /// At most this many asks, a few days apart.
-    static let maxAsks = 2
-    static let daysBetween: TimeInterval = 3 * 24 * 3600
     private static let countKey = "reminderAsk.count"
-    private static let lastKey = "reminderAsk.last"
+    private static let lastDaysKey = "reminderAsk.lastStudyDays"
 
-    /// True while iOS has never asked and our card hasn't been shown too often or too recently.
-    static func shouldAsk(now: Date = .now) async -> Bool {
+    /// The number of the ask to show now (1...3), or nil. `studyDays` counts days with a
+    /// finished round, today included.
+    static func nextAsk(studyDays: Int) async -> Int? {
         let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
-        guard status == .notDetermined else { return false }
         let defaults = UserDefaults.standard
-        guard defaults.integer(forKey: countKey) < maxAsks else { return false }
-        if let last = defaults.object(forKey: lastKey) as? Date, now.timeIntervalSince(last) < daysBetween { return false }
-        return true
+        return ReminderAskRule.nextAsk(
+            asks: defaults.integer(forKey: countKey), studyDays: studyDays,
+            lastAskStudyDays: defaults.object(forKey: lastDaysKey) as? Int,
+            permissionAsked: status != .notDetermined)
     }
 
-    static func noteAsked(now: Date = .now) {
+    /// Counts the card as shown; returns its ask number.
+    @discardableResult
+    static func noteAsked(studyDays: Int) -> Int {
         let defaults = UserDefaults.standard
-        defaults.set(defaults.integer(forKey: countKey) + 1, forKey: countKey)
-        defaults.set(now, forKey: lastKey)
+        let number = defaults.integer(forKey: countKey) + 1
+        defaults.set(number, forKey: countKey)
+        defaults.set(studyDays, forKey: lastDaysKey)
+        return number
     }
 }
 
-/// The card after a good moment: a time, "Hatırlat" (then the system prompt) or "Şimdi değil".
+/// The card at the end of a round: a time, "Hatırlat" (then the system prompt) or "Şimdi değil".
 struct ReminderAskSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var time = Calendar.current.date(from: DateComponents(hour: 20, minute: 30)) ?? .now
     @State private var asking = false
+    @State private var ask = 1
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -44,9 +50,9 @@ struct ReminderAskSheet: View {
                 .frame(width: 52, height: 52)
                 .background(Palette.accentSoft, in: Circle())
             VStack(alignment: .leading, spacing: 8) {
-                Text("Güzel bir tur oldu")
+                Text(ReminderAskRule.title)
                     .font(KelimeFont.english(30, relativeTo: .title))
-                Text("Yarın da aynı saatte 2 dakikalık bir tur hatırlatalım mı? Günde bir bildirim, başka bir şey yok.")
+                Text(ReminderAskRule.body)
                     .font(KelimeFont.ui(15, relativeTo: .body))
                     .foregroundStyle(Palette.ink2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -66,12 +72,12 @@ struct ReminderAskSheet: View {
             Button {
                 Task { await allow() }
             } label: {
-                if asking { ProgressView().tint(Palette.onAccent) } else { Text("Hatırlat") }
+                if asking { ProgressView().tint(Palette.onAccent) } else { Text(ReminderAskRule.allowButton) }
             }
             .buttonStyle(PrimaryButtonStyle(height: 52))
             .disabled(asking)
-            Button("Şimdi değil") {
-                Analytics.signal("reminder.ask", ["result": "later"])
+            Button(ReminderAskRule.laterButton) {
+                Analytics.send(.reminderAsk(ask: ask, result: "later"))
                 dismiss()
             }
             .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .subheadline))
@@ -81,7 +87,7 @@ struct ReminderAskSheet: View {
         .padding(24)
         .screenBackground()
         .presentationDetents([.height(470)])
-        .onAppear { ReminderAsk.noteAsked() }
+        .onAppear { ask = ReminderAsk.noteAsked(studyDays: model.router.reminderAskStudyDays) }
     }
 
     private func allow() async {
@@ -93,7 +99,7 @@ struct ReminderAskSheet: View {
             await model.setSetting(.reminderTime, String(minutes))
             await model.rescheduleReminder()
         }
-        Analytics.signal("reminder.ask", ["result": granted ? "granted" : "denied"])
+        Analytics.send(.reminderAsk(ask: ask, result: granted ? "granted" : "denied"))
         dismiss()
     }
 }

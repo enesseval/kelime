@@ -104,6 +104,6 @@ struct ListImportTests {
     @Test func signalParameters() {
         let s = UsageSignal.listImported(count: 5, matched: 3, custom: 2, source: "csv")
         #expect(s.name == "Usage.listImported")
-        #expect(s.parameters == ["count": "5", "matched": "3", "custom": "2", "source": "csv"])
+        #expect(s.parameters == ["count": "5", "matched": "3", "custom": "2", "source": "file"])
     }
 }

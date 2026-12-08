@@ -14,6 +14,8 @@ public enum PaywallTrigger: String, Sendable, CaseIterable, Identifiable {
     case moment
     /// The one-time summary when the 3-day free trial has ended.
     case trialEnded
+    /// A Pro garden theme (Gece, Sonbahar).
+    case garden
 
     public var id: String { rawValue }
 
@@ -29,6 +31,7 @@ public enum PaywallTrigger: String, Sendable, CaseIterable, Identifiable {
         case .discover: "Keşfet'ten hazır listeler"
         case .moment: "Güzel gidiyorsun"
         case .trialEnded: "3 günlük deneme bitti"
+        case .garden: "Bahçe temaları"
         }
     }
 }

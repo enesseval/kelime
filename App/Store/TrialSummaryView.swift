@@ -9,6 +9,8 @@ struct TrialSummaryView: View {
     @Environment(\.dismiss) private var dismiss
     let request: TrialSummaryRequest
     @State private var showingPaywall = false
+    @State private var working = false
+    @State private var toast: String?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = false
@@ -26,7 +28,7 @@ struct TrialSummaryView: View {
                             .font(KelimeFont.ui(12, weight: .bold, relativeTo: .caption))
                             .tracking(1.2)
                             .foregroundStyle(Palette.ink2)
-                        Text("3 günde şunları denedin")
+                        Text(TrialSummary.headline(wordsStudied: request.wordsStudied))
                             .font(KelimeFont.english(32, relativeTo: .largeTitle))
                             .tracking(-0.6)
                     }
@@ -50,9 +52,24 @@ struct TrialSummaryView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             VStack(spacing: 4) {
-                Button("Pro'ya geç") { showingPaywall = true }
-                    .buttonStyle(PrimaryButtonStyle(height: 52))
-                Button("Ücretsiz devam et") { dismiss() }
+                Button { Task { await buyYearly() } } label: {
+                    if working { ProgressView().tint(Palette.onAccent) } else { Text(TrialSummary.primaryTitle(trialEligible: app.purchases.trialEligible)) }
+                }
+                .buttonStyle(PrimaryButtonStyle(height: 52))
+                .disabled(working || app.purchases.annual == nil)
+                .opacity(app.purchases.annual == nil ? 0.6 : 1)
+                if let line = priceLine {
+                    Text(line)
+                        .font(KelimeFont.ui(12, relativeTo: .caption))
+                        .foregroundStyle(Palette.ink2)
+                        .multilineTextAlignment(.center)
+                        .padding(.vertical, 2)
+                }
+                Button(TrialSummary.otherPlans) { showingPaywall = true }
+                    .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
+                    .foregroundStyle(Palette.accent)
+                    .frame(maxWidth: .infinity, minHeight: 40)
+                Button(TrialSummary.continueFree) { dismiss() }
                     .font(KelimeFont.ui(16, weight: .semibold, relativeTo: .body))
                     .foregroundStyle(Palette.ink2)
                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -62,11 +79,33 @@ struct TrialSummaryView: View {
             .padding(.bottom, 16)
         }
         .onAppear { shown = true }
+        .task { await app.purchases.loadProducts() }
+        .toast($toast)
+        .trackPaywall(.trialEnded)
         .background(Palette.background.ignoresSafeArea())
         .paywallPresentation(isPresented: $showingPaywall) {
             WidgetPaywall(request: AppRouter.PaywallRequest(trigger: .trialEnded)).environment(app)
         }
         .onChange(of: app.purchases.isPurchased) { _, bought in if bought { dismiss() } }
+    }
+
+    /// "Sonra yıllık {fiyat} (ayda {fiyat/12}). İstediğin zaman iptal."
+    private var priceLine: String? {
+        guard let annual = app.purchases.annual, let perMonth = annual.storeProduct.localizedPricePerMonth else { return nil }
+        return TrialSummary.priceLine(yearly: annual.storeProduct.localizedPriceString, perMonth: perMonth)
+    }
+
+    /// The primary button starts the yearly purchase directly (no paywall in between).
+    private func buyYearly() async {
+        guard let package = app.purchases.annual else { return }
+        working = true
+        defer { working = false }
+        switch await app.purchases.purchase(package, source: .trialEnded) {
+        case .purchased: dismiss()
+        case .pending: toast = "Satın alma onay bekliyor"
+        case .failed: toast = app.purchases.lastError
+        case .cancelled: break
+        }
     }
 
     private func tileView(_ tile: TrialTile) -> some View {

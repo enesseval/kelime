@@ -25,7 +25,11 @@ struct PlacementTestView: View {
             OnboardingSky(hour: 20.5)
             VStack(alignment: .leading, spacing: 20) {
                 HStack {
-                    Button("Vazgeç") { dismiss() }
+                    Button("Vazgeç") {
+                        // Giving up before the result: skipped at the question on screen (0 = none yet).
+                        if result == nil { Analytics.send(.placementSkipped(at: level == nil ? 0 : asked + 1)) }
+                        dismiss()
+                    }
                         .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
                         .foregroundStyle(.white.opacity(0.8))
                         .frame(minHeight: 44)
@@ -49,6 +53,7 @@ struct PlacementTestView: View {
         }
         .preferredColorScheme(.dark)
         .task {
+            Analytics.send(.placementStarted)
             questions = await app.read { db in
                 var rng = SystemRandomNumberGenerator()
                 return try PlacementTest.questions(db: db, using: &rng)

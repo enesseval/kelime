@@ -252,6 +252,7 @@ struct WordSearchView: View {
         } ?? nil
         game = made
         failed = made == nil
+        if made != nil { Analytics.send(.gameStarted(.wordsearch)) }
     }
 
     private func restart() async {
@@ -520,6 +521,7 @@ struct MatchView: View {
         game = loaded?.0
         best = loaded?.1 ?? 0
         failed = loaded == nil
+        if loaded != nil { Analytics.send(.gameStarted(.match)) }
     }
 
     private func restart() async {
@@ -609,7 +611,6 @@ struct GameResultView<ShareCard: View>: View {
         .padding(.horizontal, 20)
         .padding(.top, 24)
         .padding(.bottom, 24)
-        .askForReview(when: true)
         .sheet(isPresented: $sharing) {
             ShareImageSheet(title: "Sonuç", name: headline, card: share)
         }
