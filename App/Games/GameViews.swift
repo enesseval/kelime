@@ -5,7 +5,7 @@ import SwiftUI
 // MARK: - Kelime Avı
 
 /// Kelime Avı: find the English words in the grid from their Turkish meanings. Drag across the
-/// letters; a found word gets a green bar under it and the meaning shows its word.
+/// letters, in any of 8 directions; a found word gets a green bar under it and the meaning shows its word.
 struct WordSearchView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -76,9 +76,12 @@ struct WordSearchView: View {
                 .foregroundStyle(Palette.ink2)
             grid(game)
                 .padding(.horizontal, 12)
-            clues(game)
-                .padding(.horizontal, 20)
-            Spacer(minLength: 0)
+            // 8 meanings can be taller than the room left on a small phone: the list scrolls, the grid never shrinks.
+            ScrollView {
+                clues(game)
+                    .padding(.horizontal, 20)
+            }
+            .scrollBounceBehavior(.basedOnSize)
             Button {
                 hint(game)
             } label: {
@@ -245,13 +248,16 @@ struct WordSearchView: View {
         let clock = model.clock
         // 10 × 10 (9 × 9 on small phones): room for long words and letters left over around them.
         let size = UIScreen.main.bounds.width < 380 ? 9 : 10
-        let made: WordSearch? = await model.read { db in
+        let made: (game: WordSearch, memory: [[String]])? = await model.read { db in
             var rng = SystemRandomNumberGenerator()
-            let cards = try GamePool.cards(count: 24, singleWords: true, lengths: 3...(size - 1), db: db, today: clock.today, using: &rng)
-            return WordSearch.make(cards: cards, size: size, wordCount: 6, using: &rng)
+            return try WordSearchRound.load(db: db, size: size, today: clock.today, using: &rng)
         } ?? nil
-        game = made
+        game = made?.game
         failed = made == nil
+        // Written as the round opens, so one left half-way still counts as played.
+        if let memory = made?.memory {
+            await model.write(rebuildQueue: false) { db in try WordSearchRound.remember(memory, in: db) }
+        }
         if made != nil { Analytics.send(.gameStarted(.wordsearch)) }
     }
 

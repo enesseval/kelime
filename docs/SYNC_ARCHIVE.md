@@ -3,6 +3,24 @@
 İki platformda da `[x]` olan, yani kapanmış maddeler. En yeni en üstte. `docs/SYNC.md` yalnızca
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
+### 2026-12-09 · 1.4.0 Kelime Avı: tekrar eden kelimeler, 6-8 kelime, 8 yön
+
+Cihaz testinden (kullanıcı): art arda turlarda aynı kelimeler, hep yatay/dikey, hep 6 kelime. Kurallar ve
+testler `docs/V1_4_PLAN.md` bölüm 7'de; sayılar ve ayar adı (`wordsearch_recent`) oradan aynen alınır.
+1.4.0'a yetişecek.
+
+**iOS notu:** kurallar `WordSearch.make` (8 `Direction`, önce yön sonra konum, düz yatay+dikey her adımda o ana kadar
+yerleşenlerin yarısını geçmez (ilk, en uzun kelime çapraz; çapraz yer yoksa sınır esner), uzundan kısaya yalnızca
+yerleştirme sırası, yerleşmeyen kelimenin yerine sıradaki kart) ve `WordSearchRound` (6/7/8 eşit olasılık, 24'lük havuz,
+`wordsearch_recent` biçimi `a,b;c,d;...` en eski tur başta, en çok 3 tur; boşta kalırsa en eski turdan serbest bırakır).
+Ayar tur açılırken yazılır. İpucu listesi kaydırılır (`ScrollView`), ızgara küçülmez; "İlk harfi göster" `start`
+hücresini (kelimenin ilk harfi) gösterir. Testler `WordSearchRoundTests` (plandaki a-f + ayar gidiş-dönüş).
+Dosyalar: `Packages/KelimeCore/Sources/KelimeCore/Games/WordSearch.swift`, `Models/Settings.swift`, `App/Games/GameViews.swift`.
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 11 | Kelime Avı: rastgele 6-8 kelime, havuzdan rastgele seçim, son 3 tur hafızası, 8 yön (önce yön seçilir) | [x] | [x] |
+
 ### 2026-12-08 · 1.4.0 Bahçe cihaz testi düzeltmeleri ve tanıtım sayfası (kurallar `docs/V1_4_PLAN.md` § 5)
 
 Cihazda (iOS 1.4.0-46) görülenler ve kullanıcı isteği; planda "Bahçe: cihaz testi düzeltmeleri" ve

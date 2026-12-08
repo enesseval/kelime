@@ -1,8 +1,8 @@
 import Foundation
+import GRDB
 
 /// Kelime Avı: English words hidden in a letter grid, found from their Turkish meanings.
-/// Words run left→right, top→bottom or diagonally down-right; never backwards (it's for
-/// learning, not for being tricky).
+/// Words run in any of 8 directions: across, down and the diagonals, forwards or backwards.
 public struct WordSearch: Sendable, Equatable {
     public struct Point: Hashable, Sendable, Codable {
         public var row: Int
@@ -11,15 +11,26 @@ public struct WordSearch: Sendable, Equatable {
     }
 
     public enum Direction: CaseIterable, Sendable, Codable {
-        case across, down, diagonal
+        /// Left to right, right to left, top to bottom, bottom to top.
+        case across, acrossBack, down, downBack
+        /// Down-right, up-left, up-right, down-left.
+        case diagonal, diagonalBack, rising, risingBack
 
         var step: (row: Int, col: Int) {
             switch self {
             case .across: (0, 1)
+            case .acrossBack: (0, -1)
             case .down: (1, 0)
+            case .downBack: (-1, 0)
             case .diagonal: (1, 1)
+            case .diagonalBack: (-1, -1)
+            case .rising: (-1, 1)
+            case .risingBack: (1, -1)
             }
         }
+
+        /// Plain horizontal or vertical (either way).
+        var isStraight: Bool { step.row == 0 || step.col == 0 }
     }
 
     public struct Placement: Sendable, Equatable, Identifiable {
@@ -68,8 +79,12 @@ public struct WordSearch: Sendable, Equatable {
         return (0...steps).map { Point(row: start.row + sr * $0, col: start.col + sc * $0) }
     }
 
-    /// Builds a grid holding as many of `cards` as fit (up to `wordCount`), longest first, with
-    /// random filler letters. Deterministic for a given generator. Nil when fewer than 3 fit.
+    /// Builds a grid of `wordCount` words (fewer only when they do not fit; nil under 3) chosen
+    /// at random from `cards`; no longest-first selection. The chosen words are placed longest
+    /// first, a word that fits nowhere is replaced by the next card. For each word the direction is
+    /// picked first, among the least used so far that still have room, then a random spot in it.
+    /// Horizontal plus vertical words never pass half of the words placed so far, at any step, while a diagonal fits.
+    /// Deterministic for a given generator.
     public static func make(
         cards: [Card],
         size: Int = 8,
@@ -78,37 +93,103 @@ public struct WordSearch: Sendable, Equatable {
     ) -> WordSearch? {
         var grid = [[Character?]](repeating: [Character?](repeating: nil, count: size), count: size)
         var placements: [Placement] = []
-        let candidates = cards
+        let shuffled = cards
             .filter { $0.isSingleWord && $0.word.count >= 3 && $0.word.count <= size }
-            .sorted { $0.word.count > $1.word.count }
-        for card in candidates where placements.count < wordCount {
+            .shuffled(using: &rng)
+        let chosen = shuffled.prefix(wordCount).sorted { ($0.word.count, $1.id) > ($1.word.count, $0.id) }
+        let queue = chosen + shuffled.dropFirst(wordCount)
+        var used: [Direction: Int] = [:]
+        var straight = 0
+        for card in queue where placements.count < wordCount {
             let letters = Array(card.word.uppercased(with: Locale(identifier: "en_US_POSIX")))
-            var options: [(Point, Direction)] = []
+            var spots: [Direction: [Point]] = [:]
             for direction in Direction.allCases {
                 let step = direction.step
+                let reach = letters.count - 1
+                var list: [Point] = []
                 for row in 0..<size {
                     for col in 0..<size {
-                        let endRow = row + step.row * (letters.count - 1)
-                        let endCol = col + step.col * (letters.count - 1)
-                        guard endRow < size, endCol < size else { continue }
+                        let endRow = row + step.row * reach, endCol = col + step.col * reach
+                        guard (0..<size).contains(endRow), (0..<size).contains(endCol) else { continue }
                         var fits = true
                         for i in letters.indices {
-                            let existing = grid[row + step.row * i][col + step.col * i]
-                            if let existing, existing != letters[i] { fits = false; break }
+                            if let existing = grid[row + step.row * i][col + step.col * i], existing != letters[i] { fits = false; break }
                         }
-                        if fits { options.append((Point(row: row, col: col), direction)) }
+                        if fits { list.append(Point(row: row, col: col)) }
                     }
                 }
+                if !list.isEmpty { spots[direction] = list }
             }
-            guard let (start, direction) = options.randomElement(using: &rng) else { continue }
+            var allowed = Array(spots.keys)
+            // Straight words never pass half of those placed so far (so the first, longest word is diagonal).
+            if (straight + 1) * 2 > placements.count + 1 {
+                let diagonals = allowed.filter { !$0.isStraight }
+                if !diagonals.isEmpty { allowed = diagonals }
+            }
+            guard let least = allowed.map({ used[$0, default: 0] }).min() else { continue }
+            let pool = allowed.filter { used[$0, default: 0] == least }
+            // `allCases` order keeps the pick reproducible whatever the dictionary's order.
+            let direction = Direction.allCases.filter(pool.contains).randomElement(using: &rng)!
+            let start = spots[direction]!.randomElement(using: &rng)!
             let placement = Placement(card: card, letters: letters, start: start, direction: direction)
             for (i, cell) in placement.cells.enumerated() { grid[cell.row][cell.col] = letters[i] }
             placements.append(placement)
+            used[direction, default: 0] += 1
+            if direction.isStraight { straight += 1 }
         }
         guard placements.count >= 3 else { return nil }
         // All 26 letters: a missing one (Q, W, X) would give away any word that contains it.
         let alphabet = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
         let filled = grid.map { row in row.map { $0 ?? alphabet.randomElement(using: &rng)! } }
         return WordSearch(size: size, grid: filled, placements: placements)
+    }
+}
+
+/// One Kelime Avı round: 6, 7 or 8 words, kept apart from the last three rounds' words.
+public enum WordSearchRound {
+    public static let wordCounts = [6, 7, 8]
+    public static let memoryRounds = 3
+    public static let poolSize = 24
+
+    /// Builds a round. `recent` holds the card ids of the last rounds, oldest first; `fetch`
+    /// gives the pool (up to `poolSize` eligible cards) without the ids it is told to leave out.
+    /// When leaving out all of `recent` leaves under 6 eligible cards, the oldest round's cards
+    /// come back first, then the next, so a round is never empty. Returns the game and the
+    /// updated memory (the cards actually placed are appended, at most 3 rounds kept).
+    public static func build<R: RandomNumberGenerator>(
+        recent: [[String]],
+        size: Int,
+        fetch: (Set<String>, inout R) throws -> [Card],
+        using rng: inout R
+    ) rethrows -> (game: WordSearch, memory: [[String]])? {
+        let target = wordCounts.randomElement(using: &rng)!
+        var pool: [Card] = []
+        for released in 0...recent.count {
+            pool = try fetch(Set(recent.dropFirst(released).flatMap { $0 }), &rng)
+            if pool.count >= wordCounts[0] { break }
+        }
+        guard let game = WordSearch.make(cards: pool, size: size, wordCount: target, using: &rng) else { return nil }
+        let memory = Array((recent + [game.placements.map(\.card.id)]).suffix(memoryRounds))
+        return (game, memory)
+    }
+
+    public static func recent(db: Database) throws -> [[String]] {
+        (try Settings.string(.wordSearchRecent, in: db) ?? "")
+            .split(separator: ";").map { $0.split(separator: ",").map(String.init) }.filter { !$0.isEmpty }
+    }
+
+    public static func remember(_ memory: [[String]], in db: Database) throws {
+        try Settings.set(.wordSearchRecent, memory.map { $0.joined(separator: ",") }.joined(separator: ";"), in: db)
+    }
+
+    /// Reads the memory and builds a round from the study-order pool. The caller writes the
+    /// returned memory with `remember` when the round opens.
+    public static func load<R: RandomNumberGenerator>(
+        db: Database, size: Int, today: LocalDate, using rng: inout R
+    ) throws -> (game: WordSearch, memory: [[String]])? {
+        let recent = try recent(db: db)
+        return try build(recent: recent, size: size, fetch: { excluded, rng in
+            try GamePool.cards(count: poolSize, singleWords: true, lengths: 3...(size - 1), excluding: excluded, db: db, today: today, using: &rng)
+        }, using: &rng)
     }
 }

@@ -58,6 +58,8 @@ public enum SettingKey: String, CaseIterable, Sendable {
     case lastReviewRound = "last_review_round"
     /// The ones of those answered wrong; only these may come back, at most 3.
     case lastReviewWrong = "last_review_wrong"
+    /// Card ids of the last 3 Kelime Avı rounds, rounds separated by `;`, oldest first (24 ids at most).
+    case wordSearchRecent = "wordsearch_recent"
 }
 
 struct SettingRow: Codable, FetchableRecord, PersistableRecord {
