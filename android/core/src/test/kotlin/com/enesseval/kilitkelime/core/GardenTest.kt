@@ -1,6 +1,9 @@
 package com.enesseval.kilitkelime.core
 
 import com.enesseval.kilitkelime.core.garden.Garden
+import com.enesseval.kilitkelime.core.garden.GardenTheme
+import com.enesseval.kilitkelime.core.learning.SystemRandom
+import com.enesseval.kilitkelime.core.review.QuickReview
 import com.enesseval.kilitkelime.core.garden.Plant
 import com.enesseval.kilitkelime.core.garden.PlantStage
 import com.enesseval.kilitkelime.core.model.CardState
@@ -47,6 +50,20 @@ class GardenTest {
         )
         assertEquals(listOf("small", "fruit", "new", "old"), order.map { it.cardID })
         assertEquals(listOf("fruit", "new"), Garden.biggest(order, 2).map { it.cardID })
+    }
+
+    @Test fun proThemesFallBackToDay() {
+        assertEquals(GardenTheme.NIGHT, GardenTheme.effective("night", true))
+        assertEquals(GardenTheme.DAY, GardenTheme.effective("autumn", false))
+        assertEquals(GardenTheme.DAY, GardenTheme.effective(null, true))
+    }
+
+    @Test fun wateringAsksOnlyThirstyWords() {
+        val db = TestSupport.bundled()
+        val ids = db.query("SELECT id FROM card ORDER BY id LIMIT 2") { it.requireString("id") }
+        CardState(ids[0], LearningState.LEARNED, 1, lastAnsweredOn = today.minusDays(5)).save(db)
+        CardState(ids[1], LearningState.STRUGGLING, 0, lastAnsweredOn = today.minusDays(5)).save(db)
+        assertEquals(listOf(ids[0]), QuickReview.startWatering(db, SystemRandom(), today).map { it.id })
     }
 
     @Test fun theDrawingOfACardNeverChanges() {

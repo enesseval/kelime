@@ -4,6 +4,7 @@ import com.enesseval.kilitkelime.core.dates.LocalDates
 import com.enesseval.kilitkelime.core.db.Sql
 import com.enesseval.kilitkelime.core.db.SqlDb
 import com.enesseval.kilitkelime.core.db.query
+import com.enesseval.kilitkelime.core.garden.Garden
 import com.enesseval.kilitkelime.core.learning.CardQueries
 import com.enesseval.kilitkelime.core.learning.RandomSource
 import com.enesseval.kilitkelime.core.learning.SpacedReview
@@ -141,7 +142,16 @@ object QuickReview {
      */
     fun makeQuestions(db: SqlDb, rng: RandomSource, deck: DeckID? = null, today: LocalDate? = null): List<ReviewQuestion> {
         val ordered = orderedIds(db, rng, deck, today)
-        val ids = pickRound(ordered, lastRound(db), lastWrong(db), rng)
+        return questions(db, rng, pickRound(ordered, lastRound(db), lastWrong(db), rng))
+    }
+
+    /** "Sula": a round of the garden's thirsty words only, in the garden's order. */
+    fun startWatering(db: SqlDb, rng: RandomSource, today: LocalDate): List<ReviewQuestion> {
+        val ids = Garden.plants(db, today).filter { it.thirsty }.take(QUESTION_COUNT).map { it.cardID }
+        return questions(db, rng, ids).also { if (it.isNotEmpty()) remember(db, it) }
+    }
+
+    private fun questions(db: SqlDb, rng: RandomSource, ids: List<String>): List<ReviewQuestion> {
         val cards = CardQueries.cards(ids, db).associateBy { it.id }
 
         val questions = mutableListOf<ReviewQuestion>()

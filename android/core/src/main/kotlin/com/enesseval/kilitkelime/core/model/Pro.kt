@@ -9,7 +9,9 @@ enum class PaywallTrigger(val raw: String) {
     /** Not a locked feature: offered once the learner has studied on a few days and liked it. */
     MOMENT("moment"),
     /** The one summary page when the 3-day free trial ends (docs/V1_2_PLAN.md §2). */
-    TRIAL_ENDED("trialEnded");
+    TRIAL_ENDED("trialEnded"),
+    /** 1.4: a Pro garden theme. */
+    GARDEN("garden");
 
     val headline: String
         get() = when (this) {
@@ -23,6 +25,7 @@ enum class PaywallTrigger(val raw: String) {
             DISCOVER -> "Keşfet'ten hazır listeler"
             MOMENT -> "Güzel gidiyorsun"
             TRIAL_ENDED -> "Deneme bitti"
+            GARDEN -> "Bahçe temaları"
         }
 }
 

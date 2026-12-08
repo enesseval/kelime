@@ -153,6 +153,7 @@ fun TodayScreen() {
     val c = Palette.current
     val pro by app.model.isPro.collectAsState()
     val data by loadData(pro) { db -> loadToday(db, app.model.clock, pro) }
+    val garden by loadData { db -> com.enesseval.kilitkelime.core.garden.Garden.plants(db, app.model.clock.today) }
     val lock by app.model.prefs.flow.collectAsState(initial = null)
     val scope = rememberCoroutineScope()
     val monday = StatsQueries.weekStart(app.model.clock.today) == app.model.clock.today
@@ -197,6 +198,7 @@ fun TodayScreen() {
         }
         if (monday && d.lastWeek.hasContent) WeeklySummaryCard(d.lastWeek) { router.openWeekly() }
         d.hero?.let { hero -> HeroCard(hero, d.previous.takeIf { d.mode == WidgetMode.SELF_TEST }) { router.openWord(hero.id) } }
+        garden?.let { com.enesseval.kilitkelime.ui.garden.GardenCard(it, router::openGarden) }
         Row(
             Modifier.fillMaxWidth().heightIn(min = 32.dp).clickable { router.openLists() }.padding(horizontal = 4.dp)
                 .semantics { contentDescription = "Widget'ında ${d.widgetSources}. Listeleri değiştir" },

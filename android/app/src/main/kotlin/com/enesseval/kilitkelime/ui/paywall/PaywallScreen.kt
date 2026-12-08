@@ -118,7 +118,7 @@ private fun focus(trigger: PaywallTrigger) = when (trigger) {
     PaywallTrigger.ROTATION -> "rotation"
     PaywallTrigger.PERSONAL_PUZZLE, PaywallTrigger.ARCHIVE -> "puzzle"
     PaywallTrigger.DISCOVER -> "discover"
-    PaywallTrigger.BASE, PaywallTrigger.MOMENT, PaywallTrigger.TRIAL_ENDED -> null
+    PaywallTrigger.BASE, PaywallTrigger.MOMENT, PaywallTrigger.TRIAL_ENDED, PaywallTrigger.GARDEN -> null
 }
 
 private fun subtitle(trigger: PaywallTrigger) = when (trigger) {
@@ -130,6 +130,7 @@ private fun subtitle(trigger: PaywallTrigger) = when (trigger) {
     PaywallTrigger.EXAM_PLAN -> "Sınav gününe kadar her gün kaç kelime çalışman gerektiğini görelim."
     PaywallTrigger.DISCOVER -> "Diğer öğrencilerin hazırladığı listeleri ekle; widget'ında ve Hızlı Tekrar'da dönsün."
     PaywallTrigger.MOMENT -> "Birkaç gündür buradasın. Ücretsiz olan her şey öyle kalır; Pro daha fazlasını açar."
+    PaywallTrigger.GARDEN -> "Gece ve Sonbahar temaları Pro ile açılır; bahçen ve Gündüz teması ücretsiz."
     PaywallTrigger.TRIAL_ENDED -> "3 günlük deneme bitti. Ücretsiz olan her şey öyle kalır; Pro hepsini yeniden açar."
     PaywallTrigger.BASE -> "Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro yenilerini ekler."
 }
@@ -218,7 +219,29 @@ fun PaywallScreen(trigger: PaywallTrigger) {
             LaunchedEffect(Unit) {
                 app.model.scope.launch { app.model.write("trial-summary") { db -> com.enesseval.kilitkelime.core.model.FreeTrial.markSummaryShown(db) } }
             }
-            TrialEndedPage(summary, onPro = { plansOpen = true }, onContinue = { router.back() })
+            val annual = state.annual
+            TrialEndedPage(
+                summary,
+                buyTitle = if (annual?.hasTrial() == true) "7 gün ücretsiz dene" else "Yıllık Pro'ya geç",
+                priceLine = annual?.let { p -> p.perMonth()?.let { "Sonra yıllık ${p.price()} (ayda $it). İstediğin zaman iptal." } },
+                working = working,
+                // Without the store's products there is nothing to buy yet: the plans page says why.
+                onBuy = {
+                    if (annual == null) plansOpen = true else {
+                        working = true
+                        scope.launch {
+                            when (app.purchases.purchase(activity, annual, trigger)) {
+                                PurchaseManager.Result.PENDING -> router.toast = "Satın alma onay bekliyor"
+                                PurchaseManager.Result.CANCELLED -> app.purchases.state.value.error?.let { router.toast = it }
+                                else -> {}
+                            }
+                            working = false
+                        }
+                    }
+                },
+                onPlans = { plansOpen = true },
+                onContinue = { router.back() },
+            )
         }
         else Box(Modifier.fillMaxSize().background(Color(0xFF080D24)))
         return

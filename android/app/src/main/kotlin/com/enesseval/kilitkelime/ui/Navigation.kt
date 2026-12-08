@@ -91,6 +91,8 @@ enum class Tab(val route: String, val label: String) {
 }
 
 /** Screens shown full screen, without the tab bar. */
+private const val WATERING = "garden"
+
 private val fullScreen = listOf("review", "puzzle", "paywall", "wordhunt", "match", "sentence", "gapfill", "feedback", "weekly")
 
 /** Full-screen rounds that can count a streak day; the reminder card waits until they close. */
@@ -124,6 +126,14 @@ class AppRouter(val nav: NavHostController, private val onPaywall: (PaywallTrigg
         Analytics.send(Analytics.Event.quickReview)
         nav.navigate("review?deck=${deck?.name ?: ""}")
     }
+
+    /** The garden's "Sula": Quick Review over the words that are due. */
+    fun startWatering() {
+        Analytics.send(Analytics.Event.quickReview)
+        nav.navigate("review?deck=$WATERING")
+    }
+
+    fun openGarden() = nav.navigate("garden")
 
     fun openPuzzle(day: String? = null) {
         Analytics.send(Analytics.Event.puzzle)
@@ -266,7 +276,10 @@ fun MainScaffold() {
                         composable(
                             "review?deck={deck}",
                             arguments = listOf(navArgument("deck") { type = NavType.StringType; defaultValue = "" }),
-                        ) { QuickReviewScreen(DeckID.entries.firstOrNull { d -> d.name == it.arguments?.getString("deck") }) }
+                        ) {
+                            val deck = it.arguments?.getString("deck")
+                            QuickReviewScreen(DeckID.entries.firstOrNull { d -> d.name == deck }, watering = deck == WATERING)
+                        }
                         composable(
                             "puzzle?day={day}&personal={personal}",
                             arguments = listOf(
@@ -281,6 +294,7 @@ fun MainScaffold() {
                         ) { FeedbackScreen(it.arguments?.getString("card")?.takeIf { id -> id.isNotEmpty() }) }
                         composable("wordhunt") { WordHuntScreen() }
                         composable("streak") { com.enesseval.kilitkelime.ui.today.StreakScreen() }
+                        composable("garden") { com.enesseval.kilitkelime.ui.garden.GardenScreen() }
                         composable("weekly") { com.enesseval.kilitkelime.ui.today.WeeklyScreen() }
                         composable("match") { MatchScreen() }
                         composable("sentence") { com.enesseval.kilitkelime.ui.games.SentenceScreen() }

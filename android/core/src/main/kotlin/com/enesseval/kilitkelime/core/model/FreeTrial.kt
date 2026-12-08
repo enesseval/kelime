@@ -3,6 +3,7 @@ package com.enesseval.kilitkelime.core.model
 import com.enesseval.kilitkelime.core.dates.AppClock
 import com.enesseval.kilitkelime.core.db.Sql
 import com.enesseval.kilitkelime.core.db.SqlDb
+import com.enesseval.kilitkelime.core.garden.Garden
 import com.enesseval.kilitkelime.core.db.int
 import com.enesseval.kilitkelime.core.games.Streak
 import com.enesseval.kilitkelime.core.learning.CardQueries
@@ -111,13 +112,19 @@ object FreeTrial {
         val studiedWords: Int = 0,
         /** The streak now ("Gün seri"). */
         val streak: Int = 0,
+        /** 1.4: plants in the garden ("Bahçendeki bitki"). */
+        val plants: Int = 0,
     ) {
         data class Tile(val value: String, val label: String)
+
+        /** The page's title (docs/V1_4_PLAN.md §4). */
+        val title: String get() = if (studiedWords > 0) "3 günde $studiedWords kelime çalıştın." else "Denemen bitti."
 
         /** The number boxes in order; a zero box is left out, except the first two, which always show. */
         fun tiles(): List<Tile> = buildList {
             add(Tile("$studiedWords", "Çalışılan kelime"))
             add(Tile("$streak", "Gün seri"))
+            if (plants > 0) add(Tile("$plants", "Bahçendeki bitki"))
             if (archivePuzzles > 0) add(Tile("$archivePuzzles", "Arşivden bulmaca"))
             if (personalPuzzles > 0) add(Tile("$personalPuzzles", "Sana Özel Bulmaca"))
             if (ownLists > 0) add(Tile("$ownLists", "Kendi listen"))
@@ -139,6 +146,7 @@ object FreeTrial {
             percent,
             db.int("SELECT COUNT(DISTINCT card_id) FROM review_log"),
             Streak.status(db, clock, false).current,
+            Garden.plants(db, clock.today).size,
         )
     }
 }

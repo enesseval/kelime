@@ -81,7 +81,7 @@ import com.enesseval.kilitkelime.ui.components.TR
  * first letter given; the answer panel slides up from the bottom; then the summary.
  */
 @Composable
-fun QuickReviewScreen(deck: DeckID?) {
+fun QuickReviewScreen(deck: DeckID?, watering: Boolean = false) {
     val app = LocalApp.current
     val activity = com.enesseval.kilitkelime.ui.LocalActivity.current
     val router = LocalRouter.current
@@ -97,7 +97,10 @@ fun QuickReviewScreen(deck: DeckID?) {
     var saving by remember { mutableStateOf(false) }
 
     suspend fun start() {
-        val questions = app.model.write("review-start") { db -> QuickReview.start(db, SystemRandom(), deck, app.model.clock.today) }
+        val questions = app.model.write("review-start") { db ->
+            if (watering) QuickReview.startWatering(db, SystemRandom(), app.model.clock.today)
+            else QuickReview.start(db, SystemRandom(), deck, app.model.clock.today)
+        }
         if (questions.isEmpty()) { router.back(); return }
         session = ReviewSession(questions)
         picked = null; typed = ""; lastCorrect = null
@@ -130,6 +133,9 @@ fun QuickReviewScreen(deck: DeckID?) {
         s.advance()
         picked = null; typed = ""; lastCorrect = null
         tick++
+        if (watering && s.isFinished) com.enesseval.kilitkelime.analytics.Analytics.signal(
+            com.enesseval.kilitkelime.analytics.Analytics.Signal.GARDEN_WATERED, mapOf("count" to "${s.score}"),
+        )
         // A finished round counts today for the streak (docs/V1_1_PLAN.md §1).
         if (s.isFinished && s.questions.isNotEmpty()) scope.launch {
             app.model.studied("review-finished", com.enesseval.kilitkelime.core.games.StreakSource.QUICK_REVIEW) { db ->

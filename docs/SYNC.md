@@ -34,8 +34,8 @@ defteridir. Kök dizindeki `CLAUDE.md` her oturumu buraya yönlendirir. Kapanan 
 
 | | iOS | Android |
 |---|---|---|
-| Sürüm | 1.3.0 | 1.3.1 |
-| Build | 45 (1.3.1: liste içe aktar + seviye testi renkleri; IPA 05.12 kelime-ipa, yüklenmedi; 44 = kaynak kapanınca widget kelimesi hemen değişir; arşivlendi ama gönderilmedi, sonraki sürümle (1.3.1) çıkacak; 43 = 1.3.0 yayında, 22.11; iPad ödeme ekranı ortada kart; 42 = büyük sayfa, beğenilmedi; 41 = TestFlight'ta test edildi, iPhone sorunsuz; 40 = Keşfet düzeltmesi öncesi; 39 = iPad, TestFlight'ta; 36 = 1.2.0 yayında) | versionCode 8 (1.3.1; henüz build alınmadı); 7 (1.3.0; kaynak kapanınca widget kelimesi hemen değişir, Play'e yüklendi 22.11; üretim erişimi onaylandı, 26.11'de üretimde incelemeye gönderildi, 177 ülke + dünyanın geri kalanı; 6 = Keşfet düzeltmesi, 5 öncesi) |
+| Sürüm | 1.3.0 | 1.4.0 |
+| Build | 45 (1.3.1: liste içe aktar + seviye testi renkleri; IPA 05.12 kelime-ipa, yüklenmedi; 44 = kaynak kapanınca widget kelimesi hemen değişir; arşivlendi ama gönderilmedi, sonraki sürümle (1.3.1) çıkacak; 43 = 1.3.0 yayında, 22.11; iPad ödeme ekranı ortada kart; 42 = büyük sayfa, beğenilmedi; 41 = TestFlight'ta test edildi, iPhone sorunsuz; 40 = Keşfet düzeltmesi öncesi; 39 = iPad, TestFlight'ta; 36 = 1.2.0 yayında) | 1.4.0 kodda, build alınmadı (sonraki versionCode 9); versionCode 8 (1.3.1); 7 (1.3.0; kaynak kapanınca widget kelimesi hemen değişir, Play'e yüklendi 22.11; üretim erişimi onaylandı, 26.11'de üretimde incelemeye gönderildi, 177 ülke + dünyanın geri kalanı; 6 = Keşfet düzeltmesi, 5 öncesi) |
 | Dal | `v1.1.1` | `v1.1.1` |
 | Mağazada | 1.3.0 (43) yayında (22 Kasım; 1.2.0 (36) 16 Kasım; 1.0.0 `main` 10 Kasım) | 1.3.0 (7) yayında (Play üretim, 26–27 Kasım) |
 
@@ -68,10 +68,10 @@ adları ve metinler oradan aynen alınır. Yeni oyun yok; deneme 3 gün kalır.
 
 | # | Madde | iOS | Android |
 |---|---|---|---|
-| 1 | Ölçüm: yeni sinyaller, boş parametreler, `app.crashed` | [ ] | [ ] |
+| 1 | Ölçüm: yeni sinyaller, boş parametreler, `app.crashed` | [ ] | [x] |
 | 2 | Bildirim izni: tur sonunda sor, 3. ve 7. çalışma gününde yeniden, yeni metin | [ ] | [x] |
 | 3 | Deneme bitiş ekranı herkese gösterilsin (32'den 7'si görmüş) | — | [x] |
-| 4 | Deneme bitiş ekranı: kendi sayılarıyla başlık, doğrudan satın alma düğmesi | [ ] | [ ] |
-| 5 | Bahçe: kart + ekran, aşamalar, susama, sula, paylaş, Pro temalar | [ ] | [ ] |
+| 4 | Deneme bitiş ekranı: kendi sayılarıyla başlık, doğrudan satın alma düğmesi | [ ] | [x] |
+| 5 | Bahçe: kart + ekran, aşamalar, susama, sula, paylaş, Pro temalar | [ ] | [x] |
 | 6 | Puan isteme: 2. çalışma günü, yeni anlar; Android'de tetiklenmiyor | [ ] | [x] |
 

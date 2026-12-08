@@ -96,6 +96,15 @@ class FreeTrialTest {
         assertTrue(FreeTrial.summaryDue(db, t0 + 73 * hour))
     }
 
+    @Test fun titleAndGardenTile() {
+        val none = FreeTrial.Summary(0, 0, 0, null)
+        assertEquals("Denemen bitti.", none.title)
+        assertEquals(2, none.tiles().size)
+        val some = FreeTrial.Summary(1, 0, 0, null, studiedWords = 12, streak = 3, plants = 9)
+        assertEquals("3 günde 12 kelime çalıştın.", some.title)
+        assertEquals(listOf("Çalışılan kelime", "Gün seri", "Bahçendeki bitki", "Arşivden bulmaca"), some.tiles().map { it.label })
+    }
+
     @Test fun noSummaryForABuyer() {
         val db = TestSupport.database()
         FreeTrial.startIfNeeded(db, t0)

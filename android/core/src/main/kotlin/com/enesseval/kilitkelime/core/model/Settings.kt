@@ -53,6 +53,8 @@ enum class SettingKey(val key: String) {
     REVIEW_PROMPT_COUNT("review_prompt_count"),
     REVIEW_PROMPT_LAST("review_prompt_last"),
     REVIEW_ROW_TAPPED("review_row_tapped"),
+    /** 1.4: the garden's theme. */
+    GARDEN_THEME("garden_theme"),
 }
 
 /** Typed access to the `settings` table. Values are stored as text. */

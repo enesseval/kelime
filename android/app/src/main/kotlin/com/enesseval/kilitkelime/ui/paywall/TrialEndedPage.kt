@@ -55,7 +55,12 @@ private val proOnly = listOf("Bulmaca arşivi sınırsız", "Sana Özel Bulmaca"
  * scrolls; "Pro'ya geç" and "Ücretsiz devam et" stay at the bottom.
  */
 @Composable
-fun TrialEndedPage(summary: FreeTrial.Summary, onPro: () -> Unit, onContinue: () -> Unit) {
+fun TrialEndedPage(
+    summary: FreeTrial.Summary,
+    /** "7 gün ücretsiz dene" or "Yıllık Pro'ya geç": it starts the yearly purchase itself. */
+    buyTitle: String, priceLine: String?, working: Boolean,
+    onBuy: () -> Unit, onPlans: () -> Unit, onContinue: () -> Unit,
+) {
     val c = Palette.current
     val reduce = rememberReduceMotion()
     var appeared by remember { mutableStateOf(false) }
@@ -72,8 +77,8 @@ fun TrialEndedPage(summary: FreeTrial.Summary, onPro: () -> Unit, onContinue: ()
                 Box(Modifier.size(88.dp).clip(CircleShape).background(c.accent.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
                     Icon(Icons.Filled.Star, null, tint = c.accent, modifier = Modifier.size(48.dp))
                 }
-                Text("DENEME BİTTİ", style = KelimeType.ui(12.sp, FontWeight.Bold).copy(letterSpacing = 1.4.sp), color = c.accent)
-                Text("3 günde şunları denedin", style = KelimeType.english(30.sp), color = white, textAlign = TextAlign.Center)
+                if (summary.studiedWords > 0) Text("DENEME BİTTİ", style = KelimeType.ui(12.sp, FontWeight.Bold).copy(letterSpacing = 1.4.sp), color = c.accent)
+                Text(summary.title, style = KelimeType.english(30.sp), color = white, textAlign = TextAlign.Center)
 
                 // Two columns of number boxes, appearing 0.05 s apart.
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -107,9 +112,16 @@ fun TrialEndedPage(summary: FreeTrial.Summary, onPro: () -> Unit, onContinue: ()
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Box(
-                    Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(14.dp)).background(c.accent).clickable(onClick = onPro),
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(14.dp)).background(c.accent).clickable(enabled = !working, onClick = onBuy),
                     contentAlignment = Alignment.Center,
-                ) { Text("Pro'ya geç", style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = c.onAccent) }
+                ) {
+                    if (working) androidx.compose.material3.CircularProgressIndicator(color = c.onAccent, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
+                    else Text(buyTitle, style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = c.onAccent)
+                }
+                priceLine?.let { Text(it, style = KelimeType.ui(12.sp), color = white.copy(alpha = 0.65f), textAlign = TextAlign.Center) }
+                Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(onClick = onPlans), contentAlignment = Alignment.Center) {
+                    Text("Diğer planlar", style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = c.accent)
+                }
                 Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onContinue), contentAlignment = Alignment.Center) {
                     Text("Ücretsiz devam et", style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = white)
                 }
