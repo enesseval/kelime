@@ -2,13 +2,13 @@ import KelimeCore
 import KelimeUI
 import SwiftUI
 
-/// Three onboarding steps: welcome, level and the widget. The reminder is asked later, after the
+/// Four onboarding steps: welcome, the garden, level and the widget. The reminder is asked later, after the
 /// first good moment (see ReminderAsk), where a yes is far more likely.
 struct OnboardingView: View {
     @Environment(AppModel.self) private var app
 
     enum Step: Int, CaseIterable {
-        case welcome, level, widget
+        case welcome, garden, level, widget
     }
 
     @State private var step: Step = .welcome
@@ -35,6 +35,7 @@ struct OnboardingView: View {
                 Group {
                     switch step {
                     case .welcome: welcome
+                    case .garden: gardenIntro
                     case .level: level
                     case .widget: widgetGuide
                     }
@@ -93,7 +94,7 @@ struct OnboardingView: View {
     /// The sky of each step: dusk while choosing, night for the widget.
     private var skyHour: Double {
         switch step {
-        case .welcome, .level: return 18.6
+        case .welcome, .garden, .level: return 18.6
         case .widget: return 21
         }
     }
@@ -175,7 +176,18 @@ struct OnboardingView: View {
         CinematicIntro { go(1) }
     }
 
-    // MARK: - 2 Level
+    // MARK: - 2 Garden
+
+    private var gardenIntro: some View {
+        page(title: "Her kelime bir bitki",
+             subtitle: "Çalıştığın kelimeler bahçende büyür. Tekrar zamanı gelen bitki susar; sulamak için tekrar etmen yeter.") {
+            OnboardingGardenArt()
+        } footer: {
+            Button("Devam") { go(1) }.buttonStyle(PrimaryButtonStyle(height: 54))
+        }
+    }
+
+    // MARK: - 3 Level
 
     private var level: some View {
         page(title: "Seviyen hangisi?", subtitle: "Emin değilsen 2 dakikalık testle bulalım; seviyeni sonra Ayarlar'dan da değiştirebilirsin.") {
@@ -238,7 +250,7 @@ struct OnboardingView: View {
         }
     }
 
-    // MARK: - 3 Widget guide
+    // MARK: - 4 Widget guide
 
     private var widgetGuide: some View {
         fittedPage(title: "Widget'ı ekle", subtitle: "En önemli adım bu: kelimeler kilit ekranında görünsün. 30 saniye sürer.") { height in
@@ -366,5 +378,46 @@ struct GlassButtonStyle: ButtonStyle {
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .opacity(configuration.isPressed ? 0.7 : 1)
             .contentShape(Rectangle())
+    }
+}
+
+/// A slice of the Gündüz background with the horizon in it and three plants on the ground:
+/// Filiz, Çiçek and Meyveli ağaç at one scale, bottoms on one baseline, a soft shadow under each.
+struct OnboardingGardenArt: View {
+    private let height: CGFloat = 230
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let imageHeight = w * GardenLayout.backgroundAspect
+            // The horizon (37.5% of the picture) sits a third of the way down the slice.
+            let top = imageHeight * GardenLayout.horizonFraction - height * 0.34
+            let cell = w / 3
+            let k = cell / 480
+            let baseline = height - 34
+            ZStack(alignment: .topLeading) {
+                Image(GardenLayout.backgroundName(.day))
+                    .resizable()
+                    .frame(width: w, height: imageHeight)
+                    .offset(y: -top)
+                ForEach(Array([PlantStage.sprout, .flower, .fruitTree].enumerated()), id: \.offset) { index, stage in
+                    let size = GardenLayout.pixelSize(stage: stage, thirsty: false)
+                    let pw = CGFloat(size.width) * k, ph = CGFloat(size.height) * k
+                    let cx = cell * (CGFloat(index) + 0.5)
+                    Ellipse()
+                        .fill(Color(red: 0x28 / 255, green: 0x46 / 255, blue: 0x1E / 255).opacity(0.24))
+                        .frame(width: pw, height: cell * CGFloat(GardenLayout.shadowHeight))
+                        .position(x: cx, y: baseline)
+                    Image(GardenLayout.assetName(stage: stage, thirsty: false))
+                        .resizable()
+                        .frame(width: pw, height: ph)
+                        .position(x: cx, y: baseline - ph / 2)
+                }
+            }
+            .frame(width: w, height: height, alignment: .topLeading)
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .frame(height: height)
+        .accessibilityHidden(true)
     }
 }

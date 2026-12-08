@@ -136,6 +136,7 @@ struct V14Tests {
         #expect(UsageSignal.paywallDismissed(source: .base, seconds: 4.6).parameters == ["source": "base", "seconds": "5"])
         #expect(UsageSignal.reminderAsk(ask: 2, result: "later").parameters == ["ask": "2", "result": "later"])
         #expect(UsageSignal.onboardingStep(2, name: "level").parameters == ["step": "2", "name": "level"])
+        #expect(UsageSignal.onboardingStep(2, name: "garden").parameters == ["step": "2", "name": "garden"])
         #expect(UsageSignal.placementSkipped(at: 0).parameters == ["at": "0"])
         #expect(UsageSignal.gardenWatered(count: 4).parameters == ["count": "4"])
         #expect(PaywallTrigger.garden.rawValue == "garden")

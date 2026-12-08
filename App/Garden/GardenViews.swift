@@ -235,6 +235,8 @@ struct GardenView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var data: GardenData?
     @State private var sharing = false
+    @State private var scrolled = false
+    @State private var barHeight: CGFloat = 80
     @AppStorage("garden.theme") private var themeName = Garden.Theme.day.rawValue
 
     private var theme: Garden.Theme { Garden.effectiveTheme(Garden.Theme(rawValue: themeName) ?? .day, isPro: model.isPro) }
@@ -247,6 +249,7 @@ struct GardenView: View {
             let width = geo.size.width
             let baseline = CGFloat(GardenLayout.firstBaseline(width: Double(width)))
             let cell = CGFloat(GardenLayout.cell(width: Double(width)))
+            ScrollViewReader { proxy in
             ScrollView {
                 ZStack(alignment: .top) {
                     GardenBackgroundImage(name: p.background, width: width)
@@ -258,7 +261,8 @@ struct GardenView: View {
                             GardenField(plants: plants, width: width, firstBaseline: baseline, palette: p) { plant in
                                 model.router.openWord(plant.cardID)
                             }
-                            Color.clear.frame(height: 120)
+                            // The last row stops above the water bar: its height + 24 pt, and the home-indicator strip.
+                            Color.clear.frame(height: barHeight + 24 + geo.safeAreaInsets.bottom).id("gardenBottom")
                         }
                     }
                     header(p, plants: plants, thirsty: thirsty, topInset: geo.safeAreaInsets.top)
@@ -267,9 +271,32 @@ struct GardenView: View {
                 .frame(width: width)
                 .frame(minHeight: geo.size.height + geo.safeAreaInsets.top)
             }
+            .task {
+                #if DEBUG
+                // Screenshots: `-gardenScroll bottom` jumps to the end of the garden (Debug only).
+                if UserDefaults.standard.string(forKey: "gardenScroll") == "bottom" {
+                    try? await Task.sleep(for: .seconds(1.5))
+                    proxy.scrollTo("gardenBottom", anchor: .bottom)
+                }
+                #endif
+            }
+            }
+            .modifier(ScrolledTracker(scrolled: $scrolled))
             .background(p.ground.ignoresSafeArea())
             .modifier(NoTopEdgeEffect())
             .ignoresSafeArea(.container, edges: .top)
+        }
+        .overlay(alignment: .top) {
+            // Under the top bar (status bar included): the ground colour fades out downwards, only once scrolled.
+            GeometryReader { geo in
+                p.ground
+                    .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.7), .init(color: .clear, location: 1)],
+                                         startPoint: .top, endPoint: .bottom))
+                    .frame(height: geo.safeAreaInsets.top + 14)
+                    .ignoresSafeArea(edges: .top)
+                    .opacity(scrolled ? 1 : 0)
+                    .allowsHitTesting(false)
+            }
         }
         .overlay(alignment: .bottom) { if !plants.isEmpty { waterBar(p, thirsty: thirsty) } }
         .background(p.ground.ignoresSafeArea())
@@ -374,7 +401,7 @@ struct GardenView: View {
                 .font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))
                 .foregroundStyle(p.ink)
             Button(Garden.emptyButton) { model.router.startQuickReview() }
-                .buttonStyle(PrimaryButtonStyle(height: 50))
+                .buttonStyle(GardenPrimaryButtonStyle(height: 50))
                 .frame(maxWidth: 260)
         }
         .frame(maxWidth: .infinity)
@@ -389,7 +416,7 @@ struct GardenView: View {
                 } label: {
                     Label(Garden.waterButton(thirsty), systemImage: "drop.fill")
                 }
-                .buttonStyle(PrimaryButtonStyle(height: 54))
+                .buttonStyle(GardenPrimaryButtonStyle(height: 54))
             } else {
                 Text(Garden.allWatered)
                     .font(KelimeFont.ui(16, weight: .semibold, relativeTo: .body))
@@ -402,12 +429,46 @@ struct GardenView: View {
         .padding(.top, 10)
         .padding(.bottom, 8)
         .readableWidth(700)
-        .background(alignment: .bottom) {
-            // The solid ground runs on below the button, under the home indicator.
-            ZStack(alignment: .bottom) {
-                p.ground.mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .center))
-                p.ground.frame(height: 300).offset(y: 300)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { barHeight = $0 }
+        .background(alignment: .top) {
+            // At most 16 pt of fade above the bar's top edge, then solid ground down to the screen's bottom.
+            VStack(spacing: 0) {
+                p.ground.mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)).frame(height: 16)
+                p.ground.frame(height: 600)
             }
+            .offset(y: -16)
+        }
+    }
+}
+
+/// The app's primary button as it looks in light mode (#335AA6, white text), fully opaque in every
+/// system appearance, so the garden's button never turns pale blue with dark text.
+private struct GardenPrimaryButtonStyle: ButtonStyle {
+    var height: CGFloat = 50
+
+    func makeBody(configuration: ButtonStyleConfiguration) -> some View {
+        configuration.label
+            .font(KelimeFont.ui(16, weight: .semibold, relativeTo: .body))
+            .foregroundStyle(Color.white)
+            .frame(maxWidth: .infinity, minHeight: height)
+            .background(Color(hex: 0x335AA6), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .contentShape(Rectangle())
+    }
+}
+
+/// Reports whether the scroll view has moved from the top (iOS 18 and later; on iOS 17 the fade under
+/// the top bar is simply not shown).
+private struct ScrolledTracker: ViewModifier {
+    @Binding var scrolled: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content.onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 6 } action: { _, now in
+                withAnimation(.easeInOut(duration: 0.2)) { scrolled = now }
+            }
+        } else {
+            content
         }
     }
 }

@@ -3,6 +3,21 @@
 İki platformda da `[x]` olan, yani kapanmış maddeler. En yeni en üstte. `docs/SYNC.md` yalnızca
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
+### 2026-12-08 · 1.4.0 Bahçe cihaz testi düzeltmeleri ve tanıtım sayfası (kurallar `docs/V1_4_PLAN.md` § 5)
+
+Cihazda (iOS 1.4.0-46) görülenler ve kullanıcı isteği; planda "Bahçe: cihaz testi düzeltmeleri" ve
+"Tanıtımda bahçe sayfası" başlıkları, metinler ve sayılar oradan aynen.
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 9 | Bahçe: son sıra "Sula"nın üstünde görünür, üst çubuk geçişi, "Sula" düğme rengi | [x] | [x] |
+| 10 | Tanıtımda 2. sayfa: "Her kelime bir bitki" (`onboarding.step name=garden`) | [x] | [x] |
+
+iOS notları (9, 10): 9 `GardenView`: içerik altına çubuk yüksekliği + 24 pt (+ güvenli alan); çubuk arkası: üstte 16 pt solma, altı düz zemin;
+üst çubuk geçişi `scrolled` iken (iOS 18+ `onScrollGeometryChange`) zemin rengi → saydam, yükseklik güvenli alan üstü + 14; "Sula" ve boş durumun "Hızlı Tekrar"ı sabit
+#335AA6 + beyaz yazı (koyu modda sistem rengi soluk maviye dönüyordu). 10 `OnboardingView.Step` = welcome, garden, level, widget (`onboarding.step` numaraları +1
+kayar, `name` aynı); sayfa `OnboardingGardenArt`: bg_day kesiti (ufuk üçte birde), Filiz/Çiçek/Meyveli ağaç tek ölçek (hücre = genişlik/3, k = hücre/480), gölge %24.
+
 ### 2026-12-08 · 1.4.0 Bahçe görselleri, düzeltme turu (kurallar `docs/V1_4_PLAN.md` § 5 "Bahçe görselleri")
 
 iOS ekran görüntülerinde görülenler; plan güncellendi, iki tarafta aynen:

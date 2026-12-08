@@ -61,16 +61,6 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
-### 2026-12-08 · 1.4.0 Bahçe cihaz testi düzeltmeleri ve tanıtım sayfası (kurallar `docs/V1_4_PLAN.md` § 5)
-
-Cihazda (iOS 1.4.0-46) görülenler ve kullanıcı isteği; planda "Bahçe: cihaz testi düzeltmeleri" ve
-"Tanıtımda bahçe sayfası" başlıkları, metinler ve sayılar oradan aynen.
-
-| # | Madde | iOS | Android |
-|---|---|---|---|
-| 9 | Bahçe: son sıra "Sula"nın üstünde görünür, üst çubuk geçişi, "Sula" düğme rengi | [ ] | [x] |
-| 10 | Tanıtımda 2. sayfa: "Her kelime bir bitki" (`onboarding.step name=garden`) | [ ] | [x] |
-
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
 Sürüm adı iki tarafta 1.4.0 olur. Her alt madde planın aynı numaralı bölümüdür; sayılar, sinyal
