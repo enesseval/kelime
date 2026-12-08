@@ -1,0 +1,58 @@
+package com.enesseval.kilitkelime.core
+
+import com.enesseval.kilitkelime.core.garden.Garden
+import com.enesseval.kilitkelime.core.garden.Plant
+import com.enesseval.kilitkelime.core.garden.PlantStage
+import com.enesseval.kilitkelime.core.model.CardState
+import com.enesseval.kilitkelime.core.model.LearningState
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+
+/** docs/V1_4_PLAN.md §5. */
+class GardenTest {
+    private val today = LocalDate.of(2026, 12, 8)
+
+    @Test fun stagesFollowStateAndStreak() {
+        assertEquals(null, Garden.stage(LearningState.NEW, 0))
+        assertEquals(PlantStage.SEED, Garden.stage(LearningState.STRUGGLING, 1))
+        val learned = (1..7).map { Garden.stage(LearningState.LEARNED, it) }
+        assertEquals(
+            listOf(PlantStage.SPROUT, PlantStage.SAPLING, PlantStage.FLOWER, PlantStage.TREE, PlantStage.FRUIT, PlantStage.FRUIT, PlantStage.FRUIT),
+            learned,
+        )
+    }
+
+    @Test fun onlyDueLearnedWordsAreThirsty() {
+        val db = TestSupport.bundled()
+        val ids = db.query("SELECT id FROM card ORDER BY id LIMIT 4") { it.requireString("id") }
+        CardState(ids[0], LearningState.LEARNED, 1, lastAnsweredOn = today.minusDays(3)).save(db) // due
+        CardState(ids[1], LearningState.LEARNED, 1, lastAnsweredOn = today.minusDays(2)).save(db)
+        CardState(ids[2], LearningState.STRUGGLING, 0, lastAnsweredOn = today.minusDays(30)).save(db)
+        CardState(ids[3], LearningState.NEW).save(db)
+        val plants = Garden.plants(db, today)
+        assertEquals(listOf(ids[0], ids[1], ids[2]), plants.map { it.cardID })
+        assertEquals(1, Garden.thirstyCount(db, today))
+        assertEquals("3 bitki · 1 susamış", Garden.countLine(plants))
+        assertEquals("Bahçende 1 bitki susadı.", Garden.reminderText(1))
+        assertEquals(null, Garden.reminderText(0))
+    }
+
+    @Test fun thirstyThenStageThenLatestAnswer() {
+        fun plant(id: String, stage: PlantStage, thirsty: Boolean, daysAgo: Long) =
+            Plant(id, id, null, stage, thirsty, today.minusDays(daysAgo), Garden.variant(id))
+        val order = Garden.order(
+            listOf(plant("old", PlantStage.TREE, false, 9), plant("small", PlantStage.SPROUT, true, 1), plant("new", PlantStage.TREE, false, 1), plant("fruit", PlantStage.FRUIT, false, 20)),
+        )
+        assertEquals(listOf("small", "fruit", "new", "old"), order.map { it.cardID })
+        assertEquals(listOf("fruit", "new"), Garden.biggest(order, 2).map { it.cardID })
+    }
+
+    @Test fun theDrawingOfACardNeverChanges() {
+        for (id in listOf("apple-n", "user-1", "x")) {
+            assertEquals(Garden.variant(id), Garden.variant(id))
+            assertTrue(Garden.variant(id) in 0 until Garden.VARIANTS)
+        }
+    }
+}

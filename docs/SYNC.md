@@ -69,9 +69,9 @@ adları ve metinler oradan aynen alınır. Yeni oyun yok; deneme 3 gün kalır.
 | # | Madde | iOS | Android |
 |---|---|---|---|
 | 1 | Ölçüm: yeni sinyaller, boş parametreler, `app.crashed` | [ ] | [ ] |
-| 2 | Bildirim izni: tur sonunda sor, 3. ve 7. çalışma gününde yeniden, yeni metin | [ ] | [ ] |
+| 2 | Bildirim izni: tur sonunda sor, 3. ve 7. çalışma gününde yeniden, yeni metin | [ ] | [x] |
 | 3 | Deneme bitiş ekranı herkese gösterilsin (32'den 7'si görmüş) | — | [x] |
 | 4 | Deneme bitiş ekranı: kendi sayılarıyla başlık, doğrudan satın alma düğmesi | [ ] | [ ] |
 | 5 | Bahçe: kart + ekran, aşamalar, susama, sula, paylaş, Pro temalar | [ ] | [ ] |
-| 6 | Puan isteme: 2. çalışma günü, yeni anlar; Android'de tetiklenmiyor | [ ] | [ ] |
+| 6 | Puan isteme: 2. çalışma günü, yeni anlar; Android'de tetiklenmiyor | [ ] | [x] |
 

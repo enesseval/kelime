@@ -12,6 +12,8 @@ import com.google.android.play.core.ktx.requestReview
 import com.google.android.play.core.review.ReviewManagerFactory
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 
 /**
  * "Uygulamayı değerlendir", "Arkadaşına öner" and the automatic rating request (docs/SYNC.md, 2026-11-18).
@@ -62,11 +64,11 @@ object AppReview {
             }
             if (!worth) return@launch
             delay(1000)
-            if (app.model.paywallShownThisSession) return@launch
+            if (app.model.paywallShownThisSession || app.model.reminderAskOpen || app.model.reminderAskPending.value) return@launch
             val ask = app.model.write("review-prompt") { db -> ReviewPrompt.take(db, correct, total, app.model.paywallShownThisSession, today) }
             if (!ask) return@launch
             Analytics.signal(Analytics.Signal.REVIEW_PROMPTED)
-            launchInApp(activity)
+            withContext(Dispatchers.Main) { launchInApp(activity) }
         }
     }
 }

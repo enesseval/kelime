@@ -187,32 +187,38 @@ fun MainScaffold() {
     // Good moments only count while a round's screen is open (AppModel.studied checks this).
     SideEffect { app.model.roundOpen.value = roundOpen }
 
-    // After a good moment, the reminder card (or else the Pro offer) opens 0.6 s after the round's
-    // screen closes. One ask per round: the reminder first; Pro waits for a later good moment.
-    // While another page is up (weekly summary, paywall) nothing shows and the ask waits for the
-    // next round.
+    // The reminder card comes over the round's result (docs/V1_4_PLAN.md §2). It waits while another
+    // page is up (paywall, weekly summary, crossword).
+    val askPending by app.model.reminderAskPending.collectAsState()
+    LaunchedEffect(askPending, route) {
+        if (!askPending || listOf("paywall", "weekly", "puzzle", "feedback").any { route.startsWith(it) }) return@LaunchedEffect
+        kotlinx.coroutines.delay(900)
+        app.model.reminderAskOpen = true
+        reminderAsk = true
+        // Last: it is a key of this effect.
+        app.model.reminderAskPending.value = false
+    }
+
+    // After a round closes: the Pro offer, or else the streak's rating moment.
     LaunchedEffect(roundOpen) {
         if (roundOpen) return@LaunchedEffect
-        fun blocked() = fullScreen.any { currentRoute.startsWith(it) }
-        val reminder = app.model.reminderAskPending.value
         val offer = app.model.paywallMomentPending.value
-        if (!reminder && !offer) return@LaunchedEffect
+        val streak = app.model.streakMomentPending.value
+        if (!offer && !streak) return@LaunchedEffect
         kotlinx.coroutines.delay(600)
-        if (blocked() || reminderAsk) return@LaunchedEffect
-        app.model.reminderAskPending.value = false
+        if (fullScreen.any { currentRoute.startsWith(it) } || reminderAsk) return@LaunchedEffect
         app.model.paywallMomentPending.value = false
-        if (reminder) {
-            if (com.enesseval.kilitkelime.notifications.ReminderAsk.permanentlyDenied(activity, app.model)) return@LaunchedEffect
-            reminderAsk = true
-        } else {
-            if (app.model.isPro.value) return@LaunchedEffect
+        app.model.streakMomentPending.value = false
+        if (offer && !app.model.isPro.value) {
             router.showPaywall(PaywallTrigger.MOMENT)
             Analytics.signal(Analytics.Signal.PAYWALL_MOMENT, mapOf("moment" to "studyDays"))
+        } else if (streak) {
+            com.enesseval.kilitkelime.store.AppReview.afterGoodMoment(app, activity, 1, 1)
         }
     }
 
     // The free trial ended: its one summary page opens once, when the app is up and no other full-screen page is open
-    // (docs/V1_2_PLAN.md §2). Marked shown first, so it never comes twice.
+    // (docs/V1_2_PLAN.md §2).
     // For app.crashed: the open screen's route name, never its arguments.
     LaunchedEffect(route) {
         if (route.isNotEmpty()) com.enesseval.kilitkelime.analytics.CrashLog.screen = route.substringBefore('/').substringBefore('?')
@@ -284,7 +290,7 @@ fun MainScaffold() {
                 if (showBar) TabBar(route, router)
             }
             Toast(router.toast) { router.toast = null }
-            if (reminderAsk) com.enesseval.kilitkelime.notifications.ReminderAskSheet { reminderAsk = false }
+            if (reminderAsk) com.enesseval.kilitkelime.notifications.ReminderAskSheet { reminderAsk = false; app.model.reminderAskOpen = false }
         }
     }
 }

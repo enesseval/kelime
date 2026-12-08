@@ -131,11 +131,12 @@ fun QuickReviewScreen(deck: DeckID?) {
         picked = null; typed = ""; lastCorrect = null
         tick++
         // A finished round counts today for the streak (docs/V1_1_PLAN.md §1).
-        if (s.isFinished && s.questions.isNotEmpty()) com.enesseval.kilitkelime.store.AppReview.afterGoodMoment(app, activity, s.score, s.questions.size)
         if (s.isFinished && s.questions.isNotEmpty()) scope.launch {
             app.model.studied("review-finished", com.enesseval.kilitkelime.core.games.StreakSource.QUICK_REVIEW) { db ->
                 LearningStore.markStudied(app.model.clock.today, com.enesseval.kilitkelime.core.games.StreakSource.QUICK_REVIEW, db)
             }
+            // After the day is written, so today counts for the rating rule.
+            com.enesseval.kilitkelime.store.AppReview.afterGoodMoment(app, activity, s.score, s.questions.size)
         }
     }
 

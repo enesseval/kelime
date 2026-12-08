@@ -31,6 +31,16 @@ class MainActivity : ComponentActivity() {
         links.value = intent
     }
 
+    override fun onStart() {
+        super.onStart()
+        (application as KilitKelimeApp).model.appStarted()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) (application as KilitKelimeApp).model.appStopped()
+    }
+
     override fun onResume() {
         super.onResume()
         val app = application as KilitKelimeApp

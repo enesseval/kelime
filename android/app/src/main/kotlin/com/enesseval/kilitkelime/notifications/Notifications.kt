@@ -19,6 +19,7 @@ import com.enesseval.kilitkelime.R
 import com.enesseval.kilitkelime.core.model.SettingKey
 import com.enesseval.kilitkelime.core.model.Settings
 import com.enesseval.kilitkelime.core.games.Streak
+import com.enesseval.kilitkelime.core.garden.Garden
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -81,13 +82,16 @@ object Reminder {
 class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val app = applicationContext as KilitKelimeApp
-        val (minutes, streak) = app.model.read { db ->
-            Settings.int(db, SettingKey.REMINDER_TIME) to Streak.status(db, app.model.clock, app.model.isPro.value)
+        val (minutes, streak, thirsty) = app.model.read { db ->
+            Triple(
+                Settings.int(db, SettingKey.REMINDER_TIME), Streak.status(db, app.model.clock, app.model.isPro.value),
+                Garden.thirstyCount(db, app.model.clock.today),
+            )
         }
         if (!streak.studiedToday && NotificationManagerCompat.from(applicationContext).areNotificationsEnabled()) {
             // A streak at risk changes the text (docs/V1_1_PLAN.md §1).
             val title = if (streak.atRisk) "Serin bu akşam bitiyor" else "Tekrar zamanı"
-            val text = if (streak.atRisk) "${streak.current} günlük serin bu akşam bitiyor. 2 dakikalık bir tur yeter."
+            val text = Garden.reminderText(thirsty) ?: if (streak.atRisk) "${streak.current} günlük serin bu akşam bitiyor. 2 dakikalık bir tur yeter."
             else "Günde bir hatırlatma: 2 dakikalık bir Hızlı Tekrar seni bekliyor."
             val open = PendingIntent.getActivity(
                 applicationContext, 30,

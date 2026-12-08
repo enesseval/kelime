@@ -1,7 +1,6 @@
 package com.enesseval.kilitkelime.notifications
 
 import android.Manifest
-import android.app.Activity
 import android.app.TimePickerDialog
 import android.content.Context
 import android.content.pm.PackageManager
@@ -48,6 +47,8 @@ import androidx.core.content.ContextCompat
 import com.enesseval.kilitkelime.analytics.Analytics
 import com.enesseval.kilitkelime.core.model.SettingKey
 import com.enesseval.kilitkelime.core.model.Settings
+import com.enesseval.kilitkelime.core.review.ReminderAskRule
+import com.enesseval.kilitkelime.core.review.ReviewPrompt
 import com.enesseval.kilitkelime.data.AppModel
 import com.enesseval.kilitkelime.ui.LocalApp
 import com.enesseval.kilitkelime.ui.components.Gap
@@ -55,48 +56,40 @@ import com.enesseval.kilitkelime.ui.components.PrimaryButton
 import com.enesseval.kilitkelime.ui.theme.KelimeType
 import com.enesseval.kilitkelime.ui.theme.Palette
 import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.ZoneId
 
 /**
- * Asks for the daily reminder after a good moment (a finished Quick Review, a solved crossword
- * word, a finished game) instead of during onboarding (port of `ReminderAsk.swift`). Our card comes
- * first; the system prompt only opens when the learner taps "Hatırlat".
+ * Asks for the daily reminder at the end of a finished Quick Review or game round instead of during
+ * onboarding (port of `ReminderAsk.swift`, rule in [ReminderAskRule]). Our card comes first; the system
+ * prompt only opens when the learner taps "Hatırlat". A permission already given (for the lock-screen
+ * notification) does not stop the card: "Hatırlat" then only sets the reminder.
  */
 object ReminderAsk {
-    /** At most this many cards, at least three days apart. */
-    const val MAX_ASKS = 2
-    const val DAYS_BETWEEN_MS = 3L * 24 * 3600 * 1000
     const val DEFAULT_MINUTES = 20 * 60 + 30
 
-    /**
-     * True while the system has never been asked (Android 13+: POST_NOTIFICATIONS not granted and
-     * not permanently denied, see [permanentlyDenied]; below 13: notifications on and no reminder
-     * set yet) and our card hasn't been shown too often or too recently.
-     */
     suspend fun shouldAsk(context: Context, model: AppModel, now: Long = System.currentTimeMillis()): Boolean {
-        if (Build.VERSION.SDK_INT >= 33) {
-            if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return false
-        } else {
-            if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
-            if (model.read { db -> Settings.int(db, SettingKey.REMINDER_TIME) } != null) return false
-        }
         val prefs = model.prefs.current()
-        if (prefs.reminderAskCount >= MAX_ASKS) return false
-        if (prefs.reminderAskLast > 0 && now - prefs.reminderAskLast < DAYS_BETWEEN_MS) return false
-        return true
+        val (days, reminderSet) = model.read { db -> ReviewPrompt.studiedDays(db) to (Settings.int(db, SettingKey.REMINDER_TIME) != null) }
+        val zone = ZoneId.systemDefault()
+        val askedToday = prefs.reminderAskLast > 0 &&
+            Instant.ofEpochMilli(prefs.reminderAskLast).atZone(zone).toLocalDate() == Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        return ReminderAskRule.shouldAsk(prefs.reminderAskCount, days, askedToday, reminderSet, denied(context, prefs.notificationsRequested))
     }
 
-    /**
-     * Android can't say "never asked", so the app remembers when it opened the prompt: asked
-     * before, still not granted and no rationale to show means "don't ask again" was chosen.
-     */
-    suspend fun permanentlyDenied(activity: Activity, model: AppModel): Boolean {
-        if (Build.VERSION.SDK_INT < 33) return false
-        return model.prefs.current().notificationsRequested &&
-            !activity.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
+    /** The system prompt was refused, or notifications are switched off in the phone's settings. */
+    private fun denied(context: Context, requested: Boolean): Boolean {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return requested
+        return !NotificationManagerCompat.from(context).areNotificationsEnabled()
     }
 
-    suspend fun noteAsked(model: AppModel, now: Long = System.currentTimeMillis()) {
-        model.prefs.update { it.copy(reminderAskCount = it.reminderAskCount + 1, reminderAskLast = now) }
+    /** Counts the card; returns which ask this is (1, 2 or 3). */
+    suspend fun noteAsked(model: AppModel, now: Long = System.currentTimeMillis()): Int {
+        val number = model.prefs.current().reminderAskCount + 1
+        model.prefs.update { it.copy(reminderAskCount = number, reminderAskLast = now) }
+        return number
     }
 }
 
@@ -113,12 +106,13 @@ fun ReminderAskSheet(onDismiss: () -> Unit) {
     var answered by remember { mutableStateOf(false) }
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    LaunchedEffect(Unit) { ReminderAsk.noteAsked(app.model) }
+    var number by remember { mutableIntStateOf(1) }
+    LaunchedEffect(Unit) { number = ReminderAsk.noteAsked(app.model) }
 
     fun finish(result: String) {
         if (answered) return
         answered = true
-        Analytics.signal(Analytics.Signal.REMINDER_ASK, mapOf("result" to result))
+        Analytics.signal(Analytics.Signal.REMINDER_ASK, mapOf("result" to result, "ask" to "$number"))
         scope.launch { sheet.hide() }.invokeOnCompletion { onDismiss() }
     }
 
@@ -140,10 +134,10 @@ fun ReminderAskSheet(onDismiss: () -> Unit) {
                 Icon(Icons.Filled.NotificationsActive, contentDescription = null, tint = c.accent, modifier = Modifier.size(26.dp))
             }
             Gap(18.dp)
-            Text("Güzel bir tur oldu", style = KelimeType.english(30.sp), color = c.ink)
+            Text("Yarın da hatırlatalım mı?", style = KelimeType.english(30.sp), color = c.ink)
             Gap(8.dp)
             Text(
-                "Yarın da aynı saatte 2 dakikalık bir tur hatırlatalım mı? Günde bir bildirim, başka bir şey yok.",
+                "Günde bir bildirim: tekrar zamanı gelen kelimelerin ve serin. İstediğin zaman kapatırsın.",
                 style = KelimeType.ui(15.sp), color = c.ink2,
             )
             Gap(18.dp)

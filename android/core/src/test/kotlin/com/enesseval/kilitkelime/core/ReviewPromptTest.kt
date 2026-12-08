@@ -16,9 +16,9 @@ class ReviewPromptTest {
         state: ReviewPrompt.State = ReviewPrompt.State(), on: LocalDate = today,
     ) = ReviewPrompt.shouldAsk(days, correct, total, paywall, on, state)
 
-    @Test fun notBeforeTheThirdStudiedDay() {
+    @Test fun notBeforeTheSecondStudiedDay() {
         assertFalse(ask(days = 1))
-        assertFalse(ask(days = 2))
+        assertTrue(ask(days = 2))
         assertTrue(ask(days = 3))
         assertTrue(ask(days = 9))
     }
@@ -56,13 +56,12 @@ class ReviewPromptTest {
         val db = TestSupport.database()
         assertEquals(ReviewPrompt.State(), ReviewPrompt.state(db))
         db.execute("INSERT INTO streak_day (day, source) VALUES ('2026-11-18', 'quickReview')")
-        db.execute("INSERT INTO streak_day (day, source) VALUES ('2026-11-19', 'quickReview')")
-        // Two studied days: no.
+        // One studied day: no.
         assertFalse(ReviewPrompt.take(db, 9, 10, false, today))
         assertEquals(0, ReviewPrompt.state(db).count)
         db.execute("INSERT INTO streak_day (day, source) VALUES ('2026-11-20', 'quickReview')")
-        assertEquals(3, ReviewPrompt.studiedDays(db))
-        // The third day: yes, and it is counted.
+        assertEquals(2, ReviewPrompt.studiedDays(db))
+        // The second day: yes, and it is counted.
         assertTrue(ReviewPrompt.take(db, 9, 10, false, today))
         assertEquals(ReviewPrompt.State(1, today), ReviewPrompt.state(db))
         // The next day it is too soon.

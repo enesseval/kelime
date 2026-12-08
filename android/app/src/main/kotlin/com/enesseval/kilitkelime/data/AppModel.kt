@@ -43,6 +43,7 @@ enum class StartupStep(val title: String) {
  */
 class AppModel(private val context: Context) {
     val clock: AppClock = AppClock.system
+    private val SESSION_GAP_MS = 30L * 60 * 1000
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val prefs = LockPrefs(context)
 
@@ -204,12 +205,18 @@ class AppModel(private val context: Context) {
             val after = com.enesseval.kilitkelime.core.games.Streak.status(db, clock, pro).frozen
             counted to (after - before).isNotEmpty()
         }
-        if (newDay) com.enesseval.kilitkelime.analytics.Analytics.signal(com.enesseval.kilitkelime.analytics.Analytics.Signal.STREAK_DAY, mapOf("source" to source.raw))
+        if (newDay) {
+            com.enesseval.kilitkelime.analytics.Analytics.signal(com.enesseval.kilitkelime.analytics.Analytics.Signal.STREAK_DAY, mapOf("source" to source.raw))
+            val current = read { db -> com.enesseval.kilitkelime.core.games.Streak.status(db, clock, pro).current }
+            if (current in com.enesseval.kilitkelime.core.review.ReviewPrompt.STREAK_MOMENTS) streakMomentPending.value = true
+        }
         if (newFreeze) com.enesseval.kilitkelime.analytics.Analytics.signal(com.enesseval.kilitkelime.analytics.Analytics.Signal.STREAK_FREEZE_USED)
-        // A good moment: ask for the daily reminder (or offer Pro) once the round's screen closes.
+        // A good moment: ask for the daily reminder on the round's result, or offer Pro once it closes.
         // Only while a round is open, so a late write can't surface in an unrelated later round.
         if (!roundOpen.value) return
-        if (!reminderAskPending.value && com.enesseval.kilitkelime.notifications.ReminderAsk.shouldAsk(context, this)) {
+        // The reminder card belongs to a finished Quick Review or game round, not to a crossword word.
+        val round = source != com.enesseval.kilitkelime.core.games.StreakSource.PUZZLE
+        if (round && !reminderAskPending.value && com.enesseval.kilitkelime.notifications.ReminderAsk.shouldAsk(context, this)) {
             reminderAskPending.value = true
         } else if (!reminderAskPending.value && !isPro.value && !paywallMomentPending.value && PaywallMomentStore.shouldOffer(this)) {
             paywallMomentPending.value = true
@@ -222,8 +229,27 @@ class AppModel(private val context: Context) {
     /** True while a full-screen round (review, puzzle, game) is on screen; set by MainScaffold. */
     val roundOpen = MutableStateFlow(false)
 
-    /** Set after a good moment when the reminder card may be shown; MainScaffold shows it after the round closes. */
+    /** Set at a round's end when the reminder card may be shown; MainScaffold shows it over the result. */
     val reminderAskPending = MutableStateFlow(false)
+
+    /** True while that card is up: no rating window on top of it. */
+    @Volatile var reminderAskOpen = false
+
+    /** The streak reached its 3rd or 7th day; the rating rule is tried when the round closes. */
+    val streakMomentPending = MutableStateFlow(false)
+
+    private var stoppedAt = 0L
+
+    /**
+     * A "session" for the paywall rules ends after half an hour away: the process itself lives for days
+     * behind the lock screen and widgets, so it can't stand for one.
+     */
+    fun appStopped(now: Long = android.os.SystemClock.elapsedRealtime()) { stoppedAt = now }
+
+    fun appStarted(now: Long = android.os.SystemClock.elapsedRealtime()) {
+        if (stoppedAt > 0 && now - stoppedAt >= SESSION_GAP_MS) paywallShownThisSession = false
+        stoppedAt = 0
+    }
 
     /** Checks GitHub Pages for newer content (at most every 6 hours). */
     fun checkForContent() {

@@ -9,11 +9,13 @@ import java.time.temporal.ChronoUnit
 
 /**
  * When the system rating window may be asked for (docs/SYNC.md, 2026-11-18): only at the end of a good
- * moment, from the third studied day on, never when a paywall or the trial summary was up this session,
+ * moment, from the second studied day on, never when a paywall or the trial summary was up this session,
  * at least 120 days apart, at most 3 times, and not again once the learner used the "Uygulamayı değerlendir" row.
  */
 object ReviewPrompt {
-    const val MIN_STUDIED_DAYS = 3
+    const val MIN_STUDIED_DAYS = 2
+    /** The streak's 3rd and 7th day are moments of their own (docs/V1_4_PLAN.md §6). */
+    val STREAK_MOMENTS = setOf(3, 7)
     const val MIN_PERCENT = 80
     const val MIN_GAP_DAYS = 120
     const val MAX_PROMPTS = 3
