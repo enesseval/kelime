@@ -14,7 +14,20 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.size
+import android.graphics.Paint
+import android.graphics.RectF
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.enesseval.kilitkelime.R
+import com.enesseval.kilitkelime.core.garden.GardenLayout
+import com.enesseval.kilitkelime.core.garden.GardenTheme
+import com.enesseval.kilitkelime.ui.garden.PlantArt
+import com.enesseval.kilitkelime.ui.garden.colors
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -80,10 +93,10 @@ import com.enesseval.kilitkelime.ui.theme.Palette
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private enum class Step { INTRO, LEVEL, PLACEMENT, LOCK }
+private enum class Step { INTRO, GARDEN, LEVEL, PLACEMENT, LOCK }
 
 /**
- * First launch: intro, level (or the placement test), the lock-screen choices. The daily reminder
+ * First launch: intro, the garden, level (or the placement test), the lock-screen choices. The daily reminder
  * is asked after the first good moment instead (`ReminderAsk`).
  */
 @Composable
@@ -104,7 +117,8 @@ fun OnboardingFlow() {
 
     BackHandler(enabled = step != Step.INTRO) {
         step = when (step) {
-            Step.LEVEL -> Step.INTRO
+            Step.GARDEN -> Step.INTRO
+            Step.LEVEL -> Step.GARDEN
             Step.PLACEMENT -> Step.LEVEL
             Step.LOCK -> Step.LEVEL
             Step.INTRO -> Step.INTRO
@@ -132,7 +146,8 @@ fun OnboardingFlow() {
     Box(Modifier.fillMaxSize().background(c.background)) {
         AnimatedContent(step, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "onboarding") { s ->
             when (s) {
-                Step.INTRO -> Intro { step = Step.LEVEL }
+                Step.INTRO -> Intro { step = Step.GARDEN }
+                Step.GARDEN -> GardenPage { step = Step.LEVEL }
                 Step.LEVEL -> LevelStep(level, onPick = { level = it }, onTest = { tested = true; step = Step.PLACEMENT }) {
                     if (!tested) Analytics.signal(Analytics.Signal.PLACEMENT_SKIPPED, mapOf("at" to "0"))
                     step = Step.LOCK
@@ -182,6 +197,49 @@ private fun Intro(onStart: () -> Unit) {
         Text("Kilit ekranında öğren. Oyunla pekiştir.", style = KelimeType.ui(15.sp), color = Color(0xFFD8D2C8), textAlign = TextAlign.Center)
         Gap(24.dp)
         PrimaryButton("Başla", height = 54.dp, onClick = onStart)
+    }
+}
+
+/** What the studied words turn into. Nothing to choose here. */
+@Composable
+private fun GardenPage(onNext: () -> Unit) {
+    val c = Palette.current
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp)) {
+            GardenPicture()
+            Gap(24.dp)
+            Text("Her kelime bir bitki", style = KelimeType.ui(30.sp, FontWeight.Bold), color = c.ink)
+            Gap(8.dp)
+            Text("Çalıştığın kelimeler bahçende büyür. Tekrar zamanı gelen bitki susar; sulamak için tekrar etmen yeter.", style = KelimeType.ui(15.sp), color = c.ink2)
+        }
+        Box(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
+            PrimaryButton("Devam", height = 54.dp, onClick = onNext)
+        }
+    }
+}
+
+/** A piece of the day-time ground around the horizon, with a sprout, a flower and a fruit tree. */
+@Composable
+private fun GardenPicture() {
+    val context = LocalContext.current
+    Canvas(Modifier.fillMaxWidth().aspectRatio(1.1f).clip(RoundedCornerShape(20.dp)).clearAndSetSemantics {}) {
+        val colors = GardenTheme.DAY.colors()
+        val width = size.width
+        val top = size.height * 0.42f - GardenLayout.horizon(width)
+        // One scale for all three, so that they keep their sizes.
+        val scale = width / 1200f
+        drawIntoCanvas {
+            val canvas = it.nativeCanvas
+            val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+            canvas.drawBitmap(PlantArt.bitmap(context, colors.background), null, RectF(0f, top, width, top + GardenLayout.backgroundHeight(width)), paint)
+            for ((resource, x) in listOf(R.drawable.garden_plant_2 to 0.17f, R.drawable.garden_plant_4 to 0.45f, R.drawable.garden_plant_6 to 0.77f)) {
+                val picture = PlantArt.bitmap(context, resource)
+                PlantArt.draw(
+                    canvas, picture, false, width * x, size.height * 0.84f, picture.width * scale, picture.height * scale,
+                    GardenLayout.FILE_CELL * scale, false, colors.shadow,
+                )
+            }
+        }
     }
 }
 

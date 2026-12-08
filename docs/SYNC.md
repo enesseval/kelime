@@ -68,8 +68,8 @@ Cihazda (iOS 1.4.0-46) görülenler ve kullanıcı isteği; planda "Bahçe: ciha
 
 | # | Madde | iOS | Android |
 |---|---|---|---|
-| 9 | Bahçe: son sıra "Sula"nın üstünde görünür, üst çubuk geçişi, "Sula" düğme rengi | [ ] | [ ] |
-| 10 | Tanıtımda 2. sayfa: "Her kelime bir bitki" (`onboarding.step name=garden`) | [ ] | [ ] |
+| 9 | Bahçe: son sıra "Sula"nın üstünde görünür, üst çubuk geçişi, "Sula" düğme rengi | [ ] | [x] |
+| 10 | Tanıtımda 2. sayfa: "Her kelime bir bitki" (`onboarding.step name=garden`) | [ ] | [x] |
 
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 

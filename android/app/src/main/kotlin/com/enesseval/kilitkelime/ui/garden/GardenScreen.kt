@@ -9,11 +9,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.outlined.IosShare
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -41,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -49,11 +54,13 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -152,7 +159,7 @@ fun GardenScreen() {
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(colors.ground)).clipToBounds()) {
         val width = constraints.maxWidth.toFloat()
         val rowHeight = GardenLayout.cell(width).roundToInt()
-        // The list starts under the top bar; a row's base line is its bottom edge.
+        // The list starts under the top bar and scrolls behind it; a row's base line is its bottom edge.
         val barHeight = WindowInsets.statusBars.getTop(density) + with(density) { 52.dp.roundToPx() }
         val headerHeight = (GardenLayout.firstBaseline(width) - rowHeight - barHeight).roundToInt().coerceAtLeast(0)
 
@@ -168,34 +175,61 @@ fun GardenScreen() {
                 )
             },
         )
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-            TopBar("Bahçen", tint = ink) {
-                if (plants.isNotEmpty()) {
-                    IconButton(onClick = { GardenShare.share(context, plants, theme) }) {
-                        Icon(Icons.Outlined.IosShare, contentDescription = "Bahçeni paylaş", tint = ink)
+        val scrolled by remember { derivedStateOf { state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 0 } }
+        val barDp = with(density) { barHeight.toDp() }
+        Column(Modifier.fillMaxSize().navigationBarsPadding()) {
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                if (plants.isEmpty()) {
+                    Column(
+                        Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+                    ) {
+                        Text("İlk tohumun için bir kelime çalış.", style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = ink, textAlign = TextAlign.Center)
+                        PrimaryButton("Hızlı Tekrar", height = 52.dp) { router.startQuickReview() }
+                    }
+                } else {
+                    GardenField(plants, theme, pro, state, width, headerHeight, barDp, Modifier.fillMaxSize())
+                    // Only once something has scrolled up: at the top the sky stays clear.
+                    if (scrolled) {
+                        val ground = Color(colors.ground)
+                        Box(Modifier.fillMaxWidth().height(barDp).background(Brush.verticalGradient(0f to ground, 0.55f to ground, 1f to ground.copy(alpha = 0f))))
+                    }
+                }
+                Box(Modifier.statusBarsPadding()) {
+                    TopBar("Bahçen", tint = ink) {
+                        if (plants.isNotEmpty()) {
+                            IconButton(onClick = { GardenShare.share(context, plants, theme) }) {
+                                Icon(Icons.Outlined.IosShare, contentDescription = "Bahçeni paylaş", tint = ink)
+                            }
+                        }
                     }
                 }
             }
-            if (plants.isEmpty()) {
-                Column(
-                    Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-                ) {
-                    Text("İlk tohumun için bir kelime çalış.", style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = ink, textAlign = TextAlign.Center)
-                    PrimaryButton("Hızlı Tekrar", height = 52.dp) { router.startQuickReview() }
-                }
-            } else {
-                GardenField(plants, theme, pro, state, width, headerHeight, Modifier.weight(1f).fillMaxWidth())
+            if (plants.isNotEmpty()) {
                 Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
                     val thirsty = plants.count { it.thirsty }
                     if (thirsty > 0) {
-                        PrimaryButton("Sula ($thirsty)", height = 52.dp) { router.startWatering() }
+                        WaterButton(thirsty) { router.startWatering() }
                     } else {
                         Text("Bugün hepsi sulandı.", style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp))
                     }
                 }
             }
         }
+    }
+}
+
+/** The primary button as it is in the light theme, whatever the system's: the garden has its own colours. */
+@Composable
+private fun WaterButton(thirsty: Int, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF335AA6))
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Filled.WaterDrop, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+        Text("Sula ($thirsty)", style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = Color.White)
     }
 }
 
@@ -220,7 +254,7 @@ private fun SystemBarIcons(dark: Boolean) {
 /** One item per row of plants. */
 @Composable
 private fun GardenField(
-    plants: List<Plant>, theme: GardenTheme, pro: Boolean, state: LazyListState, width: Float, headerHeight: Int, modifier: Modifier,
+    plants: List<Plant>, theme: GardenTheme, pro: Boolean, state: LazyListState, width: Float, headerHeight: Int, top: Dp, modifier: Modifier,
 ) {
     val context = LocalContext.current
     val router = LocalRouter.current
@@ -231,7 +265,7 @@ private fun GardenField(
     val spots = remember(plants, width) { plants.mapIndexed { i, plant -> plant to GardenLayout.spot(plant.cardID, i, width) } }
     val rows = remember(spots) { spots.chunked(GardenLayout.COLUMNS).map { row -> row.sortedBy { it.second.dy } } }
 
-    LazyColumn(modifier, state = state) {
+    LazyColumn(modifier, state = state, contentPadding = PaddingValues(top = top)) {
         item { Box(Modifier.fillMaxWidth().height(with(density) { headerHeight.toDp() })) { GardenHeader(plants, theme, pro) } }
         items(rows.size) { r ->
             Box(Modifier.fillMaxWidth().height(with(density) { rowHeight.toDp() })) {
@@ -257,7 +291,7 @@ private fun GardenField(
                 }
             }
         }
-        item { Box(Modifier.height(with(density) { (rowHeight / 3).toDp() })) }
+        item { Box(Modifier.height(24.dp)) }
     }
 }
 
