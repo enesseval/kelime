@@ -128,6 +128,7 @@ fun WordHuntScreen() {
         val rng = SeededGenerator(Random.nextLong().toULong())
         hunt = app.model.read { db -> WordHunt.make(GameWords.pick(db, rng, 24, app.model.clock.today) { WordHunt.usable(it, size) }, rng, size) }
         found = emptySet(); hinted = emptySet(); seconds = 0; recorded = false; loaded = true
+        if (hunt != null) Analytics.signal(Game.WORD_HUNT.startedSignal)
     }
     val h = hunt
     val done = h != null && found.size == h.words.size
@@ -341,6 +342,7 @@ fun MatchScreen() {
     @Suppress("UNUSED_VARIABLE") val v = version
     LaunchedEffect(g, finished, started) {
         if (!started) return@LaunchedEffect
+        if (g != null && !finished && left == MatchGame.SECONDS) Analytics.signal(Game.MATCH.startedSignal)
         while (g != null && !finished && left > 0 && !g.isEmpty) { delay(1000); left-- }
         commitCorrect() // a pair still showing green counts
         if (g != null && !finished) {

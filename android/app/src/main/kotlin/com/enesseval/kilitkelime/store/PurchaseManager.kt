@@ -5,6 +5,7 @@ import android.content.Context
 import com.enesseval.kilitkelime.BuildConfig
 import com.enesseval.kilitkelime.analytics.Analytics
 import com.enesseval.kilitkelime.core.model.PaywallSignals
+import com.enesseval.kilitkelime.core.model.PaywallTrigger
 import com.enesseval.kilitkelime.core.model.ProEntitlement
 import com.enesseval.kilitkelime.data.AppModel
 import com.revenuecat.purchases.CustomerInfo
@@ -95,18 +96,23 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
         }
     }
 
-    suspend fun purchase(activity: Activity, pkg: Package): Result {
+    suspend fun purchase(activity: Activity, pkg: Package, trigger: PaywallTrigger): Result {
+        Analytics.signal(Analytics.Signal.PURCHASE_STARTED, PaywallSignals.attempt(pkg.product.id, trigger))
         return try {
             val result = Purchases.sharedInstance.awaitPurchase(PurchaseParams.Builder(activity, pkg).build())
             apply(result.customerInfo)
             val trial = result.customerInfo.entitlements[ProEntitlement.ENTITLEMENT]?.periodType == PeriodType.TRIAL
-            Analytics.send(Analytics.Event.purchase, PaywallSignals.purchase(trial, pkg.product.id))
+            Analytics.send(Analytics.Event.purchase, PaywallSignals.purchase(trial, pkg.product.id, trigger))
             Result.PURCHASED
         } catch (e: PurchasesTransactionException) {
             when {
-                e.userCancelled -> Result.CANCELLED
+                e.userCancelled -> {
+                    Analytics.signal(Analytics.Signal.PURCHASE_CANCELLED, PaywallSignals.attempt(pkg.product.id, trigger))
+                    Result.CANCELLED
+                }
                 e.code == PurchasesErrorCode.PaymentPendingError -> Result.PENDING
                 else -> {
+                    Analytics.signal(Analytics.Signal.PURCHASE_FAILED, PaywallSignals.attempt(pkg.product.id, trigger, e.code.name))
                     _state.value = _state.value.copy(error = "Satın alma tamamlanamadı")
                     Result.CANCELLED
                 }

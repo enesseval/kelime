@@ -81,8 +81,8 @@ fun ImportListSheet(onClose: () -> Unit) {
         val body = file?.second
         when {
             body == null -> error = "Bu dosya okunamadı"
-            extension == "txt" -> { text = body; source = "txt" }
-            extension == "csv" -> { text = ListImport.csvToText(body); source = "csv" }
+            extension == "txt" -> { text = body; source = "file" }
+            extension == "csv" -> { text = ListImport.csvToText(body); source = "file" }
             // A shared list goes the same way as one opened from outside the app.
             extension == SharedList.FILE_EXTENSION -> {
                 val shared = runCatching { SharedList.decode(body) }.getOrNull()
@@ -91,7 +91,7 @@ fun ImportListSheet(onClose: () -> Unit) {
                     return@launch
                 }
                 val list = app.model.writeAndRequeue("import", keepCurrent = false) { db -> UserLists.import(shared, db) }
-                Analytics.send(Analytics.Event.listImported)
+                Analytics.send(Analytics.Event.listImported, mapOf("source" to "file"))
                 router.toast = "\"${list.title}\" eklendi"
                 onClose()
                 router.openList(list.id)

@@ -220,7 +220,7 @@ fun SharedListScreen(listID: String) {
                         try {
                             val list = app.model.writeAndRequeue("discover-save") { db -> UserLists.import(SharedList(title = shared.title, cards = shared.cards), db, sourceID = shared.id) }
                             app.account.recordSave(shared.id)
-                            Analytics.send(Analytics.Event.listImported)
+                            Analytics.send(Analytics.Event.listImported, mapOf("source" to "discover"))
                             router.toast = "${list.title} listelerine eklendi"
                         } catch (e: Exception) {
                             router.toast = "Liste eklenemedi"

@@ -207,12 +207,17 @@ fun MainScaffold() {
         } else {
             if (app.model.isPro.value) return@LaunchedEffect
             router.showPaywall(PaywallTrigger.MOMENT)
-            Analytics.signal(Analytics.Signal.PAYWALL_MOMENT)
+            Analytics.signal(Analytics.Signal.PAYWALL_MOMENT, mapOf("moment" to "studyDays"))
         }
     }
 
     // The free trial ended: its one summary page opens once, when the app is up and no other full-screen page is open
     // (docs/V1_2_PLAN.md §2). Marked shown first, so it never comes twice.
+    // For app.crashed: the open screen's route name, never its arguments.
+    LaunchedEffect(route) {
+        if (route.isNotEmpty()) com.enesseval.kilitkelime.analytics.CrashLog.screen = route.substringBefore('/').substringBefore('?')
+    }
+
     val summaryPending by app.model.trialSummaryPending.collectAsState()
     LaunchedEffect(summaryPending, route) {
         if (!summaryPending || route.isEmpty() || fullScreen.any { route.startsWith(it) }) return@LaunchedEffect
@@ -371,7 +376,7 @@ private suspend fun handle(intent: Intent, router: AppRouter, app: com.enesseval
                 return
             }
             val list = app.model.write("import") { db -> UserLists.import(shared, db) }
-            Analytics.send(Analytics.Event.listImported)
+            Analytics.send(Analytics.Event.listImported, mapOf("source" to "file"))
             router.toast = "\"${list.title}\" eklendi"
             router.openList(list.id)
         }

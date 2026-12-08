@@ -22,7 +22,10 @@ enum class Game(val raw: String, val title: String, val signal: String, val sour
     MATCH("match", "Eşleştir", "game.match.finished", StreakSource.MATCH),
     /** 1.2 (docs/V1_2_PLAN.md §4). */
     SENTENCE("sentence", "Cümle Kur", "game.sentence.finished", StreakSource.SENTENCE),
-    GAP_FILL("gapFill", "Boşluğu Doldur", "game.gapfill.finished", StreakSource.GAP_FILL),
+    GAP_FILL("gapFill", "Boşluğu Doldur", "game.gapfill.finished", StreakSource.GAP_FILL);
+
+    /** `game.<name>.started` (docs/V1_4_PLAN.md §1). */
+    val startedSignal: String get() = signal.removeSuffix("finished") + "started"
 }
 
 /**

@@ -36,6 +36,20 @@ object Analytics {
         const val REVIEW_PROMPTED = "review.prompted"
         const val REVIEW_OPENED = "review.opened"
         const val SHARE_APP = "share.app"
+        // 1.4 (docs/V1_4_PLAN.md §1)
+        const val ONBOARDING_STEP = "onboarding.step"
+        const val PLACEMENT_STARTED = "placement.started"
+        const val PLACEMENT_SKIPPED = "placement.skipped"
+        const val PLAN_SELECTED = "paywall.planSelected"
+        const val PURCHASE_STARTED = "paywall.purchaseStarted"
+        const val PURCHASE_CANCELLED = "paywall.purchaseCancelled"
+        const val PURCHASE_FAILED = "paywall.purchaseFailed"
+        const val PAYWALL_DISMISSED = "paywall.dismissed"
+        const val REMINDER_PERMISSION = "reminder.permission"
+        const val APP_CRASHED = "app.crashed"
+        const val GARDEN_OPENED = "garden.opened"
+        const val GARDEN_WATERED = "garden.watered"
+        const val GARDEN_SHARED = "garden.shared"
     }
 
     fun start(app: Application) {
@@ -73,14 +87,15 @@ object WidgetUsage {
         val prefs = context.getSharedPreferences("usage", android.content.Context.MODE_PRIVATE)
         if (prefs.getBoolean(KEY, false)) return
         val manager = android.appwidget.AppWidgetManager.getInstance(context)
-        val installed = listOf(
-            com.enesseval.kilitkelime.widget.CardWidgetReceiver::class.java,
-            com.enesseval.kilitkelime.widget.QuizWidgetReceiver::class.java,
-            com.enesseval.kilitkelime.widget.LargeWidgetReceiver::class.java,
-        ).any { runCatching { manager.getAppWidgetIds(android.content.ComponentName(context, it)).isNotEmpty() }.getOrDefault(false) }
-        if (!installed) return
+        val family = listOf(
+            "card" to com.enesseval.kilitkelime.widget.CardWidgetReceiver::class.java,
+            "quiz" to com.enesseval.kilitkelime.widget.QuizWidgetReceiver::class.java,
+            "large" to com.enesseval.kilitkelime.widget.LargeWidgetReceiver::class.java,
+        ).firstOrNull { (_, receiver) ->
+            runCatching { manager.getAppWidgetIds(android.content.ComponentName(context, receiver)).isNotEmpty() }.getOrDefault(false)
+        }?.first ?: return
         prefs.edit().putBoolean(KEY, true).apply()
-        Analytics.send(Analytics.Event.widgetInstalled)
+        Analytics.send(Analytics.Event.widgetInstalled, mapOf("family" to family))
     }
 }
 

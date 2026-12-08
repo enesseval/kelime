@@ -134,6 +134,7 @@ fun SentenceScreen() {
         val g = SentenceGame(pool, rng)
         game = g.takeIf { it.items.size >= 3 }
         wrongPlaces = emptySet(); seconds = 0; finished = false; busy = false; version++; loaded = true
+        if (game != null) Analytics.signal(Game.SENTENCE.startedSignal)
     }
     val g = game
     @Suppress("UNUSED_VARIABLE") val v = version
@@ -303,6 +304,7 @@ fun GapFillScreen() {
     @Suppress("UNUSED_VARIABLE") val v = version
     LaunchedEffect(g, started, finished) {
         if (!started || g == null) return@LaunchedEffect
+        if (!finished && left == GapFillGame.SECONDS) Analytics.signal(Game.GAP_FILL.startedSignal)
         while (!finished && left > 0 && !g.isEmpty) { delay(1000); left-- }
         if (!finished) {
             finished = true

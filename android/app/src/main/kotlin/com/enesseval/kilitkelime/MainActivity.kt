@@ -36,6 +36,7 @@ class MainActivity : ComponentActivity() {
         val app = application as KilitKelimeApp
         // The slot may have changed while the app was away; also pick up a new day.
         app.model.scope.launch {
+            com.enesseval.kilitkelime.analytics.PermissionSignal.daily(app, app.model.prefs.current().notificationsRequested)
             if (app.model.isOpen) {
                 app.model.refreshPro()
                 app.model.changed("resume")

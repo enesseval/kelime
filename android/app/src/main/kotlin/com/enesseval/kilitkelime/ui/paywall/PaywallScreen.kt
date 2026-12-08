@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.ui.paywall
 
+import com.enesseval.kilitkelime.analytics.Analytics
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.automirrored.outlined.ListAlt
@@ -195,6 +196,15 @@ fun PaywallScreen(trigger: PaywallTrigger) {
 
     LaunchedEffect(Unit) { appeared = true; app.purchases.loadProducts() }
     LaunchedEffect(purchased) { if (purchased) router.back() }
+    val openedAt = androidx.compose.runtime.saveable.rememberSaveable { android.os.SystemClock.elapsedRealtime() }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose {
+            if (!activity.isChangingConfigurations && !app.model.purchased.value) {
+                val seconds = (android.os.SystemClock.elapsedRealtime() - openedAt) / 1000
+                Analytics.signal(Analytics.Signal.PAYWALL_DISMISSED, mapOf("source" to trigger.raw, "seconds" to "$seconds"))
+            }
+        }
+    }
     val trialSummary by com.enesseval.kilitkelime.ui.loadData(trigger) { db ->
         if (trigger == PaywallTrigger.TRIAL_ENDED) com.enesseval.kilitkelime.core.model.FreeTrial.summary(db, app.model.clock) else null
     }
@@ -215,6 +225,11 @@ fun PaywallScreen(trigger: PaywallTrigger) {
     }
 
     val selected = state.pkg(plan)
+    fun choose(next: Plan) {
+        plan = next
+        val name = when (next) { Plan.MONTHLY -> "monthly"; Plan.ANNUAL -> "yearly"; Plan.LIFETIME -> "lifetime" }
+        Analytics.signal(Analytics.Signal.PLAN_SELECTED, mapOf("plan" to name, "source" to trigger.raw))
+    }
     val trial = state.annual?.hasTrial() == true
     val annualNote = listOfNotNull(if (trial) "7 gün deneme, sonra yıllık" else "Yıllık yenilenir", state.annual?.perMonth()?.let { "ayda $it" }).joinToString(" · ")
     val cta = when (plan) {
@@ -266,9 +281,9 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                 }
                 // Plans: rows, the annual one chosen and badged.
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    PlanRow("Aylık", state.monthly?.price(), "Her ay yenilenir, istediğin zaman iptal et", null, plan == Plan.MONTHLY, state.loading) { plan = Plan.MONTHLY }
-                    PlanRow("Yıllık", state.annual?.price(), annualNote, state.annualSaving?.let { "%$it tasarruf" } ?: "En avantajlı", plan == Plan.ANNUAL, state.loading) { plan = Plan.ANNUAL }
-                    PlanRow("Ömür boyu", state.lifetime?.price(), "Tek seferlik ödeme, abonelik yok", null, plan == Plan.LIFETIME, state.loading) { plan = Plan.LIFETIME }
+                    PlanRow("Aylık", state.monthly?.price(), "Her ay yenilenir, istediğin zaman iptal et", null, plan == Plan.MONTHLY, state.loading) { choose(Plan.MONTHLY) }
+                    PlanRow("Yıllık", state.annual?.price(), annualNote, state.annualSaving?.let { "%$it tasarruf" } ?: "En avantajlı", plan == Plan.ANNUAL, state.loading) { choose(Plan.ANNUAL) }
+                    PlanRow("Ömür boyu", state.lifetime?.price(), "Tek seferlik ödeme, abonelik yok", null, plan == Plan.LIFETIME, state.loading) { choose(Plan.LIFETIME) }
                 }
                 if (state.packages.isEmpty() && !state.loading) {
                     Text(
@@ -289,7 +304,7 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                             val p = selected ?: return@clickable
                             working = true
                             scope.launch {
-                                when (app.purchases.purchase(activity, p)) {
+                                when (app.purchases.purchase(activity, p, trigger)) {
                                     PurchaseManager.Result.PENDING -> router.toast = "Satın alma onay bekliyor"
                                     PurchaseManager.Result.CANCELLED -> state.error?.let { router.toast = it }
                                     else -> {}

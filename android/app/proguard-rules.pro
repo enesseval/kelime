@@ -1,3 +1,7 @@
+# app.crashed sends the first line of our own code: keep our names and line numbers readable.
+-keepnames class com.enesseval.kilitkelime.** { *; }
+-keepattributes SourceFile, LineNumberTable
+
 # kotlinx.serialization: keep generated serializers of our @Serializable classes.
 -keepattributes *Annotation*, InnerClasses
 -dontnote kotlinx.serialization.**

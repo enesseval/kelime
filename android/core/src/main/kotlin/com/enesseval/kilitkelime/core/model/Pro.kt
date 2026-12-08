@@ -84,7 +84,14 @@ object PaywallSignals {
     /** `Usage.paywallShown`: the trigger's name as is. */
     fun shown(trigger: PaywallTrigger): Map<String, String> = mapOf("source" to trigger.raw)
 
-    /** `Usage.purchase`: `trial` when the store trial started, else `paid`; the product id without a Play base-plan suffix. */
-    fun purchase(isTrial: Boolean, productId: String): Map<String, String> =
-        mapOf("kind" to if (isTrial) "trial" else "paid", "product" to productId.substringBefore(':'))
+    /** The product id without a Play base-plan suffix. */
+    fun product(productId: String): String = productId.substringBefore(':')
+
+    /** `Usage.purchase`: `trial` when the store trial started, else `paid`. */
+    fun purchase(isTrial: Boolean, productId: String, trigger: PaywallTrigger): Map<String, String> =
+        mapOf("kind" to if (isTrial) "trial" else "paid", "product" to product(productId), "source" to trigger.raw)
+
+    /** `paywall.purchaseStarted` / `purchaseCancelled`, and `purchaseFailed` with [reason]. */
+    fun attempt(productId: String, trigger: PaywallTrigger, reason: String? = null): Map<String, String> =
+        mapOf("product" to product(productId), "source" to trigger.raw) + (reason?.let { mapOf("reason" to it) } ?: emptyMap())
 }

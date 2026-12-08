@@ -39,6 +39,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -93,6 +94,13 @@ fun OnboardingFlow() {
     var step by remember { mutableStateOf(Step.INTRO) }
     var level by remember { mutableStateOf(CEFRLevel.A1) }
     var finishing by remember { mutableStateOf(false) }
+    var tested by remember { mutableStateOf(false) }
+    val seen = remember { mutableSetOf<Step>() }
+    LaunchedEffect(step) {
+        val name = step.name.lowercase(java.util.Locale.ROOT)
+        com.enesseval.kilitkelime.analytics.CrashLog.screen = "onboarding.$name"
+        if (seen.add(step)) Analytics.signal(Analytics.Signal.ONBOARDING_STEP, mapOf("step" to "${step.ordinal + 1}", "name" to name))
+    }
 
     BackHandler(enabled = step != Step.INTRO) {
         step = when (step) {
@@ -125,7 +133,10 @@ fun OnboardingFlow() {
         AnimatedContent(step, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "onboarding") { s ->
             when (s) {
                 Step.INTRO -> Intro { step = Step.LEVEL }
-                Step.LEVEL -> LevelStep(level, onPick = { level = it }, onTest = { step = Step.PLACEMENT }) { step = Step.LOCK }
+                Step.LEVEL -> LevelStep(level, onPick = { level = it }, onTest = { tested = true; step = Step.PLACEMENT }) {
+                    if (!tested) Analytics.signal(Analytics.Signal.PLACEMENT_SKIPPED, mapOf("at" to "0"))
+                    step = Step.LOCK
+                }
                 Step.PLACEMENT -> PlacementStep(onDone = { level = it; step = Step.LOCK }, onCancel = { step = Step.LEVEL })
                 Step.LOCK -> StepFrame(3, "Kilit ekranı", "En önemli adım bu: kelimeler kilit ekranında görünsün. 30 saniye sürer.", if (finishing) "…" else "Başla", onNext = ::finish, nextEnabled = !finishing) {
                     LockSetupContent(showTitle = false, onboarding = true)
@@ -233,6 +244,14 @@ private fun PlacementStep(onDone: (CEFRLevel) -> Unit, onCancel: () -> Unit) {
     // The tapped option while its colours show; "" is "Bilmiyorum".
     var picked by remember { mutableStateOf<String?>(null) }
     val haptics = LocalHapticFeedback.current
+    val activity = com.enesseval.kilitkelime.ui.LocalActivity.current
+    // Leaving before the result (back, "×") is a skip at the question then on screen.
+    DisposableEffect(Unit) {
+        Analytics.signal(Analytics.Signal.PLACEMENT_STARTED)
+        onDispose {
+            if (result == null && !activity.isChangingConfigurations) Analytics.signal(Analytics.Signal.PLACEMENT_SKIPPED, mapOf("at" to "${asked + 1}"))
+        }
+    }
     val (questions, levels) = data ?: return
     val available = levels.filter { questions.containsKey(it) }
     LaunchedEffect(available) { if (current == null && result == null) current = PlacementTest.nextLevel(scores, available) }
