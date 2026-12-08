@@ -176,6 +176,29 @@ ya da bulanıklık yok. Bulut, yıldız ve benzeri kodla çizilen süsler kaldı
   çizilmez; başlık toplam sayıyı yazar.
 - Tema seçici küçük önizlemeleri zemin görselinin üst yarısından alınır.
 
+### Bahçe: cihaz testi düzeltmeleri (08.12 gece)
+
+- **Son sıralar görünmüyordu:** kaydırılan içeriğin altına "Sula" çubuğunun yüksekliği + 24 kadar boşluk
+  eklenir; en alttaki sıra kaydırmayı bırakınca düğmenin üstünde, tam görünür durur. Çubuğun arkasındaki
+  solma çubuğun üst kenarından en çok 16 yukarı çıkar (bitkiler yarı ekranda solmaz).
+- **Üst çubuk:** kaydırınca bitkiler geri, tema ve paylaş düğmelerinin altından geçiyordu. Üst çubuğun
+  arkasında (durum çubuğu dahil) temanın düz zemin renginden saydama inen bir geçiş durur; yalnızca
+  içerik kaydırılmışken görünür (en üstteyken gökyüzü açık kalır).
+- **"Sula" düğmesi:** uygulamanın birincil düğme rengi, tam opak, beyaz yazı ve simge (cihazda soluk
+  mavi zemin, siyah yazı çıktı).
+
+### Tanıtımda bahçe sayfası
+
+Tanıtıma bir sayfa eklenir, ilk sayfadan hemen sonra (2. sayfa). `onboarding.step` adı `garden`;
+sonraki sayfaların `step` numarası bir kayar (1.4 öncesiyle huni karşılaştırırken `name` kullanılır).
+
+- Görsel: Gündüz zemininin ufuk görünen bir kesiti, üzerinde soldan sağa Filiz, Çiçek, Meyveli ağaç
+  (`garden_plant_2`, `_4`, `_6`; aynı ölçek, taban çizgisine hizalı, altlarında gölge).
+- Başlık: **"Her kelime bir bitki"**
+- Gövde: **"Çalıştığın kelimeler bahçende büyür. Tekrar zamanı gelen bitki susar; sulamak için
+  tekrar etmen yeter."**
+- Düğme: sayfanın mevcut "Devam" düğmesi. Atlanamaz ayrı bir adım değildir; izin ya da seçim istemez.
+
 ## 6. Puan isteme
 
 - `ReviewAskRule.studyDays` 3 → **2**. Diğer sınırlar aynı (doğruluk ≥ %80, oturumda ödeme ekranı
