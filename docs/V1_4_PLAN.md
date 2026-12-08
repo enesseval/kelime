@@ -146,8 +146,9 @@ gölge: genişlik = bitki genişliği, yükseklik = hücre × 0,13, tema gölge 
 **Susamış:** `_thirsty` dosyası çizilir (eğme/soldurma kodu kalkar) ve bitkinin sağ üstünde su damlası
 durur: yükseklik = hücre × 0,20, renk `#4AA3DF`. Damla dokunma alanını değiştirmez.
 
-**Zemin:** görsel ekran genişliğine oturtulur ve içerikle birlikte kayar (sabit durmaz). Üst %12'si
-kırpılır (gökyüzü kısalır); ufuk çizgisi görselin %37,5'indedir. İlk satırın taban çizgisi ufuktan
+**Zemin:** görsel ekran genişliğine oturtulur ve içerikle birlikte kayar (sabit durmaz). Kırpılmaz
+(08.12 düzeltme: %12 kırpma kaldırıldı; başlık ve aşama sayıları tepelerin üstüne biniyordu); ufuk
+çizgisi görselin %37,5'indedir. Başlık ve aşama sayıları ufuk çizgisinin üstünde biter. İlk satırın taban çizgisi ufuktan
 hücre × 0,95 aşağıdadır. Görsel bittikten sonra aşağısı temanın düz rengiyle devam eder.
 
 | Tema | Düz zemin rengi | Yazı rengi | Gölge |
@@ -164,9 +165,12 @@ ya da bulanıklık yok. Bulut, yıldız ve benzeri kodla çizilen süsler kaldı
 - **"Bahçeni paylaş"** üst çubukta paylaş simgesi olur (sayfanın altında kalmasın). "Sula (M)" altta
   sabit düğme olarak kalır.
 - iOS: sol alttaki bulanık leke kaldırılır.
-- Ana ekrandaki **"Bahçen"** kartı: Gündüz düz zemin renginde bir şerit üzerinde en büyük 5 bitki
-  (aynı dosyalar, şerit yüksekliğine sığacak tek ölçekle, taban çizgisine hizalı). Kart temadan
-  etkilenmez.
+- Üst çubuk simgeleri (geri, paylaş) tema yazı rengiyle çizilir (Gece'de koyu simge görünmüyordu).
+- Düz zemin rengi ekranın alt kenarına kadar iner; "Sula" düğmesinin altında başka renkte şerit kalmaz.
+- Ana ekrandaki **"Bahçen"** kartı: Gündüz düz zemin renginde bir şerit üzerinde 5 bitki (aynı
+  dosyalar, şerit yüksekliğine sığacak tek ölçekle, taban çizgisine hizalı). Seçim: susamış varsa önce
+  bir susamış; sonra en büyük aşamadan küçüğe her aşamadan birer bitki; 5'e tamamlanmazsa sıralamadaki
+  sonraki bitkilerle doldurulur (beş aynı ağaç yan yana durmasın). Kart temadan etkilenmez.
 - Paylaşım görseli (1080×1920): seçili temanın zemini + aynı yerleşim (hücre = 216) + "N bitki" +
   uygulama adı, tema yazı rengiyle. En çok 5 sıra: sıralamadaki ilk 25 bitki çizilir, fazlası
   çizilmez; başlık toplam sayıyı yazar.
