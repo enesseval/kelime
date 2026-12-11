@@ -56,10 +56,24 @@ dokunulur.
 - Paywall'da "Pro ile haftada 2 seri koruyucu" iki tarafta da yazmıyor; seri sayfasında yazıyor.
 - Hızlı erişim platforma göre: iOS Kontrol Merkezi + StandBy, Android Hızlı Ayarlar kutucuğu +
   kilit ekranı duvar kâğıdı.
-- Android'de Profil › Geliştirici bölümü yok (kullanıcı kaldırttı, 2026-11-05); iOS'ta Debug ve
-  TestFlight'ta duruyor.
+- Geliştirici bölümü: iOS'ta Debug ve TestFlight'ta; Android'de yalnızca debug build'de (release'de
+  yok; 2026-11-05'te kaldırılmıştı, 2026-12-11'de debug için geri istendi).
 
 ## Değişiklik günlüğü
+
+### 2026-12-11 · 1.4.0 test turu 1 düzeltmeleri + geliştirici bölümü (madde 12, kurallar `docs/V1_4_PLAN.md` bölüm 8)
+
+- iOS [ ] · Android [ ]
+- Kelime Avı hep 6 kelime → 6/7/8 gerçekten değişsin; gerçek havuzla 30 turluk test.
+- Bahçe paylaşımı: yalnızca PNG görsel, metin yok (Instagram almıyordu).
+- Bildirim sorusu sonuç ekranı açıkken çıkar, kapanınca değil.
+- Deneme bitiş ekranı ve bildirim sorusu tekrarı gün atlatma ile doğrulanır, hata varsa düzeltilir.
+- Geliştirici bölümü (iOS TestFlight/Debug, Android yalnızca debug): Gün atlat (+1, +3, Sıfırla;
+  "Uygulama günü: +N"), Denemeyi şimdi bitir, Ekranı aç (Deneme bitiş ekranı / Ödeme ekranı /
+  Ödeme ekranı (Bahçe temaları) / Bildirim sorusu), Bildirimi 5 sn sonra gönder, Bildirim sorusunu
+  sıfırla. Tüm tarih hesapları tek saatten. Sinyal gönderilmez.
+- Android notu: 2026-11-05'te kaldırılan Geliştirici bölümü yalnızca debug build'de geri gelir
+  (kullanıcı 11.12'de istedi); release'de yok.
 
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 

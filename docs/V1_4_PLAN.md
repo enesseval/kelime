@@ -243,6 +243,40 @@ görülür, hiçbiri 6'dan az değil; (b) en çok 6 harfli 8 kelimeyle 10×10 ı
 az 6 kelime üretir; (f) ters yerleştirilmiş kelime iki yönden de seçilince bulunur ve ipucu ilk harfi
 gösterir.
 
+## 8. Test turu 1 düzeltmeleri ve geliştirici bölümü (11.12)
+
+Kullanıcının 1.4.0 (48) testinden. Testler `docs/TEST_1_4_0_2.md` dosyasında.
+
+1. **Kelime Avı hep 6 kelime.** 5 turda hiç 7 ya da 8 çıkmadı. Sebep bulunur (havuz, ızgara,
+   yerleştirme); kural değişmez: 6, 7, 8 eşit olasılıkla, sığmazsa en az 6. Test: gerçek veritabanı
+   havuzuyla (`GamePool` / Android karşılığı) 30 tur: üç sayının her biri en az 5 kez.
+2. **Bahçe paylaşımı Instagram'a gitmiyor** (Fotoğraflar'a kaydediyor). Paylaşıma yalnızca görsel
+   (PNG) verilir, metin eklenmez. Android'de de aynı.
+3. **Bildirim sorusu** sonuç ekranı kapandıktan sonra çıkıyordu. Sonuç ekranı açıkken, onun
+   üstünde çıkar (bölüm 2). Kapanınca çıkmaz.
+4. **Deneme bitiş ekranı (bölüm 4) ve bildirim sorusunun tekrarı (3. ve 7. çalışma günü)**
+   cihaz tarihi ileri alınınca çıkmadı. Aşağıdaki gün atlatma ile denenir; mantıkta hata varsa
+   düzeltilir. Uygulamanın tüm tarih hesapları (deneme, susama, çalışma günü, seri, tekrar zamanı,
+   bildirim sorusu) tek saatten okur; gün atlatma o saati kaydırır.
+
+### Geliştirici bölümü
+
+iOS: yalnızca Debug ve TestFlight'ta (mevcut bölüm). Android: yalnızca debug build'de (Profil ya da
+Ayarlar sonunda "Geliştirici"); release build'de kod yolu yok. Mağaza sürümünde görünmez.
+
+- **Gün atlat:** "+1 gün", "+3 gün", "Sıfırla". Satırda o anki fark: "Uygulama günü: +N".
+  Uygulamanın saati gerçek tarih + N gün. Kalıcı (yeniden açılışta korunur).
+- **Denemeyi şimdi bitir:** uygulama içi denemenin bitişini şimdiye çeker; bir sonraki ön plana
+  gelişte deneme bitiş ekranı kurallarına göre çıkar.
+- **Ekranı aç:** "Deneme bitiş ekranı", "Ödeme ekranı", "Ödeme ekranı (Bahçe temaları)",
+  "Bildirim sorusu". Veriye dokunmadan ekranı gösterir (tasarımı görmek için); satın alma düğmeleri
+  normal çalışır.
+- **Bildirimi 5 sn sonra gönder:** günlük bildirimin o anki metniyle (susamış varsa "Bahçende N
+  bitki susadı.").
+- **Bildirim sorusunu sıfırla:** soru sayacı ve "gösterildi" bilgileri silinir; sistem izni durumu
+  değişmez.
+- Geliştirici bölümünden gelen hiçbir işlem sinyal göndermez (Android debug zaten test modunda).
+
 ## Uygulama notları (08.12, iki platformda aynı)
 
 - Puan isteme: serinin 3. ve 7. günü anında (tur kapanınca) doğruluk şartı aranmaz; diğer
