@@ -17,7 +17,7 @@ final class AppModel {
     private(set) var phase: Phase = .launching(step: .openDatabase, progress: 0)
 
     /// Bumped after every write, so screens reload what they show.
-    private(set) var dataVersion = 0
+    var dataVersion = 0
     /// A message for the main screen's toast, set by sheets that close right after an action.
     var pendingToast: String?
     /// True until the user finishes onboarding.
@@ -50,6 +50,17 @@ final class AppModel {
     func presentTrialSummaryIfDue() async {
         guard purchases.trialSummaryDue, database != nil, !showOnboarding,
               router.trialSummary == nil, !router.sheetShown, !router.roundOpen else { return }
+        let request = await makeTrialSummaryRequest()
+        // The read took time: something else may have come up, or the learner bought Pro.
+        guard purchases.trialSummaryDue, !showOnboarding, router.trialSummary == nil, !router.sheetShown, !router.roundOpen else { return }
+        purchases.markTrialSummaryShown()
+        UsageCounter.count(.paywallShown, signal: UsageSignal.paywallShown(.trialEnded))
+        PaywallMoment.noteShown(.trialEnded)
+        router.trialSummary = request
+    }
+
+    /// The summary's numbers and tiles from the learner's data.
+    func makeTrialSummaryRequest() async -> TrialSummaryRequest {
         let clock = clock
         let usage = purchases.trial.trial?.usage ?? [:]
         let (own, exam, words, streak, plants) = await read { db -> (Int, Int?, Int, Int, Int) in
@@ -59,12 +70,7 @@ final class AppModel {
              try Streak.status(db: db, clock: clock).current,
              try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM card_state WHERE state IN ('struggling', 'learned')") ?? 0)
         } ?? (0, nil, 0, 0, 0)
-        // The read took time: something else may have come up, or the learner bought Pro.
-        guard purchases.trialSummaryDue, !showOnboarding, router.trialSummary == nil, !router.sheetShown, !router.roundOpen else { return }
-        purchases.markTrialSummaryShown()
-        UsageCounter.count(.paywallShown, signal: UsageSignal.paywallShown(.trialEnded))
-        PaywallMoment.noteShown(.trialEnded)
-        router.trialSummary = TrialSummaryRequest(
+        return TrialSummaryRequest(
             wordsStudied: words,
             tiles: TrialSummary.tiles(wordsStudied: words, streakDays: streak, plants: plants, usage: usage, ownLists: own, examPercent: exam))
     }
@@ -103,6 +109,8 @@ final class AppModel {
 
     func start() async {
         if case .ready = phase { return }
+        // The day skip exists only where developer tools do; a stale offset never reaches a store build.
+        if !DevTools.isAvailable { DevClock.dayOffset = 0 }
         phase = .launching(step: .openDatabase, progress: 0)
         let contentURL = Bundle.main.url(forResource: "cards", withExtension: "json", subdirectory: "Content")
         do {
@@ -212,7 +220,7 @@ final class AppModel {
 
     /// Marks today as studied (Quick Review finished, a crossword word solved, a game finished).
     /// Sends `streak.day` once a day and `streak.freezeUsed` when today saved a missed day.
-    func recordStudy(_ source: StreakSource, accuracy: Double? = nil) async {
+    func recordStudy(_ source: StreakSource, accuracy: Double? = nil, atResult: Bool = true) async {
         let clock = clock
         let before = await read { db in try Streak.status(db: db, clock: clock) }
         await write(rebuildQueue: false) { db in try Streak.record(source, on: clock.today, db: db) }
@@ -226,18 +234,28 @@ final class AppModel {
             if let after, after.frozenDays.count > before?.frozenDays.count ?? 0 { Analytics.signal("streak.freezeUsed") }
             streakMoment = after.map { ReviewAskRule.isStreakMoment(days: $0.current) } ?? false
         }
+        // The reminder card comes first, over the result screen of the round that is still open;
+        // a round that already closed asks nothing (the next round asks). Pro waits for the round to close.
+        if let days = await read({ db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM streak_day") ?? 0 }) {
+            if atResult, router.roundOpen, !router.reminderAskPresented, await ReminderAsk.nextAsk(studyDays: days) != nil {
+                router.reminderAskStudyDays = days
+                presentReminderAskOverResult()
+            } else if atResult, router.roundOpen, !isPro, !router.paywallMomentPending, PaywallMoment.shouldOffer(isPro: isPro, studyDays: days) {
+                router.paywallMomentPending = true
+            }
+        }
         // The rating rule is tried at the end of a good round or finished puzzle (`accuracy`)
         // and on streak day 3 and 7 (no round accuracy then: the day itself is the moment).
         if let accuracy { await askForReviewIfGood(accuracy: accuracy) } else if streakMoment { await askForReviewIfGood(accuracy: 1) }
-        // The asks wait for the round to close; if it already closed, the next round asks.
-        guard router.roundOpen else { return }
-        guard !router.reminderAskPending,
-              let days = await read({ db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM streak_day") ?? 0 }) else { return }
-        if await ReminderAsk.nextAsk(studyDays: days) != nil {
-            router.reminderAskStudyDays = days
-            router.reminderAskPending = true
-        } else if !isPro, !router.paywallMomentPending, PaywallMoment.shouldOffer(isPro: isPro, studyDays: days) {
-            router.paywallMomentPending = true
+    }
+
+    /// Opens the reminder card on top of the result screen, a moment after it appeared. If the
+    /// round closes first, nothing is shown.
+    private func presentReminderAskOverResult() {
+        Task {
+            try? await Task.sleep(for: .milliseconds(600))
+            guard router.roundOpen, !router.sheetShown else { return }
+            router.reminderAskPresented = true
         }
     }
 

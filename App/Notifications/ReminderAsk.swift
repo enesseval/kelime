@@ -23,6 +23,13 @@ enum ReminderAsk {
             permissionAsked: status != .notDetermined)
     }
 
+    /// Geliştirici: forgets the asks (count and the study day of the last one). The system
+    /// permission is not touched.
+    static func reset() {
+        UserDefaults.standard.removeObject(forKey: countKey)
+        UserDefaults.standard.removeObject(forKey: lastDaysKey)
+    }
+
     /// Counts the card as shown; returns its ask number.
     @discardableResult
     static func noteAsked(studyDays: Int) -> Int {
@@ -34,10 +41,31 @@ enum ReminderAsk {
     }
 }
 
+/// Shows the reminder card on top of a round's result screen (`AppModel.recordStudy` opens it).
+private struct ReminderAskOverResult: ViewModifier {
+    @Environment(AppModel.self) private var model
+
+    func body(content: Content) -> some View {
+        @Bindable var router = model.router
+        content.sheet(isPresented: $router.reminderAskPresented) {
+            ReminderAskSheet().environment(model)
+        }
+    }
+}
+
+extension View {
+    /// A round's screen carries the reminder card, so it appears over the result, not after it closes.
+    func reminderAskSheet() -> some View { modifier(ReminderAskOverResult()) }
+}
+
 /// The card at the end of a round: a time, "Hatırlat" (then the system prompt) or "Şimdi değil".
 struct ReminderAskSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    /// Geliştirici: only to look at the card; nothing is counted or sent.
+    var preview = false
+
+    init(preview: Bool = false) { self.preview = preview }
     @State private var time = Calendar.current.date(from: DateComponents(hour: 20, minute: 30)) ?? .now
     @State private var asking = false
     @State private var ask = 1
@@ -77,7 +105,7 @@ struct ReminderAskSheet: View {
             .buttonStyle(PrimaryButtonStyle(height: 52))
             .disabled(asking)
             Button(ReminderAskRule.laterButton) {
-                Analytics.send(.reminderAsk(ask: ask, result: "later"))
+                if !preview { Analytics.send(.reminderAsk(ask: ask, result: "later")) }
                 dismiss()
             }
             .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .subheadline))
@@ -87,7 +115,7 @@ struct ReminderAskSheet: View {
         .padding(24)
         .screenBackground()
         .presentationDetents([.height(470)])
-        .onAppear { ask = ReminderAsk.noteAsked(studyDays: model.router.reminderAskStudyDays) }
+        .onAppear { if !preview { ask = ReminderAsk.noteAsked(studyDays: model.router.reminderAskStudyDays) } }
     }
 
     private func allow() async {
@@ -99,7 +127,7 @@ struct ReminderAskSheet: View {
             await model.setSetting(.reminderTime, String(minutes))
             await model.rescheduleReminder()
         }
-        Analytics.send(.reminderAsk(ask: ask, result: granted ? "granted" : "denied"))
+        if !preview { Analytics.send(.reminderAsk(ask: ask, result: granted ? "granted" : "denied")) }
         dismiss()
     }
 }

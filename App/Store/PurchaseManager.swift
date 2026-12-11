@@ -31,7 +31,7 @@ final class PurchaseManager {
     /// Bought: the entitlement or one of our products, without the trial.
     private(set) var isPurchased = false
     /// The free trial as last read; the state itself lives in the Keychain.
-    private(set) var trial = TrialSnapshot(trial: nil, now: .now)
+    private(set) var trial = TrialSnapshot(trial: nil, now: AppClock.system.now)
     private let trialManager = ReverseTrialManager(store: KeychainTrialStore())
     private var trialExpiry: Task<Void, Never>?
     private(set) var trialEligible = true
@@ -51,28 +51,41 @@ final class PurchaseManager {
 
     func markTrialSummaryShown() {
         trialManager.markSummaryShown()
-        trial = trialManager.refresh(now: .now)
+        trial = trialManager.refresh(now: AppClock.system.now)
     }
 
     /// Geliştirici: restarts or ends the trial, then applies the Pro state as at launch.
     func devSetTrial(expired: Bool) async {
-        if expired { trialManager.devExpire(now: .now) } else { trialManager.devRestart(now: .now) }
+        if expired { trialManager.devExpire(now: AppClock.system.now) } else { trialManager.devRestart(now: AppClock.system.now) }
+        await refreshEntitlement()
+    }
+
+    /// Geliştirici: the trial ends now, then the Pro state is applied as at launch.
+    func devEndTrialNow() async {
+        trialManager.devEndNow(now: AppClock.system.now)
+        await refreshEntitlement()
+    }
+
+    /// Geliştirici: after "Sıfırla" the trial is measured against the real day again.
+    func devRewindTrial() async {
+        trialManager.devRewind(now: AppClock.system.now)
         await refreshEntitlement()
     }
 
     /// Counts a use of a Pro feature for the end-of-trial summary (only while the trial runs).
     func noteTrialUse(_ feature: TrialFeature, key: String? = nil) {
         guard !isPurchased else { return }
-        trialManager.note(feature, key: key, now: .now)
+        trialManager.note(feature, key: key, now: AppClock.system.now)
     }
 
     /// Reads the trial, starts it on the first launch ever, sends its signals once and plans a
     /// re-check for the moment it ends.
     private func updateTrial() {
         guard Self.isOnSale else { return }
-        let snapshot = trialManager.refresh(now: .now)
+        let snapshot = trialManager.refresh(now: AppClock.system.now)
         if snapshot.justStarted { Analytics.send(.trialStarted) }
-        if snapshot.justEnded { Analytics.send(.trialEnded) }
+        // A skipped day (Geliştirici) must not report an end that did not happen.
+        if snapshot.justEnded, DevClock.dayOffset == 0 { Analytics.send(.trialEnded) }
         trial = snapshot
         trialExpiry?.cancel()
         if snapshot.isActive, let trial = snapshot.trial {

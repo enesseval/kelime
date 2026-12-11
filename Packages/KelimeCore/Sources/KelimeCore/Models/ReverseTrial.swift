@@ -180,6 +180,31 @@ extension ReverseTrialManager {
         persist(ReverseTrial(startedAt: now))
     }
 
+    /// Debug and TestFlight only: the trial ends now (start moved back 72 hours). Flags stay as
+    /// they are, so the end-of-trial summary follows its normal rules; nothing is reported.
+    public func devEndNow(now: Date) {
+        lock.lock(); defer { lock.unlock() }
+        var trial = loaded() ?? ReverseTrial(startedAt: now)
+        trial.startedAt = now.addingTimeInterval(-ReverseTrial.duration)
+        trial.lastSeen = max(trial.lastSeen, now)
+        trial.endedReported = true
+        persist(trial)
+    }
+
+    /// Debug and TestFlight only: the day skip went back to the real day. `lastSeen` (which only
+    /// moves forward) is set back to `now`; a trial that is running again is as it was before:
+    /// not ended, summary not shown.
+    public func devRewind(now: Date) {
+        lock.lock(); defer { lock.unlock() }
+        guard var trial = loaded() else { return }
+        trial.lastSeen = now
+        if trial.isActive(now: now) {
+            trial.endedReported = false
+            trial.summaryShown = false
+        }
+        persist(trial)
+    }
+
     /// Debug and TestFlight only: the trial ended one minute ago (start moved back 72 hours plus
     /// one minute), summary due. Usage counts are kept; with no trial yet, an empty one is made.
     public func devExpire(now: Date) {

@@ -238,7 +238,7 @@ final class PuzzleModel {
     private func afterChange() {
         guard let game else { return }
         if game.isComplete && completedAt == nil {
-            completedAt = Date()
+            completedAt = AppClock.system.now
             Task { await finish() }
         } else {
             let announce = game.solvedCount != announcedSolved
@@ -268,7 +268,7 @@ final class PuzzleModel {
             let solvedMore = game.solvedCount > (announcedSolved ?? 0)
             announcedSolved = game.solvedCount
             await app.write(rebuildQueue: false, body)
-            if solvedMore { await app.recordStudy(.puzzle, accuracy: game.isComplete ? 1 : nil) }
+            if solvedMore { await app.recordStudy(.puzzle, accuracy: game.isComplete ? 1 : nil, atResult: game.isComplete) }
         } else {
             try? await database.writer.write(body)
         }

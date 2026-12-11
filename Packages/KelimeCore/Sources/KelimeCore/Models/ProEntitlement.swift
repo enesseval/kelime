@@ -19,7 +19,7 @@ public enum ProEntitlement {
     /// Whether Pro is open at `now`: the stored grant (bought, or the developer switch) or a free
     /// trial that has not ended. Widgets and gates read this, so a trial that ends while the app
     /// stays closed still ends.
-    public static func isPro(db: Database, now: Date = .now) throws -> Bool {
+    public static func isPro(db: Database, now: Date = AppClock.system.now) throws -> Bool {
         if try Settings.bool(.isPro, in: db) { return true }
         return isTrialOpen(try Settings.int(.trialEnd, in: db), now: now)
     }

@@ -10,7 +10,7 @@ enum ReviewAsk {
     /// after a longer gap the session is over and the rating prompt may come again.
     nonisolated(unsafe) static var lastPaywallAt: Date?
     static let sessionGap: TimeInterval = 30 * 60
-    static func paywallThisSession(now: Date = .now) -> Bool {
+    static func paywallThisSession(now: Date = AppClock.system.now) -> Bool {
         lastPaywallAt.map { now.timeIntervalSince($0) < sessionGap } ?? false
     }
 
@@ -18,7 +18,7 @@ enum ReviewAsk {
     static let storeURL = URL(string: "https://apps.apple.com/tr/app/id6823302964")!
     static let shareText = "Kilit ekranında her gün İngilizce kelime öğreniyorum: Kilit Kelime. Ücretsiz indir: \(storeURL.absoluteString)"
 
-    static func shouldAsk(studyDays: Int, accuracy: Double, now: Date = .now) -> Bool {
+    static func shouldAsk(studyDays: Int, accuracy: Double, now: Date = AppClock.system.now) -> Bool {
         let d = UserDefaults.standard
         return ReviewAskRule.shouldAsk(
             studyDays: studyDays, accuracy: accuracy, paywallThisSession: paywallThisSession(now: now),
@@ -26,7 +26,7 @@ enum ReviewAsk {
             tappedRateRow: d.bool(forKey: tappedKey), now: now)
     }
 
-    static func noteAsked(now: Date = .now) {
+    static func noteAsked(now: Date = AppClock.system.now) {
         let d = UserDefaults.standard
         d.set(d.integer(forKey: countKey) + 1, forKey: countKey)
         d.set(now, forKey: lastKey)

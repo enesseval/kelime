@@ -40,6 +40,7 @@ struct WordSearchView: View {
         }
         .readableWidth(640)
         .screenBackground()
+        .reminderAskSheet()
         .task { await load() }
         .task(id: finished) {
             while !finished && !Task.isCancelled {
@@ -311,6 +312,7 @@ struct MatchView: View {
         }
         .readableWidth(700)
         .screenBackground()
+        .reminderAskSheet()
         .task { await load() }
         .task(id: started) {
             guard started else { return }

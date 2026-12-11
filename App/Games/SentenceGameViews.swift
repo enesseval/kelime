@@ -31,6 +31,7 @@ struct SentenceView: View {
         }
         .readableWidth(700)
         .screenBackground()
+        .reminderAskSheet()
         .task { await load() }
         .task(id: finished) {
             while !finished && !Task.isCancelled {
@@ -272,6 +273,7 @@ struct GapFillView: View {
         }
         .readableWidth(700)
         .screenBackground()
+        .reminderAskSheet()
         .task { await load() }
         .task(id: started) {
             guard started else { return }

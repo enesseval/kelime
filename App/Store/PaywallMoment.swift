@@ -10,7 +10,7 @@ enum PaywallMoment {
     private static let lastPaywallKey = "paywall.lastShown"
 
     /// The rule itself lives in KelimeCore (`PaywallMomentRule`): never while Pro or on the trial.
-    static func shouldOffer(isPro: Bool, studyDays days: Int, now: Date = .now) -> Bool {
+    static func shouldOffer(isPro: Bool, studyDays days: Int, now: Date = AppClock.system.now) -> Bool {
         let defaults = UserDefaults.standard
         return PaywallMomentRule.shouldOffer(
             isPro: isPro, studyDays: days, offers: defaults.integer(forKey: countKey),
@@ -19,7 +19,7 @@ enum PaywallMoment {
     }
 
     /// Called for every paywall; the offer's own count only moves for `.moment`.
-    static func noteShown(_ trigger: PaywallTrigger, now: Date = .now) {
+    static func noteShown(_ trigger: PaywallTrigger, now: Date = AppClock.system.now) {
         ReviewAsk.lastPaywallAt = now
         let defaults = UserDefaults.standard
         if trigger == .moment {

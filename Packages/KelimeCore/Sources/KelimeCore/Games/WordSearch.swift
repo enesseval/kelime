@@ -153,8 +153,10 @@ public enum WordSearchRound {
 
     /// Builds a round. `recent` holds the card ids of the last rounds, oldest first; `fetch`
     /// gives the pool (up to `poolSize` eligible cards) without the ids it is told to leave out.
-    /// When leaving out all of `recent` leaves under 6 eligible cards, the oldest round's cards
-    /// come back first, then the next, so a round is never empty. Returns the game and the
+    /// When leaving out all of `recent` leaves fewer eligible cards than the round's target (6, 7
+    /// or 8), the oldest round's cards come back first, then the next, until the pool fits the
+    /// target or nothing is left out; a small pool must not cap every round at 6. The target
+    /// then drops to what the pool allows, never under 6, so a round is never empty. Returns the game and the
     /// updated memory (the cards actually placed are appended, at most 3 rounds kept).
     public static func build<R: RandomNumberGenerator>(
         recent: [[String]],
@@ -166,7 +168,7 @@ public enum WordSearchRound {
         var pool: [Card] = []
         for released in 0...recent.count {
             pool = try fetch(Set(recent.dropFirst(released).flatMap { $0 }), &rng)
-            if pool.count >= wordCounts[0] { break }
+            if pool.count >= target { break }
         }
         guard let game = WordSearch.make(cards: pool, size: size, wordCount: target, using: &rng) else { return nil }
         let memory = Array((recent + [game.placements.map(\.card.id)]).suffix(memoryRounds))

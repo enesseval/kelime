@@ -34,6 +34,7 @@ struct SettingsView: View {
     @State private var confirmReset = false
     @State private var sendingFeedback = false
     @State private var sharingApp = false
+    @State private var dayOffset = DevClock.dayOffset
 
     var body: some View {
         ReadableScrollView {
@@ -398,16 +399,56 @@ struct SettingsView: View {
                     toast = "Deneme şimdi başladı"
                 }
                 Divider().overlay(Palette.line)
-                devButton("Denemeyi bitir") {
+                devButton("Denemeyi bitir (özet hazır)") {
                     await app.purchases.devSetTrial(expired: true)
                     toast = "Deneme bitti, özet hazır"
                 }
                 Divider().overlay(Palette.line)
+                devButton("Denemeyi şimdi bitir") {
+                    await app.devEndTrialNow()
+                    toast = "Deneme bitti; uygulamaya dönünce bitiş ekranı kurallara göre çıkar"
+                }
+                Divider().overlay(Palette.line)
             }
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Uygulama günü: \(dayOffset >= 0 ? "+" : "")\(dayOffset)")
+                    .font(KelimeFont.ui(15, relativeTo: .body))
+                    .foregroundStyle(Palette.ink)
+                    .padding(.horizontal, 16)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                HStack(spacing: 0) {
+                    ForEach([("+1 gün", 1), ("+3 gün", 3)], id: \.1) { title, days in
+                        devButton(title) { await skipDays(days) }
+                    }
+                    devButton("Sıfırla") { await skipDays(nil) }
+                }
+            }
+            Divider().overlay(Palette.line)
+            devButton("Deneme bitiş ekranını aç") { await app.devShowTrialSummary() }
+            Divider().overlay(Palette.line)
+            devButton("Ödeme ekranını aç") { app.devShowPaywall(.base) }
+            Divider().overlay(Palette.line)
+            devButton("Ödeme ekranını aç (Bahçe temaları)") { app.devShowPaywall(.garden) }
+            Divider().overlay(Palette.line)
+            devButton("Bildirim sorusunu aç") { app.devShowReminderAsk() }
+            Divider().overlay(Palette.line)
+            devButton("Bildirimi 5 sn sonra gönder") { toast = await app.devSendReminderSoon() }
+            Divider().overlay(Palette.line)
+            devButton("Bildirim sorusunu sıfırla") {
+                app.devResetReminderAsk()
+                toast = "Soru sayacı sıfırlandı"
+            }
+            Divider().overlay(Palette.line)
             devButton("Tanıtımı yeniden göster") {
                 await app.restartOnboarding()
             }
         }
+    }
+
+    private func skipDays(_ days: Int?) async {
+        await app.devSkipDays(days)
+        dayOffset = DevClock.dayOffset
+        toast = days == nil ? "Gerçek güne dönüldü" : "Uygulama günü: +\(dayOffset)"
     }
 
     private func devButton(_ title: String, action: @escaping () async -> Void) -> some View {

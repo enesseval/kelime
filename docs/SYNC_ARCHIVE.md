@@ -3,6 +3,38 @@
 İki platformda da `[x]` olan, yani kapanmış maddeler. En yeni en üstte. `docs/SYNC.md` yalnızca
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
+### 2026-12-11 · 1.4.0 test turu 1 düzeltmeleri + geliştirici bölümü (madde 12, kurallar `docs/V1_4_PLAN.md` bölüm 8)
+
+- iOS [x] · Android [x]
+- Kelime Avı hep 6 kelime → 6/7/8 gerçekten değişsin; gerçek havuzla 30 turluk test.
+  iOS sebebi: tur kurulurken son 3 turun kelimeleri havuzdan çıkarılıyordu ve havuz 6 kelimeye
+  ulaşır ulaşmaz duruyordu (hedef 7/8 olsa bile); az kelimeli kaynakta (başlanmış tek ünite, kısa
+  liste) tur hep 6 çıkıyordu. Kural: hedef 6/7/8 seçilir, havuz hedefe ulaşana kadar en eski
+  turun kelimeleri geri verilir; yetmezse hedef havuza göre düşer, en az 6. Android'de aynı
+  döngüyü (havuz < 6 değil, havuz < hedef) kontrol et.
+  Testler: `WordSearchRoundTests` (`realPoolGivesSixSevenAndEightWords`, `smallSourceStillGivesSevenAndEight`).
+- Bahçe paylaşımı: yalnızca PNG görsel, metin yok (Instagram almıyordu).
+- Bildirim sorusu sonuç ekranı açıkken çıkar, kapanınca değil.
+- Deneme bitiş ekranı ve bildirim sorusu tekrarı gün atlatma ile doğrulanır, hata varsa düzeltilir.
+- Geliştirici bölümü (iOS TestFlight/Debug, Android yalnızca debug): Gün atlat (+1, +3, Sıfırla;
+  "Uygulama günü: +N"), Denemeyi şimdi bitir, Ekranı aç (Deneme bitiş ekranı / Ödeme ekranı /
+  Ödeme ekranı (Bahçe temaları) / Bildirim sorusu), Bildirimi 5 sn sonra gönder, Bildirim sorusunu
+  sıfırla. Tüm tarih hesapları tek saatten. Sinyal gönderilmez.
+- iOS notları: saat `AppClock.system` (+ `DevClock.dayOffset`, UserDefaults); gün atlatınca
+  deneme `lastSeen` ileri gider, "Sıfırla" onu gerçek güne çeker; atlatılmış günde `trial.ended`
+  sinyali gitmez. Bildirim sorusu turun sonuç ekranının üstünde (`reminderAskSheet`) 0,6 sn
+  sonra açılır; tur kapandıysa hiç açılmaz. Yeni bir geliştirici testi: `DayShiftTests`.
+- Dosyalar: `Packages/KelimeCore/.../Games/WordSearch.swift`, `Dates/AppClock.swift`,
+  `Models/ReverseTrial.swift`, `App/Settings/DevTools+App.swift`, `App/Garden/GardenViews.swift`,
+  `App/Notifications/ReminderAsk.swift`, `App/AppModel.swift`.
+- Android notu: 2026-11-05'te kaldırılan Geliştirici bölümü yalnızca debug build'de geri gelir
+  (kullanıcı 11.12'de istedi); release'de yok.
+- Android yapıldı (11.12): Kelime Avı gerçek havuzla 30 turda 6/7/8'in her biri ≥5 (test
+  `realPoolGivesSixSevenAndEightWords`; Android'de sorun yoktu). Bahçe paylaşımı zaten yalnız PNG.
+  Bildirim sorusu: sonuç kapanmışsa gösterilmez, bekleyen düşer. Tüm "şimdi"ler `AppClock.system`
+  (+ `debugOffsetDays`); `DayShiftTest`: 3 gün sonra deneme biter ve bitiş ekranı due, soru 3. ve 7.
+  çalışma günü geri gelir. Geliştirici bölümü `dev/DevTools.kt` (BuildConfig.DEBUG).
+
 ### 2026-12-09 · 1.4.0 Kelime Avı: tekrar eden kelimeler, 6-8 kelime, 8 yön
 
 Cihaz testinden (kullanıcı): art arda turlarda aynı kelimeler, hep yatay/dikey, hep 6 kelime. Kurallar ve

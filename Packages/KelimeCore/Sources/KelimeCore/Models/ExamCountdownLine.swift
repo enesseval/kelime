@@ -59,7 +59,7 @@ public enum ExamCountdownLine {
 
     /// The plan the Live Activity should show now, or nil when it must not run: switched off, not
     /// Pro (a trial that ended without a purchase included), no exam date, or the exam day is over.
-    public static func current(db: Database, clock: AppClock, now: Date = .now) throws -> ExamPlanStatus? {
+    public static func current(db: Database, clock: AppClock, now: Date = AppClock.system.now) throws -> ExamPlanStatus? {
         let enabled = try Settings.bool(.examCountdownOn, in: db)
         guard enabled, try ProEntitlement.isPro(db: db, now: now) else { return nil }
         let plan = try ExamPlan.status(db: db, clock: clock)

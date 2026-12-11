@@ -34,6 +34,7 @@ struct CrosswordView: View {
         }
         .readableWidth(760)
         .screenBackground()
+        .reminderAskSheet()
         .task { await model.load(app: app) }
         .task(id: model.isComplete) {
             while !Task.isCancelled && !model.isComplete {

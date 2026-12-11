@@ -42,9 +42,9 @@ enum ExamLiveActivity {
         // seen by `watch` turns the switch off.
         let state = ExamCountdownState(plan)
         // The count changes at midnight and on every answer; mark the content stale at the day's end.
-        let stale = Calendar.current.startOfDay(for: .now).addingTimeInterval(86_400)
+        let stale = Calendar.current.startOfDay(for: AppClock.system.now).addingTimeInterval(86_400)
         let content = ActivityContent(state: state, staleDate: stale)
-        let now = Date.now
+        let now = AppClock.system.now
         if let current = existing.first(where: { !ExamCountdownLifetime.needsRestart(startedAt: $0.attributes.startedAt, now: now) }) {
             currentID = current.id
             for other in existing where other.id != current.id { await end(other) }

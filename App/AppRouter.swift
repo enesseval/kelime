@@ -106,9 +106,12 @@ final class AppRouter {
     var trialSummary: TrialSummaryRequest?
     /// Presents last week's summary.
     var weeklySummaryPresented = false
-    /// A good moment happened inside a full-screen round; ask for the reminder once it closes.
-    var reminderAskPending = false
+    /// The reminder card is up, over the result screen of the open round (or from Geliştirici).
     var reminderAskPresented = false
+    /// Geliştirici: the reminder card shown from Ayarlar for a look; it counts nothing.
+    var devReminderAsk = false
+    /// Geliştirici: a paywall opened for a look; sends no `paywall.*` signal of its own.
+    var devPaywall: PaywallRequest?
     /// Study days at the moment the pending reminder ask came up (for `ReminderAsk.noteAsked`).
     var reminderAskStudyDays = 1
     /// The learner has studied on enough days; offer Pro once the round closes.
@@ -120,7 +123,7 @@ final class AppRouter {
     var roundOpen: Bool { reviewPresented || puzzle != nil || game != nil }
 
     /// Another sheet is up; a new one would be refused.
-    var sheetShown: Bool { paywall != nil || trialSummary != nil || weeklySummaryPresented || reminderAskPresented }
+    var sheetShown: Bool { paywall != nil || devPaywall != nil || trialSummary != nil || weeklySummaryPresented || reminderAskPresented || devReminderAsk }
     /// The screen on top, as a short name (crash report's `screen`).
     var currentScreen: String {
         if let paywall { return "paywall." + paywall.trigger.rawValue }

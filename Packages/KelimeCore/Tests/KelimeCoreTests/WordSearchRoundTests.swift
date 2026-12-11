@@ -99,6 +99,24 @@ struct WordSearchRoundTests {
         }
     }
 
+    /// A small word source (a short list, one unit): the memory must not cap every round at 6.
+    @Test func smallSourceStillGivesSevenAndEight() throws {
+        for total in [10, 14, 20] {
+            let pool = cards(total, maxLength: 7, seed: UInt64(total))
+            var rng = SeededGenerator(seed: UInt64(total))
+            var recent: [[String]] = []
+            var counts: [Int: Int] = [:]
+            for _ in 0..<30 {
+                let round = try #require(WordSearchRound.build(recent: recent, size: 10, fetch: { excluded, rng in
+                    Array(pool.filter { !excluded.contains($0.id) }.shuffled(using: &rng).prefix(24))
+                }, using: &rng))
+                counts[round.game.placements.count, default: 0] += 1
+                recent = round.memory
+            }
+            for n in WordSearchRound.wordCounts { #expect((counts[n] ?? 0) >= 5, "total \(total): \(counts)") }
+        }
+    }
+
     @Test func backwardsWordIsFoundEitherWayAndHintCellIsItsFirstLetter() throws {
         var rng = SeededGenerator(seed: 11)
         let game = try #require(WordSearch.make(cards: cards(20, maxLength: 6), size: 10, wordCount: 8, using: &rng))
@@ -118,5 +136,32 @@ struct WordSearchRoundTests {
         let memory = [["a", "b"], ["c"], ["d", "e", "f"]]
         try db.writer.write { try WordSearchRound.remember(memory, in: $0) }
         #expect(try db.reader.read { try WordSearchRound.recent(db: $0) } == memory)
+    }
+
+    /// The real database pool (GamePool, lengths 3...size-1), 30 rounds: 6, 7 and 8 each at least 5 times.
+    @Test func realPoolGivesSixSevenAndEightWords() throws {
+        let db = try AppDatabase.inMemory()
+        let file = try ContentImporter.decode(Data(contentsOf: TestSupport.bundledCardsURL))
+        try db.writer.write { db in try ContentImporter.apply(file, in: db, progress: { _ in }) }
+        let clock = AppClock.fixed(try Date("2026-11-04T09:00:00Z", strategy: .iso8601), timeZone: TimeZone(identifier: "Europe/Istanbul")!)
+        try db.writer.write { try Curriculum.switchLevel(to: .a1, db: $0) }
+        let eligible = try db.reader.read { db -> Int in
+            var r = SeededGenerator(seed: 1)
+            return try GamePool.cards(count: 10_000, singleWords: true, lengths: 3...9, db: db, today: clock.today, using: &r).count
+        }
+        print("WSELIGIBLE \(eligible)")
+        for size in [9, 10] {
+            var rng = SeededGenerator(seed: UInt64(size))
+            var counts: [Int: Int] = [:]
+            for _ in 0..<30 {
+                let made = try #require(try db.reader.read { db in
+                    try WordSearchRound.load(db: db, size: size, today: clock.today, using: &rng)
+                })
+                counts[made.game.placements.count, default: 0] += 1
+                try db.writer.write { try WordSearchRound.remember(made.memory, in: $0) }
+            }
+            print("WSCOUNTS size \(size): \(counts)")
+            for n in WordSearchRound.wordCounts { #expect((counts[n] ?? 0) >= 5, "size \(size): \(counts)") }
+        }
     }
 }

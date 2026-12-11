@@ -34,6 +34,7 @@ struct QuickReviewView: View {
         }
         .readableWidth(700)
         .screenBackground()
+        .reminderAskSheet()
         .task { await load() }
     }
 

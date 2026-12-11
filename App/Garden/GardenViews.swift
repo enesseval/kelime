@@ -512,7 +512,9 @@ struct GardenShareSheet: View {
     let plants: [Plant]
     let theme: Garden.Theme
     @Environment(\.dismiss) private var dismiss
-    @State private var image: Image?
+    /// Only the picture goes to the share sheet (no title, no text), so Instagram lists itself.
+    @State private var image: UIImage?
+    @State private var sharing = false
 
     var body: some View {
         NavigationStack {
@@ -523,17 +525,20 @@ struct GardenShareSheet: View {
                     .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                     .shadow(color: .black.opacity(0.18), radius: 14, y: 6)
                 if let image {
-                    ShareLink(item: image, preview: SharePreview("Bahçem", image: image)) {
+                    Button {
+                        Analytics.signal("share.card", ["kind": "Bahçe"])
+                        Analytics.send(.gardenShared)
+                        sharing = true
+                    } label: {
                         Label("Paylaş", systemImage: "square.and.arrow.up")
                             .font(KelimeFont.ui(16, weight: .semibold, relativeTo: .headline))
                             .foregroundStyle(Palette.onAccent)
                             .frame(maxWidth: .infinity, minHeight: 52)
                             .background(Palette.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
-                    .simultaneousGesture(TapGesture().onEnded {
-                        Analytics.signal("share.card", ["kind": "Bahçe"])
-                        Analytics.send(.gardenShared)
-                    })
+                    .sheet(isPresented: $sharing) {
+                        ShareSheet(items: [image]).presentationDetents([.medium, .large])
+                    }
                     .padding(.horizontal, 20)
                 }
                 Spacer(minLength: 0)
@@ -547,7 +552,7 @@ struct GardenShareSheet: View {
                 try? await Task.sleep(for: .milliseconds(150))
                 let renderer = ImageRenderer(content: GardenShareCard(plants: plants, theme: theme))
                 renderer.scale = 3
-                image = renderer.uiImage.map { Image(uiImage: $0) }
+                image = renderer.uiImage
                 #if DEBUG
                 if UserDefaults.standard.bool(forKey: "saveGardenShare"), let data = renderer.uiImage?.pngData() {
                     try? data.write(to: URL.documentsDirectory.appending(path: "garden-share.png"))

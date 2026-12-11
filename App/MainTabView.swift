@@ -67,6 +67,12 @@ struct MainTabView: View {
         .paywallPresentation(item: $router.paywall) { request in
             WidgetPaywall(request: request).trackPaywall(request.trigger).environment(model)
         }
+        .paywallPresentation(item: $router.devPaywall) { request in
+            WidgetPaywall(request: request).environment(\.paywallSource, request.trigger).environment(model)
+        }
+        .sheet(isPresented: $router.devReminderAsk) {
+            ReminderAskSheet(preview: true).environment(model)
+        }
         .sheet(item: $router.trialSummary) { request in
             TrialSummaryView(request: request).environment(model)
         }
@@ -90,30 +96,24 @@ struct MainTabView: View {
         .sheet(isPresented: $router.weeklySummaryPresented) {
             WeeklySummaryView().environment(model)
         }
-        .sheet(isPresented: $router.reminderAskPresented) {
-            ReminderAskSheet().environment(model)
-        }
         .onChange(of: router.currentScreen, initial: true) { _, name in ScreenLog.note(name) }
         .onChange(of: router.reviewAskToken) { _, _ in requestReview() }
         .onChange(of: router.roundOpen) { _, roundOpen in
             if !roundOpen { Task { await model.presentTrialSummaryIfDue() } }
             // With another sheet up the ask would be refused; it waits for the next round.
-            guard !roundOpen, !router.sheetShown, router.reminderAskPending || router.paywallMomentPending else { return }
-            // One ask per round: the reminder first; Pro waits for a later good moment.
-            let reminder = router.reminderAskPending
-            router.reminderAskPending = false
+            guard !roundOpen, !router.sheetShown, router.paywallMomentPending else { return }
+            // The reminder card is shown over the result screen (`reminderAskSheet`), never after
+            // it closes. Pro waits for the next good moment after the round.
             router.paywallMomentPending = false
             Task {
                 // Let the round's cover finish closing first.
                 try? await Task.sleep(for: .milliseconds(600))
                 guard !router.sheetShown, !router.roundOpen else {
                     // Something opened meanwhile; ask after the next round instead.
-                    if reminder { router.reminderAskPending = true } else { router.paywallMomentPending = true }
+                    router.paywallMomentPending = true
                     return
                 }
-                if reminder {
-                    router.reminderAskPresented = true
-                } else if !model.isPro {
+                if !model.isPro {
                     router.showPaywall(.moment)
                     Analytics.send(.paywallMoment)
                 }
