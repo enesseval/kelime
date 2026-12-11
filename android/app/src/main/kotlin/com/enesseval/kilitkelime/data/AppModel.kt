@@ -74,6 +74,9 @@ class AppModel(private val context: Context) {
 
     /** A paywall (or the trial summary) was opened in this app session: no automatic rating request then. */
     @Volatile var paywallShownThisSession = false
+
+    /** Debug "Geliştirici": a screen opened only to look at it; it records nothing and sends no signal. */
+    @Volatile var devPreview = false
     private var trialTimer: kotlinx.coroutines.Job? = null
 
     private val _onboardingDone = MutableStateFlow<Boolean?>(null)

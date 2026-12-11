@@ -165,8 +165,10 @@ class AppRouter(val nav: NavHostController, private val onPaywall: (PaywallTrigg
     fun openGapFill() = nav.navigate("gapfill")
 
     fun showPaywall(trigger: PaywallTrigger) {
-        Analytics.send(Analytics.Event.paywallShown, com.enesseval.kilitkelime.core.model.PaywallSignals.shown(trigger))
-        onPaywall(trigger)
+        if (!com.enesseval.kilitkelime.KilitKelimeApp.instance.model.devPreview) {
+            Analytics.send(Analytics.Event.paywallShown, com.enesseval.kilitkelime.core.model.PaywallSignals.shown(trigger))
+            onPaywall(trigger)
+        }
         nav.navigate("paywall/${trigger.raw}")
     }
 
@@ -203,6 +205,11 @@ fun MainScaffold() {
     LaunchedEffect(askPending, route) {
         if (!askPending || listOf("paywall", "weekly", "puzzle", "feedback").any { route.startsWith(it) }) return@LaunchedEffect
         kotlinx.coroutines.delay(900)
+        // The card belongs on the open result: once the round's screen has closed it is dropped, not shown later (§8.3).
+        if (!app.model.roundOpen.value) {
+            app.model.reminderAskPending.value = false
+            return@LaunchedEffect
+        }
         app.model.reminderAskOpen = true
         reminderAsk = true
         // Last: it is a key of this effect.

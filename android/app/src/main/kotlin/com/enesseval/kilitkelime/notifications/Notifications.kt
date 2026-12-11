@@ -13,9 +13,11 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.workDataOf
 import com.enesseval.kilitkelime.KilitKelimeApp
 import com.enesseval.kilitkelime.MainActivity
 import com.enesseval.kilitkelime.R
+import com.enesseval.kilitkelime.core.dates.AppClock
 import com.enesseval.kilitkelime.core.model.SettingKey
 import com.enesseval.kilitkelime.core.model.Settings
 import com.enesseval.kilitkelime.core.games.Streak
@@ -67,12 +69,19 @@ object Reminder {
             wm.cancelUniqueWork(WORK)
             return
         }
-        val now = LocalDateTime.now()
+        val now = LocalDateTime.ofInstant(AppClock.system.now, AppClock.system.zone)
         var at = now.toLocalDate().atTime(minutes / 60, minutes % 60)
         if (!at.isAfter(now)) at = at.plusDays(1)
         val delay = Duration.between(now.atZone(ZoneId.systemDefault()), at.atZone(ZoneId.systemDefault()))
         val request = OneTimeWorkRequestBuilder<ReminderWorker>().setInitialDelay(delay.toMillis(), TimeUnit.MILLISECONDS).build()
         wm.enqueueUniqueWork(WORK, ExistingWorkPolicy.REPLACE, request)
+    }
+
+    /** Debug "Geliştirici" only: today's reminder text in [seconds] seconds, studied today or not; sends no signal. */
+    fun sendSoon(context: Context, seconds: Long) {
+        val request = OneTimeWorkRequestBuilder<ReminderWorker>()
+            .setInitialDelay(seconds, TimeUnit.SECONDS).setInputData(workDataOf(ReminderWorker.FORCE to true)).build()
+        WorkManager.getInstance(context).enqueueUniqueWork("reminder-dev", ExistingWorkPolicy.REPLACE, request)
     }
 
     /** "20:30". */
@@ -88,7 +97,8 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 Garden.thirstyCount(db, app.model.clock.today),
             )
         }
-        if (!streak.studiedToday && NotificationManagerCompat.from(applicationContext).areNotificationsEnabled()) {
+        val force = inputData.getBoolean(FORCE, false)
+        if ((force || !streak.studiedToday) && NotificationManagerCompat.from(applicationContext).areNotificationsEnabled()) {
             // A streak at risk changes the text (docs/V1_1_PLAN.md §1).
             val title = if (streak.atRisk) "Serin bu akşam bitiyor" else "Tekrar zamanı"
             val text = Garden.reminderText(thirsty) ?: if (streak.atRisk) "${streak.current} günlük serin bu akşam bitiyor. 2 dakikalık bir tur yeter."
@@ -108,7 +118,11 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 .build()
             runCatching { NotificationManagerCompat.from(applicationContext).notify(9, notification) }
         }
-        Reminder.schedule(applicationContext, minutes)
+        if (!force) Reminder.schedule(applicationContext, minutes)
         return Result.success()
+    }
+
+    companion object {
+        const val FORCE = "force"
     }
 }

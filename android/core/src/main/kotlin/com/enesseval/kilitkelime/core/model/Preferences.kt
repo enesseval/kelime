@@ -119,7 +119,7 @@ data class Preferences(
     }
 
     companion object {
-        fun load(db: SqlDb, nowMs: Long = System.currentTimeMillis()): Preferences {
+        fun load(db: SqlDb, nowMs: Long = com.enesseval.kilitkelime.core.dates.AppClock.system.now.toEpochMilli()): Preferences {
             var p = Preferences()
             CEFRLevel.fromRaw(Settings.string(db, SettingKey.LEVEL))?.let { p = p.copy(level = it) }
             Settings.string(db, SettingKey.ENABLED_DECKS)?.let { raw ->

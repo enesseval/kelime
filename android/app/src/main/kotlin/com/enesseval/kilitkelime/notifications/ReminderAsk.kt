@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.enesseval.kilitkelime.analytics.Analytics
+import com.enesseval.kilitkelime.core.dates.AppClock
 import com.enesseval.kilitkelime.core.model.SettingKey
 import com.enesseval.kilitkelime.core.model.Settings
 import com.enesseval.kilitkelime.core.review.ReminderAskRule
@@ -57,7 +58,6 @@ import com.enesseval.kilitkelime.ui.theme.KelimeType
 import com.enesseval.kilitkelime.ui.theme.Palette
 import kotlinx.coroutines.launch
 import java.time.Instant
-import java.time.ZoneId
 
 /**
  * Asks for the daily reminder at the end of a finished Quick Review or game round instead of during
@@ -68,10 +68,10 @@ import java.time.ZoneId
 object ReminderAsk {
     const val DEFAULT_MINUTES = 20 * 60 + 30
 
-    suspend fun shouldAsk(context: Context, model: AppModel, now: Long = System.currentTimeMillis()): Boolean {
+    suspend fun shouldAsk(context: Context, model: AppModel, now: Long = AppClock.system.now.toEpochMilli()): Boolean {
         val prefs = model.prefs.current()
         val (days, reminderSet) = model.read { db -> ReviewPrompt.studiedDays(db) to (Settings.int(db, SettingKey.REMINDER_TIME) != null) }
-        val zone = ZoneId.systemDefault()
+        val zone = AppClock.system.zone
         val askedToday = prefs.reminderAskLast > 0 &&
             Instant.ofEpochMilli(prefs.reminderAskLast).atZone(zone).toLocalDate() == Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         return ReminderAskRule.shouldAsk(prefs.reminderAskCount, days, askedToday, reminderSet, denied(context, prefs.notificationsRequested))
@@ -86,7 +86,7 @@ object ReminderAsk {
     }
 
     /** Counts the card; returns which ask this is (1, 2 or 3). */
-    suspend fun noteAsked(model: AppModel, now: Long = System.currentTimeMillis()): Int {
+    suspend fun noteAsked(model: AppModel, now: Long = AppClock.system.now.toEpochMilli()): Int {
         val number = model.prefs.current().reminderAskCount + 1
         model.prefs.update { it.copy(reminderAskCount = number, reminderAskLast = now) }
         return number
@@ -96,7 +96,7 @@ object ReminderAsk {
 /** The card after a good moment: a time, "Hatırlat" (then the system prompt) or "Şimdi değil". */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ReminderAskSheet(onDismiss: () -> Unit) {
+fun ReminderAskSheet(preview: Boolean = false, onDismiss: () -> Unit) {
     val app = LocalApp.current
     val context = LocalContext.current
     val c = Palette.current
@@ -107,12 +107,12 @@ fun ReminderAskSheet(onDismiss: () -> Unit) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     var number by remember { mutableIntStateOf(1) }
-    LaunchedEffect(Unit) { number = ReminderAsk.noteAsked(app.model) }
+    LaunchedEffect(Unit) { if (!preview) number = ReminderAsk.noteAsked(app.model) }
 
     fun finish(result: String) {
         if (answered) return
         answered = true
-        Analytics.signal(Analytics.Signal.REMINDER_ASK, mapOf("result" to result, "ask" to "$number"))
+        if (!preview) Analytics.signal(Analytics.Signal.REMINDER_ASK, mapOf("result" to result, "ask" to "$number"))
         scope.launch { sheet.hide() }.invokeOnCompletion { onDismiss() }
     }
 
@@ -153,6 +153,7 @@ fun ReminderAskSheet(onDismiss: () -> Unit) {
             Gap(22.dp)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 PrimaryButton(if (asking) "…" else "Hatırlat", height = 52.dp, enabled = !asking) {
+                    if (preview) { finish("later"); return@PrimaryButton }
                     asking = true
                     if (Build.VERSION.SDK_INT >= 33) {
                         scope.launch { app.model.prefs.update { it.copy(notificationsRequested = true) } }

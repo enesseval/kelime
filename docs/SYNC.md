@@ -63,7 +63,7 @@ dokunulur.
 
 ### 2026-12-11 · 1.4.0 test turu 1 düzeltmeleri + geliştirici bölümü (madde 12, kurallar `docs/V1_4_PLAN.md` bölüm 8)
 
-- iOS [ ] · Android [ ]
+- iOS [ ] · Android [x]
 - Kelime Avı hep 6 kelime → 6/7/8 gerçekten değişsin; gerçek havuzla 30 turluk test.
 - Bahçe paylaşımı: yalnızca PNG görsel, metin yok (Instagram almıyordu).
 - Bildirim sorusu sonuç ekranı açıkken çıkar, kapanınca değil.
@@ -74,6 +74,11 @@ dokunulur.
   sıfırla. Tüm tarih hesapları tek saatten. Sinyal gönderilmez.
 - Android notu: 2026-11-05'te kaldırılan Geliştirici bölümü yalnızca debug build'de geri gelir
   (kullanıcı 11.12'de istedi); release'de yok.
+- Android yapıldı (11.12): Kelime Avı gerçek havuzla 30 turda 6/7/8'in her biri ≥5 (test
+  `realPoolGivesSixSevenAndEightWords`; Android'de sorun yoktu). Bahçe paylaşımı zaten yalnız PNG.
+  Bildirim sorusu: sonuç kapanmışsa gösterilmez, bekleyen düşer. Tüm "şimdi"ler `AppClock.system`
+  (+ `debugOffsetDays`); `DayShiftTest`: 3 gün sonra deneme biter ve bitiş ekranı due, soru 3. ve 7.
+  çalışma günü geri gelir. Geliştirici bölümü `dev/DevTools.kt` (BuildConfig.DEBUG).
 
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 

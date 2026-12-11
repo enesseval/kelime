@@ -340,6 +340,8 @@ fun ProfileScreen() {
             }
         }
 
+        if (BuildConfig.DEBUG) com.enesseval.kilitkelime.dev.DevSection()
+
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Kilit Kelime v${BuildConfig.VERSION_NAME}", style = KelimeType.ui(13.sp, FontWeight.SemiBold), color = c.ink2)
             Text("Kelime listesi: New General Service List, CC BY-SA 4.0", style = KelimeType.ui(12.sp), color = c.ink2, textAlign = TextAlign.Center)

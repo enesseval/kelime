@@ -111,6 +111,14 @@ class GamesTest {
         assertEquals(setOf(6, 7, 8), grids().map { it.words.size }.toSet())
     }
 
+    // 11.12: iOS showed 6 words in all five test rounds. The real path: bundled pool, memory and all.
+    @Test fun realPoolGivesSixSevenAndEightWords() {
+        val db = TestSupport.bundled()
+        val rng = SeededGenerator(5u)
+        val counts = (1..30).map { WordHunt.next(db, rng, WordHunt.SIZE, clock.today)!!.words.size }
+        for (n in 6..8) assertTrue("$n words came ${counts.count { it == n }} times in $counts", counts.count { it == n } >= 5)
+    }
+
     @Test fun eightShortWordsUseEveryDirectionOnce() {
         for (seed in 1..20) {
             val hunt = WordHunt.make(huntCards(8, 3..6), SeededGenerator(seed.toULong()), wordCount = 8)!!

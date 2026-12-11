@@ -200,10 +200,12 @@ fun PaywallScreen(trigger: PaywallTrigger) {
     val openedAt = androidx.compose.runtime.saveable.rememberSaveable { android.os.SystemClock.elapsedRealtime() }
     androidx.compose.runtime.DisposableEffect(Unit) {
         onDispose {
-            if (!activity.isChangingConfigurations && !app.model.purchased.value) {
+            val preview = app.model.devPreview
+            if (!activity.isChangingConfigurations && !app.model.purchased.value && !preview) {
                 val seconds = (android.os.SystemClock.elapsedRealtime() - openedAt) / 1000
                 Analytics.signal(Analytics.Signal.PAYWALL_DISMISSED, mapOf("source" to trigger.raw, "seconds" to "$seconds"))
             }
+            if (preview && !activity.isChangingConfigurations) app.model.devPreview = false
         }
     }
     val trialSummary by com.enesseval.kilitkelime.ui.loadData(trigger) { db ->
@@ -217,7 +219,7 @@ fun PaywallScreen(trigger: PaywallTrigger) {
         if (summary != null) {
             // Marked only once the page is really on screen; on the app's scope so closing it can't cancel.
             LaunchedEffect(Unit) {
-                app.model.scope.launch { app.model.write("trial-summary") { db -> com.enesseval.kilitkelime.core.model.FreeTrial.markSummaryShown(db) } }
+                if (!app.model.devPreview) app.model.scope.launch { app.model.write("trial-summary") { db -> com.enesseval.kilitkelime.core.model.FreeTrial.markSummaryShown(db) } }
             }
             val annual = state.annual
             TrialEndedPage(

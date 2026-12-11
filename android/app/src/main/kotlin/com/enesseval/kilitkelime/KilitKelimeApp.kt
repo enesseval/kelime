@@ -30,6 +30,7 @@ class KilitKelimeApp : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        com.enesseval.kilitkelime.dev.DevTools.restore(this)
         model = AppModel(this)
         lockScreen = LockScreenUpdater(this, model)
         model.onDataChanged = { reason -> lockScreen.refresh(reason) }

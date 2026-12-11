@@ -19,8 +19,15 @@ class AppClock(
     val today: LocalDate get() = LocalDates.of(now, zone)
 
     companion object {
-        /** The device clock and its current time zone, re-read on every call. */
-        val system = AppClock({ Instant.now() }, { ZoneId.systemDefault() })
+        /**
+         * Days the app's clock runs ahead of the device's. Always 0 in a release build; the debug-only
+         * "Geliştirici" section sets it (docs/V1_4_PLAN.md §8) so trial, thirst, study days, streak and
+         * review times can be tried without changing the phone's date.
+         */
+        @Volatile var debugOffsetDays: Long = 0
+
+        /** The device clock (plus [debugOffsetDays]) and its current time zone, re-read on every call. */
+        val system = AppClock({ Instant.now().plusSeconds(debugOffsetDays * 86_400L) }, { ZoneId.systemDefault() })
 
         /** A clock frozen at [instant] in [zone]. For tests and previews. */
         fun fixed(instant: Instant, zone: ZoneId) = AppClock({ instant }, { zone })
