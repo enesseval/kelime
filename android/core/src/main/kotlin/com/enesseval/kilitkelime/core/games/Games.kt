@@ -179,13 +179,16 @@ data class WordHunt(val size: Int, val letters: List<Char>, val words: List<Plac
         fun round(
             recent: List<List<String>>, rng: RandomSource, size: Int = SIZE, pool: (Set<String>) -> List<Card>,
         ): Pair<WordHunt?, List<List<String>>> {
+            // The count is drawn first: the oldest rounds' words come back until the pool reaches it (a small
+            // source would otherwise stay at 6 whatever the draw). Still short: the count drops to the pool, 6 at least.
+            val target = MIN_WORDS + rng.intUntil(0, MAX_WORDS - MIN_WORDS + 1)
             var kept = recent.takeLast(REMEMBERED)
             var cards = pool(kept.flatten().toSet())
-            while (cards.size < MIN_WORDS && kept.isNotEmpty()) {
+            while (cards.size < target && kept.isNotEmpty()) {
                 kept = kept.drop(1)
                 cards = pool(kept.flatten().toSet())
             }
-            val hunt = make(cards, rng, size) ?: return null to recent
+            val hunt = make(cards, rng, size, wordCount = maxOf(MIN_WORDS, minOf(target, cards.size))) ?: return null to recent
             return hunt to (recent + listOf(hunt.words.map { it.card.id })).takeLast(REMEMBERED)
         }
 

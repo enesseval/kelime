@@ -119,6 +119,22 @@ class GamesTest {
         for (n in 6..8) assertTrue("$n words came ${counts.count { it == n }} times in $counts", counts.count { it == n } >= 5)
     }
 
+    // 11.12 (madde 12 ek): a small source (one started unit, a short list) must still give 7 and 8 words.
+    @Test fun smallSourcesStillGiveSevenAndEightWords() {
+        for (source in listOf(14, 20)) {
+            val cards = huntCards(source, 3..6)
+            val rng = SeededGenerator(3u)
+            var recent = emptyList<List<String>>()
+            val counts = (1..30).map {
+                val (hunt, after) = WordHunt.round(recent, rng) { excluded -> cards.filter { it.id !in excluded }.take(WordHunt.POOL) }
+                recent = after
+                hunt!!.words.size
+            }
+            for (n in 7..8) assertTrue("$source words: $n came ${counts.count { it == n }} times in $counts", counts.any { it == n })
+            assertTrue(counts.all { it >= 6 })
+        }
+    }
+
     @Test fun eightShortWordsUseEveryDirectionOnce() {
         for (seed in 1..20) {
             val hunt = WordHunt.make(huntCards(8, 3..6), SeededGenerator(seed.toULong()), wordCount = 8)!!
