@@ -93,7 +93,7 @@ enum class Tab(val route: String, val label: String) {
 /** Screens shown full screen, without the tab bar. */
 private const val WATERING = "garden"
 
-private val fullScreen = listOf("review", "puzzle", "paywall", "wordhunt", "match", "sentence", "gapfill", "feedback", "weekly")
+private val fullScreen = listOf("review", "puzzle", "paywall", "wordhunt", "match", "sentence", "gapfill", "feedback", "weekly", "whatsnew")
 
 /** Full-screen rounds that can count a streak day; the reminder card waits until they close. */
 private val rounds = listOf("review", "puzzle", "wordhunt", "match", "sentence", "gapfill")
@@ -134,6 +134,8 @@ class AppRouter(val nav: NavHostController, private val onPaywall: (PaywallTrigg
     }
 
     fun openGarden() = nav.navigate("garden")
+
+    fun openWhatsNew(preview: Boolean = false) = nav.navigate("whatsnew?preview=$preview")
 
     fun openPuzzle(day: String? = null) {
         Analytics.send(Analytics.Event.puzzle)
@@ -252,11 +254,29 @@ fun MainScaffold() {
         if (due) router.showPaywall(PaywallTrigger.TRIAL_ENDED)
     }
 
+    // "Yenilikler" after the update to 1.4.0: once the main screen is up, never over another full-screen page, and
+    // after the trial's end page if that is due (then it waits for the next launch).
+    LaunchedEffect(route) {
+        if (app.model.whatsNewHandled || route.isEmpty() || fullScreen.any { route.startsWith(it) } || reminderAsk) return@LaunchedEffect
+        kotlinx.coroutines.delay(900)
+        if (app.model.whatsNewHandled) return@LaunchedEffect
+        val (due, summaryDue) = app.model.read { db ->
+            com.enesseval.kilitkelime.core.model.WhatsNew.due(db) to
+                com.enesseval.kilitkelime.core.model.FreeTrial.summaryDue(db, app.model.clock.now.toEpochMilli())
+        }
+        if (!due) { app.model.whatsNewHandled = true; return@LaunchedEffect }
+        if (summaryDue || app.model.trialSummaryPending.value || app.model.paywallShownThisSession) { app.model.whatsNewHandled = true; return@LaunchedEffect }
+        app.model.whatsNewHandled = true
+        router.openWhatsNew()
+    }
+
     // Deep links: widgets, notification, tile, shared list links.
     val link by activity.links.collectAsState()
     LaunchedEffect(link) {
         val intent = link ?: return@LaunchedEffect
         activity.links.value = null
+        // A widget, notification or link opening (it carries data; a plain launcher start does not): no "Yenilikler" this launch.
+        if (intent.data != null) app.model.whatsNewHandled = true
         handle(intent, router, app)
     }
 
@@ -301,6 +321,10 @@ fun MainScaffold() {
                         ) { FeedbackScreen(it.arguments?.getString("card")?.takeIf { id -> id.isNotEmpty() }) }
                         composable("wordhunt") { WordHuntScreen() }
                         composable("streak") { com.enesseval.kilitkelime.ui.today.StreakScreen() }
+                        composable(
+                            "whatsnew?preview={preview}",
+                            arguments = listOf(navArgument("preview") { type = NavType.BoolType; defaultValue = false }),
+                        ) { com.enesseval.kilitkelime.ui.whatsnew.WhatsNewScreen(it.arguments?.getBoolean("preview") ?: false) }
                         composable("garden") { com.enesseval.kilitkelime.ui.garden.GardenScreen() }
                         composable("weekly") { com.enesseval.kilitkelime.ui.today.WeeklyScreen() }
                         composable("match") { MatchScreen() }

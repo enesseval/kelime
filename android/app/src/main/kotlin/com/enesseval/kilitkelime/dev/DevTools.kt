@@ -111,6 +111,8 @@ fun DevSection() {
         Divider()
         SettingsRow("Ödeme ekranı (Bahçe temaları)", onClick = { preview(PaywallTrigger.GARDEN) })
         Divider()
+        SettingsRow("Yenilikler (1.4.0)", "Kayıt yazmaz, sinyal göndermez", onClick = { router.openWhatsNew(preview = true) })
+        Divider()
         SettingsRow("Bildirim sorusu", onClick = { askPreview = true })
         Divider()
         SettingsRow("Bildirimi 5 sn sonra gönder", "Günlük bildirimin o anki metni", onClick = {

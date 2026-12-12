@@ -236,6 +236,12 @@ class AppModel(private val context: Context) {
         }
     }
 
+    /**
+     * "Yenilikler" is offered at most once per launch, and only for a normal opening: a widget, notification or
+     * link opening, or a trial end page waiting, leaves it to the next launch (docs/V1_4_PLAN.md §10).
+     */
+    @Volatile var whatsNewHandled = false
+
     /** Set after a good moment once the learner has studied on enough days; Pro is offered when the round closes. */
     val paywallMomentPending = MutableStateFlow(false)
 

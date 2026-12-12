@@ -63,7 +63,7 @@ dokunulur.
 
 ### 2026-12-12 · 1.4.0 Yenilikler ekranı (madde 14, kurallar `docs/V1_4_PLAN.md` bölüm 10)
 
-- iOS [ ] · Android [ ]
+- iOS [ ] · Android [x]
 - 1.4.0'a güncelleyen kullanıcıya bir kez gösterilen üç sayfa: bahçen, sulama, oyunlar.
 - Yeni kurulumda çıkmaz. `whats_new_seen`; `whatsnew.shown`, `whatsnew.closed`.
 - Geliştirici › Ekranı aç: "Yenilikler (1.4.0)".

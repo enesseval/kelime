@@ -74,7 +74,8 @@ object PlantArt {
         if (thirsty) drop(canvas, paint, centerX + width * 0.36f, baseline - height, cell * 0.20f)
     }
 
-    private fun drop(canvas: Canvas, paint: Paint, x: Float, top: Float, height: Float) {
+    /** The water drop alone, for the "Yenilikler" page where it falls onto the tree. */
+    fun drop(canvas: Canvas, paint: Paint, x: Float, top: Float, height: Float) {
         val half = height * 0.34f
         val bottom = top + height
         val path = Path().apply {

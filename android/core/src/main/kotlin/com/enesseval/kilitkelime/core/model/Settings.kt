@@ -58,6 +58,8 @@ enum class SettingKey(val key: String) {
     /** 1.4: the words of the last Kelime Avı rounds. */
     WORDSEARCH_RECENT("wordsearch_recent"),
     /** 1.4 §9.1: the cards shown in the last rounds of Eşleştir, Cümle Kur and Boşluğu Doldur. */
+    /** 1.4 §10: the version whose "Yenilikler" pages were shown (or skipped by a new install). */
+    WHATS_NEW_SEEN("whats_new_seen"),
     MATCH_RECENT("match_recent"),
     SENTENCE_RECENT("sentence_recent"),
     GAPFILL_RECENT("gapfill_recent"),

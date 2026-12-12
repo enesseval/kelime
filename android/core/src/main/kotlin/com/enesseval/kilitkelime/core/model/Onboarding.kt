@@ -31,6 +31,8 @@ data class OnboardingChoices(
         prefs.copy(level = level, enabledDecks = enabled).save(db)
         Settings.setInt(db, SettingKey.REMINDER_TIME, reminderMinutes)
         Settings.setBool(db, SettingKey.ONBOARDING_DONE, true)
+        // A new install has nothing new to be told about.
+        WhatsNew.markSeen(db)
     }
 }
 

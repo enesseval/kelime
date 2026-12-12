@@ -50,6 +50,9 @@ object Analytics {
         const val GARDEN_OPENED = "garden.opened"
         const val GARDEN_WATERED = "garden.watered"
         const val GARDEN_SHARED = "garden.shared"
+        // 1.4 §10: the "Yenilikler" pages
+        const val WHATSNEW_SHOWN = "whatsnew.shown"
+        const val WHATSNEW_CLOSED = "whatsnew.closed"
     }
 
     fun start(app: Application) {
