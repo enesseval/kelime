@@ -287,6 +287,11 @@ Kullanıcının 1.4.0 (50) testinden. Bölüm 7'nin 4., 5. ve 6. kuralını bu b
      zorlanılan (seed) hem dolgu listesinden çıkarılır. Izgara kurulamazsa önce başlanmış öteki
      üniteler eklenir, yine olmazsa en eski ızgaranın kelimelerinden başlanarak geri verilir.
      Bulmaca hiçbir zaman boş kalmaz. Saklanmış ızgara değişmez.
+   - Geri verme az az olur (12.12 cihaz testi: 41 kelimelik tek ünitede 4. günün bulmacasına 1. günün 5
+     kelimesi döndü). Kelime geri vermeden önce 40 yerine 400 deneme yapılır. Yine kurulamazsa en eski
+     ızgaranın kelimeleri **ikişer ikişer** geri verilir ve her adımda yeniden denenir; ızgara kurulunca
+     durulur. Test: gerçek içerikte b1-core tek başlanmış ünite, 10 gün: art arda iki gün ortak kelime
+     yok, hiçbir gün önceki 3 günden 2'den fazla kelime almaz (tutmazsa gerçek sayı raporlanır).
    - Sana Özel Bulmaca: aynı kural, son 3 `personal-…-grid` ile.
    - Eşleştir, Cümle Kur, Boşluğu Doldur: son 3 turda **gösterilen** kartlar saklanır (tur açılırken
      ya da kart gösterilince, uygulama kapanınca da kalır). Yeni turda önce bu kartların dışındakiler
