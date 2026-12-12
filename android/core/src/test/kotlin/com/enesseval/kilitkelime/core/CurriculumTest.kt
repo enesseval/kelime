@@ -262,6 +262,29 @@ class CoursePuzzleTest {
         }
     }
 
+    @Test fun aSingleB1UnitGivesFreshWordsForTenDays() {
+        val db = TestSupport.bundled(Preferences(level = CEFRLevel.B1, enabledDecks = listOf(DeckID.B1)))
+        Curriculum.makeCurrent("b1-core", db)
+        val unit = Curriculum.cards("b1-core", db).filter { it.isSingleWord }
+        for (card in unit.take(5)) CardState(card.id, LearningState.STRUGGLING).save(db)
+        val days = (0 until 10).map { d ->
+            val day = clock.today.addingDays(d)
+            val puzzle = CoursePuzzle.daily(CEFRLevel.B1, day, db)!!
+            com.enesseval.kilitkelime.core.model.PuzzleProgress(
+                CoursePuzzle.gridKey(CEFRLevel.B1, day),
+                com.enesseval.kilitkelime.core.model.Json.encodeToString(com.enesseval.kilitkelime.core.crossword.Crossword.serializer(), puzzle),
+            ).save(db)
+            puzzle.entries.map { it.cardID }.toSet()
+        }
+        val shared = days.indices.drop(1).map { i -> (1..3).filter { i - it >= 0 }.map { (days[i] intersect days[i - it]).size } }
+        println("words per day: ${days.map { it.size }}; shared with the 1, 2, 3 days before: $shared")
+        for (i in 1 until days.size) {
+            assertTrue("day $i repeats day ${i - 1}: ${days[i] intersect days[i - 1]}", (days[i] intersect days[i - 1]).isEmpty())
+            val previous = (1..3).filter { i - it >= 0 }.flatMap { days[i - it] }.toSet()
+            assertTrue("day $i takes ${(days[i] intersect previous).size} words from the previous three", (days[i] intersect previous).size <= 2)
+        }
+    }
+
     @Test fun aSmallPoolStillGivesAPuzzle() {
         val db = db()
         Curriculum.makeCurrent("a1-cafe", db)

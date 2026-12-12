@@ -23,7 +23,7 @@ object CrosswordGenerator {
         constructor(card: Card) : this(ReviewQuestion.asciiUpper(card.word), card.id, Card.normalizedMeanings(card.tr))
     }
 
-    fun generate(id: String, seeds: List<Word>, fillers: List<Word>, seed: ULong): Crossword? {
+    fun generate(id: String, seeds: List<Word>, fillers: List<Word>, seed: ULong, attempts: Int = ATTEMPTS): Crossword? {
         val rng = SeededGenerator(seed)
         val usableSeeds = seeds.filter { it.answer.length in 2..MAX_SIZE }.take(4)
         val usableFillers = fillers.filter { it.answer.length in 3..MAX_SIZE }
@@ -32,7 +32,7 @@ object CrosswordGenerator {
         if (usableSeeds.isEmpty()) seedCounts = mutableListOf(0)
         for (count in seedCounts) {
             val chosen = usableSeeds.take(count)
-            repeat(ATTEMPTS) {
+            repeat(attempts) {
                 attempt(id, chosen, usableFillers, rng)?.let { return it }
             }
         }
