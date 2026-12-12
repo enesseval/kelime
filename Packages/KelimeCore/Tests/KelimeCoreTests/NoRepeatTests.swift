@@ -39,6 +39,39 @@ struct NoRepeatTests {
         }
     }
 
+    /// 12.12 device test (Android): b1-core alone started (41 usable words); day 4 got 5 of day 1's words.
+    @Test func b1CoreTenDaysRealContent() throws {
+        let db = try AppDatabase.inMemory()
+        let file = try ContentImporter.decode(Data(contentsOf: TestSupport.bundledCardsURL))
+        try db.writer.write { db in
+            try ContentImporter.apply(file, in: db, progress: { _ in })
+            try Preferences(level: .b1, enabledDecks: [.b1]).save(db)
+            try Curriculum.makeCurrent("b1-core", db: db)
+        }
+        let unit = try db.reader.read { db in try Curriculum.cards(of: "b1-core", db: db) }
+            .filter { $0.isSingleWord && (3...CrosswordGenerator.maxSize).contains($0.word.count) }
+        try db.writer.write { db in for card in unit.prefix(5) { try CardState(cardID: card.id, state: .struggling).save(db) } }
+        print("B1CORE usable \(unit.count)")
+        var history: [Set<String>] = []
+        var worst = 0.0
+        for offset in 0..<10 {
+            let day = start.adding(days: offset)
+            let began = Date()
+            try db.writer.write { db in try CoursePuzzle.keepToday(clock: clock(day), db: db) }
+            let seconds = Date().timeIntervalSince(began)
+            worst = max(worst, seconds)
+            let puzzle = try #require(try db.reader.read { db in try CoursePuzzle.stored(level: .b1, day: day, db: db) })
+            let ids = Set(puzzle.entries.map(\.cardID))
+            let overlaps = history.suffix(3).reversed().map { ids.intersection($0).count }
+            print("B1CORE day \(offset + 1): \(ids.count) words, overlap with previous days \(overlaps), \(String(format: "%.2f", seconds)) s")
+            if let last = history.last { #expect(ids.isDisjoint(with: last), "day \(offset + 1) shares words with the day before") }
+            let union = history.suffix(3).reduce(into: Set<String>()) { $0.formUnion($1) }
+            #expect(ids.intersection(union).count <= 2, "day \(offset + 1): \(ids.intersection(union).count) words from the last 3 days")
+            history.append(ids)
+        }
+        print("B1CORE worst keepToday \(String(format: "%.2f", worst)) s")
+    }
+
     @Test func aSmallPoolStillGivesAPuzzle() throws {
         let db = try makeDatabase()
         let cafe = try db.reader.read { db in try Curriculum.cards(of: "a1-cafe", db: db) }
@@ -64,6 +97,34 @@ struct NoRepeatTests {
         #expect(!puzzle.entries.isEmpty)
     }
 
+    /// The worst case for the widget refresh: the last three grids already hold every word of the unit.
+    @Test func everyWordRecentStillGivesAPuzzleAndTheTimeIsShort() throws {
+        let db = try AppDatabase.inMemory()
+        let file = try ContentImporter.decode(Data(contentsOf: TestSupport.bundledCardsURL))
+        try db.writer.write { db in
+            try ContentImporter.apply(file, in: db, progress: { _ in })
+            try Preferences(level: .b1, enabledDecks: [.b1]).save(db)
+            try Curriculum.makeCurrent("b1-core", db: db)
+        }
+        let unit = try db.reader.read { db in try Curriculum.cards(of: "b1-core", db: db) }
+            .filter { $0.isSingleWord && (3...CrosswordGenerator.maxSize).contains($0.word.count) }
+        try db.writer.write { db in
+            for (i, chunk) in stride(from: 0, to: unit.count, by: 14).map({ Array(unit[$0..<min(unit.count, $0 + 14)]) }).enumerated() {
+                let fake = Crossword(id: "x", width: 1, height: 1, entries: chunk.enumerated().map {
+                    CrosswordEntry(number: $0.offset, direction: .across, row: 0, col: 0, answer: "AAA", cardID: $0.element.id)
+                })
+                let text = String(decoding: try JSONEncoder().encode(fake), as: UTF8.self)
+                try PuzzleProgress(puzzleKey: CoursePuzzle.gridKey(level: .b1, day: start.adding(days: i)), cells: text).insert(db)
+            }
+        }
+        let began = Date()
+        let puzzle = try #require(try db.reader.read { db in try CoursePuzzle.daily(level: .b1, day: start.adding(days: 3), db: db) })
+        let seconds = Date().timeIntervalSince(began)
+        print("B1CORE all-recent: \(puzzle.entries.count) words, \(String(format: "%.2f", seconds)) s")
+        #expect(CrosswordValidator.isValid(puzzle))
+        #expect(seconds < 5)
+    }
+
     @Test func gridsOfTodayAndLaterDaysDoNotCountAsEarlier() throws {
         let db = try makeDatabase()
         let fake = Crossword(id: "x", width: 1, height: 1, entries: [CrosswordEntry(number: 1, direction: .across, row: 0, col: 0, answer: "AAA", cardID: "a1-milk")])
@@ -74,7 +135,7 @@ struct NoRepeatTests {
             }
         }
         let memory = try db.reader.read { db in try PuzzleMemory.recent(prefix: "daily-A1-", before: start, db: db) }
-        #expect(memory.count == 1)
+        #expect(memory == ["a1-milk"])
     }
 
     @Test func personalPuzzlesAvoidTheLastThree() throws {

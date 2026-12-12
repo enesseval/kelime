@@ -45,7 +45,7 @@ public enum CoursePuzzle {
         let current = try Curriculum.state(db: db)?.currentID
         let memory = try PuzzleMemory.recent(prefix: "daily-\(level.rawValue)-", before: day, db: db)
         let all = units.map(\.id).filter { started.contains($0) || $0 == current }
-        for released in 0...memory.count {
+        for released in PuzzleMemory.releaseSteps(memory) {
             let excluded = PuzzleMemory.excluded(memory, released: released)
             if let current, let puzzle = try make(level: level, day: day, units: [current], excluding: excluded, db: db) {
                 return puzzle
@@ -72,7 +72,8 @@ public enum CoursePuzzle {
             id: "course-\(level.rawValue)-\(day.string)",
             seeds: seeds.map(CrosswordGenerator.Word.init(card:)),
             fillers: pool.filter { !seedIDs.contains($0.id) }.map(CrosswordGenerator.Word.init(card:)),
-            seed: UInt64(bitPattern: Int64(day.dayIndex)) &* 2654435761 &+ 7
+            seed: UInt64(bitPattern: Int64(day.dayIndex)) &* 2654435761 &+ 7,
+            tries: PuzzleMemory.strictTries
         )
     }
 }

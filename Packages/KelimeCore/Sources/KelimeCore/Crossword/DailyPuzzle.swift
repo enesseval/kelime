@@ -56,7 +56,7 @@ public enum PersonalPuzzle {
         let learnedIDs = Set(try String.fetchAll(db, sql: "SELECT card_id FROM card_state WHERE state = ?", arguments: [LearningState.learned]))
         let learned = usable.filter { learnedIDs.contains($0.id) }
         let memory = try PuzzleMemory.recent(prefix: "personal-", before: clock.today, db: db)
-        for released in 0...memory.count {
+        for released in PuzzleMemory.releaseSteps(memory) {
             let excluded = PuzzleMemory.excluded(memory, released: released)
             let seeds = struggling.filter { !excluded.contains($0.id) }.prefix(4).map(CrosswordGenerator.Word.init(card:))
             let keep = learned.filter { !excluded.contains($0.id) }
@@ -66,7 +66,8 @@ public enum PersonalPuzzle {
                 id: "personal-\(clock.today.string)-\(seed)",
                 seeds: Array(seeds),
                 fillers: fillers,
-                seed: seed
+                seed: seed,
+                tries: PuzzleMemory.strictTries
             ) { return puzzle }
         }
         return nil

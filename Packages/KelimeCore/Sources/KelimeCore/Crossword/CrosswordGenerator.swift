@@ -31,13 +31,14 @@ public enum CrosswordGenerator {
         }
     }
 
-    /// Tries up to 40 times with all seeds, then falls back to 3 seeds, then 2.
+    /// Tries up to `tries` (40) times with all seeds, then falls back to 3 seeds, then 2.
     /// Returns nil only if even 2 seeds can't be placed.
     public static func generate(
         id: String,
         seeds: [Word],
         fillers: [Word],
-        seed: UInt64
+        seed: UInt64,
+        tries: Int = attempts
     ) -> Crossword? {
         var rng = SeededGenerator(seed: seed)
         let usableSeeds = Array(seeds.filter { (2...maxSize).contains($0.answer.count) }.prefix(4))
@@ -48,7 +49,7 @@ public enum CrosswordGenerator {
 
         for count in seedCounts {
             let chosen = Array(usableSeeds.prefix(count))
-            for _ in 0..<attempts {
+            for _ in 0..<tries {
                 if let puzzle = attempt(id: id, seeds: chosen, fillers: usableFillers, using: &rng) {
                     return puzzle
                 }
