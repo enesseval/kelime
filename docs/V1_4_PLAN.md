@@ -214,7 +214,7 @@ Cihaz testinden: art arda turlarda 6 kelimenin 4-5'i aynı; kelimeler hep yatay 
 Kök neden: havuzdan 24 kart alınıp **en uzun 6'sı** yerleştiriliyor (her turda aynı uzun kelimeler), ve
 konum ile yön birlikte rastgele seçildiği için uzun kelimede çapraz seçenek çok az kalıyor.
 
-Kurallar (iki platform aynı):
+Kurallar (iki platform aynı; 4, 5 ve 6. kuralın yenisi bölüm 9'da):
 
 1. **Kelime sayısı.** Her turda hedef 6, 7 ya da 8; eşit olasılıkla rastgele. Yerleşemeyen kelimenin
    yerine havuzdaki sıradaki denenir. Hedefe ulaşılamazsa yerleşenlerle oynanır (en az 3, eskisi gibi).
@@ -276,6 +276,58 @@ Ayarlar sonunda "Geliştirici"); release build'de kod yolu yok. Mağaza sürüm�
 - **Bildirim sorusunu sıfırla:** soru sayacı ve "gösterildi" bilgileri silinir; sistem izni durumu
   değişmez.
 - Geliştirici bölümünden gelen hiçbir işlem sinyal göndermez (Android debug zaten test modunda).
+
+## 9. Test turu 2 notları (12.12)
+
+Kullanıcının 1.4.0 (50) testinden. Bölüm 7'nin 4., 5. ve 6. kuralını bu bölüm değiştirir.
+
+1. **Bulmaca kelimeleri tekrar etmesin.** Sebep: `CoursePuzzle` her gün aynı üniteden (yaklaşık 59
+   kart) ve aynı ilk 4 zorlanılan kelimeden üretiyor, önceki günlere bakmıyor.
+   - Günün Bulmacası: o günden önceki son 3 kayıtlı ızgaranın (`daily-…-grid`) kelimeleri hem
+     zorlanılan (seed) hem dolgu listesinden çıkarılır. Izgara kurulamazsa önce başlanmış öteki
+     üniteler eklenir, yine olmazsa en eski ızgaranın kelimelerinden başlanarak geri verilir.
+     Bulmaca hiçbir zaman boş kalmaz. Saklanmış ızgara değişmez.
+   - Sana Özel Bulmaca: aynı kural, son 3 `personal-…-grid` ile.
+   - Eşleştir, Cümle Kur, Boşluğu Doldur: son 3 turda **gösterilen** kartlar saklanır (tur açılırken
+     ya da kart gösterilince, uygulama kapanınca da kalır). Yeni turda önce bu kartların dışındakiler
+     kullanılır; yetmezse en eski turun kartlarından başlanır. Kelime Avı ve Hızlı Tekrar'da hafıza
+     zaten var; çalıştığı doğrulanır.
+   - Testler: gerçek içerikle tek ünite başlanmış, 4+ zorlanılan kelime varken art arda 10 gün: hiçbir
+     bulmaca önceki 3 günle ortak kelime içermez; küçük havuzda (12 kelime) bulmaca yine çıkar; her
+     oyunda art arda 5 tur, yeterli havuzda ilk gösterilen kartlar önceki turla ortak değil.
+2. **Kelime Avı yönleri:** yalnızca dört yön: → (soldan sağa), ↓ (yukarıdan aşağıya), ↘ ve ↗. Sağdan
+   sola ve aşağıdan yukarıya yazılan kelime yok. "Önce yön, en az kullanılandan" kuralı ve düz
+   kelimelerin yarıyı geçmemesi kalır. Seçim iki yönden de kabul edilir.
+3. **Kelime Avı ızgarası küçülmez.** iOS'ta ipucu listesi `ScrollView` olunca ızgarayla yüksekliği
+   paylaşmaya başladı ve ızgara küçüldü. Izgara her telefonda tam genişlikte (kenar boşlukları hariç)
+   kalır; kalan yükseklik listenindir, liste kayar. Harf ve hücre boyu 1.3.1'deki gibi.
+4. **İpucu aynı kelimede ilerler.** İlk basış, bulunmamış sıradaki kelimenin ilk harfini gösterir.
+   Sonraki her basış, o kelime bulunana kadar **aynı kelimenin** sıradaki harfini gösterir (2., 3.…).
+   Kelime bulununca sıradaki kelimeye geçer. Kelimenin bütün harfleri gösterildiyse düğme, kelime
+   bulunana kadar pasif olur. Düğme metni: "İlk harfi göster"; kelimenin en az bir harfi açıksa
+   "Sıradaki harfi göster". Sonuçtaki ipucu sayısı eskisi gibi ipucu alınan kelime sayısıdır; puan ve
+   sinyal değişmez.
+5. **Titreşim.** Sistemin dokunsal ayarına uyar; ayrı ayar eklenmez.
+   - Kelime Avı: parmak yeni bir harfe geçtikçe hafif seçim titreşimi; kelime bulununca başarı,
+     yanlışta hata.
+   - Bulmaca: harf tuşunda hafif; kelime doğru tamamlanınca başarı; "Kelimeyi kontrol et" yanlışsa
+     hata; bulmaca bitince başarı.
+   - Hızlı Tekrar, Eşleştir, Cümle Kur, Boşluğu Doldur, seviye testi: doğruda başarı, yanlışta hata;
+     kart ya da kelime seçiminde hafif seçim.
+   - Bahçe: tema değişince hafif seçim.
+   - Gezinme ve kaydırmada titreşim yok. Mevcut titreşimlerin cihazda neden hissedilmediği araştırılır.
+6. **Susamış bitki bildirimi.** Dört metin gün sırasıyla döner (`dayIndex mod 4`, bildirimin geleceği
+   gün). Başlık / gövde; tek bitkide parantezdeki gövde:
+   0. "Bahçen susadı 💧" / "N bitkin boynunu büktü. 2 dakikalık bir tur hepsini canlandırır."
+      ("1 bitkin boynunu büktü. 2 dakikalık bir tur onu canlandırır.")
+   1. "N bitki seni bekliyor 🌱" / "Kelimelerin solmadan bir uğra, küçük bir tekrar yeter."
+      ("Kelimen solmadan bir uğra, küçük bir tekrar yeter.")
+   2. "Bugün sulama günü 🪴" / "N kelimen unutulmak üzere. Sula, yeniden yeşersinler."
+      ("1 kelimen unutulmak üzere. Sula, yeniden yeşersin.")
+   3. "Bahçıvan aranıyor 👀" / "N susamış bitki var ve hepsinin gözü sende."
+      ("1 susamış bitki var ve gözü sende.")
+   Susamış bitki yoksa ve seri riskindeyse mevcut metinler kalır. Geliştirici'deki "Bildirimi 5 sn
+   sonra gönder" her basışta sıradaki metni gönderir.
 
 ## Uygulama notları (08.12, iki platformda aynı)
 
