@@ -7,8 +7,6 @@ import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -301,7 +299,7 @@ private fun PlacementStep(onDone: (CEFRLevel) -> Unit, onCancel: () -> Unit) {
     var result by remember { mutableStateOf<CEFRLevel?>(null) }
     // The tapped option while its colours show; "" is "Bilmiyorum".
     var picked by remember { mutableStateOf<String?>(null) }
-    val haptics = LocalHapticFeedback.current
+    val haptics = com.enesseval.kilitkelime.ui.components.rememberHaptics()
     val activity = com.enesseval.kilitkelime.ui.LocalActivity.current
     // Leaving before the result (back, "×") is a skip at the question then on screen.
     DisposableEffect(Unit) {
@@ -352,7 +350,7 @@ private fun PlacementStep(onDone: (CEFRLevel) -> Unit, onCancel: () -> Unit) {
             if (picked != null) return
             picked = option
             if (option.isNotEmpty()) {
-                haptics.performHapticFeedback(if (option == question.answer) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
+                if (option == question.answer) haptics.success() else haptics.error()
             }
         }
         LaunchedEffect(picked) {

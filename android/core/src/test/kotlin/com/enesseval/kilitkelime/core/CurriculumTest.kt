@@ -241,6 +241,35 @@ class CoursePuzzleTest {
         assertEquals(before, CoursePuzzle.daily(CEFRLevel.A1, clock.today, db))
     }
 
+    /** Keeps the day's grid the way the app does, and returns its card ids. */
+    private fun keep(day: java.time.LocalDate, db: com.enesseval.kilitkelime.core.db.SqlDb): Set<String> {
+        val puzzle = CoursePuzzle.daily(CEFRLevel.A1, day, db)!!
+        com.enesseval.kilitkelime.core.model.PuzzleProgress(
+            CoursePuzzle.gridKey(CEFRLevel.A1, day),
+            com.enesseval.kilitkelime.core.model.Json.encodeToString(com.enesseval.kilitkelime.core.crossword.Crossword.serializer(), puzzle),
+        ).save(db)
+        return puzzle.entries.map { it.cardID }.toSet()
+    }
+
+    @Test fun noWordRepeatsWithinThreeDays() {
+        val db = db()
+        Curriculum.makeCurrent("a1-cafe", db)
+        for (id in listOf("a1-coffee", "a1-milk", "a1-water", "a1-mother")) CardState(id, LearningState.STRUGGLING).save(db)
+        val days = (0 until 10).map { keep(clock.today.addingDays(it), db) }
+        days.forEachIndexed { i, words ->
+            assertTrue("day $i empty", words.isNotEmpty())
+            for (back in 1..3) if (i - back >= 0) assertTrue("day $i shares ${words intersect days[i - back]} with day ${i - back}", (words intersect days[i - back]).isEmpty())
+        }
+    }
+
+    @Test fun aSmallPoolStillGivesAPuzzle() {
+        val db = db()
+        Curriculum.makeCurrent("a1-cafe", db)
+        db.execute("DELETE FROM unit_card WHERE unit_id = 'a1-cafe' AND card_id NOT IN (SELECT card_id FROM unit_card WHERE unit_id = 'a1-cafe' LIMIT 12)")
+        val days = (0 until 6).map { CoursePuzzle.daily(CEFRLevel.A1, clock.today.addingDays(it), db).also { _ -> keep(clock.today.addingDays(it), db) } }
+        assertTrue(days.all { it != null && it.entries.isNotEmpty() })
+    }
+
     @Test fun levelsWithoutUnitsKeepNoGrid() {
         val db = db()
         db.execute("DELETE FROM unit_card WHERE unit_id LIKE 'c1-%'")

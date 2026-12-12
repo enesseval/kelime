@@ -76,19 +76,30 @@ object CoursePuzzle {
         PuzzleProgress(gridKey(level, day), Json.encodeToString(Crossword.serializer(), puzzle)).save(db)
     }
 
+    /**
+     * The words of the last [RecentGrids.KEPT] kept grids before [day] stay out (docs/V1_4_PLAN.md §9.1). Not
+     * buildable: the other started units join first, then the oldest grid's words come back, one grid at a time.
+     * A puzzle is never empty.
+     */
     internal fun make(level: CEFRLevel, day: LocalDate, db: SqlDb): Crossword? {
         val started = Curriculum.started(db)
         val units = Curriculum.units(level, db)
         val current = Curriculum.state(db)?.currentID
-        if (current != null) make(level, day, listOf(current), db)?.let { return it }
-        return make(level, day, units.map { it.id }.filter { it in started || it == current }, db)
+        val recent = RecentGrids.before("daily-", day, db)
+        val all = units.map { it.id }.filter { it in started || it == current }
+        for (keep in recent.size downTo 0) {
+            val excluded = recent.take(keep).flatten().toSet()
+            if (current != null) make(level, day, listOf(current), db, excluded)?.let { return it }
+            make(level, day, all, db, excluded)?.let { return it }
+        }
+        return null
     }
 
-    internal fun make(level: CEFRLevel, day: LocalDate, units: List<String>, db: SqlDb): Crossword? {
+    internal fun make(level: CEFRLevel, day: LocalDate, units: List<String>, db: SqlDb, excluded: Set<String> = emptySet()): Crossword? {
         val pool = mutableListOf<Card>()
         val seen = mutableSetOf<String>()
         for (unit in units) for (card in Curriculum.cards(unit, db)) {
-            if (seen.add(card.id) && card.isSingleWord && card.word.length in 3..CrosswordGenerator.MAX_SIZE) pool += card
+            if (card.id !in excluded && seen.add(card.id) && card.isSingleWord && card.word.length in 3..CrosswordGenerator.MAX_SIZE) pool += card
         }
         val ids = pool.map { it.id }.toSet()
         val seeds = WidgetTimelineBuilder.strugglingCards(db, 200).filter { it.id in ids }.take(4)
@@ -105,18 +116,43 @@ object CoursePuzzle {
 
 /** The Pro personal puzzle: struggling words as seeds, learned words (or the sources) as fillers. */
 object PersonalPuzzle {
+    /** The last kept personal grids stay out; short of words, the oldest grid's words come back first (§9.1). */
     fun make(db: SqlDb, clock: AppClock, seed: ULong): Crossword? {
+        val recent = RecentGrids.before("personal-", clock.today, db)
+        for (keep in recent.size downTo 0) {
+            make(db, clock, seed, recent.take(keep).flatten().toSet())?.let { return it }
+        }
+        return null
+    }
+
+    internal fun make(db: SqlDb, clock: AppClock, seed: ULong, excluded: Set<String>): Crossword? {
         val prefs = Preferences.load(db)
         val usableLength = 3..CrosswordGenerator.MAX_SIZE
-        val struggling = WidgetTimelineBuilder.strugglingCards(db, 12).filter { it.isSingleWord && it.word.length in usableLength }
+        val struggling = WidgetTimelineBuilder.strugglingCards(db, 12).filter { it.isSingleWord && it.word.length in usableLength && it.id !in excluded }
         val seeds = struggling.take(4).map(CrosswordGenerator::Word)
         val decks = prefs.entitledDecks + DeckID.forLevel(prefs.level)
         val ids = CardQueries.candidates(decks, db).map { it.cardID }
-        val usable = CardQueries.cards(ids, db).filter { it.isSingleWord && it.word.length in usableLength }
+        val usable = CardQueries.cards(ids, db).filter { it.isSingleWord && it.word.length in usableLength && it.id !in excluded }
         val learnedIDs = db.strings("SELECT card_id FROM card_state WHERE state = 'learned'").toSet()
         val learned = usable.filter { it.id in learnedIDs }
         val fillers = (if (learned.size >= 12) learned else usable).map(CrosswordGenerator::Word)
         return CrosswordGenerator.generate("personal-${clock.today}-$seed", seeds, fillers, seed)
+    }
+}
+
+/** Card ids of the kept grids (`daily-…-grid`, `personal-…-grid`) before a day, newest first. */
+object RecentGrids {
+    const val KEPT = 3
+
+    fun before(prefix: String, day: LocalDate, db: SqlDb): List<Set<String>> {
+        val keys = db.strings("SELECT puzzle_key FROM puzzle_progress WHERE puzzle_key LIKE ?", listOf("$prefix%-grid"))
+        return keys.mapNotNull { key ->
+            val date = LocalDates.parse(key.removeSuffix("-grid").takeLast(10)) ?: return@mapNotNull null
+            if (date < day) date to key else null
+        }.sortedByDescending { it.first }.take(KEPT).mapNotNull { (_, key) ->
+            val row = PuzzleProgress.fetch(db, key) ?: return@mapNotNull null
+            runCatching { Json.decodeFromString(Crossword.serializer(), row.cells) }.getOrNull()?.entries?.map { it.cardID }?.toSet()
+        }
     }
 }
 

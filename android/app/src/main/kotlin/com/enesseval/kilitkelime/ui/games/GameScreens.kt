@@ -1,6 +1,7 @@
 package com.enesseval.kilitkelime.ui.games
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -45,10 +46,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
@@ -76,6 +75,8 @@ import com.enesseval.kilitkelime.core.games.Game
 import com.enesseval.kilitkelime.core.games.GameResults
 import com.enesseval.kilitkelime.core.games.GameWords
 import com.enesseval.kilitkelime.core.games.MatchGame
+import com.enesseval.kilitkelime.core.games.RecentCards
+import com.enesseval.kilitkelime.core.model.SettingKey
 import com.enesseval.kilitkelime.core.games.WordHunt
 import com.enesseval.kilitkelime.core.learning.LearningEvent
 import com.enesseval.kilitkelime.core.learning.LearningStore
@@ -110,7 +111,7 @@ fun WordHuntScreen() {
     val activity = com.enesseval.kilitkelime.ui.LocalActivity.current
     val router = LocalRouter.current
     val c = Palette.current
-    val haptics = LocalHapticFeedback.current
+    val haptics = com.enesseval.kilitkelime.ui.components.rememberHaptics()
     val scope = rememberCoroutineScope()
     // 10 × 10, 9 × 9 under 360 dp (docs/SYNC.md).
     val size = if (LocalConfiguration.current.screenWidthDp < 360) WordHunt.SMALL_SIZE else WordHunt.SIZE
@@ -118,7 +119,9 @@ fun WordHuntScreen() {
     var loaded by remember { mutableStateOf(false) }
     var round by remember { mutableIntStateOf(0) }
     var found by remember { mutableStateOf(setOf<String>()) }
-    var hinted by remember { mutableStateOf(setOf<String>()) }
+    /** Letters shown so far per word (§9.4): a hint goes on in the same word until it is found. */
+    var revealed by remember { mutableStateOf(mapOf<String, Int>()) }
+    val hinted = revealed.keys
     var seconds by remember { mutableIntStateOf(0) }
     var recorded by remember { mutableStateOf(false) }
     var sharing by remember { mutableStateOf(false) }
@@ -128,7 +131,7 @@ fun WordHuntScreen() {
         val rng = SeededGenerator(Random.nextLong().toULong())
         // Saves the round's words; not through `write`, nothing on the lock screen changes.
         hunt = app.model.read { db -> db.transaction { WordHunt.next(db, rng, size, app.model.clock.today) } }
-        found = emptySet(); hinted = emptySet(); seconds = 0; recorded = false; loaded = true
+        found = emptySet(); revealed = emptyMap(); seconds = 0; recorded = false; loaded = true
         if (hunt != null) Analytics.signal(Game.WORD_HUNT.startedSignal)
     }
     val h = hunt
@@ -166,10 +169,10 @@ fun WordHuntScreen() {
         Column(Modifier.fillMaxSize().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Text("${found.size} / ${h.words.size} kelime", style = KelimeType.ui(13.sp, FontWeight.SemiBold), color = c.ink2)
             Box(Modifier.padding(horizontal = 12.dp)) {
-                Board(h, found, hinted, onFound = { word ->
+                Board(h, found, revealed, haptics, onFound = { word ->
                     found = found + word.card.id
-                    haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-                }, onMiss = { haptics.performHapticFeedback(HapticFeedbackType.Reject) })
+                    haptics.success()
+                }, onMiss = { haptics.error() })
             }
             // Clues: two columns, meaning over "N harf" (or the word once found). Eight of them scroll on a
             // short screen; the grid keeps its size.
@@ -193,10 +196,14 @@ fun WordHuntScreen() {
                 }
             }
             Box(Modifier.padding(horizontal = 20.dp).padding(bottom = 12.dp)) {
-                TintedButton("İlk harfi göster", height = 46.dp) {
-                    val next = h.words.firstOrNull { it.card.id !in found && it.card.id !in hinted } ?: return@TintedButton
-                    hinted = hinted + next.card.id
-                    scope.launch { app.model.write("word-hunt-hint") { db -> LearningStore.record(LearningEvent.HintUsed, next.card.id, ReviewSource.WORD_HUNT, app.model.clock, db) } }
+                val target = h.words.firstOrNull { it.card.id !in found }
+                val shown = target?.let { revealed[it.card.id] } ?: 0
+                val allShown = target != null && shown >= target.answer.length
+                TintedButton(if (shown == 0) "İlk harfi göster" else "Sıradaki harfi göster", height = 46.dp, modifier = Modifier.alpha(if (allShown) 0.4f else 1f)) {
+                    if (target == null || allShown) return@TintedButton
+                    revealed = revealed + (target.card.id to shown + 1)
+                    // Only the word's first hint is a learning event: the count of words helped stays the count of hints.
+                    if (shown == 0) scope.launch { app.model.write("word-hunt-hint") { db -> LearningStore.record(LearningEvent.HintUsed, target.card.id, ReviewSource.WORD_HUNT, app.model.clock, db) } }
                 }
             }
         }
@@ -210,7 +217,7 @@ fun WordHuntScreen() {
  * flashes it amber; a hint is an amber circle under the first letter. Bands fade in over 0.25 s.
  */
 @Composable
-private fun Board(hunt: WordHunt, found: Set<String>, hinted: Set<String>, onFound: (WordHunt.Placed) -> Unit, onMiss: () -> Unit) {
+private fun Board(hunt: WordHunt, found: Set<String>, revealed: Map<String, Int>, haptics: com.enesseval.kilitkelime.ui.components.Haptics, onFound: (WordHunt.Placed) -> Unit, onMiss: () -> Unit) {
     val c = Palette.current
     var start by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var end by remember { mutableStateOf<Pair<Int, Int>?>(null) }
@@ -228,7 +235,9 @@ private fun Board(hunt: WordHunt, found: Set<String>, hinted: Set<String>, onFou
     }
     val selection = line(start, end)
     val foundCells = hunt.words.filter { it.card.id in found }.flatMap { it.cells }.toSet()
-    val hintCells = hunt.words.filter { it.card.id in hinted && it.card.id !in found }.map { it.firstCell }.toSet()
+    val hintCells = hunt.words.filter { it.card.id !in found }.flatMap { w -> w.cells.take(revealed[w.card.id] ?: 0) }.toSet()
+    // A light tick each time the finger moves onto a new letter (§9.5).
+    LaunchedEffect(end) { if (end != null && end != start) haptics.select() }
     Box(
         Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(20.dp)).background(c.surface)
             .border(1.dp, c.line, RoundedCornerShape(20.dp)).padding(8.dp),
@@ -303,7 +312,7 @@ fun MatchScreen() {
     val activity = com.enesseval.kilitkelime.ui.LocalActivity.current
     val router = LocalRouter.current
     val c = Palette.current
-    val haptics = LocalHapticFeedback.current
+    val haptics = com.enesseval.kilitkelime.ui.components.rememberHaptics()
     var game by remember { mutableStateOf<MatchGame?>(null) }
     var loaded by remember { mutableStateOf(false) }
     var round by remember { mutableIntStateOf(0) }
@@ -326,9 +335,11 @@ fun MatchScreen() {
 
     LaunchedEffect(round) {
         val rng = SeededGenerator(Random.nextLong().toULong())
-        val pool = app.model.read { db -> GameWords.pick(db, rng, MatchGame.POOL, app.model.clock.today) }
+        val pool = app.model.read { db -> GameWords.pickFresh(db, rng, MatchGame.POOL, app.model.clock.today, SettingKey.MATCH_RECENT) }
         best = app.model.read { db -> GameResults.best(Game.MATCH, db) }
         game = if (pool.size >= 3) MatchGame(pool, rng) else null
+        // The round is remembered as it opens, and again as more cards are dealt (docs/V1_4_PLAN.md §9.1).
+        game?.let { m -> app.model.read { db -> RecentCards.start(db, SettingKey.MATCH_RECENT, m.shownIDs) } }
         picked = null; pickedRight = null; miss = null; correct = null; left = MatchGame.SECONDS; finished = false; newBest = false; loaded = true
     }
     val g = game
@@ -337,7 +348,11 @@ fun MatchScreen() {
     fun commitCorrect() {
         val pair = correct ?: return
         correct = null
-        g?.pair(pair.first, pair.second)
+        if (g != null) {
+            val before = g.shownIDs.size
+            g.pair(pair.first, pair.second)
+            if (g.shownIDs.size != before) scope.launch { app.model.read { db -> RecentCards.shown(db, SettingKey.MATCH_RECENT, g.shownIDs) } }
+        }
         version++
     }
     @Suppress("UNUSED_VARIABLE") val v = version
@@ -411,7 +426,7 @@ fun MatchScreen() {
                 // Right: both cards green with ✓ for 0.42 s, then they leave.
                 correct = i to j
                 val token = ++correctToken
-                haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                haptics.success()
                 scope.launch {
                     delay(420)
                     if (correctToken == token) commitCorrect()
@@ -419,7 +434,7 @@ fun MatchScreen() {
             } else {
                 g.pair(i, j) // counts the miss; the board stays
                 miss = i to j
-                haptics.performHapticFeedback(HapticFeedbackType.Reject)
+                haptics.error()
             }
             version++
         }

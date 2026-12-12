@@ -301,6 +301,7 @@ private fun GardenHeader(plants: List<Plant>, theme: GardenTheme, pro: Boolean) 
     val app = LocalApp.current
     val router = LocalRouter.current
     val context = LocalContext.current
+    val haptics = com.enesseval.kilitkelime.ui.components.rememberHaptics()
     val scope = rememberCoroutineScope()
     val ink = Color(theme.colors().ink)
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -317,7 +318,7 @@ private fun GardenHeader(plants: List<Plant>, theme: GardenTheme, pro: Boolean) 
                 Column(
                     Modifier.clip(RoundedCornerShape(10.dp)).clickable {
                         if (option.pro && !pro) router.showPaywall(PaywallTrigger.GARDEN)
-                        else scope.launch { app.model.write("garden-theme") { db -> Settings.set(db, SettingKey.GARDEN_THEME, option.raw) } }
+                        else scope.launch { haptics.select(); app.model.write("garden-theme") { db -> Settings.set(db, SettingKey.GARDEN_THEME, option.raw) } }
                     },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {

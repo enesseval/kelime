@@ -43,6 +43,15 @@ class GardenTest {
         assertEquals(null, Garden.reminderText(0))
     }
 
+    @Test fun theFourReminderTextsTurnWithTheDay() {
+        assertEquals(null, Garden.reminder(0, 0))
+        assertEquals("Bahçen susadı 💧" to "3 bitkin boynunu büktü. 2 dakikalık bir tur hepsini canlandırır.", Garden.reminder(3, 4))
+        assertEquals("1 bitki seni bekliyor 🌱" to "Kelimen solmadan bir uğra, küçük bir tekrar yeter.", Garden.reminder(1, 5))
+        assertEquals("Bugün sulama günü 🪴" to "2 kelimen unutulmak üzere. Sula, yeniden yeşersinler.", Garden.reminder(2, 6))
+        assertEquals("Bahçıvan aranıyor 👀" to "1 susamış bitki var ve gözü sende.", Garden.reminder(1, 7))
+        assertEquals("Bahçen susadı 💧", Garden.reminder(2, 8)!!.first)
+    }
+
     @Test fun thirstyThenStageThenLatestAnswer() {
         fun plant(id: String, stage: PlantStage, thirsty: Boolean, daysAgo: Long) =
             Plant(id, id, stage, thirsty, today.minusDays(daysAgo))

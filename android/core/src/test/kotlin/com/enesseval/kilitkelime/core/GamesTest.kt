@@ -5,6 +5,9 @@ import com.enesseval.kilitkelime.core.db.int
 import com.enesseval.kilitkelime.core.games.Game
 import com.enesseval.kilitkelime.core.games.GameResults
 import com.enesseval.kilitkelime.core.games.GameWords
+import com.enesseval.kilitkelime.core.games.RecentCards
+import com.enesseval.kilitkelime.core.learning.CardQueries
+import com.enesseval.kilitkelime.core.db.strings
 import com.enesseval.kilitkelime.core.games.MatchGame
 import com.enesseval.kilitkelime.core.games.WordHunt
 import com.enesseval.kilitkelime.core.learning.LearningStore
@@ -135,11 +138,14 @@ class GamesTest {
         }
     }
 
-    @Test fun eightShortWordsUseEveryDirectionOnce() {
+    @Test fun wordsRunInTheFourForwardDirectionsOnly() {
         for (seed in 1..20) {
             val hunt = WordHunt.make(huntCards(8, 3..6), SeededGenerator(seed.toULong()), wordCount = 8)!!
-            assertEquals(8, hunt.words.map { it.dRow to it.dCol }.toSet().size)
+            val used = hunt.words.map { it.dRow to it.dCol }.toSet()
+            assertTrue(used.all { it in WordHunt.directions })
+            assertEquals(4, used.size)
         }
+        for (hunt in grids()) assertTrue(hunt.words.all { it.dCol >= 0 && (it.dCol > 0 || it.dRow > 0) })
     }
 
     @Test fun acrossAndDownAreAtMostHalf() {
@@ -167,13 +173,13 @@ class GamesTest {
         for (words in rounds(huntCards(8, 3..6), 6)) assertTrue(words.size >= 6)
     }
 
-    @Test fun aBackwardsWordIsFoundBothWaysAndHintsItsFirstLetter() {
-        val word = grids().flatMap { hunt -> hunt.words.map { hunt to it } }.first { (_, w) -> w.dRow == 0 && w.dCol == -1 }
+    @Test fun anUpwardWordIsFoundBothWaysAndHintsItsFirstLetter() {
+        val word = grids().flatMap { hunt -> hunt.words.map { hunt to it } }.first { (_, w) -> w.dRow == -1 && w.dCol == 1 }
         val (hunt, placed) = word
         assertEquals(placed, hunt.match(placed.cells.first(), placed.cells.last()))
         assertEquals(placed, hunt.match(placed.cells.last(), placed.cells.first()))
         assertEquals(placed.answer.first(), hunt.letter(placed.firstCell.first, placed.firstCell.second))
-        assertTrue(placed.firstCell.second > placed.cells.last().second)
+        assertTrue(placed.firstCell.first > placed.cells.last().first)
     }
 
     @Test fun theRememberedRoundsAreSaved() {
@@ -254,5 +260,31 @@ class GamesTest {
         assertEquals(LearningState.LEARNED, LearningStore.state(game.firstTry.first(), db).state)
         assertEquals(8, GameResults.best(Game.MATCH, db))
         assertEquals(1, db.int("SELECT COUNT(*) FROM streak_day WHERE source = 'match'"))
+    }
+
+    @Test fun roundsOfTheOtherGamesStartWithCardsNotSeenLately() {
+        val db = TestSupport.bundled()
+        for (key in listOf(com.enesseval.kilitkelime.core.model.SettingKey.MATCH_RECENT, com.enesseval.kilitkelime.core.model.SettingKey.SENTENCE_RECENT)) {
+            var previous = emptySet<String>()
+            repeat(5) { round ->
+                val rng = SeededGenerator((round + 1).toULong())
+                val cards = GameWords.pickFresh(db, rng, 24, null, key)
+                val first = cards.take(10).map { it.id }.toSet()
+                assertTrue("round $round shares ${first intersect previous}", (first intersect previous).isEmpty())
+                RecentCards.start(db, key, first.toList())
+                previous = first
+            }
+            assertTrue(RecentCards.rounds(db, key).size <= RecentCards.KEPT)
+        }
+    }
+
+    @Test fun anEmptyPoolOfFreshCardsFallsBackToTheOldestRound() {
+        val db = TestSupport.seeded(*(1..6).map { TestSupport.card("word$it") }.toTypedArray())
+        val key = com.enesseval.kilitkelime.core.model.SettingKey.GAPFILL_RECENT
+        val all = db.strings("SELECT id FROM card ORDER BY id")
+        RecentCards.start(db, key, all.take(3))
+        RecentCards.start(db, key, all.drop(3))
+        val ordered = RecentCards.order(CardQueries.cards(all, db), db, key).map { it.id }
+        assertEquals(all.take(3).toSet(), ordered.take(3).toSet())
     }
 }

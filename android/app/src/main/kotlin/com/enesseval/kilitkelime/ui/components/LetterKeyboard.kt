@@ -22,8 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -39,7 +37,7 @@ import com.enesseval.kilitkelime.ui.theme.Palette
 @Composable
 fun LetterKeyboard(keyHeight: Dp = 44.dp, onLetter: (Char) -> Unit, onDelete: () -> Unit) {
     val c = Palette.current
-    val haptics = LocalHapticFeedback.current
+    val haptics = com.enesseval.kilitkelime.ui.components.rememberHaptics()
     val rows = listOf("QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM")
     BoxWithConstraints(Modifier.fillMaxWidth().background(c.surface2).navigationBarsPadding().padding(top = 8.dp, bottom = 10.dp, start = 4.dp, end = 4.dp)) {
         val gap = 5.dp
@@ -49,7 +47,7 @@ fun LetterKeyboard(keyHeight: Dp = 44.dp, onLetter: (Char) -> Unit, onDelete: ()
                 Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                     for (letter in row) {
                         Key(keyWidth, keyHeight, letter.toString()) {
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            haptics.select()
                             onLetter(letter)
                         }
                     }

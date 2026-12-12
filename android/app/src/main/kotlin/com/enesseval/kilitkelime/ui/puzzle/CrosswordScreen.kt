@@ -106,6 +106,8 @@ fun CrosswordScreen(dayText: String?, personal: Boolean) {
     var version by remember { mutableIntStateOf(0) }
     var seconds by remember { mutableIntStateOf(0) }
     var completedAt by remember { mutableStateOf<Instant?>(null) }
+    val haptics = com.enesseval.kilitkelime.ui.components.rememberHaptics()
+    var feltSolved by remember { mutableIntStateOf(0) }
     val nextGame by loadData(completedAt) { db -> com.enesseval.kilitkelime.core.games.FreeGames.next(db, app.model.clock) }
     var paused by remember { mutableStateOf(false) }
     var visible by remember { mutableStateOf(true) }
@@ -140,6 +142,7 @@ fun CrosswordScreen(dayText: String?, personal: Boolean) {
         seconds = result.saved.seconds
         completedAt = result.saved.completedAt
         announced = result.saved.game.solvedCount
+        feltSolved = announced
     }
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -185,6 +188,12 @@ fun CrosswordScreen(dayText: String?, personal: Boolean) {
     fun afterChange(hintEntry: CrosswordEntry? = null) {
         val g = game ?: return
         version++
+        // A word finished right: success; the whole puzzle: a second one after it (docs/V1_4_PLAN.md §9.5).
+        if (g.solvedCount > feltSolved) {
+            haptics.success()
+            if (g.isComplete) scope.launch { delay(260); haptics.success() }
+        }
+        feltSolved = g.solvedCount
         scope.launch {
             if (hintEntry != null) app.model.write("puzzle-hint") { db -> PuzzleStore.recordHint(hintEntry, app.model.clock, db) }
             if (g.isComplete && completedAt == null) {
@@ -219,7 +228,7 @@ fun CrosswordScreen(dayText: String?, personal: Boolean) {
                     DropdownMenuItem(text = { Text("Harf aç") }, enabled = g != null && completedAt == null, onClick = { menu = false; g?.let { afterChange(it.revealLetter()) } })
                     DropdownMenuItem(text = { Text("Kelimeyi kontrol et") }, enabled = g != null && completedAt == null, onClick = {
                         menu = false
-                        g?.let { val entry = it.activeEntry; if (it.checkWord()) afterChange(entry) else afterChange() }
+                        g?.let { val entry = it.activeEntry; if (it.checkWord()) afterChange(entry) else { haptics.error(); afterChange() } }
                     })
                     DropdownMenuItem(text = { Text("Kelimeyi göster") }, enabled = g != null && completedAt == null, onClick = { menu = false; g?.let { afterChange(it.revealWord()) } })
                     DropdownMenuItem(text = { Text("Baştan başla") }, onClick = { menu = false; confirmRestart = true })

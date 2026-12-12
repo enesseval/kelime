@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Lock-screen wallpaper word (opt-in). Normal permission, granted at install. -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <!-- Silent word notification and the daily reminder (opt-in, asked at runtime on 13+). -->

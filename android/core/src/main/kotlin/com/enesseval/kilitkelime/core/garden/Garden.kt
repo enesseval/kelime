@@ -84,5 +84,20 @@ object Garden {
     }
 
     /** The daily reminder's text when something is due. */
+    /**
+     * The thirsty-plant notification (docs/V1_4_PLAN.md §9.6): four texts that turn with `dayIndex mod 4`, the day
+     * the notification arrives. Title to body; null when nothing is thirsty.
+     */
+    fun reminder(thirsty: Int, dayIndex: Long): Pair<String, String>? {
+        if (thirsty <= 0) return null
+        val one = thirsty == 1
+        return when (((dayIndex % 4) + 4) % 4) {
+            0L -> "Bahçen susadı 💧" to if (one) "1 bitkin boynunu büktü. 2 dakikalık bir tur onu canlandırır." else "$thirsty bitkin boynunu büktü. 2 dakikalık bir tur hepsini canlandırır."
+            1L -> "$thirsty bitki seni bekliyor 🌱" to if (one) "Kelimen solmadan bir uğra, küçük bir tekrar yeter." else "Kelimelerin solmadan bir uğra, küçük bir tekrar yeter."
+            2L -> "Bugün sulama günü 🪴" to if (one) "1 kelimen unutulmak üzere. Sula, yeniden yeşersin." else "$thirsty kelimen unutulmak üzere. Sula, yeniden yeşersinler."
+            else -> "Bahçıvan aranıyor 👀" to if (one) "1 susamış bitki var ve gözü sende." else "$thirsty susamış bitki var ve hepsinin gözü sende."
+        }
+    }
+
     fun reminderText(thirsty: Int): String? = if (thirsty > 0) "Bahçende $thirsty bitki susadı." else null
 }

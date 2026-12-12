@@ -33,12 +33,23 @@ import kotlinx.coroutines.launch
 object DevTools {
     private const val FILE = "dev_tools"
     private const val OFFSET = "offset_days"
+    private const val STEPS = "reminder_steps"
 
     /** At launch, before anything reads the clock. */
     fun restore(context: Context) {
         if (!BuildConfig.DEBUG) return
         AppClock.debugOffsetDays = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getLong(OFFSET, 0)
     }
+
+    /** Each press of "Bildirimi 5 sn sonra gönder" shows the next of the four thirsty-plant texts. */
+    fun stepReminder(context: Context) {
+        if (!BuildConfig.DEBUG) return
+        val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        prefs.edit().putLong(STEPS, prefs.getLong(STEPS, 0) + 1).apply()
+    }
+
+    fun reminderSteps(context: Context): Long =
+        if (BuildConfig.DEBUG) context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getLong(STEPS, 0) else 0
 
     fun setOffset(context: Context, days: Long) {
         if (!BuildConfig.DEBUG) return

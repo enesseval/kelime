@@ -18,6 +18,7 @@ import com.enesseval.kilitkelime.KilitKelimeApp
 import com.enesseval.kilitkelime.MainActivity
 import com.enesseval.kilitkelime.R
 import com.enesseval.kilitkelime.core.dates.AppClock
+import com.enesseval.kilitkelime.core.dates.dayIndex
 import com.enesseval.kilitkelime.core.model.SettingKey
 import com.enesseval.kilitkelime.core.model.Settings
 import com.enesseval.kilitkelime.core.games.Streak
@@ -79,6 +80,7 @@ object Reminder {
 
     /** Debug "Geliştirici" only: today's reminder text in [seconds] seconds, studied today or not; sends no signal. */
     fun sendSoon(context: Context, seconds: Long) {
+        com.enesseval.kilitkelime.dev.DevTools.stepReminder(context)
         val request = OneTimeWorkRequestBuilder<ReminderWorker>()
             .setInitialDelay(seconds, TimeUnit.SECONDS).setInputData(workDataOf(ReminderWorker.FORCE to true)).build()
         WorkManager.getInstance(context).enqueueUniqueWork("reminder-dev", ExistingWorkPolicy.REPLACE, request)
@@ -100,8 +102,11 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val force = inputData.getBoolean(FORCE, false)
         if ((force || !streak.studiedToday) && NotificationManagerCompat.from(applicationContext).areNotificationsEnabled()) {
             // A streak at risk changes the text (docs/V1_1_PLAN.md §1).
-            val title = if (streak.atRisk) "Serin bu akşam bitiyor" else "Tekrar zamanı"
-            val text = Garden.reminderText(thirsty) ?: if (streak.atRisk) "${streak.current} günlük serin bu akşam bitiyor. 2 dakikalık bir tur yeter."
+            // Thirsty plants: one of four texts by the day it arrives; the dev button steps to the next on every press.
+            val day = app.model.clock.today.dayIndex.toLong() + if (force) com.enesseval.kilitkelime.dev.DevTools.reminderSteps(applicationContext) else 0
+            val thirstyText = Garden.reminder(thirsty, day)
+            val title = thirstyText?.first ?: if (streak.atRisk) "Serin bu akşam bitiyor" else "Tekrar zamanı"
+            val text = thirstyText?.second ?: if (streak.atRisk) "${streak.current} günlük serin bu akşam bitiyor. 2 dakikalık bir tur yeter."
             else "Günde bir hatırlatma: 2 dakikalık bir Hızlı Tekrar seni bekliyor."
             val open = PendingIntent.getActivity(
                 applicationContext, 30,

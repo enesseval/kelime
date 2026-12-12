@@ -108,11 +108,13 @@ fun QuickReviewScreen(deck: DeckID?, watering: Boolean = false) {
     }
     LaunchedEffect(Unit) { start() }
 
+    val haptics = com.enesseval.kilitkelime.ui.components.rememberHaptics()
     fun submit(question: ReviewQuestion, answer: String) {
         val s = session ?: return
         if (s.awaitingContinue || saving) return
         saving = true
         val correct = question.isCorrect(answer)
+        if (correct) haptics.success() else haptics.error()
         scope.launch {
             val (before, after) = app.model.write("review") { db ->
                 val before = LearningStore.state(question.card.id, db).state

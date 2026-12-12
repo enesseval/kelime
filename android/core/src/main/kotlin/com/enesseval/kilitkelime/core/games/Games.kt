@@ -36,6 +36,13 @@ enum class Game(val raw: String, val title: String, val signal: String, val sour
  * of the sources fill up when those run short. No two picked words share a Turkish meaning.
  */
 object GameWords {
+    /** [pick] for a game that remembers its rounds: the cards of the last rounds come last (§9.1). */
+    fun pickFresh(db: SqlDb, rng: RandomSource, count: Int, today: java.time.LocalDate?, key: SettingKey, filter: (Card) -> Boolean = { true }): List<Card> {
+        val remembered = RecentCards.rounds(db, key).sumOf { it.size }
+        val wide = pick(db, rng, count + remembered, today, filter)
+        return RecentCards.order(wide, db, key).take(count)
+    }
+
     fun pick(db: SqlDb, rng: RandomSource, count: Int, today: java.time.LocalDate? = null, filter: (Card) -> Boolean = { true }): List<Card> {
         val prefs = Preferences.load(db)
         val candidates = CardQueries.candidates(prefs.entitledDecks, db, today)
@@ -62,6 +69,39 @@ object GameWords {
             }
         }
         return result
+    }
+}
+
+/**
+ * The cards shown in the last [KEPT] rounds of a game, kept in `settings` (docs/V1_4_PLAN.md §9.1). A new round
+ * takes cards outside them first; short of cards, the oldest round's come first.
+ */
+object RecentCards {
+    const val KEPT = 3
+
+    fun rounds(db: SqlDb, key: SettingKey): List<List<String>> =
+        Settings.string(db, key).orEmpty().split("|").filter { it.isNotEmpty() }.map { it.split(",").filter { id -> id.isNotEmpty() } }
+
+    private fun save(db: SqlDb, key: SettingKey, rounds: List<List<String>>) =
+        Settings.set(db, key, rounds.takeLast(KEPT).joinToString("|") { it.joinToString(",") })
+
+    /** A new round starts: it is remembered at once, with the cards on screen, and fills as more are shown. */
+    fun start(db: SqlDb, key: SettingKey, shown: List<String>) = save(db, key, rounds(db, key) + listOf(shown))
+
+    /** The latest round's shown cards (all of them so far). */
+    fun shown(db: SqlDb, key: SettingKey, shown: List<String>) {
+        val rounds = rounds(db, key)
+        save(db, key, if (rounds.isEmpty()) listOf(shown) else rounds.dropLast(1) + listOf(shown))
+    }
+
+    /** [pool] reordered: cards outside the kept rounds first (in their order), then the kept ones, oldest round first. */
+    fun order(pool: List<Card>, db: SqlDb, key: SettingKey): List<Card> {
+        val rounds = rounds(db, key)
+        val rank = HashMap<String, Int>()
+        rounds.forEachIndexed { i, ids -> for (id in ids) rank.putIfAbsent(id, i) }
+        // A card in several rounds counts with its newest one: it comes back last.
+        rounds.forEachIndexed { i, ids -> for (id in ids) rank[id] = i }
+        return pool.sortedBy { rank[it.id] ?: -1 }
     }
 }
 
@@ -98,7 +138,7 @@ object GameResults {
 
 /**
  * Kelime Avı: a word search. A 10 × 10 grid (9 × 9 on small screens) hides 6 to 8 words of 3 to
- * (size − 1) plain letters in any of the eight directions (docs/V1_4_PLAN.md §7). The clues are the
+ * (size − 1) plain letters in four directions: → ↓ ↘ ↗ (docs/V1_4_PLAN.md §7). The clues are the
  * Turkish meanings. Deterministic for a seeded [RandomSource].
  */
 data class WordHunt(val size: Int, val letters: List<Char>, val words: List<Placed>) {
@@ -146,8 +186,8 @@ data class WordHunt(val size: Int, val letters: List<Char>, val words: List<Plac
         const val POOL = 24
         /** Rounds whose words are kept out of the next one. */
         const val REMEMBERED = 3
-        /** Right, left, down, up and the four diagonals, as (row step, column step). */
-        private val directions = listOf(0 to 1, 0 to -1, 1 to 0, -1 to 0, 1 to 1, -1 to -1, -1 to 1, 1 to -1)
+        /** Right, down, down-right and up-right, as (row step, column step); nothing is written backwards (§9.2). */
+        val directions = listOf(0 to 1, 1 to 0, 1 to 1, -1 to 1)
 
         /** Words of 3 to (size − 1) letters: up to 9 on 10 × 10, 8 on 9 × 9. */
         fun maxLength(size: Int) = size - 1
@@ -277,6 +317,9 @@ class MatchGame(cards: List<Card>, private val rng: RandomSource, val boardSize:
     val score: Int get() = matched.size
     /** Distinct words the learner answered, right or wrong. */
     val answered: Int get() = (matched + missed).toSet().size
+    /** Every card put on the board so far, the first board and each deal. */
+    val shownIDs: List<String> get() = shown.toList()
+    private val shown = cards.take(boardSize).map { it.id }.toMutableList()
     val matchedIDs: Set<String> get() = matched.toSet()
     val missedIDs: Set<String> get() = missed.toSet()
     /** Cards matched right on the first try, in order. */
@@ -340,6 +383,7 @@ class MatchGame(cards: List<Card>, private val rng: RandomSource, val boardSize:
             rightSlots = rightSlots.shuffledWith(rng)
             tries++
         }
+        shown += dealt.map { it.id }
         dealt.forEachIndexed { i, card ->
             left[leftSlots[i]] = card
             right[rightSlots[i]] = card

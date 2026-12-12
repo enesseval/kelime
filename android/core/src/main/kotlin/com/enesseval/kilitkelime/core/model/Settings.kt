@@ -57,6 +57,10 @@ enum class SettingKey(val key: String) {
     GARDEN_THEME("garden_theme"),
     /** 1.4: the words of the last Kelime Avı rounds. */
     WORDSEARCH_RECENT("wordsearch_recent"),
+    /** 1.4 §9.1: the cards shown in the last rounds of Eşleştir, Cümle Kur and Boşluğu Doldur. */
+    MATCH_RECENT("match_recent"),
+    SENTENCE_RECENT("sentence_recent"),
+    GAPFILL_RECENT("gapfill_recent"),
 }
 
 /** Typed access to the `settings` table. Values are stored as text. */

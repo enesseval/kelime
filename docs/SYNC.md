@@ -63,7 +63,7 @@ dokunulur.
 
 ### 2026-12-12 · 1.4.0 test turu 2 notları (madde 13, kurallar `docs/V1_4_PLAN.md` bölüm 9)
 
-- iOS [ ] · Android [ ]
+- iOS [ ] · Android [x]
 - Bulmaca ve oyunlarda kelime tekrarı: son 3 bulmaca / son 3 tur hafızası.
 - Kelime Avı: dört yön (→ ↓ ↘ ↗), ızgara tam genişlikte, ipucu aynı kelimenin sıradaki harfini açar.
 - Titreşim: Kelime Avı'nda harf harf, bulmaca, oyunlar, Hızlı Tekrar.

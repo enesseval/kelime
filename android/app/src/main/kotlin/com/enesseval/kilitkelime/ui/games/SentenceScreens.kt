@@ -41,8 +41,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
@@ -54,6 +52,8 @@ import com.enesseval.kilitkelime.core.games.GameResults
 import com.enesseval.kilitkelime.core.games.GameWords
 import com.enesseval.kilitkelime.core.games.GapFill
 import com.enesseval.kilitkelime.core.games.GapFillGame
+import com.enesseval.kilitkelime.core.games.RecentCards
+import com.enesseval.kilitkelime.core.model.SettingKey
 import com.enesseval.kilitkelime.core.games.SentenceCheck
 import com.enesseval.kilitkelime.core.games.SentenceGame
 import com.enesseval.kilitkelime.core.games.SentenceTokens
@@ -116,7 +116,7 @@ fun SentenceScreen() {
     val activity = com.enesseval.kilitkelime.ui.LocalActivity.current
     val router = LocalRouter.current
     val c = Palette.current
-    val haptics = LocalHapticFeedback.current
+    val haptics = com.enesseval.kilitkelime.ui.components.rememberHaptics()
     val scope = rememberCoroutineScope()
     var game by remember { mutableStateOf<SentenceGame?>(null) }
     var loaded by remember { mutableStateOf(false) }
@@ -130,9 +130,10 @@ fun SentenceScreen() {
 
     LaunchedEffect(round) {
         val rng = SeededGenerator(Random.nextLong().toULong())
-        val pool = app.model.read { db -> GameWords.pick(db, rng, SentenceGame.POOL, app.model.clock.today, SentenceTokens::usable) }
+        val pool = app.model.read { db -> GameWords.pickFresh(db, rng, SentenceGame.POOL, app.model.clock.today, SettingKey.SENTENCE_RECENT, SentenceTokens::usable) }
         val g = SentenceGame(pool, rng)
         game = g.takeIf { it.items.size >= 3 }
+        game?.let { s -> app.model.read { db -> RecentCards.start(db, SettingKey.SENTENCE_RECENT, s.items.map { it.card.id }) } }
         wrongPlaces = emptySet(); seconds = 0; finished = false; busy = false; version++; loaded = true
         if (game != null) Analytics.signal(Game.SENTENCE.startedSignal)
     }
@@ -241,18 +242,18 @@ fun SentenceScreen() {
                         if (!g.canCheck || busy) return@PrimaryButton
                         when (val result = g.check()) {
                             SentenceCheck.Correct -> {
-                                haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                                haptics.success()
                                 busy = true
                                 version++
                                 scope.launch { delay(800); advance() }
                             }
                             is SentenceCheck.Wrong -> {
-                                haptics.performHapticFeedback(HapticFeedbackType.Reject)
+                                haptics.error()
                                 wrongPlaces = result.wrongPlaces
                                 version++
                             }
                             SentenceCheck.Revealed -> {
-                                haptics.performHapticFeedback(HapticFeedbackType.Reject)
+                                haptics.error()
                                 version++
                             }
                             null -> {}
@@ -276,7 +277,7 @@ fun GapFillScreen() {
     val activity = com.enesseval.kilitkelime.ui.LocalActivity.current
     val router = LocalRouter.current
     val c = Palette.current
-    val haptics = LocalHapticFeedback.current
+    val haptics = com.enesseval.kilitkelime.ui.components.rememberHaptics()
     var game by remember { mutableStateOf<GapFillGame?>(null) }
     var loaded by remember { mutableStateOf(false) }
     var round by remember { mutableIntStateOf(0) }
@@ -294,8 +295,9 @@ fun GapFillScreen() {
     LaunchedEffect(round) {
         val rng = SeededGenerator(Random.nextLong().toULong())
         val questions = app.model.read { db ->
-            GapFill.questions(db, GameWords.pick(db, rng, GapFillGame.POOL, app.model.clock.today, GapFill::usable), rng)
+            GapFill.questions(db, GameWords.pickFresh(db, rng, GapFillGame.POOL, app.model.clock.today, SettingKey.GAPFILL_RECENT, GapFill::usable), rng)
         }
+        app.model.read { db -> RecentCards.start(db, SettingKey.GAPFILL_RECENT, questions.map { it.card.id }) }
         best = app.model.read { db -> GameResults.best(Game.GAP_FILL, db) }
         game = if (questions.size >= 3) GapFillGame(questions) else null
         picked = null; left = GapFillGame.SECONDS; finished = false; loaded = true; version++
@@ -405,7 +407,7 @@ fun GapFillScreen() {
                         typed = 0
                         // Recorded at once: the score and the saved answers do not wait for the typing.
                         val right = g.answer(i)
-                        haptics.performHapticFeedback(if (right) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
+                        if (right) haptics.success() else haptics.error()
                         version++
                     }
                 }
