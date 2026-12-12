@@ -55,6 +55,7 @@ struct MainTabView: View {
                 Task { importMessage = await model.importList(from: url) }
                 return
             }
+            model.openedByLink = true
             Task { await model.logWidgetOpen(url) }
             router.handle(url)
         }
@@ -78,6 +79,9 @@ struct MainTabView: View {
         }
         .paywallPresentation(item: $router.designPreview) { design in
             PaywallDesignView(design: design, request: AppRouter.PaywallRequest(trigger: .base)).environment(model)
+        }
+        .fullScreenCover(item: $router.whatsNew) { request in
+            WhatsNewView(request: request).environment(model)
         }
         .fullScreenCover(isPresented: $router.reviewPresented) {
             QuickReviewView().environment(model)

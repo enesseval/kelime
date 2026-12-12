@@ -4,6 +4,20 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2026-12-12 · 1.4.0 Yenilikler ekranı (madde 14, kurallar `docs/V1_4_PLAN.md` bölüm 10)
+
+- iOS [x] · Android [x]
+- 1.4.0'a güncelleyen kullanıcıya bir kez gösterilen üç sayfa: bahçen, sulama, oyunlar.
+- Yeni kurulumda çıkmaz. `whats_new_seen`; `whatsnew.shown`, `whatsnew.closed`.
+- Geliştirici › Ekranı aç: "Yenilikler (1.4.0)".
+
+**iOS notları (madde 14):**
+- Kural `WhatsNew` (KelimeCore): `isDue` = tanıtım bitmiş, `whats_new_seen` boş, bekleyen deneme bitiş ekranı yok, başka tam ekran/sayfa yok, açılış bağlantı/widget/bildirimle değil. `OnboardingChoices.save` yeni kurulumda `whats_new_seen=1.4.0` yazar. Ekran açılırken yazılır. Sayfa metinleri `WhatsNew.page(_:plants:)` (N = 0, 1, çok).
+- Açılış: `AppModel.presentWhatsNewIfDue()`, `becameActive` sonunda, deneme bitiş özetinden sonra; bağlantı/bildirim işareti (`openedByLink`) için 1,5 sn beklenir, işaretliyse o açılış atlanır (kayıt yazılmaz).
+- Görünüm `App/Onboarding/WhatsNewView.swift`: tam ekran, sistemin açık/koyu hali, yana kaydırma (TabView sayfa), "Geç" ilk iki sayfada, görsel ekranın yarısı (büyük yazıda %30), gövde kaydırılır, düğme sabit. Sayfa 1: Bahçen kartının 5 bitkisi (`Garden.preview`, susamamış), 0,12 sn arayla büyür; sayfa 2: meyveli ağaç, 0,8 sn sonra damla düşer ve ağaç canlanır; sayfa 3: 6×6 ızgara, GARDEN ↘ yeşil şerit. Hareketi azalt: son kare.
+- "Bahçeme git": kapatır, Bugün > Bahçe. Sinyaller `whatsnew.shown`, `whatsnew.closed` (`page`, `action` = garden/skip). Geliştirici "Yenilikler (1.4.0)" kayıt yazmaz, sinyal göndermez.
+- Test (taşınacak): `WhatsNewTests`. Dosyalar: `Models/WhatsNew.swift`, `Models/Onboarding.swift`, `App/Onboarding/WhatsNewView.swift`, `App/AppModel.swift`, `App/MainTabView.swift`, `App/AppRouter.swift`.
+
 ### 2026-12-12 · 1.4.0 test turu 2 notları (madde 13, kurallar `docs/V1_4_PLAN.md` bölüm 9)
 
 - iOS [x] · Android [x]

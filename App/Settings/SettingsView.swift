@@ -426,6 +426,8 @@ struct SettingsView: View {
             Divider().overlay(Palette.line)
             devButton("Deneme bitiş ekranını aç") { await app.devShowTrialSummary() }
             Divider().overlay(Palette.line)
+            devButton("Yenilikler (1.4.0)") { await app.devShowWhatsNew() }
+            Divider().overlay(Palette.line)
             devButton("Ödeme ekranını aç") { app.devShowPaywall(.base) }
             Divider().overlay(Palette.line)
             devButton("Ödeme ekranını aç (Bahçe temaları)") { app.devShowPaywall(.garden) }

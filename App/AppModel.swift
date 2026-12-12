@@ -23,6 +23,9 @@ final class AppModel {
     /// True until the user finishes onboarding.
     private(set) var showOnboarding = false
 
+    /// This launch came from a widget, a link or a notification: Yenilikler waits for a normal one.
+    var openedByLink = false
+
     let router = AppRouter()
     let purchases = PurchaseManager()
     let account = AccountManager()
@@ -42,6 +45,7 @@ final class AppModel {
         await updateContent()
         await rescheduleReminder()
         await presentTrialSummaryIfDue()
+        await presentWhatsNewIfDue()
         await ReminderPermissionSignal.sendOncePerDay(today: clock.today)
     }
 
@@ -57,6 +61,40 @@ final class AppModel {
         UsageCounter.count(.paywallShown, signal: UsageSignal.paywallShown(.trialEnded))
         PaywallMoment.noteShown(.trialEnded)
         router.trialSummary = request
+    }
+
+    /// The 1.4.0 Yenilikler screen, once, after the home screen has loaded. A launch by widget, link or
+    /// notification, a pending end-of-trial summary and any other full-screen page push it to a later launch.
+    func presentWhatsNewIfDue() async {
+        guard database != nil, !showOnboarding else { return }
+        // A link or notification tap arrives a moment after the app turns active.
+        try? await Task.sleep(for: .seconds(1.5))
+        let byLink = openedByLink
+        openedByLink = false
+        let pending = purchases.trialSummaryDue
+        let up = router.trialSummary != nil || router.sheetShown || router.roundOpen
+        guard let request = await read({ db -> WhatsNewRequest? in
+            guard try WhatsNew.isDue(db: db, trialSummaryPending: pending, otherScreenUp: up, openedByLink: byLink) else { return nil }
+            return WhatsNewRequest(plants: try Garden.plants(db: db, today: self.clock.today))
+        }) ?? nil else { return }
+        // The read took time: something may have come up meanwhile.
+        guard !router.sheetShown, !router.roundOpen, !openedByLink, !showOnboarding else { return }
+        try? await database?.writer.write { db in try WhatsNew.markSeen(db: db) }
+        router.whatsNew = request
+    }
+
+    /// Geliştirici › Yenilikler (1.4.0): the screen for a look; writes nothing, sends no signal.
+    func devShowWhatsNew() async {
+        guard DevTools.isAvailable, router.whatsNew == nil else { return }
+        let clock = clock
+        let plants = await read { db in try Garden.plants(db: db, today: clock.today) } ?? []
+        router.whatsNew = WhatsNewRequest(plants: plants, preview: true)
+    }
+
+    /// "Bahçeme git": the Bahçe screen on Bugün.
+    func openGarden() {
+        router.tab = .today
+        router.todayPath = [.garden]
     }
 
     /// The summary's numbers and tiles from the learner's data.
@@ -128,6 +166,10 @@ final class AppModel {
             purchases.start(app: self)
             account.start(app: self)
             #if DEBUG
+            // `-showWhatsNew 1` opens the Yenilikler screen (preview, nothing recorded); `-whatsNewPage 2` starts on that page.
+            if UserDefaults.standard.object(forKey: "showWhatsNew") != nil {
+                Task { try? await Task.sleep(for: .seconds(3)); await devShowWhatsNew() }
+            }
             if let name = UserDefaults.standard.string(forKey: "openGame"), let kind = GameKind(rawValue: name) {
                 Task { try? await Task.sleep(for: .seconds(4)); router.tab = .play; router.openGame(kind) }
             }

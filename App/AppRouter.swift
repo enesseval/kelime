@@ -104,6 +104,8 @@ final class AppRouter {
     var game: GameKind?
     /// The end-of-trial summary, shown once.
     var trialSummary: TrialSummaryRequest?
+    /// The 1.4.0 Yenilikler screen, full screen.
+    var whatsNew: WhatsNewRequest?
     /// Presents last week's summary.
     var weeklySummaryPresented = false
     /// The reminder card is up, over the result screen of the open round (or from Geliştirici).
@@ -123,11 +125,12 @@ final class AppRouter {
     var roundOpen: Bool { reviewPresented || puzzle != nil || game != nil }
 
     /// Another sheet is up; a new one would be refused.
-    var sheetShown: Bool { paywall != nil || devPaywall != nil || trialSummary != nil || weeklySummaryPresented || reminderAskPresented || devReminderAsk }
+    var sheetShown: Bool { paywall != nil || devPaywall != nil || trialSummary != nil || whatsNew != nil || weeklySummaryPresented || reminderAskPresented || devReminderAsk }
     /// The screen on top, as a short name (crash report's `screen`).
     var currentScreen: String {
         if let paywall { return "paywall." + paywall.trigger.rawValue }
         if trialSummary != nil { return "trialSummary" }
+        if whatsNew != nil { return "whatsNew" }
         if weeklySummaryPresented { return "weeklySummary" }
         if reminderAskPresented { return "reminderAsk" }
         if puzzle != nil { return "puzzle" }

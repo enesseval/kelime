@@ -59,6 +59,8 @@ public struct OnboardingChoices: Sendable, Equatable {
         try prefs.save(db)
         try Settings.set(.reminderTime, reminderMinutes, in: db)
         try Settings.set(.onboardingDone, true, in: db)
+        // A new install has nothing new to read about.
+        try WhatsNew.markSeen(db: db)
     }
 }
 

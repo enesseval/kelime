@@ -61,6 +61,8 @@ public enum SettingKey: String, CaseIterable, Sendable {
     /// Card ids of the last 3 Kelime Avı rounds, rounds separated by `;`, oldest first (24 ids at most).
     case wordSearchRecent = "wordsearch_recent"
     /// Cards shown in the last 3 rounds of Eşleştir, Cümle Kur and Boşluğu Doldur, same format (`GameRecent`).
+    /// The version whose Yenilikler screen was shown (or skipped because the install is new): `WhatsNew`.
+    case whatsNewSeen = "whats_new_seen"
     case matchRecent = "match_recent"
     case sentenceRecent = "sentence_recent"
     case gapFillRecent = "gapfill_recent"
