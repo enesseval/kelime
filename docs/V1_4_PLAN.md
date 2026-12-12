@@ -329,6 +329,43 @@ Kullanıcının 1.4.0 (50) testinden. Bölüm 7'nin 4., 5. ve 6. kuralını bu b
    Susamış bitki yoksa ve seri riskindeyse mevcut metinler kalır. Geliştirici'deki "Bildirimi 5 sn
    sonra gönder" her basışta sıradaki metni gönderir.
 
+## 10. Yenilikler ekranı (12.12)
+
+1.4.0'a güncelleyen kullanıcıya bir kez gösterilen üç sayfalık kısa tanıtım. Kullanıcı ekranı cihazda
+onaylamadan 1.4.0 yayınlanmaz.
+
+**Kime, ne zaman**
+- Tanıtımı önceki bir sürümde bitirmiş herkese (1.3.1 ve öncesi), 1.4.0'ın ilk normal açılışında, ana
+  ekran yüklendikten sonra. Yeni kurulumda çıkmaz: tanıtım bitince görülmüş sayılır.
+- Kayıt: ayarlarda `whats_new_seen` = `1.4.0`. Ekran açılınca yazılır; yarıda kapatılsa da bir daha
+  çıkmaz.
+- Widget, bildirim ya da bağlantıyla açılışta ve başka bir tam ekran (deneme bitiş, ödeme, tur)
+  varken çıkmaz; sonraki normal açılışa kalır. Deneme bitiş ekranı da bekliyorsa önce o çıkar,
+  Yenilikler sonraki açılışta.
+
+**Görünüm:** tam ekran, tanıtım sayfalarıyla aynı yazı, boşluk ve düğme dili; açık ve koyu mod. Üstte
+görsel alanı (ekranın yarısına yakın), altında başlık, gövde, üç nokta, birincil düğme. Yana
+kaydırılır. Sağ üstte **"Geç"** (son sayfada yok). Hareketi azalt açıksa animasyon yok, son kare durur.
+Küçük ekran ve büyük yazıda gövde kaydırılır, düğme hep görünür.
+
+| Sayfa | Görsel | Başlık | Gövde | Düğme |
+|---|---|---|---|---|
+| 1 | Gündüz zemini üzerinde **kullanıcının kendi bitkilerinden** 5 tanesi ("Bahçen" kartının seçimi, susamamış halleri); soldan sağa 0,12 sn arayla topraktan büyüyerek gelir | **"Artık bir bahçen var"** | **"Bugüne kadar çalıştığın N kelimenin her biri bir bitki oldu."** | **"Devam"** |
+| 2 | Ortada tek ağaç (aşama 5): susamış hali ve su damlası; 0,8 sn sonra damla düşer, ağaç canlanır (susamış → normal, çapraz geçiş) | **"Susayan bitkini sula"** | **"Tekrar zamanı gelen kelime susar. Kısa bir Hızlı Tekrar onu canlandırır; doğru bildikçe tohumdan meyveli ağaca büyür."** | **"Devam"** |
+| 3 | Küçük Kelime Avı ızgarası (6×6, oyundaki kart ve harf stili); çapraz (↘) GARDEN kelimesinin üstüne yeşil şerit çizilir | **"Oyunlar da yenilendi"** | **"Kelime Avı'nda kelimeler artık çapraz da saklanıyor, ipucu harf harf açılıyor. Bulmaca ve oyunlarda aynı kelimeler daha az tekrar ediyor."** | **"Bahçeme git"** |
+
+- N = bahçedeki bitki sayısı. N = 1: "Bugüne kadar çalıştığın kelime ilk bitkin oldu." N = 0: görselde
+  tanıtımdaki üç bitki, başlık **"Her kelime bir bitki"**, gövde **"Çalıştığın kelimeler bahçende
+  büyür. İlk tohumun için bir kelime çalışman yeter."**
+- 5'ten az bitki varsa olanlar çizilir, ortalanır.
+- "Bahçeme git" ekranı kapatır ve Bahçe'yi açar. "Geç" kapatır, ana ekranda kalınır.
+- Pro, fiyat ve satın alma bu ekranda geçmez.
+- Sinyaller: `whatsnew.shown` ve `whatsnew.closed` (`page` 1–3, `action` = garden / skip).
+- Geliştirici › Ekranı aç: **"Yenilikler (1.4.0)"**; kayıt yazmaz, sinyal göndermez.
+
+Testler: güncelleyen kullanıcıya çıkar; yeni kurulumda çıkmaz; görüldükten sonra çıkmaz; deneme bitiş
+ekranı beklerken ertelenir; N = 0, 1 ve çok için metin.
+
 ## Uygulama notları (08.12, iki platformda aynı)
 
 - Puan isteme: serinin 3. ve 7. günü anında (tur kapanınca) doğruluk şartı aranmaz; diğer
