@@ -39,8 +39,8 @@ struct SentenceView: View {
                 if game != nil && !finished { seconds += 1 }
             }
         }
-        .sensoryFeedback(.success, trigger: rights)
-        .sensoryFeedback(.error, trigger: shakes)
+        .haptic(.success, trigger: rights)
+        .haptic(.error, trigger: shakes)
     }
 
     private var header: some View {
@@ -157,6 +157,7 @@ struct SentenceView: View {
         guard !busy, var g = game, !g.solved, !g.revealed else { return }
         g.place(tile)
         game = g
+        Haptics.selection()
     }
 
     private func remove(_ rowPlace: Int) {
@@ -164,6 +165,7 @@ struct SentenceView: View {
         g.remove(rowPlace: rowPlace)
         wrongPlaces = []
         game = g
+        Haptics.selection()
     }
 
     private func check() {
@@ -213,13 +215,16 @@ struct SentenceView: View {
         let clock = model.clock
         let loaded: SentenceGame? = await model.read { db in
             var rng = SystemRandomNumberGenerator()
-            let cards = try GamePool.cards(count: SentenceGame.pool, singleWords: false, where: SentenceTokens.usable, db: db, today: clock.today, using: &rng)
+            let cards = try GameRecent.cards(for: .sentence, count: SentenceGame.pool, needed: GameRecent.needed(.sentence), where: SentenceTokens.usable, db: db, today: clock.today, using: &rng)
             let g = SentenceGame(cards: cards, using: &rng)
             return g.items.count >= 3 ? g : nil
         } ?? nil
         game = loaded
         failed = loaded == nil
-        if loaded != nil { Analytics.send(.gameStarted(.sentence)) }
+        if let loaded {
+            Analytics.send(.gameStarted(.sentence))
+            await model.rememberGame(.sentence, begin: true, shown: loaded.items.map(\.card.id))
+        }
     }
 
     private func restart() async {
@@ -284,8 +289,12 @@ struct GapFillView: View {
             // Closing the page cancels this task; only a clock that really ran out ends the round.
             if !finished && !Task.isCancelled && remaining <= 0 { finish() }
         }
-        .sensoryFeedback(.success, trigger: game?.score ?? 0) { old, new in new > old }
-        .sensoryFeedback(.error, trigger: misses)
+        .haptic(.success, trigger: game?.score ?? 0, when: { $1 > $0 })
+        .haptic(.error, trigger: misses)
+        .onChange(of: game?.current?.card.id) { _, id in
+            guard started, let id else { return }
+            Task { await model.rememberGame(.gapFill, shown: [id]) }
+        }
     }
 
     private var header: some View {
@@ -447,7 +456,7 @@ struct GapFillView: View {
         let clock = model.clock
         let loaded: ([GapFill.Question], Int)? = await model.read { db in
             var rng = SystemRandomNumberGenerator()
-            let cards = try GamePool.cards(count: GapFillGame.pool, singleWords: false, where: GapFill.usable, db: db, today: clock.today, using: &rng)
+            let cards = try GameRecent.cards(for: .gapFill, count: GapFillGame.pool, needed: GameRecent.needed(.gapFill), where: GapFill.usable, db: db, today: clock.today, using: &rng)
             let questions = try GapFill.questions(db: db, cards: cards, using: &rng)
             return (questions, try GamePool.best(.gapFill, db: db))
         }
@@ -455,6 +464,7 @@ struct GapFillView: View {
             game = GapFillGame(questions: loaded.0)
             best = loaded.1
             Analytics.send(.gameStarted(.gapfill))
+            await model.rememberGame(.gapFill, begin: true, shown: loaded.0.first.map { [$0.card.id] } ?? [])
         } else {
             failed = true
         }

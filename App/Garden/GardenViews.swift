@@ -367,7 +367,10 @@ struct GardenView: View {
                 let selected = option == theme
                 let locked = option.isPro && !model.isPro
                 Button {
-                    if locked { model.router.showPaywall(.garden) } else { themeName = option.rawValue }
+                    if locked { model.router.showPaywall(.garden) } else {
+                        if themeName != option.rawValue { Haptics.selection() }
+                        themeName = option.rawValue
+                    }
                 } label: {
                     VStack(spacing: 0) {
                         // The top half of the theme's picture.

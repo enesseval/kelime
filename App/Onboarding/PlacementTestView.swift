@@ -108,9 +108,9 @@ struct PlacementTestView: View {
         }
         .id(question.id)
         .transition(.opacity)
-        .sensoryFeedback(trigger: picked) { _, new in
-            guard let new else { return nil }
-            return new == question.answer ? .success : .warning
+        .onChange(of: picked) { _, new in
+            guard let new else { return }
+            if new == question.answer { Haptics.success() } else { Haptics.error() }
         }
     }
 

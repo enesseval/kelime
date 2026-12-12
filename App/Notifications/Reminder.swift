@@ -25,7 +25,7 @@ enum Reminder {
         await cancelAll(center)
         let today = LocalDate(now, calendar: calendar)
         let todayAt = calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: now) ?? now
-        for item in ReminderPlan.items(streak: streak, todayStillAhead: todayAt > now, thirsty: thirsty) {
+        for item in ReminderPlan.items(streak: streak, todayStillAhead: todayAt > now, thirsty: thirsty, today: today) {
             let day = today.adding(days: item.offset)
             let content = UNMutableNotificationContent()
             content.title = item.title

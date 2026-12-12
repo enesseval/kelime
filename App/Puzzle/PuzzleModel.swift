@@ -193,7 +193,12 @@ final class PuzzleModel {
     }
 
     func type(_ letter: Character) {
+        let solvedBefore = game?.solvedCount ?? 0
         game?.type(letter)
+        // A finished puzzle gets its success tick in `afterChange`.
+        if let game, !game.isComplete {
+            if game.solvedCount > solvedBefore { Haptics.success() } else { Haptics.light() }
+        }
         afterChange()
     }
 
@@ -225,7 +230,10 @@ final class PuzzleModel {
         let entry = g.activeEntry
         let error = g.checkWord()
         game = g
-        if error { Task { await recordHint(entry) } }
+        if error {
+            Haptics.error()
+            Task { await recordHint(entry) }
+        }
         afterChange()
     }
 
@@ -239,6 +247,7 @@ final class PuzzleModel {
         guard let game else { return }
         if game.isComplete && completedAt == nil {
             completedAt = AppClock.system.now
+            Haptics.success()
             Task { await finish() }
         } else {
             let announce = game.solvedCount != announcedSolved

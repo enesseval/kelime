@@ -49,18 +49,23 @@ extension AppModel {
         ReminderAsk.reset()
     }
 
-    /// "Bildirimi 5 sn sonra gönder": today's daily text ("Bahçende N bitki susadı." when plants
-    /// are thirsty), 5 seconds from now. Returns a message for the toast.
+    /// "Bildirimi 5 sn sonra gönder": every press sends the next of the four thirsty-plant texts
+    /// (`ReminderPlan.thirstyText`), with the real thirsty count (2 when none are thirsty), 5 seconds
+    /// from now. Returns a message for the toast.
     func devSendReminderSoon() async -> String {
         guard DevTools.isAvailable else { return "" }
         var allowed = await Reminder.isAuthorized()
         if !allowed { allowed = await Reminder.requestAuthorization() }
         guard allowed else { return "Bildirim izni Ayarlar'dan açılabilir" }
         let clock = clock
-        guard let (streak, thirsty) = await read({ db -> (StreakStatus, [Int]) in
-            (try Streak.status(db: db, clock: clock),
-             try Garden.thirstyCounts(db: db, from: clock.today, days: ReminderPlan.daysAhead))
-        }), let item = ReminderPlan.items(streak: streak, todayStillAhead: true, thirsty: thirsty).first else { return "Bildirim metni hazırlanamadı" }
+        guard let thirsty = await read({ db in
+            try Garden.thirstyCounts(db: db, from: clock.today, days: 1)
+        }) else { return "Bildirim metni hazırlanamadı" }
+        let defaults = UserDefaults.standard
+        let step = defaults.integer(forKey: "dev_reminder_step")
+        defaults.set(step + 1, forKey: "dev_reminder_step")
+        let count = (thirsty.first ?? 0) > 0 ? thirsty[0] : 2
+        let item = ReminderPlan.thirstyText(count: count, variant: step)
         let content = UNMutableNotificationContent()
         content.title = item.title
         content.body = item.body
@@ -69,6 +74,6 @@ extension AppModel {
             identifier: "dev-reminder-test", content: content,
             trigger: UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false))
         try? await UNUserNotificationCenter.current().add(request)
-        return "5 saniye sonra gelecek: \(item.body)"
+        return "5 saniye sonra gelecek (\(step % ReminderPlan.thirstyVariants + 1)/4): \(item.body)"
     }
 }

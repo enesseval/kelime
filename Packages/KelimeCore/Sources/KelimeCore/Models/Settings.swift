@@ -60,6 +60,10 @@ public enum SettingKey: String, CaseIterable, Sendable {
     case lastReviewWrong = "last_review_wrong"
     /// Card ids of the last 3 Kelime Avı rounds, rounds separated by `;`, oldest first (24 ids at most).
     case wordSearchRecent = "wordsearch_recent"
+    /// Cards shown in the last 3 rounds of Eşleştir, Cümle Kur and Boşluğu Doldur, same format (`GameRecent`).
+    case matchRecent = "match_recent"
+    case sentenceRecent = "sentence_recent"
+    case gapFillRecent = "gapfill_recent"
 }
 
 struct SettingRow: Codable, FetchableRecord, PersistableRecord {

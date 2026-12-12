@@ -101,10 +101,10 @@ struct V14Tests {
 
     @Test func thirstyReminderText() {
         let streak = StreakStatus(current: 0, longest: 0, atRisk: false, studiedToday: false, frozenDays: [], studiedDays: [])
-        let items = ReminderPlan.items(streak: streak, todayStillAhead: true, thirsty: [3, 0, 12])
-        #expect(items[0].body == "Bahçende 3 bitki susadı.")
+        let items = ReminderPlan.items(streak: streak, todayStillAhead: true, thirsty: [3, 0, 12], today: LocalDate(year: 2026, month: 12, day: 12))
+        #expect(items[0].body == ReminderPlan.thirstyText(count: 3, variant: LocalDate(year: 2026, month: 12, day: 12).dayIndex).body)
         #expect(items[1].body == ReminderPlan.regularBody)
-        #expect(items[2].body == "Bahçende 12 bitki susadı.")
+        #expect(items[2].body.contains("12"))
         #expect(items[5].body == ReminderPlan.regularBody)
     }
 

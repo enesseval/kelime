@@ -36,22 +36,30 @@ public enum CoursePuzzle {
     }
 
     /// A grid from the current unit's single words; up to four struggling ones are seeds. Falls
-    /// back to every started unit of `level` when the current unit is not enough.
+    /// back to every started unit of `level` when the current unit is not enough. The words of the
+    /// last three earlier grids stay out; when no grid can be made without them, the oldest grid's
+    /// words come back first, then the next, so a puzzle is never missing.
     static func make(level: CEFRLevel, day: LocalDate, db: Database) throws -> Crossword? {
         let started = try Curriculum.started(db: db)
         let units = try Curriculum.units(level: level, db: db)
         let current = try Curriculum.state(db: db)?.currentID
-        if let current, let puzzle = try make(level: level, day: day, units: [current], db: db) {
-            return puzzle
+        let memory = try PuzzleMemory.recent(prefix: "daily-\(level.rawValue)-", before: day, db: db)
+        let all = units.map(\.id).filter { started.contains($0) || $0 == current }
+        for released in 0...memory.count {
+            let excluded = PuzzleMemory.excluded(memory, released: released)
+            if let current, let puzzle = try make(level: level, day: day, units: [current], excluding: excluded, db: db) {
+                return puzzle
+            }
+            if let puzzle = try make(level: level, day: day, units: all, excluding: excluded, db: db) { return puzzle }
         }
-        return try make(level: level, day: day, units: units.map(\.id).filter { started.contains($0) || $0 == current }, db: db)
+        return nil
     }
 
-    static func make(level: CEFRLevel, day: LocalDate, units: [String], db: Database) throws -> Crossword? {
+    static func make(level: CEFRLevel, day: LocalDate, units: [String], excluding: Set<String> = [], db: Database) throws -> Crossword? {
         var pool: [Card] = []
         var seen = Set<String>()
         for unit in units {
-            for card in try Curriculum.cards(of: unit, db: db) where seen.insert(card.id).inserted {
+            for card in try Curriculum.cards(of: unit, db: db) where !excluding.contains(card.id) && seen.insert(card.id).inserted {
                 if card.isSingleWord && (3...CrosswordGenerator.maxSize).contains(card.word.count) { pool.append(card) }
             }
         }

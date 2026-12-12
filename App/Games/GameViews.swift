@@ -5,13 +5,13 @@ import SwiftUI
 // MARK: - Kelime Avı
 
 /// Kelime Avı: find the English words in the grid from their Turkish meanings. Drag across the
-/// letters, in any of 8 directions; a found word gets a green bar under it and the meaning shows its word.
+/// letters (left to right or top to bottom, plus the two diagonals going right); a found word gets a green bar under it and the meaning shows its word.
 struct WordSearchView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var game: WordSearch?
     @State private var found: Set<String> = []
-    @State private var hinted: Set<String> = []
+    @State private var hints = WordSearchHints()
     @State private var selection: [WordSearch.Point] = []
     @State private var dragStart: WordSearch.Point?
     @State private var seconds = 0
@@ -48,8 +48,8 @@ struct WordSearchView: View {
                 if game != nil && !finished { seconds += 1 }
             }
         }
-        .sensoryFeedback(.success, trigger: found.count)
-        .sensoryFeedback(.error, trigger: misses)
+        .haptic(.success, trigger: found.count)
+        .haptic(.error, trigger: misses)
     }
 
     private var header: some View {
@@ -71,26 +71,33 @@ struct WordSearchView: View {
     }
 
     private func play(_ game: WordSearch) -> some View {
-        VStack(spacing: 18) {
-            Text("\(found.count) / \(game.placements.count) kelime")
-                .font(KelimeFont.ui(13, weight: .semibold, relativeTo: .footnote))
-                .foregroundStyle(Palette.ink2)
-            grid(game)
-                .padding(.horizontal, 12)
-            // 8 meanings can be taller than the room left on a small phone: the list scrolls, the grid never shrinks.
-            ScrollView {
-                clues(game)
-                    .padding(.horizontal, 20)
+        // The grid is laid out first: full width (side margins aside), never squeezed by the list.
+        // What is left of the height is the list's, and it scrolls.
+        GeometryReader { proxy in
+            let side = max(0, proxy.size.width - 24)
+            VStack(spacing: 14) {
+                Text("\(found.count) / \(game.placements.count) kelime")
+                    .font(KelimeFont.ui(13, weight: .semibold, relativeTo: .footnote))
+                    .foregroundStyle(Palette.ink2)
+                grid(game)
+                    .frame(width: side, height: side)
+                ScrollView {
+                    clues(game)
+                        .padding(.horizontal, 20)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(maxHeight: .infinity)
+                Button {
+                    hint(game)
+                } label: {
+                    Label(hints.buttonTitle(in: game, found: found), systemImage: "lightbulb")
+                }
+                .buttonStyle(TintedButtonStyle(height: 46))
+                .disabled(!hints.canReveal(in: game, found: found))
+                .padding(.horizontal, 20)
+                .padding(.bottom, 12)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            Button {
-                hint(game)
-            } label: {
-                Label("İlk harfi göster", systemImage: "lightbulb")
-            }
-            .buttonStyle(TintedButtonStyle(height: 46))
-            .padding(.horizontal, 20)
-            .padding(.bottom, 12)
+            .frame(maxWidth: .infinity)
         }
         .padding(.top, 8)
     }
@@ -101,7 +108,7 @@ struct WordSearchView: View {
             let inset: CGFloat = 8
             let cell = (side - inset * 2) / CGFloat(game.size)
             let foundCells = Set(game.placements.filter { found.contains($0.id) }.flatMap(\.cells))
-            let hintCells = Set(game.placements.filter { hinted.contains($0.id) && !found.contains($0.id) }.map(\.start))
+            let hintCells = Set(hints.cells(in: game, found: found))
             let center = { (p: WordSearch.Point) in CGPoint(x: inset + (CGFloat(p.col) + 0.5) * cell, y: inset + (CGFloat(p.row) + 0.5) * cell) }
             ZStack(alignment: .topLeading) {
                 // Found words and the current drag are bars under the letters, like a pen on paper.
@@ -140,17 +147,23 @@ struct WordSearchView: View {
                     .onChanged { value in
                         guard let start = point(value.startLocation, cell: cell, inset: inset, size: game.size),
                               let end = point(value.location, cell: cell, inset: inset, size: game.size) else { return }
+                        if dragStart == nil { Haptics.prepare() }
                         dragStart = start
-                        selection = WordSearch.line(from: start, to: end) ?? [start]
+                        let line = WordSearch.line(from: start, to: end) ?? [start]
+                        // A light tick each time the finger reaches another letter.
+                        if line.last != selection.last { Haptics.selection() }
+                        selection = line
                     }
-                    .onEnded { _ in check(game) }
+                    .onEnded { _ in
+                        dragStart = nil
+                        check(game)
+                    }
             )
             .frame(maxWidth: .infinity)
             .animation(.easeOut(duration: 0.25), value: found)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Harf ızgarası")
         }
-        .aspectRatio(1, contentMode: .fit)
     }
 
     /// A straight segment between two letter centres; stroked wide with round caps it is a pill.
@@ -184,13 +197,13 @@ struct WordSearchView: View {
         GameResultView(
             title: "Kelime Avı tamam",
             headline: "\(game.placements.count) kelime",
-            stats: [("süre", String(format: "%d:%02d", seconds / 60, seconds % 60)), ("ipucu", "\(hinted.count)")],
+            stats: [("süre", String(format: "%d:%02d", seconds / 60, seconds % 60)), ("ipucu", "\(hints.hintedIDs.count)")],
             words: game.placements.map(\.card),
             onAgain: { Task { await restart() } },
             onClose: { dismiss() },
             share: { style in
                 GameShareCard(title: "KELİME AVI", headline: "\(game.placements.count) kelime",
-                              detail: String(format: "%d:%02d", seconds / 60, seconds % 60) + " · \(hinted.count) ipucu",
+                              detail: String(format: "%d:%02d", seconds / 60, seconds % 60) + " · \(hints.hintedIDs.count) ipucu",
                               words: game.placements.map(\.card), style: style)
             }
         )
@@ -212,7 +225,7 @@ struct WordSearchView: View {
         if let placement = game.placement(spelledBy: selection, skip: found) {
             selection = []
             found.insert(placement.id)
-            let event: LearningEvent = hinted.contains(placement.id) ? .hintUsed : .answered(correct: true)
+            let event: LearningEvent = hints.hintedIDs.contains(placement.id) ? .hintUsed : .answered(correct: true)
             Task { await model.record(event, cardID: placement.card.id, source: .game) }
             if found.count == game.placements.count { finish(game) }
         } else {
@@ -228,14 +241,14 @@ struct WordSearchView: View {
         }
     }
 
+    /// Each press shows the next letter of the same word, until it is found.
     private func hint(_ game: WordSearch) {
-        guard let next = game.placements.first(where: { !found.contains($0.id) && !hinted.contains($0.id) }) else { return }
-        hinted.insert(next.id)
+        hints.reveal(in: game, found: found)
     }
 
     private func finish(_ game: WordSearch) {
         withAnimation { finished = true }
-        let clock = model.clock, seconds = seconds, total = game.placements.count, score = total - hinted.count
+        let clock = model.clock, seconds = seconds, total = game.placements.count, score = total - hints.hintedIDs.count
         Task {
             await model.recordStudy(.wordSearch, accuracy: Double(score) / Double(max(1, total)))
             await model.write(rebuildQueue: false) { db in
@@ -265,7 +278,7 @@ struct WordSearchView: View {
     private func restart() async {
         game = nil
         found = []
-        hinted = []
+        hints = WordSearchHints()
         seconds = 0
         finished = false
         await load()
@@ -323,8 +336,18 @@ struct MatchView: View {
             // Closing the page cancels this task; only a clock that really ran out ends the round.
             if !finished && !Task.isCancelled && remaining <= 0 { finish() }
         }
-        .sensoryFeedback(.success, trigger: game?.score ?? 0) { old, new in new > old }
-        .sensoryFeedback(.error, trigger: shakes)
+        .haptic(.success, trigger: game?.score ?? 0, when: { $1 > $0 })
+        .haptic(.error, trigger: shakes)
+        .onChange(of: boardIDs) { _, ids in
+            guard started, !ids.isEmpty else { return }
+            Task { await model.rememberGame(.match, shown: ids) }
+        }
+    }
+
+    /// Cards on the board now; every new one is written to the no-repeat memory as it appears.
+    private var boardIDs: [String] {
+        guard let game else { return [] }
+        return (game.english + game.turkish).compactMap { $0?.card.id }
     }
 
     private var header: some View {
@@ -487,6 +510,7 @@ struct MatchView: View {
                 if wrong == ids { withAnimation(.easeOut(duration: 0.2)) { wrong = [] } }
             }
         case nil:
+            Haptics.selection()
             withAnimation(.easeInOut(duration: 0.2)) { game = current }
         }
     }
@@ -522,14 +546,18 @@ struct MatchView: View {
         let clock = model.clock
         let loaded: (MatchGame, Int)? = await model.read { db in
             var rng = SystemRandomNumberGenerator()
-            let cards = try GamePool.cards(count: 40, singleWords: false, db: db, today: clock.today, using: &rng)
+            // The last three rounds' cards stay out while enough others are left.
+            let cards = try GameRecent.cards(for: .match, count: 40, needed: GameRecent.needed(.match), db: db, today: clock.today, using: &rng)
             guard cards.count >= MatchGame.boardSize else { return nil }
             return (MatchGame(cards: cards), try Settings.int(.matchBest, in: db) ?? 0)
         } ?? nil
         game = loaded?.0
         best = loaded?.1 ?? 0
         failed = loaded == nil
-        if loaded != nil { Analytics.send(.gameStarted(.match)) }
+        if loaded != nil {
+            Analytics.send(.gameStarted(.match))
+            await model.rememberGame(.match, begin: true, shown: boardIDs)
+        }
     }
 
     private func restart() async {

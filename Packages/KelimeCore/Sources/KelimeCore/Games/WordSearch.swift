@@ -2,7 +2,7 @@ import Foundation
 import GRDB
 
 /// Kelime Avı: English words hidden in a letter grid, found from their Turkish meanings.
-/// Words run in any of 8 directions: across, down and the diagonals, forwards or backwards.
+/// Words run in 4 directions: across, down, down-right and up-right. A drag is accepted either way.
 public struct WordSearch: Sendable, Equatable {
     public struct Point: Hashable, Sendable, Codable {
         public var row: Int
@@ -10,26 +10,22 @@ public struct WordSearch: Sendable, Equatable {
         public init(row: Int, col: Int) { self.row = row; self.col = col }
     }
 
+    /// Words read left to right or top to bottom only: no word is written backwards.
     public enum Direction: CaseIterable, Sendable, Codable {
-        /// Left to right, right to left, top to bottom, bottom to top.
-        case across, acrossBack, down, downBack
-        /// Down-right, up-left, up-right, down-left.
-        case diagonal, diagonalBack, rising, risingBack
+        /// Left to right, top to bottom, down-right, up-right.
+        case across, down
+        case diagonal, rising
 
         var step: (row: Int, col: Int) {
             switch self {
             case .across: (0, 1)
-            case .acrossBack: (0, -1)
             case .down: (1, 0)
-            case .downBack: (-1, 0)
             case .diagonal: (1, 1)
-            case .diagonalBack: (-1, -1)
             case .rising: (-1, 1)
-            case .risingBack: (1, -1)
             }
         }
 
-        /// Plain horizontal or vertical (either way).
+        /// Plain horizontal or vertical.
         var isStraight: Bool { step.row == 0 || step.col == 0 }
     }
 
@@ -193,5 +189,49 @@ public enum WordSearchRound {
         return try build(recent: recent, size: size, fetch: { excluded, rng in
             try GamePool.cards(count: poolSize, singleWords: true, lengths: 3...(size - 1), excluding: excluded, db: db, today: today, using: &rng)
         }, using: &rng)
+    }
+}
+
+/// Kelime Avı hints: each press reveals the next letter of the same word until it is found.
+/// The first press shows the first letter of the first word not found yet; later presses show
+/// the 2nd, 3rd... letter of that word; once it is found the next word is the target. When every
+/// letter of the target is showing, the button is off until the word is found.
+public struct WordSearchHints: Sendable, Equatable {
+    /// Letters showing per word id (a word that was hinted keeps its count after it is found).
+    public private(set) var revealed: [String: Int] = [:]
+
+    public init() {}
+
+    /// Words that got at least one hint (the result's hint count; the score takes one point off each).
+    public var hintedIDs: Set<String> { Set(revealed.filter { $0.value > 0 }.keys) }
+
+    /// The word the next press works on: the one being hinted and not found, else the first not found.
+    public func target(in game: WordSearch, found: Set<String>) -> WordSearch.Placement? {
+        game.placements.first { !found.contains($0.id) && revealed[$0.id, default: 0] > 0 }
+            ?? game.placements.first { !found.contains($0.id) }
+    }
+
+    public func canReveal(in game: WordSearch, found: Set<String>) -> Bool {
+        guard let target = target(in: game, found: found) else { return false }
+        return revealed[target.id, default: 0] < target.letters.count
+    }
+
+    /// The button's text: "İlk harfi göster", or "Sıradaki harfi göster" once a letter of the target shows.
+    public func buttonTitle(in game: WordSearch, found: Set<String>) -> String {
+        guard let target = target(in: game, found: found), revealed[target.id, default: 0] > 0 else { return "İlk harfi göster" }
+        return "Sıradaki harfi göster"
+    }
+
+    /// Reveals one more letter of the target; returns the word it belongs to, nil when off.
+    @discardableResult
+    public mutating func reveal(in game: WordSearch, found: Set<String>) -> WordSearch.Placement? {
+        guard canReveal(in: game, found: found), let target = target(in: game, found: found) else { return nil }
+        revealed[target.id, default: 0] += 1
+        return target
+    }
+
+    /// Cells showing a hint: the first `n` letters of every hinted word not found yet.
+    public func cells(in game: WordSearch, found: Set<String>) -> [WordSearch.Point] {
+        game.placements.filter { !found.contains($0.id) }.flatMap { Array($0.cells.prefix(revealed[$0.id, default: 0])) }
     }
 }

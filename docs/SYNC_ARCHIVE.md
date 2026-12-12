@@ -3,6 +3,24 @@
 İki platformda da `[x]` olan, yani kapanmış maddeler. En yeni en üstte. `docs/SYNC.md` yalnızca
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
+
+### 2026-12-12 · 1.4.0 test turu 2 notları (madde 13, kurallar `docs/V1_4_PLAN.md` bölüm 9)
+
+- iOS [x] · Android [x]
+- Bulmaca ve oyunlarda kelime tekrarı: son 3 bulmaca / son 3 tur hafızası.
+- Kelime Avı: dört yön (→ ↓ ↘ ↗), ızgara tam genişlikte, ipucu aynı kelimenin sıradaki harfini açar.
+- Titreşim: Kelime Avı'nda harf harf, bulmaca, oyunlar, Hızlı Tekrar.
+- Susamış bitki bildirimi: dört dönüşümlü metin.
+
+**iOS notları (madde 13):**
+- Bulmaca tekrarı: `PuzzleMemory.recent` o günden eski, saklı son 3 ızgaranın (`daily-<SEVİYE>-<gün>-grid`, `personal-<gün>-grid`) kart kimliklerini verir; `CoursePuzzle.make` ve `PersonalPuzzle.make` bunları seed ve dolgu listesinden çıkarır. Kurulamazsa sırayla: önce başlanmış öteki üniteler eklenir, olmazsa en eski ızgaranın kelimeleri geri verilir (3, 2, 1, 0 ızgara dışarıda). Bulmaca boş kalmaz, saklı ızgara değişmez. Bugünün ve gelecek günlerin ızgaraları "önceki" sayılmaz (gün atlatılıp sıfırlanınca kalabilir).
+- Oyun hafızası: `GameRecent` (ayar anahtarları `match_recent`, `sentence_recent`, `gapfill_recent`, biçim `wordsearch_recent` ile aynı: tur `;`, kart `,`; en çok 3 tur, tur başına en çok 80 kimlik). Tur açılırken boş tur eklenir, kartlar **gösterilince** eklenir (Eşleştir: tahtaya her yeni kart gelince; Cümle Kur: tur açılırken 5 cümle; Boşluğu Doldur: her soru gösterilince). Havuz son 3 turun kartları dışarıda kurulur; kalan kart sayısı gereken sayının altındaysa (Eşleştir 15, Cümle Kur 8, Boşluğu Doldur 15) en eski turun kartları sırayla geri gelir.
+- Kelime Avı yönleri: yalnızca → ↓ ↘ ↗ (`WordSearch.Direction` 4 durum). "Önce yön, en az kullanılandan" ve düz kelimeler yarıyı geçmez kuralları aynı; 8 kelimede her yön 2 kez. İpucu: `WordSearchHints`; ilk basış ilk bulunmamış kelimenin 1. harfi, sonrakiler aynı kelimenin 2., 3. harfi; tüm harfler açıksa düğme pasif; bulununca sıradaki kelime. Düğme metni "İlk harfi göster" / "Sıradaki harfi göster". Izgara `GeometryReader` ile tam genişlikte (kenar boşluğu 12 pt), liste kalan yükseklikte kayar.
+- Titreşim: `App/Components/Haptics.swift` (UIKit geri bildirim üreteçleri; sistem ayarına uyar, ayrı ayar yok). Kelime Avı sürüklemede yeni harfe geçince seçim, bulununca başarı, yanlışta hata; bulmaca harfte hafif, kelime tamamlanınca ve bitince başarı, "Kelimeyi kontrol et" yanlışsa hata; Hızlı Tekrar, Eşleştir, Cümle Kur, Boşluğu Doldur, seviye testi doğruda başarı, yanlışta hata; Eşleştir'de seçimde, Cümle Kur'da kart taşımada seçim; Bahçe tema değişince seçim. Gezinmede ve kaydırmada yok.
+- Bildirim: `ReminderPlan.thirstyText(count:variant:)`, `variant = bildirimin günü.dayIndex mod 4` (`ReminderPlan.items(..., today:)`). Geliştirici "Bildirimi 5 sn sonra gönder" her basışta sıradaki metni gönderir (UserDefaults sayacı).
+- Testler (taşınacak): `NoRepeatTests` (10 gün art arda Günün Bulmacası önceki 3 günle ortak kelime içermez; küçük havuzda bulmaca çıkar; Sana Özel aynı; her oyunda art arda 5 tur, ilk gösterilen kartlar önceki 3 turla ortak değil), `WordSearchRoundTests` (4 yön, 8 kelimede her yön 2 kez, ipucu `hintStaysOnOneWordUntilItIsFound`), `ReminderPlanTests.thirstyTextsRotateWithTheDay`.
+- Dosyalar: `Crossword/PuzzleMemory.swift`, `CoursePuzzle.swift`, `DailyPuzzle.swift`, `Games/GameRecent.swift`, `Games/WordSearch.swift`, `Learning/ReminderPlan.swift`, `App/Games/*`, `App/Puzzle/PuzzleModel.swift`, `App/Components/Haptics.swift`.
+
 ### 2026-12-11 · 1.4.0 test turu 1 düzeltmeleri + geliştirici bölümü (madde 12, kurallar `docs/V1_4_PLAN.md` bölüm 8)
 
 - iOS [x] · Android [x]

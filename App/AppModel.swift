@@ -128,6 +128,9 @@ final class AppModel {
             purchases.start(app: self)
             account.start(app: self)
             #if DEBUG
+            if let name = UserDefaults.standard.string(forKey: "openGame"), let kind = GameKind(rawValue: name) {
+                Task { try? await Task.sleep(for: .seconds(4)); router.tab = .play; router.openGame(kind) }
+            }
             // Screenshots of the paywall: launch with `-showPaywall lists` (Debug only).
             if let name = UserDefaults.standard.string(forKey: "showPaywall"), let trigger = PaywallTrigger(rawValue: name) {
                 Task {
@@ -195,6 +198,16 @@ final class AppModel {
     func read<T: Sendable>(_ body: @escaping @Sendable (Database) throws -> T) async -> T? {
         guard let database else { return nil }
         return try? await database.reader.read(body)
+    }
+
+    /// Writes the cards a game round shows to the no-repeat memory (`GameRecent`): `begin` opens
+    /// the round, then cards are added as they appear. A plain settings write.
+    func rememberGame(_ game: GameRecent.Game, begin: Bool = false, shown: [String]) async {
+        guard let database else { return }
+        try? await database.writer.write { db in
+            if begin { try GameRecent.begin(game, db: db) }
+            try GameRecent.shown(shown, game, db: db)
+        }
     }
 
     /// Remembers the Quick Review round (ids, and the ones answered wrong) so the next round

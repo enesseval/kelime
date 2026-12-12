@@ -41,13 +41,13 @@ public enum DailyPuzzle {
 }
 
 /// Builds the Pro personal puzzle: struggling words as seeds, filled with learned words (to keep
-/// them fresh), or with the other words of the enabled decks while few are learned.
+/// them fresh), or with the other words of the enabled decks while few are learned. The words of
+/// the last three earlier personal grids stay out (the oldest come back when nothing else fits).
 public enum PersonalPuzzle {
     public static func make(db: Database, clock: AppClock, seed: UInt64) throws -> Crossword? {
         let prefs = try Preferences.load(db)
-        let struggling = try WidgetTimelineBuilder.strugglingCards(db: db, limit: 12)
+        let struggling = try WidgetTimelineBuilder.strugglingCards(db: db, limit: 200)
             .filter { $0.isSingleWord && (3...CrosswordGenerator.maxSize).contains($0.word.count) }
-        let seeds = struggling.prefix(4).map(CrosswordGenerator.Word.init(card:))
         let levelDeck = DeckID.allCases.first { $0.level == prefs.level }
         let decks = prefs.entitledDecks + (levelDeck.map { [$0] } ?? [])
         let ids = try CardQueries.candidates(in: decks, db: db).map(\.cardID)
@@ -55,12 +55,20 @@ public enum PersonalPuzzle {
             .filter { $0.isSingleWord && (3...CrosswordGenerator.maxSize).contains($0.word.count) }
         let learnedIDs = Set(try String.fetchAll(db, sql: "SELECT card_id FROM card_state WHERE state = ?", arguments: [LearningState.learned]))
         let learned = usable.filter { learnedIDs.contains($0.id) }
-        let fillers = (learned.count >= 12 ? learned : usable).map(CrosswordGenerator.Word.init(card:))
-        return CrosswordGenerator.generate(
-            id: "personal-\(clock.today.string)-\(seed)",
-            seeds: Array(seeds),
-            fillers: fillers,
-            seed: seed
-        )
+        let memory = try PuzzleMemory.recent(prefix: "personal-", before: clock.today, db: db)
+        for released in 0...memory.count {
+            let excluded = PuzzleMemory.excluded(memory, released: released)
+            let seeds = struggling.filter { !excluded.contains($0.id) }.prefix(4).map(CrosswordGenerator.Word.init(card:))
+            let keep = learned.filter { !excluded.contains($0.id) }
+            let rest = usable.filter { !excluded.contains($0.id) }
+            let fillers = (keep.count >= 12 ? keep : rest).map(CrosswordGenerator.Word.init(card:))
+            if let puzzle = CrosswordGenerator.generate(
+                id: "personal-\(clock.today.string)-\(seed)",
+                seeds: Array(seeds),
+                fillers: fillers,
+                seed: seed
+            ) { return puzzle }
+        }
+        return nil
     }
 }

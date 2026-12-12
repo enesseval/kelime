@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import KelimeCore
 
-/// Kelime Avı: 6-8 words, 8 directions, and a memory of the last three rounds.
+/// Kelime Avı: 6-8 words, 4 directions, the hint, and a memory of the last three rounds.
 struct WordSearchRoundTests {
     /// `count` distinct plain words of 3...`maxLength` letters.
     func cards(_ count: Int, maxLength: Int = 9, seed: UInt64 = 1) -> [Card] {
@@ -39,12 +39,19 @@ struct WordSearchRoundTests {
         #expect(built == [6, 7, 8])
     }
 
-    @Test func eightShortWordsUseEveryDirectionOnce() throws {
+    @Test func eightShortWordsUseEachOfTheFourDirectionsTwice() throws {
         for seed in 1...10 {
             var rng = SeededGenerator(seed: UInt64(seed))
             let game = try #require(WordSearch.make(cards: cards(20, maxLength: 6, seed: UInt64(seed)), size: 10, wordCount: 8, using: &rng))
             #expect(game.placements.count == 8)
-            #expect(Set(game.placements.map(\.direction)).count == 8)
+            #expect(Set(game.placements.map(\.direction)) == Set(WordSearch.Direction.allCases))
+            #expect(WordSearch.Direction.allCases.count == 4)
+            for d in WordSearch.Direction.allCases { #expect(game.placements.filter { $0.direction == d }.count == 2, "seed \(seed)") }
+            // Nothing is written backwards: every word reads left to right or top to bottom.
+            for p in game.placements {
+                let step = p.direction.step
+                #expect(step.col >= 0 && (step.col > 0 || step.row > 0))
+            }
         }
     }
 
@@ -106,7 +113,7 @@ struct WordSearchRoundTests {
             var rng = SeededGenerator(seed: UInt64(total))
             var recent: [[String]] = []
             var counts: [Int: Int] = [:]
-            for _ in 0..<30 {
+            for _ in 0..<60 {
                 let round = try #require(WordSearchRound.build(recent: recent, size: 10, fetch: { excluded, rng in
                     Array(pool.filter { !excluded.contains($0.id) }.shuffled(using: &rng).prefix(24))
                 }, using: &rng))
@@ -117,18 +124,49 @@ struct WordSearchRoundTests {
         }
     }
 
-    @Test func backwardsWordIsFoundEitherWayAndHintCellIsItsFirstLetter() throws {
+    @Test func wordIsFoundDraggedEitherWayAndHintCellIsItsFirstLetter() throws {
         var rng = SeededGenerator(seed: 11)
         let game = try #require(WordSearch.make(cards: cards(20, maxLength: 6), size: 10, wordCount: 8, using: &rng))
-        let backwards = game.placements.filter { [.acrossBack, .downBack, .diagonalBack, .risingBack].contains($0.direction) }
-        #expect(!backwards.isEmpty)
-        for p in backwards {
+        for p in game.placements {
             #expect(game.placement(spelledBy: p.cells)?.id == p.id)
             #expect(game.placement(spelledBy: Array(p.cells.reversed()))?.id == p.id)
-            // The hint shows `start`: the cell of the first letter, the line's right or lower end.
             #expect(game.letter(at: p.start) == p.letters[0])
             #expect(p.start == p.cells.first)
         }
+    }
+
+    @Test func hintStaysOnOneWordUntilItIsFound() throws {
+        var rng = SeededGenerator(seed: 5)
+        let game = try #require(WordSearch.make(cards: cards(20, maxLength: 6), size: 10, wordCount: 6, using: &rng))
+        var hints = WordSearchHints()
+        var found: Set<String> = []
+        let first = game.placements[0], second = game.placements[1]
+        #expect(hints.buttonTitle(in: game, found: found) == "İlk harfi göster")
+        let again = hints.reveal(in: game, found: found)
+        #expect(again?.id == first.id)
+        #expect(hints.cells(in: game, found: found) == [first.cells[0]])
+        #expect(hints.buttonTitle(in: game, found: found) == "Sıradaki harfi göster")
+        // Every further press: the same word, one more letter.
+        let again2 = hints.reveal(in: game, found: found)
+        #expect(again2?.id == first.id)
+        #expect(hints.cells(in: game, found: found) == Array(first.cells.prefix(2)))
+        // Another word found meanwhile does not move the hint.
+        found.insert(second.id)
+        #expect(hints.target(in: game, found: found)?.id == first.id)
+        // All letters showing: off until the word is found.
+        while hints.canReveal(in: game, found: found) { hints.reveal(in: game, found: found) }
+        #expect(hints.cells(in: game, found: found) == first.cells)
+        let none = hints.reveal(in: game, found: found)
+        #expect(none == nil)
+        // Found: the next word not found is the target, from its first letter.
+        found.insert(first.id)
+        #expect(hints.canReveal(in: game, found: found))
+        #expect(hints.buttonTitle(in: game, found: found) == "İlk harfi göster")
+        let revealed = hints.reveal(in: game, found: found)
+        let third = try #require(revealed)
+        #expect(third.id == game.placements[2].id)
+        #expect(hints.hintedIDs == [first.id, third.id])
+        #expect(hints.cells(in: game, found: found) == [third.cells[0]])
     }
 
     @Test func memoryRoundTripsThroughSettings() throws {

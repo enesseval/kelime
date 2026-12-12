@@ -68,14 +68,6 @@ dokunulur.
 - Yeni kurulumda çıkmaz. `whats_new_seen`; `whatsnew.shown`, `whatsnew.closed`.
 - Geliştirici › Ekranı aç: "Yenilikler (1.4.0)".
 
-### 2026-12-12 · 1.4.0 test turu 2 notları (madde 13, kurallar `docs/V1_4_PLAN.md` bölüm 9)
-
-- iOS [ ] · Android [x]
-- Bulmaca ve oyunlarda kelime tekrarı: son 3 bulmaca / son 3 tur hafızası.
-- Kelime Avı: dört yön (→ ↓ ↘ ↗), ızgara tam genişlikte, ipucu aynı kelimenin sıradaki harfini açar.
-- Titreşim: Kelime Avı'nda harf harf, bulmaca, oyunlar, Hızlı Tekrar.
-- Susamış bitki bildirimi: dört dönüşümlü metin.
-
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
 Sürüm adı iki tarafta 1.4.0 olur. Her alt madde planın aynı numaralı bölümüdür; sayılar, sinyal

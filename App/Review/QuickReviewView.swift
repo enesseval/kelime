@@ -294,6 +294,7 @@ struct QuickReviewView: View {
         guard var current = session, !current.awaitingContinue else { return }
         isSaving = true
         let correct = question.isCorrect(answer)
+        if correct { Haptics.success() } else { Haptics.error() }
         let states = await model.answerReview(cardID: question.id, correct: correct, sessionID: current.id)
         current.record(correct: correct, before: states?.before ?? .new, after: states?.after ?? (correct ? .learned : .struggling))
         withAnimation(.spring(duration: 0.3)) {
