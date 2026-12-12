@@ -226,6 +226,16 @@ class AppModel(private val context: Context) {
         }
     }
 
+    /**
+     * A finished Günün Bulmacası is a round too: the reminder card may come over its result (docs/V1_4_PLAN.md §2).
+     * Not asked for a single solved word, only for the whole puzzle.
+     */
+    suspend fun puzzleFinished() {
+        if (roundOpen.value && !reminderAskPending.value && com.enesseval.kilitkelime.notifications.ReminderAsk.shouldAsk(context, this)) {
+            reminderAskPending.value = true
+        }
+    }
+
     /** Set after a good moment once the learner has studied on enough days; Pro is offered when the round closes. */
     val paywallMomentPending = MutableStateFlow(false)
 

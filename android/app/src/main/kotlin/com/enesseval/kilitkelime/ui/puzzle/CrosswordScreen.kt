@@ -200,6 +200,7 @@ fun CrosswordScreen(dayText: String?, personal: Boolean) {
                 completedAt = app.model.clock.now
                 save(true)
                 app.model.write("puzzle-done") { db -> PuzzleStore.recordCompletion(g, app.model.clock, db) }
+                if (!personal && (dayText == null || LocalDates.parse(dayText) == app.model.clock.today)) app.model.puzzleFinished()
                 // Today's daily puzzle finished counts as a good moment (the archive and the personal one do not).
                 if (!personal && (dayText == null || LocalDates.parse(dayText) == app.model.clock.today)) com.enesseval.kilitkelime.store.AppReview.afterGoodMoment(app, activity, 1, 1)
             } else {
@@ -262,9 +263,9 @@ fun CrosswordScreen(dayText: String?, personal: Boolean) {
             else -> {
                 @Suppress("UNUSED_VARIABLE") val v = version
                 Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
-                    Grid(g) { point -> g.select(point); version++ }
+                    Grid(g, version) { point -> g.select(point); version++ }
                 }
-                ClueBar(g, l.cards, onStep = { g.step(it); version++ })
+                ClueBar(g, l.cards, version, onStep = { g.step(it); version++ })
                 LetterKeyboard(keyHeight = 48.dp, onLetter = { g.type(it); afterChange() }, onDelete = { g.deleteBackward(); afterChange() })
             }
         }
@@ -297,7 +298,8 @@ fun CrosswordScreen(dayText: String?, personal: Boolean) {
 private fun time(seconds: Int) = "%d:%02d".format(seconds / 60, seconds % 60)
 
 @Composable
-private fun Grid(game: CrosswordGame, onSelect: (GridPoint) -> Unit) {
+/** [version] changes with every move: the game is one mutable object, so without it a skipped Grid keeps showing the old letters. */
+private fun Grid(game: CrosswordGame, @Suppress("UNUSED_PARAMETER") version: Int, onSelect: (GridPoint) -> Unit) {
     val c = Palette.current
     val puzzle = game.puzzle
     val solution = remember(puzzle) { puzzle.solution }
@@ -345,7 +347,7 @@ private fun Grid(game: CrosswordGame, onSelect: (GridPoint) -> Unit) {
 }
 
 @Composable
-private fun ClueBar(game: CrosswordGame, cards: Map<String, Card>, onStep: (Int) -> Unit) {
+private fun ClueBar(game: CrosswordGame, cards: Map<String, Card>, @Suppress("UNUSED_PARAMETER") version: Int, onStep: (Int) -> Unit) {
     val c = Palette.current
     val entry = game.activeEntry
     val meaning = cards[entry.cardID]?.meaning ?: ""

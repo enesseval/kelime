@@ -203,7 +203,7 @@ fun MainScaffold() {
     // page is up (paywall, weekly summary, crossword).
     val askPending by app.model.reminderAskPending.collectAsState()
     LaunchedEffect(askPending, route) {
-        if (!askPending || listOf("paywall", "weekly", "puzzle", "feedback").any { route.startsWith(it) }) return@LaunchedEffect
+        if (!askPending || listOf("paywall", "weekly", "feedback").any { route.startsWith(it) }) return@LaunchedEffect
         kotlinx.coroutines.delay(900)
         // The card belongs on the open result: once the round's screen has closed it is dropped, not shown later (§8.3).
         if (!app.model.roundOpen.value) {
