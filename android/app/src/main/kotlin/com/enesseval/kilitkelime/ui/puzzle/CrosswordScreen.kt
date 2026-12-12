@@ -299,13 +299,16 @@ private fun time(seconds: Int) = "%d:%02d".format(seconds / 60, seconds % 60)
 
 @Composable
 /** [version] changes with every move: the game is one mutable object, so without it a skipped Grid keeps showing the old letters. */
-private fun Grid(game: CrosswordGame, @Suppress("UNUSED_PARAMETER") version: Int, onSelect: (GridPoint) -> Unit) {
+private fun Grid(game: CrosswordGame, version: Int, onSelect: (GridPoint) -> Unit) {
     val c = Palette.current
     val puzzle = game.puzzle
     val solution = remember(puzzle) { puzzle.solution }
     val numbers = remember(puzzle) { puzzle.numbers }
     val active = game.activeEntry.cells.toSet()
     BoxWithConstraints {
+        // Read inside the lambda: BoxWithConstraints keeps its content when the lambda is unchanged, so a move
+        // that only mutates `game` would not redraw the letters.
+        @Suppress("UNUSED_VARIABLE") val move = version
         val cell = minOf(maxWidth / puzzle.width, maxHeight / puzzle.height, 44.dp)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             for (row in 0 until puzzle.height) {
