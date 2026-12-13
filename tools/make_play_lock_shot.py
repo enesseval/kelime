@@ -25,6 +25,6 @@ def fit(text,p,w,width):   # size that gives the measured width
 HG,NR='Fonts/HankenGrotesk.ttf','Fonts/Newsreader.ttf'
 def put(text,font,left,base,col): d.text(at(left,base),text,font=font,fill=col,anchor='ls')
 put('09:41',fit('09:41',HG,300,138),181,344,(222,227,236))
-put('similar',fit('similar',NR,400,162),89,510,(244,241,235))
-put('sıfat · benzer',fit('sıfat · benzer',HG,500,109),89,553,(235,236,240))
+put('similar',fit('similar',NR,400,162),89,470,(244,241,235))
+put('sıfat · benzer',fit('sıfat · benzer',HG,500,109),89,513,(235,236,240))
 im.save(R+'docs/store-shots/raw-android/kilit-ekrani.png'); print(im.size)
