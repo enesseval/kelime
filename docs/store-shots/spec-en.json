@@ -1,0 +1,74 @@
+[
+  {
+    "image": "docs/store-shots/raw/kilit-kart.png",
+    "title": "An English word\nat every glance",
+    "subtitle": "On your Lock Screen, without opening the app",
+    "theme": "cream",
+    "zoom": [
+      40,
+      1370,
+      420,
+      150
+    ]
+  },
+  {
+    "image": "docs/store-shots/raw/bahce.png",
+    "title": "Every word is a plant\nin your garden",
+    "subtitle": "Review it and it grows from seed to fruit tree",
+    "theme": "green"
+  },
+  {
+    "image": "docs/store-shots/raw/kelimeavi.png",
+    "title": "Learn it\nby playing",
+    "subtitle": "Word Search, Match, Build a Sentence and more",
+    "theme": "blue"
+  },
+  {
+    "image": "docs/store-shots/raw/bugun.png",
+    "title": "English course\nfrom A1 to C2",
+    "subtitle": "Words, phrases and stories, unit by unit",
+    "theme": "cream"
+  },
+  {
+    "image": "docs/store-shots/raw/tekrar.png",
+    "title": "Quick Review\nin 2 minutes",
+    "subtitle": "Words you struggle with come back more often",
+    "theme": "ink"
+  },
+  {
+    "image": "docs/store-shots/raw/bulmaca.png",
+    "title": "A new crossword\nevery day",
+    "subtitle": "From the words you learn, with Turkish clues",
+    "theme": "orange"
+  },
+  {
+    "image": "docs/store-shots/raw/listeler.png",
+    "title": "Make your own list,\nlearn it on the widget",
+    "subtitle": "YDS, YÖKDİL and IELTS lists are ready too",
+    "theme": "cream"
+  },
+  {
+    "image": "docs/store-shots/raw/kilit-cumle.png",
+    "title": "With an example\nand its Turkish",
+    "subtitle": "Card, dictionary or sentence view",
+    "theme": "ink",
+    "zoom": [
+      40,
+      1380,
+      420,
+      140
+    ]
+  },
+  {
+    "image": "docs/store-shots/raw/ana-ekran.png",
+    "title": "Your tricky words\non the Home Screen",
+    "subtitle": "The daily crossword is one tap away",
+    "theme": "blue"
+  },
+  {
+    "image": "docs/store-shots/raw/kelime.png",
+    "title": "Meaning, example,\npronunciation",
+    "subtitle": "Every word explained in Turkish",
+    "theme": "cream"
+  }
+]

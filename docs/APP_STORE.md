@@ -22,7 +22,9 @@ ikinci bir anahtar kelime alanı. Avustralya sayfası aynı metinle (Avustralya 
 - Alt başlık: `Learn English on Lock Screen`
 - Anahtar kelimeler: `widget,flashcards,words,daily,turkish,dictionary,quiz,crossword,öğrenmek,sözlük,kelimeleri,ezber`
 - Açıklama ve tanıtım metni: Türkçesinin İngilizcesi (App Store Connect'te).
-Ekran görüntüleri Türkçe sayfadakiler kullanılır.
+Ekran görüntüleri: şu an Türkçe sayfadakiler. Yeni set hazır (13.12): Türkçe `docs/store-shots/spec.json`, İngilizce başlıklı
+`docs/store-shots/spec-en.json`, boyut 1206 × 2622. 1.4.0 incelemedeyken App Store Connect görselleri kilitli; sonraki düzenlenebilir
+sürümde üç dile de yüklenecek (kullanıcı 13.12'de onayladı).
 
 ## Ana ekrandaki ad
 Kilit Kelime (uygulamada `APP_DISPLAY_NAME`)
