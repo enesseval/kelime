@@ -1,0 +1,56 @@
+[
+  {
+    "image": "docs/store-shots/raw-android/kilit-ekrani.png",
+    "title": "Telefonuna her baktığında\nbir İngilizce kelime",
+    "subtitle": "Kilit ekranında, uygulamayı açmadan",
+    "theme": "cream",
+    "zoom": [
+      40,
+      665,
+      830,
+      300
+    ]
+  },
+  {
+    "image": "android/store-raw/bahce.png",
+    "title": "Her kelime\nbahçende bir bitki",
+    "subtitle": "Tekrar ettikçe tohumdan meyveli ağaca büyür",
+    "theme": "green"
+  },
+  {
+    "image": "android/store-raw/kelimeavi.png",
+    "title": "Oynayarak\npekiştir",
+    "subtitle": "Kelime Avı, Eşleştir, Cümle Kur ve fazlası",
+    "theme": "blue"
+  },
+  {
+    "image": "docs/store-shots/raw-android/bugun.png",
+    "title": "A1'den C2'ye\nİngilizce kurs",
+    "subtitle": "Bölüm bölüm kelime, kalıp ve hikâye",
+    "theme": "cream"
+  },
+  {
+    "image": "android/store-raw/tekrar.png",
+    "title": "2 dakikada\nHızlı Tekrar",
+    "subtitle": "Zorlandığın kelimeler daha sık gelir",
+    "theme": "ink"
+  },
+  {
+    "image": "android/store-raw/bulmaca.png",
+    "title": "Her gün yeni\nbir bulmaca",
+    "subtitle": "Öğrendiğin kelimelerle, Türkçe ipuçlu",
+    "theme": "orange"
+  },
+  {
+    "image": "docs/store-shots/raw-android/listeler.png",
+    "title": "Kurs, sınav ve\nkendi listelerin",
+    "subtitle": "YDS, YÖKDİL ve IELTS listeleri de hazır",
+    "theme": "cream"
+  },
+  {
+    "image": "android/store-raw/kilit.png",
+    "title": "Kilit ekranın,\nsenin düzenin",
+    "subtitle": "Arka planı, konumu ve stili sen seç",
+    "theme": "blue"
+  }
+]

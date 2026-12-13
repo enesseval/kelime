@@ -70,7 +70,7 @@ for (index, shot) in shots.enumerated() {
     let textWidth = CGFloat(W) - 140
     let titleRect = title.boundingRect(with: NSSize(width: textWidth, height: 600), options: [.usesLineFragmentOrigin])
     let subRect = sub.boundingRect(with: NSSize(width: textWidth, height: 300), options: [.usesLineFragmentOrigin])
-    var y = CGFloat(H) - 190 - titleRect.height
+    var y = CGFloat(H) - (H < 2300 ? 96 : 190) - titleRect.height  // less air on a 9:16 page
     title.draw(with: NSRect(x: 70, y: y, width: textWidth, height: titleRect.height), options: [.usesLineFragmentOrigin])
     y -= 26 + subRect.height
     sub.draw(with: NSRect(x: 70, y: y, width: textWidth, height: subRect.height), options: [.usesLineFragmentOrigin])
@@ -79,7 +79,7 @@ for (index, shot) in shots.enumerated() {
     let image = NSImage(contentsOfFile: shot.image)!
     let screenWidth = CGFloat(W) * 0.84
     let screenHeight = screenWidth * image.size.height / image.size.width
-    let top = y - 80
+    let top = y - (H < 2300 ? 56 : 80)
     let rect = NSRect(x: (CGFloat(W) - screenWidth) / 2, y: top - screenHeight, width: screenWidth, height: screenHeight)
     let radius: CGFloat = 64
     NSGraphicsContext.saveGraphicsState()
