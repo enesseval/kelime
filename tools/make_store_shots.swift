@@ -1,7 +1,7 @@
 // Composes App Store screenshots: a coloured page, a two-line caption, and the app screen
 // below it with rounded corners. Fonts are the app's own (Hanken Grotesk, Newsreader).
-// Usage: swift tools/make_store_shots.swift docs/store-shots/spec.json <out dir>
-// spec.json: [{"image": "...png", "title": "...", "subtitle": "...", "theme": "blue|cream|ink|orange",
+// Usage: swift tools/make_store_shots.swift docs/store-shots/spec.json <out dir> [width height]
+// spec.json: [{"image": "...png", "title": "...", "subtitle": "...", "theme": "blue|cream|ink|orange|green",
 //              "zoom": [x, y, w, h]}]   zoom (optional, source pixels from the top left): a part of
 //              the screen shown again, magnified, over the lower half (the lock-screen widget).
 import AppKit
@@ -28,6 +28,7 @@ let themes: [String: (bg: NSColor, title: NSColor, sub: NSColor)] = [
     "blue": (hex(0x335AA6), hex(0xFBF9F5), hex(0xDCE5F7)),
     "cream": (hex(0xF4F1EB), hex(0x1B1916), hex(0x6B655C)),
     "ink": (hex(0x1B1916), hex(0xF4F1EB), hex(0xB9B1A5)),
+    "green": (hex(0xC3D59D), hex(0x233C2D), hex(0x3F5A45)),
     "orange": (hex(0xE49839), hex(0x1B1916), hex(0x4A3518)),
 ]
 
@@ -41,16 +42,20 @@ let args = CommandLine.arguments
 let specURL = URL(fileURLWithPath: args[1])
 let outDir = URL(fileURLWithPath: args[2])
 let shots = try JSONDecoder().decode([Shot].self, from: Data(contentsOf: specURL))
-let W = 1206, H = 2622
+// Layout is drawn on a 1206-wide page and scaled to the output size (default 1206 × 2622).
+let outW = args.count > 4 ? Int(args[3])! : 1206, outH = args.count > 4 ? Int(args[4])! : 2622
+let scale = CGFloat(outW) / 1206
+let W = 1206, H = Int((CGFloat(outH) / scale).rounded())
 
 for (index, shot) in shots.enumerated() {
     let theme = themes[shot.theme] ?? themes["cream"]!
-    let cg = CGContext(data: nil, width: W, height: H, bitsPerComponent: 8, bytesPerRow: 0,
+    let cg = CGContext(data: nil, width: outW, height: outH, bitsPerComponent: 8, bytesPerRow: 0,
                        space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    cg.scaleBy(x: scale, y: scale)
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(cgContext: cg, flipped: false)
     theme.bg.setFill()
-    NSRect(x: 0, y: 0, width: W, height: H).fill()
+    NSRect(x: 0, y: 0, width: W, height: H + 4).fill()  // +4: no bare row after scaling
 
     // Caption, centred, near the top.
     let para = NSMutableParagraphStyle()
