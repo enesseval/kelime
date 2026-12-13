@@ -61,6 +61,14 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2026-12-13 · Android: bulmacada ipucu çubuğu ilk ipucunda takılı kalıyordu
+
+- [x] Android · iOS — (yalnızca Android hatası; 1.4.0 (9) yayınında var, sonraki sürümle çıkacak)
+- Başka kelime seçilince (dokunma, oklar, otomatik geçiş, yatay/dikey) alttaki ipucu ve harf sayısı
+  değişmiyordu: `ClueBar` değişebilen oyun nesnesini alıyordu, Compose bileşeni atlıyordu. Artık
+  seçili kelimeyi doğrudan alıyor (`ui/puzzle/CrosswordScreen.kt`). Diğer oyun ekranlarında aynı
+  kalıp yok.
+
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
 Sürüm adı iki tarafta 1.4.0 olur. Her alt madde planın aynı numaralı bölümüdür; sayılar, sinyal

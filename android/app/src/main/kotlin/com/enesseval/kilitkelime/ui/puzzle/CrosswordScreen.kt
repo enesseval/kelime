@@ -265,7 +265,8 @@ fun CrosswordScreen(dayText: String?, personal: Boolean) {
                 Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
                     Grid(g, version) { point -> g.select(point); version++ }
                 }
-                ClueBar(g, l.cards, version, onStep = { g.step(it); version++ })
+                val entry = g.activeEntry
+                ClueBar(entry, l.cards[entry.cardID]?.meaning ?: "", onStep = { g.step(it); version++ })
                 LetterKeyboard(keyHeight = 48.dp, onLetter = { g.type(it); afterChange() }, onDelete = { g.deleteBackward(); afterChange() })
             }
         }
@@ -349,11 +350,10 @@ private fun Grid(game: CrosswordGame, version: Int, onSelect: (GridPoint) -> Uni
     }
 }
 
+/** Takes the selected word itself: handed the mutable game, Compose skips the bar and the first clue stays. */
 @Composable
-private fun ClueBar(game: CrosswordGame, cards: Map<String, Card>, @Suppress("UNUSED_PARAMETER") version: Int, onStep: (Int) -> Unit) {
+private fun ClueBar(entry: CrosswordEntry, meaning: String, onStep: (Int) -> Unit) {
     val c = Palette.current
-    val entry = game.activeEntry
-    val meaning = cards[entry.cardID]?.meaning ?: ""
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).background(c.accentSoft).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { onStep(-1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Önceki ipucu", tint = c.ink) }
         Column(Modifier.weight(1f)) {
