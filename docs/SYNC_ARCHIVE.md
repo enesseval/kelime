@@ -4,6 +4,14 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2026-12-13 · Android: bulmacada ipucu çubuğu ilk ipucunda takılı kalıyordu
+
+- [x] Android · iOS — (yalnızca Android hatası; 1.4.0 (9) yayınında var, 1.4.1 (10) ile çıkar)
+- Başka kelime seçilince (dokunma, oklar, otomatik geçiş, yatay/dikey) alttaki ipucu ve harf sayısı
+  değişmiyordu: `ClueBar` değişebilen oyun nesnesini alıyordu, Compose bileşeni atlıyordu. Artık
+  seçili kelimeyi doğrudan alıyor (`ui/puzzle/CrosswordScreen.kt`). Diğer oyun ekranlarında aynı
+  kalıp yok.
+
 ### 2026-12-12 · 1.4.0 Yenilikler ekranı (madde 14, kurallar `docs/V1_4_PLAN.md` bölüm 10)
 
 - iOS [x] · Android [x]
