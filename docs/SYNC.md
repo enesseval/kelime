@@ -61,6 +61,21 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2026-12-14 · Android kilit ekranı ölçümü (1.4.2 adayı) · iOS — Android [ ]
+Yalnızca Android; kullanıcıya görünen hiçbir şey değişmez. Neden: yeni kuranların 70/104'ü duvar
+kâğıdını açıyor, ama kapatan, yazılamayan ve hâlâ açık olan görünmüyor. Sürüm ve versionCode
+kullanıcı paket isteyince artırılır.
+- `wallpaper.enabled`: anahtar açıldıktan sonra duvar kâğıdı **ilk kez başarıyla yazılınca** gider
+  (eskiden anahtar açılınca, yazma sonucuna bakmadan). Her açışta bir kez.
+- `wallpaper.disabled`: anahtar kapatılınca.
+- `wallpaper.failed`: yazma başarısız olunca, yerel günde en çok bir kez. `reason` = `unsupported` /
+  `notAllowed` / `error`. Hata metni ya da kelime gönderilmez.
+- `lock.state`: uygulama öne gelince, yerel günde bir kez. `wallpaper` = `on` / `off` / `unsupported`;
+  `lastWrite` = `ok` / `failed` / `none`; `notification`, `widget`, `tile` = `on` / `off` (kutucuğun
+  durumu okunamıyorsa `unknown`).
+- `Usage.tileAdded`: yalnızca sistem "eklendi" ya da "zaten ekli" dönerse (eskiden reddedilince de gidiyordu).
+- Panoda Android için "kilit ekranını kuran" = duvar kâğıdı, bildirim ya da widget'tan en az biri.
+
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
 Sürüm adı iki tarafta 1.4.0 olur. Her alt madde planın aynı numaralı bölümüdür; sayılar, sinyal
