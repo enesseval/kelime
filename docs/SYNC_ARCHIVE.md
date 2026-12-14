@@ -4,6 +4,25 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2026-12-14 · Android kilit ekranı ölçümü (1.4.2 adayı) · iOS — Android [x]
+Yalnızca Android; kullanıcıya görünen hiçbir şey değişmez. Neden: yeni kuranların 70/104'ü duvar
+kâğıdını açıyor, ama kapatan, yazılamayan ve hâlâ açık olan görünmüyor. Sürüm ve versionCode
+kullanıcı paket isteyince artırılır.
+- `wallpaper.enabled`: anahtar açıldıktan sonra duvar kâğıdı **ilk kez başarıyla yazılınca** gider
+  (eskiden anahtar açılınca, yazma sonucuna bakmadan). Her açışta bir kez.
+- `wallpaper.disabled`: anahtar kapatılınca.
+- `wallpaper.failed`: yazma başarısız olunca, yerel günde en çok bir kez. `reason` = `unsupported` /
+  `notAllowed` / `error`. Hata metni ya da kelime gönderilmez.
+- `lock.state`: uygulama öne gelince, yerel günde bir kez. `wallpaper` = `on` / `off` / `unsupported`;
+  `lastWrite` = `ok` / `failed` / `none`; `notification`, `widget`, `tile` = `on` / `off` (kutucuğun
+  durumu okunamıyorsa `unknown`).
+- `Usage.tileAdded`: yalnızca sistem "eklendi" ya da "zaten ekli" dönerse (eskiden reddedilince de gidiyordu).
+- Panoda Android için "kilit ekranını kuran" = duvar kâğıdı, bildirim ya da widget'tan en az biri.
+- Android notları: kurallar `core/review/LockMetrics.kt` (testi `LockMetricsTest`), bağlantı
+  `lock/LockSignals.kt`. `notification` = `on` yalnız ayar açık ve bildirim izni varsa. Kutucuk hiç
+  görülmediyse `unknown`. Bu sürümden önce yazılmış duvar kâğıdı için `lastWrite` = `ok`. Kurulum günü
+  `lock.state` tanıtımdaki seçimden önce gidebilir (`wallpaper` = `off`).
+
 ### 2026-12-13 · Android: bulmacada ipucu çubuğu ilk ipucunda takılı kalıyordu
 
 - [x] Android · iOS — (yalnızca Android hatası; 1.4.0 (9) yayınında var, 1.4.1 (10) ile çıkar)

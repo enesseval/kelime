@@ -19,7 +19,13 @@ import kotlinx.coroutines.launch
  * The subtitle shows the word on the lock screen now.
  */
 class WordTileService : TileService() {
+    override fun onTileAdded() = LockSignals.of(this).tileSeen(true)
+
+    override fun onTileRemoved() = LockSignals.of(this).tileSeen(false)
+
     override fun onStartListening() {
+        // Only a tile that is in the panel gets to listen (also covers tiles added before this was recorded).
+        LockSignals.of(this).tileSeen(true)
         val app = applicationContext as KilitKelimeApp
         app.model.scope.launch {
             val card = runCatching {

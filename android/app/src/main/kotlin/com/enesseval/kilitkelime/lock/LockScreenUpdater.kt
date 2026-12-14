@@ -13,12 +13,14 @@ import com.enesseval.kilitkelime.core.learning.WidgetScheduler
 import com.enesseval.kilitkelime.core.model.FreeTrial
 import com.enesseval.kilitkelime.core.model.Preferences
 import com.enesseval.kilitkelime.core.model.WidgetMode
+import com.enesseval.kilitkelime.core.review.LockMetrics
 import com.enesseval.kilitkelime.core.widgets.WidgetLog
 import com.enesseval.kilitkelime.core.widgets.WidgetSnapshot
 import com.enesseval.kilitkelime.core.widgets.WidgetTimelineBuilder
 import com.enesseval.kilitkelime.data.AppModel
 import com.enesseval.kilitkelime.data.LockSettings
 import com.enesseval.kilitkelime.widget.Widgets
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -93,15 +95,23 @@ class LockScreenUpdater(private val context: Context, private val model: AppMode
     /** Renders and sets the lock wallpaper when the word, style or background changed. */
     private suspend fun applyWallpaper(now: Current, settings: LockSettings, reason: String) = withContext(Dispatchers.Default) {
         val card = now.snapshot.card ?: return@withContext
-        if (!wallpaperSupported()) return@withContext
+        if (!wallpaperSupported()) {
+            val allowed = WallpaperManager.getInstance(context).isWallpaperSupported
+            LockSignals.of(context).writeFailed(if (allowed) LockMetrics.Failure.NOT_ALLOWED else LockMetrics.Failure.UNSUPPORTED)
+            return@withContext
+        }
         val key = listOf(now.snapshot.slotStart.toEpochMilli(), card.id, now.mode.raw, now.snapshot.phase.name, settings.background.raw, settings.position, photoStamp()).joinToString("|")
         if (key == settings.lastWallpaperKey) return@withContext
-        val bitmap = renderer.render(
-            WallpaperRenderer.Spec(card, now.snapshot.previousCard, now.mode, settings.background, settings.position, now.snapshot.phase),
-        )
+        val bitmap = recordingFailure {
+            renderer.render(
+                WallpaperRenderer.Spec(card, now.snapshot.previousCard, now.mode, settings.background, settings.position, now.snapshot.phase),
+            )
+        }
         try {
             // FLAG_LOCK only: the home-screen wallpaper stays untouched.
-            WallpaperManager.getInstance(context).setBitmap(bitmap, null, true, WallpaperManager.FLAG_LOCK)
+            val written = recordingFailure { WallpaperManager.getInstance(context).setBitmap(bitmap, null, true, WallpaperManager.FLAG_LOCK) }
+            // 0 is the system's "not set" answer.
+            if (written == 0) LockSignals.of(context).writeFailed(LockMetrics.Failure.ERROR) else LockSignals.of(context).writeSucceeded()
             model.prefs.update { it.copy(lastWallpaperKey = key) }
             withContext(Dispatchers.IO) {
                 WidgetLog.recordUpdate("wallpaper", card.id, now.snapshot.slotStart, now.nextAt, model.db, model.clock, reason)
@@ -109,6 +119,14 @@ class LockScreenUpdater(private val context: Context, private val model: AppMode
         } finally {
             bitmap.recycle()
         }
+    }
+
+    /** Counts a failed write and lets the exception go on as before. */
+    private inline fun <T> recordingFailure(block: () -> T): T = try {
+        block()
+    } catch (e: Throwable) {
+        if (e !is CancellationException) LockSignals.of(context).writeFailed(LockMetrics.Failure.ERROR)
+        throw e
     }
 
     private fun photoStamp(): Long = renderer.photoFile.takeIf { it.exists() }?.lastModified() ?: 0

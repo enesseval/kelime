@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.enesseval.kilitkelime.R
 import com.enesseval.kilitkelime.analytics.Analytics
+import com.enesseval.kilitkelime.lock.LockSignals
 import com.enesseval.kilitkelime.core.learning.SystemRandom
 import com.enesseval.kilitkelime.core.model.Preferences
 import com.enesseval.kilitkelime.core.model.WidgetMode
@@ -177,8 +178,9 @@ fun LockSetupContent(showTitle: Boolean, onboarding: Boolean = false) {
                 enabled = supported,
             ) { on ->
                 scope.launch {
+                    // Before the pref changes, so no write can slip in ahead of it.
+                    if (on) LockSignals.of(context).turnedOn() else LockSignals.of(context).turnedOff()
                     app.model.prefs.update { it.copy(wallpaperEnabled = on, lastWallpaperKey = "") }
-                    if (on) Analytics.signal(Analytics.Signal.WALLPAPER_ENABLED)
                     app.lockScreen.refresh("wallpaper-$on")
                 }
             }
@@ -249,7 +251,12 @@ fun LockSetupContent(showTitle: Boolean, onboarding: Boolean = false) {
                     sbm.requestAddTileService(
                         ComponentName(context, WordTileService::class.java), context.getString(R.string.tile_quick_review),
                         Icon.createWithResource(context, R.drawable.ic_tile), context.mainExecutor,
-                    ) { Analytics.send(Analytics.Event.tileAdded) }
+                    ) { result ->
+                            LockSignals.of(context).tileRequestAnswered(
+                                result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
+                                    result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED,
+                            )
+                        }
                 })
             }
         }

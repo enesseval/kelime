@@ -51,6 +51,7 @@ class MainActivity : ComponentActivity() {
                 app.model.refreshPro()
                 app.model.changed("resume")
             }
+            com.enesseval.kilitkelime.lock.LockSignals.daily(app)
             app.account.sync()
         }
     }

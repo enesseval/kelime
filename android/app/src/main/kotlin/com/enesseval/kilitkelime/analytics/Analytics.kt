@@ -89,16 +89,21 @@ object WidgetUsage {
     fun check(context: android.content.Context) {
         val prefs = context.getSharedPreferences("usage", android.content.Context.MODE_PRIVATE)
         if (prefs.getBoolean(KEY, false)) return
+        val family = installedFamily(context) ?: return
+        prefs.edit().putBoolean(KEY, true).apply()
+        Analytics.send(Analytics.Event.widgetInstalled, mapOf("family" to family))
+    }
+
+    /** The family of a widget now on the home screen, or null when there is none. */
+    fun installedFamily(context: android.content.Context): String? {
         val manager = android.appwidget.AppWidgetManager.getInstance(context)
-        val family = listOf(
+        return listOf(
             "card" to com.enesseval.kilitkelime.widget.CardWidgetReceiver::class.java,
             "quiz" to com.enesseval.kilitkelime.widget.QuizWidgetReceiver::class.java,
             "large" to com.enesseval.kilitkelime.widget.LargeWidgetReceiver::class.java,
         ).firstOrNull { (_, receiver) ->
             runCatching { manager.getAppWidgetIds(android.content.ComponentName(context, receiver)).isNotEmpty() }.getOrDefault(false)
-        }?.first ?: return
-        prefs.edit().putBoolean(KEY, true).apply()
-        Analytics.send(Analytics.Event.widgetInstalled, mapOf("family" to family))
+        }?.first
     }
 }
 
