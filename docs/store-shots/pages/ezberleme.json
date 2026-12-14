@@ -1,0 +1,44 @@
+[
+  {
+    "image": "docs/store-shots/raw/tekrar.png",
+    "title": "İngilizce kelime\nezberle",
+    "subtitle": "Zorlandığın kelimeler daha sık gelir",
+    "theme": "cream"
+  },
+  {
+    "image": "docs/store-shots/raw/kilit-kart.png",
+    "title": "Telefonuna her baktığında\nbir İngilizce kelime",
+    "subtitle": "Kilit ekranında, uygulamayı açmadan",
+    "theme": "cream",
+    "zoom": [
+      40,
+      1370,
+      420,
+      150
+    ]
+  },
+  {
+    "image": "docs/store-shots/raw/bahce.png",
+    "title": "Her kelime\nbahçende bir bitki",
+    "subtitle": "Tekrar ettikçe tohumdan meyveli ağaca büyür",
+    "theme": "green"
+  },
+  {
+    "image": "docs/store-shots/raw/kelime.png",
+    "title": "Anlamı, örneği,\ntelaffuzu",
+    "subtitle": "Her kelime Türkçe açıklamasıyla",
+    "theme": "cream"
+  },
+  {
+    "image": "docs/store-shots/raw/bulmaca.png",
+    "title": "Her gün yeni\nbir bulmaca",
+    "subtitle": "Öğrendiğin kelimelerle, Türkçe ipuçlu",
+    "theme": "orange"
+  },
+  {
+    "image": "docs/store-shots/raw/bugun.png",
+    "title": "A1'den C2'ye\nİngilizce kurs",
+    "subtitle": "Bölüm bölüm kelime, kalıp ve hikâye",
+    "theme": "blue"
+  }
+]

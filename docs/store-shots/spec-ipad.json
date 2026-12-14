@@ -1,0 +1,26 @@
+[
+  {
+    "image": "docs/store-shots/raw-ipad/bahce.png",
+    "title": "Her kelime\nbahçende bir bitki",
+    "subtitle": "Tekrar ettikçe tohumdan meyveli ağaca büyür",
+    "theme": "green"
+  },
+  {
+    "image": "docs/store-shots/raw-ipad/kelimeavi.png",
+    "title": "Oynayarak\npekiştir",
+    "subtitle": "Kelime Avı, Eşleştir, Cümle Kur ve fazlası",
+    "theme": "blue"
+  },
+  {
+    "image": "docs/store-shots/raw-ipad/oyunlar.png",
+    "title": "Her gün yeni\nbir bulmaca",
+    "subtitle": "Hızlı Tekrar ve oyunlar tek yerde",
+    "theme": "orange"
+  },
+  {
+    "image": "docs/store-shots/raw-ipad/kesfet.png",
+    "title": "Hazır listeler,\nkendi kelimelerin",
+    "subtitle": "İşten seyahate, konu konu İngilizce",
+    "theme": "cream"
+  }
+]

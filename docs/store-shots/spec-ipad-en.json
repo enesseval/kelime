@@ -1,0 +1,26 @@
+[
+  {
+    "image": "docs/store-shots/raw-ipad/bahce.png",
+    "title": "Every word grows\nin your garden",
+    "subtitle": "From seed to fruit tree as you review",
+    "theme": "green"
+  },
+  {
+    "image": "docs/store-shots/raw-ipad/kelimeavi.png",
+    "title": "Learn\nby playing",
+    "subtitle": "Word Search, Match, Build the Sentence and more",
+    "theme": "blue"
+  },
+  {
+    "image": "docs/store-shots/raw-ipad/oyunlar.png",
+    "title": "A new crossword\nevery day",
+    "subtitle": "Quick Review and games in one place",
+    "theme": "orange"
+  },
+  {
+    "image": "docs/store-shots/raw-ipad/kesfet.png",
+    "title": "Ready-made lists,\nor your own words",
+    "subtitle": "From work to travel, topic by topic",
+    "theme": "cream"
+  }
+]

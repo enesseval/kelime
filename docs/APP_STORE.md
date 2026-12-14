@@ -22,15 +22,43 @@ ikinci bir anahtar kelime alanı. Avustralya sayfası aynı metinle (Avustralya 
 - Alt başlık: `Learn English on Lock Screen`
 - Anahtar kelimeler: `widget,flashcards,words,daily,turkish,dictionary,quiz,crossword,öğrenmek,sözlük,kelimeleri,ezber`
 - Açıklama ve tanıtım metni: Türkçesinin İngilizcesi (App Store Connect'te).
-Ekran görüntüleri: şu an Türkçe sayfadakiler. Yeni set hazır (13.12): Türkçe `docs/store-shots/spec.json`, İngilizce başlıklı
-`docs/store-shots/spec-en.json`, boyut 1206 × 2622. 1.4.0 incelemedeyken App Store Connect görselleri kilitli; sonraki düzenlenebilir
-sürümde üç dile de yüklenecek (kullanıcı 13.12'de onayladı).
+Ekran görüntüleri (14.12, 1.4.2 taslağına yüklendi): Türkçe `docs/store-shots/spec.json`, İngilizce `spec-en.json`
+(1206 × 2622); iPad 13" `spec-ipad.json` ve `spec-ipad-en.json` (2064 × 2752), ilk sırada gerçek iPad kilit ekranı.
+Avustralya sayfası görselleri ABD sayfasından alır.
 
 ## Ana ekrandaki ad
 Kilit Kelime (uygulamada `APP_DISPLAY_NAME`)
 
 ## Tanıtım metni (170; uygulama güncellemesi gerekmeden değiştirilebilir)
 Telefonuna her baktığında bir İngilizce kelime. A1'den C2'ye kurs, YDS, YÖKDİL ve IELTS listeleri, günlük bulmaca. Kendi listeni kur, kilit ekranında öğren.
+
+## Özel ürün sayfaları (14.12.2026, 7/70)
+Görseller `docs/store-shots/pages/<sayfa>.json`, iPad seti ortak. Bağlantı:
+`https://apps.apple.com/tr/app/id6823302964?ppid=<kimlik>` (Apple onayından sonra çalışır).
+Anahtar kelime yalnızca uygulamanın kendi kelime alanından seçilebilir; bir kelime tek sayfaya verildi.
+
+| Sayfa | Anahtar kelimeler | ppid |
+|---|---|---|
+| Ezberleme | kelimeler, ezberleme, tekrar | 03d69f45-bc2a-4e5f-947a-6fee3af8b95b |
+| Kelime kartları | kartı, kart, sözlük | bec98632-df9b-4acc-ac66-3aa8b488b27c |
+| Bulmaca | bulmaca, günlük | a46f1c80-39ef-4b8b-84ed-9cf04803338b |
+| Widget | widget | de8cf40c-1595-471f-8fae-9bf89605754d |
+| Kurs | öğren, öğrenme, kurs, dil, yabancı | 2f1317e3-45ab-41ce-b1da-8c350caa416d |
+| Sınav listeleri | yok (bağlantı ve reklam için) | 27ced1e8-17be-4fd2-9dec-499465a5a09b |
+| Instagram | yok (profil bağlantısı, ölçüm için) | 35ea1225-410a-412d-9cbd-a9423d584c54 |
+
+## Her sürümde yayın öncesi liste (kullanıcı kararı, 14.12.2026)
+Bunlar bitmeden güncelleme gönderilmez:
+- [ ] Yeni özelliği gösteren görseller: iPhone 6.3" (tr, en-US), iPad 13" (tr, en-US), Play (tr)
+- [ ] Özel ürün sayfaları gözden geçirildi; yeni özellik için sayfa gerekiyorsa eklendi (her sayfada en az bir iPad 13" görseli şart)
+- [ ] Yenilikler metni: tr, en-US, en-AU
+- [ ] Tanıtım metni dolu (yeni sürüm açılınca boş gelebiliyor): tr, en-US, en-AU
+
+## TrackASO başlangıç ölçümü (14.12.2026, Türkiye, 25 kelime)
+kilit kelime 1, kilit kelime ingilizce 1, ingilizce widget 99, ingilizce kelime ezberleme 113, english on 128,
+ingilizce kelime kartları 141, ingilizce kelimeler 145, ingilizce kurs 191, ezberleme 203, ingilizce kelime bulmaca 205,
+ingilizce kelime öğrenme 210, on lock 220; kalan 13 kelimede sıralama yok. Rakipler: English Words Trainer, Verba,
+İngilizce Kelime Kartları, LockWords. Deneme bitmeden (yaklaşık 20.12) yeniden bakılacak; alt başlık ve kelimeler o zamana dek aynı.
 
 ## Açıklama
 Telefonuna günde onlarca kez bakıyorsun. Kilit Kelime, bu bakışları İngilizce kelime öğrenmeye çeviriyor: kilit ekranına eklediğin widget gün boyu sana yeni kelimeler gösterir, anlamıyla ve örnek cümlesiyle.

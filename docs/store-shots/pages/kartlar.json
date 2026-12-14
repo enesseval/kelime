@@ -1,0 +1,50 @@
+[
+  {
+    "image": "docs/store-shots/raw/kelime.png",
+    "title": "İngilizce\nkelime kartları",
+    "subtitle": "Anlamı, örneği ve telaffuzuyla",
+    "theme": "cream"
+  },
+  {
+    "image": "docs/store-shots/raw/kilit-kart.png",
+    "title": "Telefonuna her baktığında\nbir İngilizce kelime",
+    "subtitle": "Kilit ekranında, uygulamayı açmadan",
+    "theme": "blue",
+    "zoom": [
+      40,
+      1370,
+      420,
+      150
+    ]
+  },
+  {
+    "image": "docs/store-shots/raw/tekrar.png",
+    "title": "Kartlarla\nHızlı Tekrar",
+    "subtitle": "Zorlandığın kelimeler daha sık gelir",
+    "theme": "ink"
+  },
+  {
+    "image": "docs/store-shots/raw/listeler.png",
+    "title": "Kendi kartlarını\nkendin ekle",
+    "subtitle": "YDS, YÖKDİL ve IELTS listeleri de hazır",
+    "theme": "cream"
+  },
+  {
+    "image": "docs/store-shots/raw/kilit-cumle.png",
+    "title": "Örnek cümlesiyle,\nTürkçesiyle",
+    "subtitle": "Kart, sözlük ya da cümle görünümü",
+    "theme": "ink",
+    "zoom": [
+      40,
+      1380,
+      420,
+      140
+    ]
+  },
+  {
+    "image": "docs/store-shots/raw/bahce.png",
+    "title": "Her kelime\nbahçende bir bitki",
+    "subtitle": "Tekrar ettikçe tohumdan meyveli ağaca büyür",
+    "theme": "green"
+  }
+]
