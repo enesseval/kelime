@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib.css">
+<style>
+body{margin:0;background:#000}
+#root{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:"Hanken",sans-serif;color:#fff;background:radial-gradient(120% 70% at 50% 35%,#1d2236 0%,#0d0f17 70%)}
+.abs{position:absolute}
+.box{position:absolute;overflow:hidden;border-radius:44px;box-shadow:0 0 0 3px rgba(255,255,255,.1),0 40px 100px rgba(0,0,0,.6);background:#F4F1EB}
+.box img{display:block;position:absolute;left:0}
+.hook{position:absolute;left:30px;width:900px;text-align:center;font-weight:900;letter-spacing:-.02em;line-height:1.04}
+.hook span{display:inline-block;background:rgba(18,16,14,.9);border-radius:36px;padding:16px 38px 20px;margin:7px 0;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.hook b{color:#FFD23F;font-weight:900}
+.pill{display:inline-block;margin:0 12px;padding:22px 50px;border-radius:44px;background:#1B1916;color:#F4F1EB;font-size:50px;font-weight:800}
+</style></head><body><div id="root"><div id="stage"></div><div id="flash" class="abs" style="inset:0;background:#fff;opacity:0"></div></div>
+<script>
+const CL=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),spring=x=>{x=CL(x);return x>=1?1:1-Math.exp(-7*x)*Math.cos(11*x)};
+const stage=document.getElementById("stage"),flash=document.getElementById("flash");
+const hookHtml=(h,u,first)=>{const k=first?1:spring(u/.3);return `<div class="hook" style="top:${h.top||300}px;opacity:${first?1:CL(u*10)};transform:translateY(${(1-k)*40}px) scale(${.9+.1*k})">${h.lines.map(l=>`<div><span style="font-size:${l[1]||84}px">${l[0]}</span></div>`).join("")}</div>`};
+function endCard(u){const k=spring(u/.5);let h=`<div class="abs" style="inset:0;background:#F4F1EB"></div>`;
+ h+=`<div class="abs" style="left:0;width:930px;top:430px;text-align:center;color:#1B1916;opacity:${CL(u*5)};transform:translateY(${(1-k)*80}px)"><img src="${ICON}" style="width:190px;height:190px;border-radius:46px;box-shadow:0 20px 50px rgba(0,0,0,.18)"><div style="font-weight:900;font-size:110px;letter-spacing:-.02em;margin-top:30px">Kilit Kelime</div><div style="font-family:News,serif;font-style:italic;font-size:70px;margin-top:18px;color:#335AA6;padding:0 40px">${END.sub}</div></div>`;
+ if(u>.4){const k2=spring((u-.4)/.4);h+=`<div class="abs" style="left:0;width:930px;top:1130px;text-align:center;opacity:${CL((u-.4)*5)};transform:scale(${.7+.3*k2})"><span class="pill">iPhone</span><span class="pill">Android</span></div>`}
+ return h}
+window.draw=async function(t,frame){
+ const s=SC.find(s=>t>=s.o0&&t<s.o1)||SC[SC.length-1];let h="";const u=t-s.o0;
+ if(s.kind==="end"){h=endCard(u)}
+ else{
+  const W=s.w,top=s.top,left=s.left??Math.round((930-W)/2),srcW=s.srcW||1206,sc=W/srcW,H=s.crop?Math.round((s.crop[1]-s.crop[0])*sc):0;
+  const k=spring(u/.35),zoom=(s.first?1:.95+.05*k)*(1+.02*(u/s.d));
+  let img;
+  if(s.kind==="plant"){
+   const bh=s.h;img=`<img src="file://${s.bg}" style="width:${W}px;top:${-s.bgTop}px">`+s.plants.map(q=>`<img src="file://${q.file}" style="width:${q.w}px;left:${q.x}px;top:${q.y}px;filter:drop-shadow(0 14px 10px rgba(0,0,0,.18));transform:scale(${q.pop?(.6+.4*spring((u-q.pop)/.45)):1});transform-origin:50% 100%;opacity:${q.pop?CL((u-q.pop)*8):1}">`).join("");
+   h=`<div class="box" style="left:${left}px;top:${top}px;width:${W}px;height:${bh}px;transform:scale(${zoom})">${img}</div>`;
+  } else {
+  if(s.kind==="rec"){const src=frame;img=`<img id="im" src="${src||""}" style="width:${W}px;top:0">`}
+  else img=`<img id="im" src="file://${s.file}" style="width:${W}px;top:${-Math.round(s.crop[0]*sc)}px">`;
+  h=`<div class="box" style="left:${left}px;top:${top}px;width:${W}px;height:${H}px;transform:scale(${zoom})">${img}</div>`;}
+  if(s.label)h+=`<div class="abs" style="left:0;width:930px;top:${s.labelTop||1250}px;text-align:center;opacity:${CL(u*8)}"><div class="hook" style="position:static;width:auto;font-size:92px;text-shadow:0 6px 0 rgba(0,0,0,.35)">${s.label}</div></div>`;
+  if(s.hook)h+=hookHtml(s.hook,u,s.first);
+  if(s.sub)h+=`<div class="abs" style="left:0;width:930px;top:${s.subTop||1500}px;text-align:center;opacity:${s.first?1:CL((u-.25)*6)}"><div class="hook" style="position:static;width:auto;font-size:60px;color:#E8EAF4;text-shadow:0 4px 20px rgba(0,0,0,.7)">${s.sub}</div></div>`;
+ }
+ stage.innerHTML=h;
+ const im=document.getElementById("im");if(im&&im.src){await im.decode().catch(()=>{})}
+ let fa=0;for(const q of SC){const d=t-q.o0;if(q!==SC[0]&&d>=0&&d<.12)fa=Math.max(fa,.35*(1-d/.12))}flash.style.opacity=fa;
+};
+window.ready=new Promise(r=>document.fonts.ready.then(r));
+</script></body></html>
