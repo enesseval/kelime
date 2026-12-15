@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib.css">
+<style>
+body{margin:0;background:#000}
+#root{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:"Hanken",sans-serif;color:#fff}
+.abs{position:absolute}
+.box{position:absolute;overflow:hidden;border-radius:44px;box-shadow:0 0 0 3px rgba(255,255,255,.1),0 40px 100px rgba(0,0,0,.6);background:#F4F1EB}
+.box img{display:block;position:absolute;left:0}
+.hook{position:absolute;left:30px;width:900px;text-align:center;font-weight:900;letter-spacing:-.02em;line-height:1.04}
+.hook span{display:inline-block;background:rgba(18,16,14,.9);border-radius:36px;padding:16px 38px 20px;margin:7px 0;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.hook b{color:var(--acc);font-weight:900}
+.pill{display:inline-block;margin:0 12px;padding:22px 50px;border-radius:44px;background:#1B1916;color:#F4F1EB;font-size:50px;font-weight:800}
+.big{position:absolute;left:30px;width:900px;text-align:center;font-weight:900;letter-spacing:-.02em;line-height:1.0;text-shadow:0 8px 0 rgba(0,0,0,.35)}
+.big b{color:var(--acc)}
+</style></head><body><div id="root"><div id="bg" class="abs" style="inset:0"></div><div id="stage"></div><div id="flash" class="abs" style="inset:0;background:#fff;opacity:0"></div></div>
+<script src="customs.js"></script>
+<script>
+const spring=x=>{x=CL(x);return x>=1?1:1-Math.exp(-7*x)*Math.cos(11*x)};
+const stage=document.getElementById("stage"),flash=document.getElementById("flash"),root=document.getElementById("root");
+document.getElementById("bg").style.background=THEME.bg;root.style.setProperty("--acc",THEME.acc);
+const hookHtml=(h,u,first)=>{const k=first?1:spring(u/.3);return `<div class="hook" style="top:${h.top||300}px;opacity:${first?1:CL(u*10)};transform:translateY(${(1-k)*40}px) scale(${.9+.1*k})">${h.lines.map(l=>`<div><span style="font-size:${l[1]||84}px">${l[0]}</span></div>`).join("")}</div>`};
+function endCard(u,s){const k=spring(u/.5);
+ let h=`<div class="abs" style="inset:0;background:${s.bg||"#F4F1EB"}"></div>`;
+ h+=`<div class="abs" style="left:0;width:930px;top:360px;text-align:center;color:#1B1916;opacity:${CL(u*5)};transform:translateY(${(1-k)*80}px)"><div style="font-weight:900;font-size:${s.qSize||104}px;letter-spacing:-.02em;line-height:1.05;padding:0 30px">${s.q}</div></div>`;
+ if(u>.35){const k2=spring((u-.35)/.45);h+=`<div class="abs" style="left:0;width:930px;top:900px;text-align:center;color:#1B1916;opacity:${CL((u-.35)*5)};transform:scale(${.8+.2*k2})"><img src="${ICON}" style="width:170px;height:170px;border-radius:42px;box-shadow:0 20px 50px rgba(0,0,0,.18)"><div style="font-weight:900;font-size:64px;margin-top:24px;line-height:1.15;padding:0 50px"><span style="color:#335AA6">App Store</span> ve <span style="color:#335AA6">Google Play</span>'de<br><b style="font-size:84px">Kilit Kelime</b> diye arat</div></div>`}
+ return h}
+window.draw=async function(t,frame){
+ const s=SC.find(s=>t>=s.o0&&t<s.o1)||SC[SC.length-1];let h="";const u=t-s.o0;
+ if(s.kind==="end"){h=endCard(u,s)}
+ else if(s.kind==="custom"){h=CUSTOM[s.fn](u,s,t)}
+ else{
+  const W=s.w,top=s.top,left=s.left??Math.round((930-W)/2),srcW=s.srcW||1206,sc=W/srcW,H=s.crop?Math.round((s.crop[1]-s.crop[0])*sc):0;
+  const k=spring(u/.35),zoom=(s.first?1:.95+.05*k)*(1+.02*(u/s.d));
+  let img;const dim=s.dim?"opacity:.35;filter:blur(7px);":"";
+  if(s.kind==="rec"){img=`<img id="im" src="${frame||""}" style="width:${W}px;top:0">`}
+  else img=`<img id="im" src="file://${s.file}" style="width:${W}px;top:${-Math.round(s.crop[0]*sc)}px">`;
+  h=`<div class="box" style="left:${left}px;top:${top}px;width:${W}px;height:${H}px;transform:scale(${zoom});${dim}">${img}</div>`;
+  if(s.label)h+=`<div class="abs" style="left:0;width:930px;top:${s.labelTop||1250}px;text-align:center;opacity:${CL(u*8)}"><div class="hook" style="position:static;width:auto;font-size:92px;text-shadow:0 6px 0 rgba(0,0,0,.35)">${s.label}</div></div>`;
+  if(s.big)h+=`<div class="big" style="left:${s.big.left??30}px;top:${s.big.top||620}px;font-size:${s.big.size||150}px">${s.big.html}</div>`;
+  if(s.hook)h+=hookHtml(s.hook,u,s.first);
+  if(s.sub)h+=`<div class="abs" style="left:0;width:930px;top:${s.subTop||1500}px;text-align:center;opacity:${s.first?1:CL((u-.25)*6)}"><div class="hook" style="position:static;width:auto;font-size:60px;color:#E8EAF4;text-shadow:0 4px 20px rgba(0,0,0,.7)">${s.sub}</div></div>`;
+  if(s.over)for(const [fn,a] of s.over)h+=CUSTOM[fn](u,s,t,a);
+ }
+ stage.innerHTML=h;
+ const im=document.getElementById("im");if(im&&im.src){await im.decode().catch(()=>{})}
+ let fa=0;for(const q of SC){const d=t-q.o0;if(q!==SC[0]&&d>=0&&d<.12&&!q.noflash)fa=Math.max(fa,.3*(1-d/.12))}flash.style.opacity=fa;
+};
+window.ready=new Promise(r=>document.fonts.ready.then(r));
+</script></body></html>
