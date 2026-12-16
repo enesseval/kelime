@@ -60,6 +60,10 @@ ingilizce kelime kartları 141, ingilizce kelimeler 145, ingilizce kurs 191, ezb
 ingilizce kelime öğrenme 210, on lock 220; kalan 13 kelimede sıralama yok. Rakipler: English Words Trainer, Verba,
 İngilizce Kelime Kartları, LockWords. Deneme bitmeden (yaklaşık 20.12) yeniden bakılacak; alt başlık ve kelimeler o zamana dek aynı.
 
+16.12.2026 ölçümü: görünürlük 20,4/100, 10/25 aramada görünüyor. widget 106, kelime kartları 116, kurs 129, english on 124,
+on lock 216, learn english 123 (yeni), kelimeler 175, ezberleme 209; kelime ezberleme, kelime bulmaca, kelime öğrenme sırasız düştü.
+TrackASO önerisi: alt başlığa "sözcük, hafıza oyunu". Verba 21 aramada ilk 10'da.
+
 ## Açıklama
 Telefonuna günde onlarca kez bakıyorsun. Kilit Kelime, bu bakışları İngilizce kelime öğrenmeye çeviriyor: kilit ekranına eklediğin widget gün boyu sana yeni kelimeler gösterir, anlamıyla ve örnek cümlesiyle.
 
