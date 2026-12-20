@@ -64,6 +64,12 @@ ingilizce kelime öğrenme 210, on lock 220; kalan 13 kelimede sıralama yok. Ra
 on lock 216, learn english 123 (yeni), kelimeler 175, ezberleme 209; kelime ezberleme, kelime bulmaca, kelime öğrenme sırasız düştü.
 TrackASO önerisi: alt başlığa "sözcük, hafıza oyunu". Verba 21 aramada ilk 10'da.
 
+20.12.2026 son ölçüm (deneme sonu): görünürlük 20,4, 12/25 aramada, uygulama gücü 18/100. widget 98, kurs 100, kelime bulmaca 115,
+english on 134, kelime kartları 176, kelimeler 200, ezberleme 219, kelime öğrenme 229, on lock 232, kelime öğren 243; learn english düştü.
+Verba 19 aramada ilk 10'da. Rakip boşluğu (rakip ilk 10, biz yokuz): sözcük 89/31, bulmaca oyunları internetsiz 74/36,
+kelime öğren 59/36, hafıza oyunu 56/29, zeka geliştirme oyunları 56/32, ücretsiz kelime oyunları 41/36, ingilizce kelime eşleştirme 5/12.
+Kolay kazanım: ezber (68/16). En yakın rakipler: Filizlen, Vocaki, Widget Vocabulary, Lumvoca, Kelime Vakti, Vocaleaf.
+
 ## Açıklama
 Telefonuna günde onlarca kez bakıyorsun. Kilit Kelime, bu bakışları İngilizce kelime öğrenmeye çeviriyor: kilit ekranına eklediğin widget gün boyu sana yeni kelimeler gösterir, anlamıyla ve örnek cümlesiyle.
 
