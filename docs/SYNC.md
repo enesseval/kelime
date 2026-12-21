@@ -73,38 +73,6 @@ dokunulur.
 saatte bir ve her açılışta bakar; teklif o anda okunamazsa gönderilmez. 6 Ocak 12:00 için ayrı bir iş
 kurulur (pil tasarrufu birkaç dakika-saat geciktirebilir). Kanal adı "Kampanya bildirimleri".
 
-### 2026-12-21 · 1.4.3 Hedef metinleri, Yanlışlarım, yılbaşı kampanyası (kurallar `docs/V1_4_3_PLAN.md` §4, §6, §7) · iOS [x] Android [x]
-
-Metinler, sayılar, sinyaller ve testler planın ilgili bölümünden aynen.
-
-| # | Madde | iOS | Android |
-|---|---|---|---|
-| 1 | Hedef sayfası ve eski kullanıcı kartı yeni metinler, "Benim için hazırla", YÖKDİL/IELTS'te tarih seçici kendiliğinden açılır, toast; kaynak sayfası yeni başlık ve alt metin (§4.1, §4.2, §5) | [x] | [x] |
-| 2 | Yanlışlarım: giriş/çıkış, eski yanlışları içe alma, Bugün kartı, Oyna satırı, Kelimeler filtresi (§6.1, §6.2) | [x] | [x] |
-| 3 | Yanlışlarım turu, ücretsiz sınır 10, paywall `mistakes`, sinyaller, 6 test (§6.3-§6.6) | [x] | [x] |
-| 4 | Kampanya: RevenueCat offering metadata ile açma, yıllık ilk yıl paywall metinleri (§7.1, §7.2) | [x] | [x] |
-| 5 | Kampanya: Bugün şeridi, paywall şeridi ve üstü çizili fiyat, 6 Ocak bildirimi, sinyaller ve testler (§7.3-§7.6) | [x] | [x] |
-
-**iOS notları (Hedef metinleri, Yanlışlarım, yılbaşı kampanyası):**
-- Hedef: sayfa başlığı "İlerlemeni sana göre ayarlayalım"; satır alt metinleri "Kendi hızında, her gün biraz" ve "Sınavına özel liste ve geri sayım"; tarih satırı "Sınavın ne zaman?"; YÖKDİL/IELTS seçilince tarih seçici (yarından sonrası) kendiliğinden açılır, "Tarih belli değil" kalır; düğme "Benim için hazırla". Eski kullanıcı kartı "Seni daha iyi tanıyalım" / "Hedefini seç, Bugün ekranını sana göre hazırlayalım."; kayıttan sonra toast "Hazır! Bugün ekranın {günlük İngilizce|YDS|YÖKDİL|IELTS} için ayarlandı." (`GoalChoice.readyToast`). Kaynak sayfası "Son bir soru: bizi nereden duydun?" + "Seni buraya getiren yolu bilmek, senin gibi daha çok kişiye ulaşmamızı sağlar."
-- Yanlışlarım: tablo `mistake` (migration v8), kurallar `Mistakes` (KelimeCore). Giriş: Hızlı Tekrar/oyun/Cümle Kur/Boşluğu Doldur'da yanlış cevap, bulmacada ipucu kullanımı. Çıkış: son yanlıştan sonra iki ayrı günde doğru (yanlışın günü dahil; bir günde en çok bir sayım; araya yeni yanlış sayacı sıfırlar). İçe alma: `review_log` son 30 gün, aynı kurallarla tekrar oynatılır (tek sefer, v8). **Bulmaca ipuçları `review_log`'a yazılmadığı için geçmişten alınamaz; yalnızca yeni ipuçları girer.** Bugün kartı >= 3 kelimede (üstteki sıra: kampanya, hedef kartı, sınav kartı, Yanlışlarım); Oyna'da "Yanlışlarım · N" satırı (0 ise soluk); Kelimeler filtresi "Yanlışlarım".
-- Tur: en çok 15 kelime, en yeni yanlış önce; ücretsiz yalnızca en eski 10 giriş (11. ve sonrası Kelimeler'de kilitli, "N kelimenin hepsini tekrar etmek için Pro" -> paywall `mistakes`). Tur sonu "{d}/{N} doğru · {k} kelime listeden çıktı" (k=0 ise ikinci kısım yok); liste 10'u geçince bir kez "{N} zayıf kelimen var, ilk 10'unu çalışıyorum." `streak.day` kaynağı `mistakes`. Sinyaller `mistakes.opened` {count, source today|play|words}, `mistakes.round.finished` {words, correct, removed}.
-- Kampanya: `NewYearCampaign` (KelimeCore) RevenueCat `default` offering metadata'sını çözer: `campaign=newyear`, `ends` (ISO 8601, +03:00), `lifetime_was`, `yearly_after`; metadata yok ya da `ends` geçtiyse hiçbir şey görünmez. Bugün şeridi en üstte ("Yılbaşına özel" / "Ömür boyu Pro {fiyat} ({eski} yerine) · 7 Ocak'a kadar", son gün "... · bugün son gün", "İncele" -> paywall `newyear`, ömür boyu seçili); × 3 gün gizler, son 2 günde (6 Ocak) kapatılmış olsa bile bir kez daha çıkar; ömür boyu sahibine yok, aylık/yıllık abonelere var. Paywall üst şeridi "Yılbaşına özel · 7 Ocak'a kadar", ömür boyu kartında üstü çizili eski fiyat + "%N indirim" (aşağı yuvarlanır, 399,99/599,99 -> %33). Yıllık planda ilk yıl indirimi (peşin ödeme) varsa not "İlk yıl {fiyat}, sonra yılda {normal}", düğme "Yıllık Pro'yu al", yasal not "İlk yıl {fiyat} tek seferde alınır; sonra her yıl {normal} olarak yenilenir. İstediğin zaman iptal edebilirsin."; ücretsiz deneme ve hak yoksa eski metinler. 6 Ocak 12:00 yerel bildirim ("Yılbaşı fırsatı yarın bitiyor: Ömür boyu Pro {fiyat}."), yalnız Pro olmayan ve bildirim izni olan; kampanya kapanırsa iptal edilir; dokununca paywall `newyear`. Sinyaller `campaign.banner.shown|tapped|dismissed`, `campaign.notification.opened`, `Usage.purchase` + `campaign=newyear`.
-- Testler: `MistakesTests` (giriş/çıkış, sıfırlama, ipucu, ücretsiz 10 / Pro 15, 30 gün içe alma, kart eşiği, metinler, filtre), `NewYearCampaignTests` (metadata yok, süre geçti, 3 gün gizleme + 6 Ocak, ömür boyu sahibi, indirim yüzdesi, bildirim kuralı, yıllık metinler), `GoalTests` (toast metni).
-- Dosyalar: `Learning/Mistakes.swift`, `Models/NewYearCampaign.swift`, `Models/ExamGoal.swift`, `Database/Migrations.swift`; `App/Today/TodayView.swift`, `App/MainTabView.swift`, `App/Words/*`, `App/Review/QuickReviewView.swift`, `App/Store/CampaignManager.swift`, `PurchaseManager.swift`, `PaywallDesigns.swift`, `App/Onboarding/GoalViews.swift`, `OnboardingView.swift`.
-
-**Android notları (iOS için; 21.12, derlendi ve çekirdek testleri (`MistakesTest`, `CampaignTest`) geçti;
-cihazda ve gerçek mağaza metadata'sıyla denenmedi):**
-- **Lead, mağaza:** Android'de "ilk yıl" metinleri yalnız RevenueCat'in varsayılan teklifinde ücretsiz
-  dönem yoksa çıkar. RevenueCat ücretsiz denemeyi indirimli ilk yıla tercih eder: kampanya boyunca
-  deneme teklifi kapatılmalı ya da `rc-ignore-offer` etiketi almalı.
-- Yanlışlarım yeni tablo açmaz: `review_log` üzerinden hesaplanır (ipuçları `mistake_hints` ayarında,
-  başlangıç günü `mistakes_since`). Widget quiz'inde yanlış, kelimeyi listeye sokmaz ama listedeyse
-  sayacı sıfırlar.
-- Paywall alt metinleri planda yoktu: `mistakes` "Zayıf kelimelerinin hepsini tekrar et.", `newyear`
-  "Ömür boyu Pro yılbaşına özel fiyatla."
-- Kampanya metinlerinde TL fiyatı metadata'daki gibi "399,99 TL" yazılır (mağaza "₺399,99" verir).
-
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
 Sürüm adı iki tarafta 1.4.0 olur. Her alt madde planın aynı numaralı bölümüdür; sayılar, sinyal
