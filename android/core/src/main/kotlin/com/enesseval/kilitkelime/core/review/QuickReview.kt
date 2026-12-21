@@ -151,6 +151,9 @@ object QuickReview {
         return questions(db, rng, ids).also { if (it.isNotEmpty()) remember(db, it) }
     }
 
+    /** A "Yanlışlarım" round over [ids], in their order (docs/V1_4_3_PLAN.md §6.3). */
+    fun startMistakes(db: SqlDb, rng: RandomSource, ids: List<String>): List<ReviewQuestion> = questions(db, rng, ids)
+
     private fun questions(db: SqlDb, rng: RandomSource, ids: List<String>): List<ReviewQuestion> {
         val cards = CardQueries.cards(ids, db).associateBy { it.id }
 

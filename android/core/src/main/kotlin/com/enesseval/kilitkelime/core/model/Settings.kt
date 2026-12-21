@@ -70,6 +70,14 @@ enum class SettingKey(val key: String) {
     GOAL_ASKED("goal_asked"),
     GOAL_CARD_DAY("goal_card_day"),
     HEARD_FROM("heard_from"),
+    /** 1.4.3 §6: from which day answers count, the crossword hints, and the free-limit line. */
+    MISTAKES_SINCE("mistakes_since"),
+    MISTAKE_HINTS("mistake_hints"),
+    MISTAKES_CAP_SHOWN("mistakes_cap_shown"),
+    /** 1.4.3 §7: a lifetime purchase, the day the banner was closed, "Kampanya bildirimleri" ("0" = off). */
+    LIFETIME_OWNER("lifetime_owner"),
+    CAMPAIGN_BANNER_DISMISSED("campaign_banner_dismissed"),
+    CAMPAIGN_NOTIFICATIONS("campaign_notifications"),
 }
 
 /** Typed access to the `settings` table. Values are stored as text. */

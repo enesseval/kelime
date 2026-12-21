@@ -111,6 +111,8 @@ class AppModel(private val context: Context) {
             if (FreeTrial.startIfNeeded(database, clock.now.toEpochMilli())) {
                 com.enesseval.kilitkelime.analytics.Analytics.signal(com.enesseval.kilitkelime.analytics.Analytics.Signal.TRIAL_STARTED)
             }
+            // The update takes in the last 30 days' wrong answers once (§6.1).
+            com.enesseval.kilitkelime.core.learning.Mistakes.ensureSince(database, clock.today)
             _db = database
             com.enesseval.kilitkelime.analytics.Analytics.heardFrom = com.enesseval.kilitkelime.core.model.HeardFrom.load(database)
             _isPro.value = Settings.bool(database, SettingKey.IS_PRO)

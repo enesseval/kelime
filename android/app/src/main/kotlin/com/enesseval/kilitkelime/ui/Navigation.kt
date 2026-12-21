@@ -92,6 +92,7 @@ enum class Tab(val route: String, val label: String) {
 
 /** Screens shown full screen, without the tab bar. */
 private const val WATERING = "garden"
+private const val MISTAKES = "mistakes"
 
 private val fullScreen = listOf("review", "puzzle", "paywall", "wordhunt", "match", "sentence", "gapfill", "feedback", "weekly", "whatsnew")
 
@@ -125,6 +126,12 @@ class AppRouter(val nav: NavHostController, private val onPaywall: (PaywallTrigg
     fun startQuickReview(deck: DeckID? = null) {
         Analytics.send(Analytics.Event.quickReview)
         nav.navigate("review?deck=${deck?.name ?: ""}")
+    }
+
+    /** "Yanlışlarım"; [source] is today or play. */
+    fun startMistakes(count: Int, source: String) {
+        Analytics.signal(Analytics.Signal.MISTAKES_OPENED, mapOf("count" to "$count", "source" to source))
+        nav.navigate("review?deck=$MISTAKES")
     }
 
     /** The garden's "Sula": Quick Review over the words that are due. */
@@ -309,7 +316,7 @@ fun MainScaffold() {
                             arguments = listOf(navArgument("deck") { type = NavType.StringType; defaultValue = "" }),
                         ) {
                             val deck = it.arguments?.getString("deck")
-                            QuickReviewScreen(DeckID.entries.firstOrNull { d -> d.name == deck }, watering = deck == WATERING)
+                            QuickReviewScreen(DeckID.entries.firstOrNull { d -> d.name == deck }, watering = deck == WATERING, mistakes = deck == MISTAKES)
                         }
                         composable(
                             "puzzle?day={day}&personal={personal}",
@@ -455,6 +462,10 @@ private suspend fun handle(intent: Intent, router: AppRouter, app: com.enesseval
                 router.openPuzzle()
             }
             "review" -> router.startQuickReview()
+            "paywall" -> {
+                Analytics.signal(Analytics.Signal.CAMPAIGN_NOTIFICATION_OPENED, mapOf("kind" to (uri.getQueryParameter("kind") ?: "start")))
+                router.showPaywall(com.enesseval.kilitkelime.core.model.PaywallTrigger.NEWYEAR)
+            }
         }
     }
 }

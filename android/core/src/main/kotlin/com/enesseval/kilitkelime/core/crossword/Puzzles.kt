@@ -192,6 +192,7 @@ object PuzzleStore {
 
     fun recordHint(entry: CrosswordEntry, clock: AppClock, db: SqlDb) {
         LearningStore.record(LearningEvent.HintUsed, entry.cardID, ReviewSource.PUZZLE, clock, db)
+        com.enesseval.kilitkelime.core.learning.Mistakes.hint(entry.cardID, clock, db)
     }
 
     /** Words solved without help count as correct answers. */

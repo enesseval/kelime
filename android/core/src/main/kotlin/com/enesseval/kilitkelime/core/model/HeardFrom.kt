@@ -15,7 +15,8 @@ enum class HeardFrom(val raw: String, val label: String?) {
     INVITE("invite", null);
 
     companion object {
-        const val QUESTION = "Kilit Kelime'yi nereden duydun?"
+        const val QUESTION = "Son bir soru: bizi nereden duydun?"
+        const val SUBTITLE = "Seni buraya getiren yolu bilmek, senin gibi daha çok kişiye ulaşmamızı sağlar."
         private val TAGGED = setOf("onboarding.source", "Usage.purchase", "goal.selected", "share.completed", "invite.claim")
 
         fun load(db: SqlDb): String? = Settings.string(db, SettingKey.HEARD_FROM)

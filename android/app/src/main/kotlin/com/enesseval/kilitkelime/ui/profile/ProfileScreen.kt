@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.ui.profile
 
+import com.enesseval.kilitkelime.notifications.CampaignNotifier
 import com.enesseval.kilitkelime.core.model.Goal
 import com.enesseval.kilitkelime.ui.components.GoalChips
 import androidx.compose.material.icons.outlined.CardGiftcard
@@ -109,6 +110,7 @@ private data class SettingsData(
     val reminder: Int?,
     val speechRate: Float,
     val shareSuggestions: Boolean,
+    val campaignNotifications: Boolean,
 )
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -130,7 +132,7 @@ fun ProfileScreen() {
         SettingsData(
             Preferences.load(db), Curriculum.levels(db), Goal.current(db, app.model.clock.today), Settings.int(db, SettingKey.REMINDER_TIME),
             Settings.string(db, SettingKey.SPEECH_RATE)?.toFloatOrNull() ?: 0.9f,
-            com.enesseval.kilitkelime.core.review.ShareProgress.enabled(db),
+            com.enesseval.kilitkelime.core.review.ShareProgress.enabled(db), Settings.string(db, SettingKey.CAMPAIGN_NOTIFICATIONS) != "0",
         )
     }
     var picker by remember { mutableStateOf<String?>(null) }
@@ -320,6 +322,14 @@ fun ProfileScreen() {
             Divider()
             SettingsToggle("Paylaşım önerileri", d.shareSuggestions) { on ->
                 scope.launch { app.model.write("share-suggestions") { db -> com.enesseval.kilitkelime.core.review.ShareProgress.setEnabled(on, db) } }
+            }
+            Divider()
+            SettingsToggle("Kampanya bildirimleri", d.campaignNotifications, detail = "İndirim ve özel tekliflerden haberdar ol") { on ->
+                Analytics.signal(Analytics.Signal.CAMPAIGN_NOTIFICATIONS_TOGGLE, mapOf("on" to "$on"))
+                scope.launch {
+                    app.model.write("campaign-notifications") { db -> Settings.setBool(db, SettingKey.CAMPAIGN_NOTIFICATIONS, on) }
+                    if (on) CampaignNotifier.tickSoon(context) else CampaignNotifier.cancel(context)
+                }
             }
             Divider()
             SettingsRow("Ses ve hız", "en-US · %.1f×".format(d.speechRate), onClick = { picker = "speech" })

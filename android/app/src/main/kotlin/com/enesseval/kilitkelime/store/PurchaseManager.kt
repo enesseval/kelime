@@ -1,5 +1,9 @@
 package com.enesseval.kilitkelime.store
 
+import com.enesseval.kilitkelime.core.model.Campaign
+import com.enesseval.kilitkelime.core.model.SettingKey
+import com.enesseval.kilitkelime.core.model.Settings
+import com.enesseval.kilitkelime.notifications.CampaignNotifier
 import android.app.Activity
 import android.content.Context
 import com.enesseval.kilitkelime.BuildConfig
@@ -43,6 +47,8 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
         val packages: List<Package> = emptyList(),
         val loading: Boolean = false,
         val error: String? = null,
+        /** The offering's new year campaign, while it runs (docs/V1_4_3_PLAN.md §7.1). */
+        val campaign: Campaign? = null,
     ) {
         val monthly get() = packages.firstOrNull { it.packageType == PackageType.MONTHLY }
         val annual get() = packages.firstOrNull { it.packageType == PackageType.ANNUAL }
@@ -65,15 +71,23 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
 
     val configured: Boolean get() = BuildConfig.REVENUECAT_KEY.isNotEmpty()
 
+    /** Sets RevenueCat up; also for the campaign worker, which may run before [start]. */
+    @Synchronized
+    fun configure(): Boolean {
+        if (!configured) return false
+        if (!Purchases.isConfigured) {
+            Purchases.logLevel = LogLevel.WARN
+            Purchases.configure(PurchasesConfiguration.Builder(context, BuildConfig.REVENUECAT_KEY).build())
+        }
+        return true
+    }
+
     fun start() {
         if (!configured) {
             model.scope.launch { refreshEntitlement() }
             return
         }
-        if (!Purchases.isConfigured) {
-            Purchases.logLevel = LogLevel.WARN
-            Purchases.configure(PurchasesConfiguration.Builder(context, BuildConfig.REVENUECAT_KEY).build())
-        }
+        configure()
         Purchases.sharedInstance.updatedCustomerInfoListener = UpdatedCustomerInfoListener { info ->
             model.scope.launch { apply(info) }
         }
@@ -88,9 +102,11 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
         _state.value = _state.value.copy(loading = true, error = null)
         try {
             val order = listOf(PackageType.MONTHLY, PackageType.ANNUAL, PackageType.LIFETIME)
-            val packages = Purchases.sharedInstance.awaitOfferings().current?.availablePackages.orEmpty()
+            val offering = Purchases.sharedInstance.awaitOfferings().current
+            val packages = offering?.availablePackages.orEmpty()
                 .sortedBy { order.indexOf(it.packageType).let { i -> if (i < 0) 9 else i } }
-            _state.value = State(packages, false, if (packages.isEmpty()) "Ürünler yüklenemedi" else null)
+            val campaign = offering?.let { Campaign.parse(it.metadata, model.clock.now) }
+            _state.value = State(packages, false, if (packages.isEmpty()) "Ürünler yüklenemedi" else null, campaign)
         } catch (e: PurchasesException) {
             _state.value = State(emptyList(), false, "Ürünler yüklenemedi")
         }
@@ -102,7 +118,8 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
             val result = Purchases.sharedInstance.awaitPurchase(PurchaseParams.Builder(activity, pkg).build())
             apply(result.customerInfo)
             val trial = result.customerInfo.entitlements[ProEntitlement.ENTITLEMENT]?.periodType == PeriodType.TRIAL
-            Analytics.send(Analytics.Event.purchase, PaywallSignals.purchase(trial, pkg.product.id, trigger))
+            Analytics.send(Analytics.Event.purchase, PaywallSignals.purchase(trial, pkg.product.id, trigger) +
+                (if (_state.value.campaign != null) mapOf("campaign" to Campaign.NAME) else emptyMap()))
             Result.PURCHASED
         } catch (e: PurchasesTransactionException) {
             when {
@@ -164,6 +181,12 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
     private suspend fun apply(info: CustomerInfo) {
         val products = info.activeSubscriptions + info.allPurchasedProductIds.filter { it.startsWith(ProEntitlement.LIFETIME_ID) }
         val active = info.entitlements[ProEntitlement.ENTITLEMENT]?.isActive == true || ProEntitlement.isPro(products)
+        // A lifetime owner sees nothing of the campaign (§7.3).
+        val entitlement = info.entitlements[ProEntitlement.ENTITLEMENT]
+        val lifetime = info.allPurchasedProductIds.any { it.startsWith(ProEntitlement.LIFETIME_ID) } ||
+            (entitlement?.isActive == true && entitlement.expirationDate == null)
+        model.read { db -> Settings.setBool(db, SettingKey.LIFETIME_OWNER, lifetime) }
         model.setPurchased(active)
+        if (lifetime) CampaignNotifier.cancel(context)
     }
 }

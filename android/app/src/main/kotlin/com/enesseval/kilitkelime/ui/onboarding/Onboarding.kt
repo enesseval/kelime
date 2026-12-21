@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.ui.onboarding
 
+import com.enesseval.kilitkelime.ui.components.pickExamDate
 import com.enesseval.kilitkelime.core.model.DeckID
 import com.enesseval.kilitkelime.core.model.Goal
 import com.enesseval.kilitkelime.core.model.HeardFrom
@@ -342,10 +343,16 @@ private fun LevelStep(level: CEFRLevel, onPick: (CEFRLevel) -> Unit, onTest: () 
 /** "Ne için öğreniyorsun?" (docs/V1_4_3_PLAN.md §4.1). */
 @Composable
 private fun GoalStep(goal: DeckID?, date: LocalDate?, today: LocalDate, onGoal: (DeckID?) -> Unit, onDate: (LocalDate?) -> Unit, onNext: () -> Unit) {
-    StepFrame(3, Goal.QUESTION, "Sınava hazırlanıyorsan listesini ve geri sayımını Bugün'de görürsün.", "Devam", onNext) {
+    val context = LocalContext.current
+    StepFrame(3, Goal.TITLE, Goal.SUBTITLE, Goal.BUTTON, onNext) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             for (option in Goal.options) {
-                ChoiceRow(Goal.label(option), Goal.detail(option), option == goal) { onGoal(option) }
+                ChoiceRow(Goal.label(option), Goal.detail(option), option == goal) {
+                    // YÖKDİL and IELTS have no date ready: it is asked for at once.
+                    val ask = option != null && option != goal && Goal.defaultDate(option, today) == null
+                    onGoal(option)
+                    if (ask) pickExamDate(context, null, today) { onDate(it) }
+                }
                 if (option != null && option == goal) GoalDateRow(option, date, today, onDate, onNext)
             }
         }
@@ -363,6 +370,8 @@ private fun SourceStep(onPick: (HeardFrom) -> Unit) {
         }
         Gap(6.dp)
         Text(HeardFrom.QUESTION, style = KelimeType.ui(30.sp, FontWeight.Bold), color = c.ink)
+        Gap(6.dp)
+        Text(HeardFrom.SUBTITLE, style = KelimeType.ui(15.sp), color = c.ink2)
         Gap(18.dp)
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             for (value in HeardFrom.entries) value.label?.let { ChoiceRow(it, null, false) { onPick(value) } }

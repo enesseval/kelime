@@ -53,6 +53,7 @@ class KilitKelimeApp : Application() {
             purchases.start()
             invites.sync()
             account.start()
+            com.enesseval.kilitkelime.notifications.CampaignNotifier.start(this@KilitKelimeApp)
             model.checkForContent()
             com.enesseval.kilitkelime.analytics.WidgetUsage.check(this@KilitKelimeApp)
         }

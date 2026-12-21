@@ -18,6 +18,8 @@ enum class StreakSource(val raw: String) {
     QUICK_REVIEW("quickReview"), PUZZLE("puzzle"), WORD_SEARCH("wordSearch"), MATCH("match"),
     /** 1.2. */
     SENTENCE("sentence"), GAP_FILL("gapFill"),
+    /** 1.4.3: a "Yanlışlarım" round. */
+    MISTAKES("mistakes"),
 }
 
 /** The streak as Bugün and the streak page show it. */

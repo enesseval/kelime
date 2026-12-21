@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.ui.words
 
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -159,6 +160,9 @@ private fun WordsList() {
     var showSort by remember { mutableStateOf(false) }
     val items by loadData(segment, search, sort, filter) { db -> WordQueries.list(segment, db, search, if (segment == WordSegment.ALL) filter else WordFilter(), sort) }
     val listState = rememberLazyListState()
+    val pro by app.model.isPro.collectAsState()
+    // "Yanlışlarım" keeps the order the words came in; without Pro the eleventh on are locked (§6.4).
+    val entryOrder by loadData(segment) { db -> com.enesseval.kilitkelime.core.learning.Mistakes.byEntry(com.enesseval.kilitkelime.core.learning.Mistakes.all(db)).map { it.cardID } }
 
     val stats by loadData { db -> com.enesseval.kilitkelime.core.queries.StatsQueries.week(db, app.model.clock) }
 
@@ -194,10 +198,20 @@ private fun WordsList() {
                 ) { showFilter = true }
             }
         }
-        SegmentedPicker(WordSegment.entries, segment, { it.label }, Modifier.fillMaxWidth()) { segment = it }
+        SegmentedPicker(WordSegment.entries, segment, { it.label }, Modifier.fillMaxWidth()) {
+            if (it == WordSegment.MISTAKES && segment != it) Analytics.signal(
+                Analytics.Signal.MISTAKES_OPENED, mapOf("count" to "${entryOrder?.size ?: 0}", "source" to "words"),
+            )
+            segment = it
+        }
     }
     Gap(8.dp)
-    val list = items ?: return
+    val found = items ?: return
+    val order = entryOrder.orEmpty().withIndex().associate { it.value to it.index }
+    val mistakes = segment == WordSegment.MISTAKES
+    val list = if (mistakes) found.sortedBy { order[it.id] ?: Int.MAX_VALUE } else found
+    val limit = com.enesseval.kilitkelime.core.learning.Mistakes.FREE_LIMIT
+    fun locked(id: String) = mistakes && !pro && (order[id] ?: 0) >= limit
     Box(Modifier.fillMaxSize()) {
         if (list.isEmpty()) {
             // iOS emptyState: a small ring, the text centred, and Hızlı Tekrar (not for Favoriler).
@@ -217,15 +231,29 @@ private fun WordsList() {
         } else {
             LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 24.dp)) {
                 items(list, key = { it.id }) { item ->
-                    SwipeRow(
+                    if (locked(item.id)) {
+                        Row(
+                            Modifier.fillMaxWidth().clickable { router.showPaywall(PaywallTrigger.MISTAKES) }.padding(horizontal = 20.dp, vertical = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            androidx.compose.material3.Icon(Icons.Default.Lock, contentDescription = "Pro", tint = c.ink2, modifier = Modifier.size(18.dp))
+                            Text("••••••", style = KelimeType.ui(16.sp), color = c.ink2)
+                        }
+                    } else SwipeRow(
                         item,
                         onClick = { router.openWord(item.id) },
                         onKnown = { scope.launch { app.model.write("swipe-known") { db -> LearningStore.record(LearningEvent.MarkedKnown, item.id, ReviewSource.WORD_DETAIL, app.model.clock, db) } } },
                         onStruggling = { scope.launch { app.model.write("swipe-struggling") { db -> LearningStore.record(LearningEvent.MarkedStruggling, item.id, ReviewSource.WORD_DETAIL, app.model.clock, db) } } },
                     )
                 }
+                if (mistakes && !pro && order.size > limit) item {
+                    Text(
+                        "${order.size} kelimenin hepsini tekrar etmek için Pro", style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = c.accent,
+                        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().clickable { router.showPaywall(PaywallTrigger.MISTAKES) }.padding(20.dp),
+                    )
+                }
             }
-            if ((sort == WordSort.ALPHABETICAL || sort == WordSort.REVERSE_ALPHABETICAL) && list.size > 20) {
+            if (!mistakes && (sort == WordSort.ALPHABETICAL || sort == WordSort.REVERSE_ALPHABETICAL) && list.size > 20) {
                 IndexStrip(list, Modifier.align(Alignment.CenterEnd)) { index ->
                     scope.launch { listState.scrollToItem(index) }
                 }

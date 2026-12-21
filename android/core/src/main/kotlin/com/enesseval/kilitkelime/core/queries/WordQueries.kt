@@ -48,6 +48,7 @@ enum class WordSegment(val label: String, val emptyText: String) {
     LEARNED("Öğrenildi", "Henüz öğrendiğin kelime yok. Bir Hızlı Tekrar ile başla."),
     FAVORITES("Favoriler", "Favori kelimen yok. Kelime detayında yıldıza dokun."),
     ALL("Tümü", "Aramana ya da filtrelerine uyan kelime yok."),
+    MISTAKES("Yanlışlarım", "Yanlış yaptığın kelimeler burada toplanır"),
 }
 
 enum class WordSort(val label: String, internal val orderBy: String) {
@@ -100,6 +101,10 @@ object WordQueries {
             WordSegment.STRUGGLING -> conditions += Sql("s.state = 'struggling'")
             WordSegment.LEARNED -> conditions += Sql("s.state = 'learned'")
             WordSegment.FAVORITES -> conditions += Sql("s.favorite = 1")
+            WordSegment.MISTAKES -> {
+                val ids = com.enesseval.kilitkelime.core.learning.Mistakes.all(db).map { it.cardID }
+                conditions += if (ids.isEmpty()) Sql("1 = 0") else Sql("c.id IN ") + Sql.list(ids)
+            }
             WordSegment.ALL -> {
                 val level = Preferences.load(db).level
                 val saved = (Settings.string(db, SettingKey.UNITS_STARTED) ?: "").split(",").filter { it.isNotEmpty() }

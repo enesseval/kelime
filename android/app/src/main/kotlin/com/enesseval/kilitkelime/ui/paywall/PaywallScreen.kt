@@ -1,5 +1,7 @@
 package com.enesseval.kilitkelime.ui.paywall
 
+import com.enesseval.kilitkelime.core.model.FirstYear
+import androidx.compose.ui.text.style.TextDecoration
 import com.enesseval.kilitkelime.analytics.Analytics
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -118,7 +120,8 @@ private fun focus(trigger: PaywallTrigger) = when (trigger) {
     PaywallTrigger.ROTATION -> "rotation"
     PaywallTrigger.PERSONAL_PUZZLE, PaywallTrigger.ARCHIVE -> "puzzle"
     PaywallTrigger.DISCOVER -> "discover"
-    PaywallTrigger.BASE, PaywallTrigger.MOMENT, PaywallTrigger.TRIAL_ENDED, PaywallTrigger.GARDEN -> null
+    PaywallTrigger.BASE, PaywallTrigger.MOMENT, PaywallTrigger.TRIAL_ENDED, PaywallTrigger.GARDEN,
+    PaywallTrigger.MISTAKES, PaywallTrigger.NEWYEAR -> null
 }
 
 private fun subtitle(trigger: PaywallTrigger) = when (trigger) {
@@ -132,6 +135,8 @@ private fun subtitle(trigger: PaywallTrigger) = when (trigger) {
     PaywallTrigger.MOMENT -> "Birkaç gündür buradasın. Ücretsiz olan her şey öyle kalır; Pro daha fazlasını açar."
     PaywallTrigger.GARDEN -> "Gece ve Sonbahar temaları Pro ile açılır; bahçen ve Gündüz teması ücretsiz."
     PaywallTrigger.TRIAL_ENDED -> "3 günlük deneme bitti. Ücretsiz olan her şey öyle kalır; Pro hepsini yeniden açar."
+    PaywallTrigger.MISTAKES -> "Zayıf kelimelerinin hepsini tekrar et."
+    PaywallTrigger.NEWYEAR -> "Ömür boyu Pro yılbaşına özel fiyatla."
     PaywallTrigger.BASE -> "Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro yenilerini ekler."
 }
 
@@ -191,7 +196,7 @@ fun PaywallScreen(trigger: PaywallTrigger) {
     val state by app.purchases.state.collectAsState()
     // The paywall closes on a purchase, not on the free trial (which also makes isPro true).
     val purchased by app.model.purchased.collectAsState()
-    var plan by remember { mutableStateOf(Plan.ANNUAL) }
+    var plan by remember { mutableStateOf(if (trigger == PaywallTrigger.NEWYEAR) Plan.LIFETIME else Plan.ANNUAL) }
     var working by remember { mutableStateOf(false) }
     var appeared by remember { mutableStateOf(false) }
 
@@ -256,9 +261,15 @@ fun PaywallScreen(trigger: PaywallTrigger) {
         Analytics.signal(Analytics.Signal.PLAN_SELECTED, mapOf("plan" to name, "source" to trigger.raw))
     }
     val trial = state.annual?.hasTrial() == true
-    val annualNote = listOfNotNull(if (trial) "7 gün deneme, sonra yıllık" else "Yıllık yenilenir", state.annual?.perMonth()?.let { "ayda $it" }).joinToString(" · ")
+    // A cheaper first year instead of the trial, when that is what the store offers (§7.2).
+    val intro = if (trial) null else state.annual?.product?.defaultOption?.introPhase?.price?.formatted
+    val normal = state.annual?.price()
+    val annualNote = if (intro != null && normal != null) FirstYear.note(intro, normal)
+    else listOfNotNull(if (trial) "7 gün deneme, sonra yıllık" else "Yıllık yenilenir", state.annual?.perMonth()?.let { "ayda $it" }).joinToString(" · ")
+    val campaign = state.campaign
+    val lifetimeDiscount = state.lifetime?.let { campaign?.discount(it.product.price.amountMicros) }
     val cta = when (plan) {
-        Plan.ANNUAL -> if (trial) "7 gün denemeyi başlat" else state.annual?.let { "Abone ol · ${it.price()}/yıl" } ?: "Abone ol"
+        Plan.ANNUAL -> if (trial) "7 gün denemeyi başlat" else if (intro != null) FirstYear.BUTTON else state.annual?.let { "Abone ol · ${it.price()}/yıl" } ?: "Abone ol"
         Plan.MONTHLY -> state.monthly?.let { "Abone ol · ${it.price()}/ay" } ?: "Abone ol"
         Plan.LIFETIME -> state.lifetime?.let { "Satın al · ${it.price()}" } ?: "Satın al"
     }
@@ -266,6 +277,7 @@ fun PaywallScreen(trigger: PaywallTrigger) {
     val legal = when {
         plan == Plan.LIFETIME -> "Tek seferlik ödeme; abonelik değildir, yenilenmez. Satın alımın Geri yükle ile her cihazına gelir."
         plan == Plan.ANNUAL && trial -> "7 gün deneme, sonra yılda ${state.annual?.price() ?: "yıllık ücret"}. Deneme bitmeden iptal edersen ücret alınmaz. Google Play › Abonelikler'den yönetilir."
+        plan == Plan.ANNUAL && intro != null && normal != null -> FirstYear.legal(intro, normal)
         else -> "Abonelik, iptal edene kadar her dönem otomatik yenilenir. Google Play › Ödemeler ve abonelikler › Abonelikler'den istediğin zaman iptal edebilirsin."
     }
     val white = Color.White
@@ -279,6 +291,12 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = 20.dp).padding(top = 40.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(22.dp),
             ) {
+                campaign?.let {
+                    Text(
+                        it.paywallStrip, style = KelimeType.ui(13.sp, FontWeight.SemiBold), color = white, textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().clip(CircleShape).background(c.accent.copy(alpha = 0.3f)).padding(vertical = 6.dp),
+                    )
+                }
                 // Hero: a glow and a sparkle, the kicker, the headline and the reason.
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     val glow by animateFloatAsState(if (appeared) 1f else 0.6f, spring(dampingRatio = 0.7f, stiffness = 60f), label = "glow")
@@ -308,7 +326,10 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     PlanRow("Aylık", state.monthly?.price(), "Her ay yenilenir, istediğin zaman iptal et", null, plan == Plan.MONTHLY, state.loading) { choose(Plan.MONTHLY) }
                     PlanRow("Yıllık", state.annual?.price(), annualNote, state.annualSaving?.let { "%$it tasarruf" } ?: "En avantajlı", plan == Plan.ANNUAL, state.loading) { choose(Plan.ANNUAL) }
-                    PlanRow("Ömür boyu", state.lifetime?.price(), "Tek seferlik ödeme, abonelik yok", null, plan == Plan.LIFETIME, state.loading) { choose(Plan.LIFETIME) }
+                    PlanRow(
+                        "Ömür boyu", state.lifetime?.price(), "Tek seferlik ödeme, abonelik yok", lifetimeDiscount?.let { "%$it indirim" },
+                        plan == Plan.LIFETIME, state.loading, oldPrice = campaign?.lifetimeWas,
+                    ) { choose(Plan.LIFETIME) }
                 }
                 if (state.packages.isEmpty() && !state.loading) {
                     Text(
@@ -390,7 +411,7 @@ private fun FeatureTile(feature: Feature, highlighted: Boolean, modifier: Modifi
 }
 
 @Composable
-private fun PlanRow(title: String, price: String?, note: String, badge: String?, selected: Boolean, loading: Boolean, onClick: () -> Unit) {
+private fun PlanRow(title: String, price: String?, note: String, badge: String?, selected: Boolean, loading: Boolean, oldPrice: String? = null, onClick: () -> Unit) {
     val c = Palette.current
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (selected) c.accent.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.08f))
@@ -411,6 +432,7 @@ private fun PlanRow(title: String, price: String?, note: String, badge: String?,
             }
             Text(note, style = KelimeType.ui(12.sp), color = Color.White.copy(alpha = 0.7f))
         }
+        oldPrice?.let { Text(it, style = KelimeType.ui(13.sp).copy(textDecoration = TextDecoration.LineThrough), color = Color.White.copy(alpha = 0.6f)) }
         when {
             price != null -> Text(price, style = KelimeType.ui(18.sp, FontWeight.Bold), color = Color.White)
             loading -> CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))

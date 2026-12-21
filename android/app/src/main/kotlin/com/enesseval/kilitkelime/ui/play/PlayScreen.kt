@@ -71,7 +71,7 @@ import com.enesseval.kilitkelime.ui.today.DailyPuzzleInfo
 import com.enesseval.kilitkelime.ui.today.SAMPLE_GRID
 import com.enesseval.kilitkelime.ui.today.dailyPuzzleInfo
 
-private data class PlayData(val struggling: Int, val puzzle: DailyPuzzleInfo?, val matchBest: Int, val archiveLeft: Int, val gapBest: Int)
+private data class PlayData(val mistakes: Int, val struggling: Int, val puzzle: DailyPuzzleInfo?, val matchBest: Int, val archiveLeft: Int, val gapBest: Int)
 
 /**
  * Oyna (docs/SYNC.md 2026-11-02): the four games as equal cards in a 2 × 2 grid, and below them one
@@ -86,6 +86,7 @@ fun PlayScreen() {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val data by loadData(pro) { db ->
         PlayData(
+            com.enesseval.kilitkelime.core.learning.Mistakes.all(db).size,
             db.int("SELECT COUNT(*) FROM card_state WHERE state = 'struggling'"),
             dailyPuzzleInfo(db, app.model.clock),
             GameResults.best(Game.MATCH, db),
@@ -116,6 +117,15 @@ fun PlayScreen() {
                 modifier = Modifier.weight(1f),
                 icon = { PuzzleIcon(d?.puzzle?.thumbnail ?: SAMPLE_GRID) },
             ) { router.openPuzzle() }
+        }
+        // "Yanlışlarım", under Hızlı Tekrar (docs/V1_4_3_PLAN.md §6.2).
+        val mistakes = d?.mistakes ?: 0
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface)
+                .clickable(enabled = mistakes > 0) { router.startMistakes(mistakes, "play") }.padding(horizontal = 16.dp, vertical = 14.dp),
+        ) {
+            Text("Yanlışlarım · $mistakes", style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = if (mistakes > 0) c.ink else c.ink2)
+            if (mistakes == 0) Text("Yanlış yaptığın kelimeler burada toplanır", style = KelimeType.ui(13.sp), color = c.ink2)
         }
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             GameCard("Kelime Avı", "Anlamından bul", modifier = Modifier.weight(1f), icon = { IconBox(Icons.Filled.Search) }, unlimited = true) { router.openWordHunt() }

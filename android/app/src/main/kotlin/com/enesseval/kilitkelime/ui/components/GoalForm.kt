@@ -34,7 +34,15 @@ import com.enesseval.kilitkelime.ui.theme.Palette
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** "Sınav tarihi" under a chosen exam; "Tarih belli değil" where no date comes ready (docs/V1_4_3_PLAN.md §4.1). */
+/** The date picker for an exam: from tomorrow on. */
+fun pickExamDate(context: android.content.Context, date: LocalDate?, today: LocalDate, onDate: (LocalDate) -> Unit) {
+    val from = date ?: today.plusMonths(2)
+    DatePickerDialog(context, { _, y, m, d -> onDate(LocalDate.of(y, m + 1, d)) }, from.year, from.monthValue - 1, from.dayOfMonth).apply {
+        datePicker.minDate = today.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    }.show()
+}
+
+/** "Sınavın ne zaman?" under a chosen exam; "Tarih belli değil" where no date comes ready (docs/V1_4_3_PLAN.md §4.1). */
 @Composable
 fun GoalDateRow(exam: DeckID, date: LocalDate?, today: LocalDate, onDate: (LocalDate?) -> Unit, onNoDate: () -> Unit) {
     val c = Palette.current
@@ -42,15 +50,10 @@ fun GoalDateRow(exam: DeckID, date: LocalDate?, today: LocalDate, onDate: (Local
     Column {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).border(1.dp, c.line, RoundedCornerShape(12.dp))
-                .clickable {
-                    val from = date ?: today.plusMonths(2)
-                    DatePickerDialog(context, { _, y, m, d -> onDate(LocalDate.of(y, m + 1, d)) }, from.year, from.monthValue - 1, from.dayOfMonth).apply {
-                        datePicker.minDate = today.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-                    }.show()
-                }.padding(horizontal = 14.dp),
+                .clickable { pickExamDate(context, date, today, onDate) }.padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Sınav tarihi", style = KelimeType.ui(15.sp), color = c.ink, modifier = Modifier.weight(1f))
+            Text(Goal.DATE_QUESTION, style = KelimeType.ui(15.sp), color = c.ink, modifier = Modifier.weight(1f))
             Text(date?.let(TurkishDate::long) ?: "Tarih seç", style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = c.accent)
         }
         if (exam != DeckID.YDS) {
@@ -67,6 +70,7 @@ fun GoalDateRow(exam: DeckID, date: LocalDate?, today: LocalDate, onDate: (Local
 @Composable
 fun GoalChips(initial: Goal.Selected?, today: LocalDate, onSave: (DeckID?, LocalDate?) -> Unit) {
     val c = Palette.current
+    val context = LocalContext.current
     var exam by remember { mutableStateOf(initial?.exam) }
     var date by remember { mutableStateOf(initial?.date) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -81,6 +85,8 @@ fun GoalChips(initial: Goal.Selected?, today: LocalDate, onSave: (DeckID?, Local
                             else if (option != exam) {
                                 exam = option
                                 date = Goal.defaultDate(option, today)
+                                // No date comes ready: it is asked for at once.
+                                if (date == null) pickExamDate(context, null, today) { date = it }
                             }
                         }.padding(horizontal = 14.dp, vertical = 10.dp),
                 )

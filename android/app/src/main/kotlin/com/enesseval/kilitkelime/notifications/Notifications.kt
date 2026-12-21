@@ -32,6 +32,7 @@ object Channels {
     const val WORD = "word"
     const val REMINDER = "reminder"
     const val EXAM = "exam"
+    const val CAMPAIGN = "campaign"
 
     fun create(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -47,6 +48,11 @@ object Channels {
                 description = context.getString(R.string.channel_exam_description)
                 setShowBadge(false)
                 lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+            },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(CAMPAIGN, "Kampanya bildirimleri", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "İndirim ve özel teklifler"
             },
         )
         manager.createNotificationChannel(

@@ -8,14 +8,22 @@ import java.time.LocalDate
 
 /** "Ne için öğreniyorsun?" (docs/V1_4_3_PLAN.md §4): the existing exam settings; null exam is "Günlük İngilizce". */
 object Goal {
-    const val QUESTION = "Ne için öğreniyorsun?"
+    const val TITLE = "İlerlemeni sana göre ayarlayalım"
+    const val SUBTITLE = "Hedefini seç; kelime listeni, Bugün ekranını ve geri sayımını buna göre hazırlayalım."
+    const val BUTTON = "Benim için hazırla"
+    const val DATE_QUESTION = "Sınavın ne zaman?"
+    /** The card for who finished onboarding before the page existed. */
+    const val CARD_TITLE = "Seni daha iyi tanıyalım"
+    const val CARD_SUBTITLE = "Hedefini seç, Bugün ekranını sana göre hazırlayalım."
+
+    fun ready(exam: DeckID?): String = "Hazır! Bugün ekranın ${exam?.raw ?: "günlük İngilizce"} için ayarlandı."
     val options: List<DeckID?> = listOf<DeckID?>(null) + ExamCountdown.exams
     private val YDS_DATE: LocalDate = LocalDate.of(2027, 3, 28)
 
     data class Selected(val exam: DeckID, val date: LocalDate?)
 
     fun label(exam: DeckID?): String = exam?.raw ?: "Günlük İngilizce"
-    fun detail(exam: DeckID?): String = if (exam == null) "Her gün yeni kelimeler" else "Sınav listesi ve geri sayım"
+    fun detail(exam: DeckID?): String = if (exam == null) "Kendi hızında, her gün biraz" else "Sınavına özel liste ve geri sayım"
 
     /** YDS comes with the next exam day; the others are picked. */
     fun defaultDate(exam: DeckID, today: LocalDate): LocalDate? = YDS_DATE.takeIf { exam == DeckID.YDS && it.isAfter(today) }

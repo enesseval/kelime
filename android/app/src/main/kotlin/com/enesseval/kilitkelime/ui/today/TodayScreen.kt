@@ -1,5 +1,8 @@
 package com.enesseval.kilitkelime.ui.today
 
+import com.enesseval.kilitkelime.core.learning.Mistakes
+import com.enesseval.kilitkelime.core.model.Campaign
+import com.enesseval.kilitkelime.store.campaignPrice
 import com.enesseval.kilitkelime.analytics.Analytics
 import com.enesseval.kilitkelime.core.model.Goal
 import com.enesseval.kilitkelime.core.model.SettingKey
@@ -121,6 +124,8 @@ data class TodayData(
     val goal: Goal.Today?,
     /** The one-time "Ne için öğreniyorsun?" card. */
     val askGoal: Boolean,
+    /** Words in "Yanlışlarım". */
+    val mistakes: Int,
     val lastWeek: WeeklySummary,
     val streak: com.enesseval.kilitkelime.core.games.StreakStatus,
     val bannerDismissed: Boolean,
@@ -149,6 +154,7 @@ private fun loadToday(db: com.enesseval.kilitkelime.core.db.SqlDb, clock: com.en
         course = Curriculum.state(db),
         goal = Goal.today(db, clock),
         // Not on a day that already had a share suggestion (docs/V1_4_3_PLAN.md §4.2).
+        mistakes = Mistakes.all(db).size,
         askGoal = Goal.askOnToday(db, clock.today) && !com.enesseval.kilitkelime.core.review.ShareProgress.load(db).askedOn(clock.today),
         lastWeek = StatsQueries.lastWeek(db, clock, pro),
         streak = com.enesseval.kilitkelime.core.games.Streak.status(db, clock, pro),
@@ -195,6 +201,7 @@ fun TodayScreen() {
                 )
             }
         }
+        CampaignBanner()
         InviteRewardStrip()
         val d = data ?: return@Column
         val l = lock
@@ -227,6 +234,7 @@ fun TodayScreen() {
         }
         d.course?.let { CurrentUnitCard(it) }
         d.goal?.let { ExamGoalCard(it) }
+        if (d.mistakes >= Mistakes.CARD_MIN) MistakesCard(d.mistakes) { router.startMistakes(d.mistakes, "today") }
         WeekStatsRow(d.stats)
     }
 }
@@ -363,10 +371,58 @@ private fun CurrentUnitCard(course: CourseState) {
     }
 }
 
+/** "Yılbaşına özel" at the top of Bugün (docs/V1_4_3_PLAN.md §7.3). */
+@Composable
+private fun CampaignBanner() {
+    val app = LocalApp.current
+    val router = LocalRouter.current
+    val c = Palette.current
+    val scope = rememberCoroutineScope()
+    val store by app.purchases.state.collectAsState()
+    val seen by loadData(store.campaign) { db ->
+        Settings.bool(db, SettingKey.LIFETIME_OWNER) to Settings.date(db, SettingKey.CAMPAIGN_BANNER_DISMISSED)
+    }
+    val campaign = store.campaign ?: return
+    val price = store.lifetime?.product?.price?.let(::campaignPrice) ?: return
+    val (lifetime, dismissed) = seen ?: return
+    val today = app.model.clock.today
+    if (!campaign.bannerVisible(today, dismissed, lifetime)) return
+    LaunchedEffect(Unit) { Analytics.signal(Analytics.Signal.CAMPAIGN_BANNER_SHOWN) }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.accentSoft).padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(Campaign.TITLE, style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink, modifier = Modifier.weight(1f))
+            IconButton(onClick = {
+                Analytics.signal(Analytics.Signal.CAMPAIGN_BANNER_DISMISSED)
+                scope.launch { app.model.write("campaign-banner") { db -> Settings.setDate(db, SettingKey.CAMPAIGN_BANNER_DISMISSED, today) } }
+            }) { Icon(Icons.Default.Close, contentDescription = "Kapat", tint = c.ink2) }
+        }
+        Text(campaign.bannerLine(price, today), style = KelimeType.ui(14.sp), color = c.ink)
+        Gap(12.dp)
+        PrimaryButton("İncele", height = 44.dp) {
+            Analytics.signal(Analytics.Signal.CAMPAIGN_BANNER_TAPPED)
+            router.showPaywall(PaywallTrigger.NEWYEAR)
+        }
+    }
+}
+
+/** "Senin zayıf kelimelerin" (§6.2). */
+@Composable
+private fun MistakesCard(count: Int, onStart: () -> Unit) {
+    val c = Palette.current
+    SurfaceCard {
+        Text("Senin zayıf kelimelerin", style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink)
+        Gap(6.dp)
+        Text("$count kelime seni bekliyor", style = KelimeType.ui(14.sp), color = c.ink2)
+        Gap(12.dp)
+        PrimaryButton("Tekrar et", height = 44.dp, onClick = onStart)
+    }
+}
+
 /** "Ne için öğreniyorsun?" once, for who never saw the question (docs/V1_4_3_PLAN.md §4.2). */
 @Composable
 private fun GoalAskCard() {
     val app = LocalApp.current
+    val router = LocalRouter.current
     val c = Palette.current
     val scope = rememberCoroutineScope()
     val today = app.model.clock.today
@@ -376,13 +432,15 @@ private fun GoalAskCard() {
     }
     SurfaceCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(Goal.QUESTION, style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink, modifier = Modifier.weight(1f))
+            Text(Goal.CARD_TITLE, style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink, modifier = Modifier.weight(1f))
             IconButton(onClick = { scope.launch { app.model.write("goal") { db -> Goal.asked(db) } } }) {
                 Icon(Icons.Default.Close, contentDescription = "Kapat", tint = c.ink2)
             }
         }
-        Gap(8.dp)
+        Text(Goal.CARD_SUBTITLE, style = KelimeType.ui(14.sp), color = c.ink2)
+        Gap(10.dp)
         GoalChips(null, today) { exam, date ->
+            router.toast = Goal.ready(exam)
             Analytics.signal(Analytics.Signal.GOAL_SELECTED, Goal.signal(exam, date, "today"))
             scope.launch {
                 app.model.write("goal") { db ->

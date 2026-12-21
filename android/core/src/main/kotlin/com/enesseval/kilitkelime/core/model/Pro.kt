@@ -11,7 +11,9 @@ enum class PaywallTrigger(val raw: String) {
     /** The one summary page when the 3-day free trial ends (docs/V1_2_PLAN.md §2). */
     TRIAL_ENDED("trialEnded"),
     /** 1.4: a Pro garden theme. */
-    GARDEN("garden");
+    GARDEN("garden"),
+    /** 1.4.3: past the free ten of "Yanlışlarım", and the new year campaign. */
+    MISTAKES("mistakes"), NEWYEAR("newyear");
 
     val headline: String
         get() = when (this) {
@@ -26,6 +28,8 @@ enum class PaywallTrigger(val raw: String) {
             MOMENT -> "Güzel gidiyorsun"
             TRIAL_ENDED -> "Deneme bitti"
             GARDEN -> "Bahçe temaları"
+            MISTAKES -> "Yanlışlarım"
+            NEWYEAR -> "Yılbaşına özel"
         }
 }
 

@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.ui.review
 
+import com.enesseval.kilitkelime.core.learning.Mistakes
 import com.enesseval.kilitkelime.core.review.ShareProgress
 import com.enesseval.kilitkelime.ui.share.SharePromptCard
 import com.enesseval.kilitkelime.ui.share.rememberShareSlot
@@ -84,7 +85,7 @@ import com.enesseval.kilitkelime.ui.components.TR
  * first letter given; the answer panel slides up from the bottom; then the summary.
  */
 @Composable
-fun QuickReviewScreen(deck: DeckID?, watering: Boolean = false) {
+fun QuickReviewScreen(deck: DeckID?, watering: Boolean = false, mistakes: Boolean = false) {
     val app = LocalApp.current
     val activity = com.enesseval.kilitkelime.ui.LocalActivity.current
     val router = LocalRouter.current
@@ -99,11 +100,17 @@ fun QuickReviewScreen(deck: DeckID?, watering: Boolean = false) {
     var lastAnswer by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
     val share = rememberShareSlot()
+    /** The result and the once-only limit line of a "Yanlışlarım" round. */
+    var mistakeLines by remember { mutableStateOf(listOf<String>()) }
+    val source = if (mistakes) com.enesseval.kilitkelime.core.games.StreakSource.MISTAKES else com.enesseval.kilitkelime.core.games.StreakSource.QUICK_REVIEW
 
     suspend fun start() {
         share.start()
+        mistakeLines = emptyList()
+        val pro = app.model.isPro.value
         val questions = app.model.write("review-start") { db ->
-            if (watering) QuickReview.startWatering(db, SystemRandom(), app.model.clock.today)
+            if (mistakes) QuickReview.startMistakes(db, SystemRandom(), Mistakes.round(Mistakes.all(db), pro))
+            else if (watering) QuickReview.startWatering(db, SystemRandom(), app.model.clock.today)
             else QuickReview.start(db, SystemRandom(), deck, app.model.clock.today)
         }
         if (questions.isEmpty()) { router.back(); return }
@@ -145,8 +152,19 @@ fun QuickReviewScreen(deck: DeckID?, watering: Boolean = false) {
         )
         // A finished round counts today for the streak (docs/V1_1_PLAN.md §1).
         if (s.isFinished && s.questions.isNotEmpty()) scope.launch {
-            app.model.studied("review-finished", com.enesseval.kilitkelime.core.games.StreakSource.QUICK_REVIEW) { db ->
-                LearningStore.markStudied(app.model.clock.today, com.enesseval.kilitkelime.core.games.StreakSource.QUICK_REVIEW, db)
+            app.model.studied("review-finished", source) { db -> LearningStore.markStudied(app.model.clock.today, source, db) }
+            if (mistakes) {
+                val pro = app.model.isPro.value
+                val (left, notice) = app.model.write("mistakes") { db ->
+                    val left = Mistakes.all(db).map { it.cardID }
+                    left to Mistakes.takeCapNotice(left.size, pro, db)
+                }
+                val removed = s.questions.count { it.id !in left }
+                mistakeLines = listOfNotNull(Mistakes.summary(s.score, s.questions.size, removed), notice)
+                com.enesseval.kilitkelime.analytics.Analytics.signal(
+                    com.enesseval.kilitkelime.analytics.Analytics.Signal.MISTAKES_ROUND,
+                    mapOf("words" to "${s.questions.size}", "correct" to "${s.score}", "removed" to "$removed"),
+                )
             }
             // Before the rating rule: a suggested share keeps it away today.
             share.finish(ShareProgress.round(s.score, s.questions.size))
@@ -159,7 +177,7 @@ fun QuickReviewScreen(deck: DeckID?, watering: Boolean = false) {
         val s = session ?: return@Column
         @Suppress("UNUSED_EXPRESSION") tick
         if (s.isFinished) {
-            Summary(s, share, onDone = { router.back() }, onMore = { scope.launch { start() } })
+            Summary(s, share, mistakeLines, onDone = { router.back() }, onMore = { scope.launch { start() } })
             return@Column
         }
         val q = s.current ?: return@Column
@@ -326,7 +344,7 @@ private fun Feedback(q: ReviewQuestion, correct: Boolean, answer: String, onNext
 /** iOS ReviewSummaryView: "TUR BİTTİ", the score, the words as chips, Bitti and Bir tur daha. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Summary(s: ReviewSession, share: com.enesseval.kilitkelime.ui.share.ShareSlot, onDone: () -> Unit, onMore: () -> Unit) {
+private fun Summary(s: ReviewSession, share: com.enesseval.kilitkelime.ui.share.ShareSlot, lines: List<String>, onDone: () -> Unit, onMore: () -> Unit) {
     val c = Palette.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 30.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
         Text("TUR BİTTİ", style = KelimeType.ui(13.sp, FontWeight.SemiBold).copy(letterSpacing = 1.sp), color = c.ink2)
@@ -334,6 +352,7 @@ private fun Summary(s: ReviewSession, share: com.enesseval.kilitkelime.ui.share.
             Text("${s.score}", style = KelimeType.english(96.sp).copy(letterSpacing = (-2.5).sp), color = c.ink)
             Text("/ ${s.questions.size}", style = KelimeType.ui(20.sp), color = c.ink2, modifier = Modifier.padding(bottom = 20.dp))
         }
+        for (line in lines) Text(line, style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = c.ink2)
         if (s.newlyLearned.isNotEmpty()) Chips("Öğrenildi", s.newlyLearned, c.greenInk, c.greenBackground)
         if (s.newlyStruggling.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
