@@ -4,6 +4,36 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2026-12-21 · 1.4.3 Hedef seçici ve "Nereden duydun?" (kurallar `docs/V1_4_3_PLAN.md` §4, §5) · iOS [x] Android [x]
+
+Metinler, sıra, değerler, sinyaller ve testler planın §4 ve §5'inden aynen.
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 1 | Tanıtımda `goal` sayfası (seviyeden sonra), sınav tarihi kuralları (§4.1) | [x] | [x] |
+| 2 | Var olan kullanıcıya Bugün'de bir kez hedef kartı (§4.2) | [x] | [x] |
+| 3 | Sınav hedefinde Bugün kartı herkese, Pro olmayana kilitli günlük plan satırı; Profil › "Hedef" satırı (§4.3) | [x] | [x] |
+| 4 | Tanıtımda `source` sayfası (§5), `heard_from` saklama ve `heardFrom` parametresi | [x] | [x] |
+| 5 | Sinyaller `goal.selected`, `onboarding.source` ve testler (§4.5, §5) | [x] | [x] |
+
+**Android notları (iOS için; 21.12, derlendi ve çekirdek testleri (`GoalTest`) geçti; cihazda denenmedi):**
+- Yeni ayar yok: tarihsiz sınav = `exam` dolu, `exam_date` boş. Sınav günü geçince hedef okurken
+  "Günlük İngilizce" sayılır (ayar silinmez). Yeni anahtarlar: `goal_asked`, `goal_card_day`, `heard_from`.
+- `goal` sayfasının alt metni (planda yok): "Sınava hazırlanıyorsan listesini ve geri sayımını Bugün'de görürsün."
+- Adım sayacı "/ 5": seviye 2, hedef 3, kaynak 4, kilit ekranı 5. `onboarding.step` 5 `goal`, 6 `source`, 7 `lock`.
+- "Tarih belli değil" dokununca tarihsiz devam eder / kaydeder; "Devam" tarih seçilmeden de açık.
+- Eski kullanıcı kartında "Günlük İngilizce"ye dokunmak hemen kaydeder. O gün paylaşım kartı çıkmaz;
+  o gün paylaşım kartı önce çıktıysa hedef kartı ertesi güne kalır.
+- Sınav günü Bugün kartının başlığı "{sınav} bugün".
+- Davet referrer'ı kabul edilirse ve tanıtım bitmemişse `heard_from = invite`; `onboarding.source`
+  yine bir kez gönderilir.
+
+**iOS notları (22.12, çekirdek testleri 365 geçti, simülatör derlemesi başarılı; cihazda denenmedi):**
+- Kurallar `KelimeCore/Models/ExamGoal.swift` (`ExamGoal`, `GoalChoice`, `GoalCardRule`, `HeardFrom`), testler `GoalTests`; arayüz `App/Onboarding/GoalViews.swift`, `OnboardingView`, `TodayView` (`ExamPlanCard`), `SettingsView` (Hedef satırı + sheet).
+- Android notlarıyla aynı: tarihsiz sınav = `exam` dolu, `exam_date` boş; sınav günü geçince hedef Günlük okunur, ayar silinmez; "Tarih belli değil" hemen devam eder/kaydeder; eski kullanıcı kartında "Günlük İngilizce" hemen kaydeder; paylaşım kartı o gün çıktıysa hedef kartı ertesi güne kalır, hedef kartı çıktıysa o gün paylaşım sorulmaz; kabul edilen davet tanıtım bitmeden `heard_from = invite`, `onboarding.source` bir kez.
+- iOS'a özgü: Bugün kartı tarih varsa Pro'da günlük hedefi (`ExamPlanStatus`) gösterir, tarihsizde yalnız liste satırı ve "Çalış". Pro olmayanda kilitli "Günlük plan ve mini sınav" paywall `examPlan`'a gider. `exam` paylaşım anı hedef sınava bakar; hedef Günlük ise YDS listesi açıksa YDS.
+- Yeni UserDefaults anahtarları: `goal.cardSeen`, `goal.cardDay`, `heard_from`, `onboarding.sourceSent`. `onboarding.step` adları `goal` (4) ve `source` (5); ilerleme noktaları iOS'ta kendi sayfa sayısıyla.
+
 ### 2026-12-21 · 1.4.3 Arkadaşını davet et (kurallar `docs/V1_4_3_PLAN.md` §3) · iOS [x] Android [x]
 
 Arkadaş kodu kullanınca ikisine 1 hafta Pro (RevenueCat promosyon, sunucu verir). Metinler, kod
