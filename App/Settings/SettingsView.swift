@@ -76,7 +76,7 @@ struct SettingsView: View {
             Task {
                 if on {
                     await CampaignStore.syncNotifications(campaign: app.purchases.campaign,
-                                                          lifetimePrice: app.purchases.lifetimeCampaignPrice,
+                                                          lifetimePrice: app.purchases.lifetimeCampaignPrice, discounted: app.purchases.campaignDiscounted,
                                                           isLifetime: app.purchases.isLifetime)
                 } else {
                     CampaignStore.cancelAll()

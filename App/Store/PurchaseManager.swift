@@ -42,6 +42,9 @@ final class PurchaseManager {
         guard let campaignMetadata, AppClock.system.now < campaignMetadata.ends else { return nil }
         return campaignMetadata
     }
+    /// The old price (struck through, "… yerine", "%N indirim") shows only while the store's lifetime
+    /// price really is below `lifetime_was`, in Turkish lira.
+    var campaignDiscounted: Bool { campaignDiscount != nil }
     /// The YDS Hazırlık Planı: its package (offering `ydsplan`; nil while the product does not exist),
     /// whether the `yds_plan` entitlement is held, and when the plan ends.
     private(set) var ydsPlanPackage: Package?
@@ -212,7 +215,7 @@ final class PurchaseManager {
             campaignMetadata = NewYearCampaign.parse(offering.metadata, now: AppClock.system.now)
         }
         if ydsPlanPackage == nil { await loadYDSPlan() }
-        await CampaignStore.syncNotifications(campaign: campaign, lifetimePrice: lifetimeCampaignPrice, isLifetime: isLifetime)
+        await CampaignStore.syncNotifications(campaign: campaign, lifetimePrice: lifetimeCampaignPrice, discounted: campaignDiscounted, isLifetime: isLifetime)
     }
 
     func loadProducts() async {

@@ -154,8 +154,8 @@ extension PurchaseManager {
 
     /// "%33 indirim" on the lifetime plan while the campaign runs.
     var campaignDiscount: String? {
-        guard let campaign, let price = lifetime?.storeProduct.priceDecimalNumber.decimalValue else { return nil }
-        return campaign.discountLabel(price: price)
+        guard let campaign, let product = lifetime?.storeProduct, product.currencyCode == "TRY" else { return nil }
+        return campaign.discountLabel(price: product.priceDecimalNumber.decimalValue)
     }
 
     /// "%41 tasarruf" on the annual plan.
@@ -397,7 +397,7 @@ private struct PlanTiles: View {
                 Button { withAnimation(.snappy) { plan = option } } label: {
                     VStack(spacing: 6) {
                         Text(option.title).font(KelimeFont.ui(13, weight: .semibold, relativeTo: .footnote)).foregroundStyle(Palette.ink2)
-                        if option == .lifetime, let campaign = app.purchases.campaign {
+                        if option == .lifetime, app.purchases.campaignDiscounted, let campaign = app.purchases.campaign {
                             Text(campaign.lifetimeWas)
                                 .font(KelimeFont.ui(12, relativeTo: .caption))
                                 .strikethrough()

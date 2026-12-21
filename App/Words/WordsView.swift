@@ -35,7 +35,7 @@ struct WordsView: View {
         ScrollViewReader { proxy in
             ReadableScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    header.padding(.horizontal, 20)
+                    header.padding(.horizontal, 20).id("wordsTop")
                     if showDecks {
                         lists
                     } else {
@@ -47,6 +47,10 @@ struct WordsView: View {
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.immediately)
+            // A new filter, segment or sort starts at the top (not where the old list was).
+            .onChange(of: filter) { _, _ in proxy.scrollTo("wordsTop", anchor: .top) }
+            .onChange(of: segment) { _, _ in proxy.scrollTo("wordsTop", anchor: .top) }
+            .onChange(of: sort) { _, _ in proxy.scrollTo("wordsTop", anchor: .top) }
             .overlay(alignment: .trailing) {
                 if showsIndex {
                     LetterIndex(items: items) { id in proxy.scrollTo(id, anchor: .top) }

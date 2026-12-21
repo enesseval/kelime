@@ -400,7 +400,7 @@ struct CampaignBanner: View {
         HStack(alignment: .top, spacing: 10) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(NewYearCampaign.bannerTitle).font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))
-                Text(campaign.bannerLine(price: price, today: model.clock.today))
+                Text(campaign.bannerLine(price: price, today: model.clock.today, discounted: model.purchases.campaignDiscounted))
                     .font(KelimeFont.ui(14, relativeTo: .subheadline))
                     .foregroundStyle(Palette.ink2)
                     .fixedSize(horizontal: false, vertical: true)

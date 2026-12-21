@@ -53,13 +53,13 @@ enum CampaignStore {
     /// Plans the start and last-day notifications (§7.5), or removes them when the campaign is off
     /// or ended, the learner owns lifetime Pro, the setting is off or notifications are not
     /// allowed. Safe to call often: the start one is planned once.
-    static func syncNotifications(campaign: NewYearCampaign?, lifetimePrice: String?, isLifetime: Bool, now: Date = AppClock.system.now) async {
+    static func syncNotifications(campaign: NewYearCampaign?, lifetimePrice: String?, discounted: Bool, isLifetime: Bool, now: Date = AppClock.system.now) async {
         guard let campaign, let price = lifetimePrice else { cancelAll(); return }
         let defaults = UserDefaults.standard
         let allowed = await Reminder.isAuthorized()
         let planned = defaults.bool(forKey: startPlannedKey)
         let items = campaign.notifications(price: price, isLifetime: isLifetime, allowed: allowed, enabled: notificationsEnabled,
-                                           startAlreadyPlanned: planned, now: now, calendar: .current)
+                                           startAlreadyPlanned: planned, discounted: discounted, now: now, calendar: .current)
         let center = UNUserNotificationCenter.current()
         if !items.contains(where: { $0.kind == .lastday }) { center.removePendingNotificationRequests(withIdentifiers: [reminderID]) }
         if isLifetime || !allowed || !notificationsEnabled { center.removePendingNotificationRequests(withIdentifiers: [startID]) }

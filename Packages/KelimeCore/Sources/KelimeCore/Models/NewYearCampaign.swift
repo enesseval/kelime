@@ -47,17 +47,20 @@ public struct NewYearCampaign: Equatable, Sendable {
     public func isLastDay(_ today: LocalDate) -> Bool { today == endsDay }
 
     /// The Bugün line (§7.3).
-    public func bannerLine(price: String, today: LocalDate) -> String {
-        isLastDay(today) ? "Ömür boyu Pro \(price) · bugün son gün"
-            : "Ömür boyu Pro \(price) (\(lifetimeWas) yerine) · \(endsText)'a kadar"
+    /// `discounted` false (the store price is not below the old one): no "yerine" part.
+    public func bannerLine(price: String, today: LocalDate, discounted: Bool = true) -> String {
+        if isLastDay(today) { return "Ömür boyu Pro \(price) · bugün son gün" }
+        return discounted ? "Ömür boyu Pro \(price) (\(lifetimeWas) yerine) · \(endsText)'a kadar"
+            : "Ömür boyu Pro \(price) · \(endsText)'a kadar"
     }
 
     /// "%33 indirim": from the store price and the old price, rounded down. Nil when either cannot be read.
     public func discountLabel(price: Decimal) -> String? {
         guard let was = Self.amount(lifetimeWas), was > 0, price < was else { return nil }
         let percent = NSDecimalNumber(decimal: (1 - price / was) * 100).doubleValue
-        return "%\(Int(percent.rounded(.down) + 1e-9))"
-            .appending(" indirim")
+        let whole = Int(percent.rounded(.down) + 1e-9)
+        guard whole >= 1 else { return nil }   // under one percent is no discount to announce
+        return "%\(whole) indirim"
     }
 
     /// "399,99 TL": the way the metadata writes prices (not the store's "₺399,99").
@@ -113,8 +116,9 @@ public struct NewYearCampaign: Equatable, Sendable {
 
     public static let startTitle = "Yeni yıla İngilizceyle girelim mi?"
     public static let lastDayTitle = "Yarın son gün"
-    public func startBody(price: String) -> String {
-        "Yılbaşına özel ömür boyu Pro \(lifetimeWas) yerine \(price). Teklif \(endsText)'ta bitiyor."
+    public func startBody(price: String, discounted: Bool = true) -> String {
+        discounted ? "Yılbaşına özel ömür boyu Pro \(lifetimeWas) yerine \(price). Teklif \(endsText)'ta bitiyor."
+            : "Yılbaşına özel ömür boyu Pro \(price). Teklif \(endsText)'ta bitiyor."
     }
     public static func lastDayBody(price: String) -> String { "Ömür boyu Pro'yu \(price)'ye almak için yarına kadar vaktin var." }
 
@@ -138,7 +142,7 @@ public struct NewYearCampaign: Equatable, Sendable {
     /// Pro who allowed notifications and keep the setting on. The start one is planned once
     /// (`startAlreadyPlanned`), and not at all when it would land on the last-day reminder's day.
     public func notifications(price: String, isLifetime: Bool, allowed: Bool, enabled: Bool,
-                              startAlreadyPlanned: Bool, now: Date, calendar: Calendar) -> [PlannedNotification] {
+                              startAlreadyPlanned: Bool, discounted: Bool = true, now: Date, calendar: Calendar) -> [PlannedNotification] {
         guard !isLifetime, allowed, enabled, now < ends else { return [] }
         var items: [PlannedNotification] = []
         let last = lastDayDate(calendar: calendar)
@@ -149,7 +153,7 @@ public struct NewYearCampaign: Equatable, Sendable {
             let start = Self.startDate(launch: now, calendar: calendar)
             let sameDayAsLast = last.map { calendar.isDate(start, inSameDayAs: $0) } ?? false
             if start < ends, !sameDayAsLast, last.map({ start < $0 }) ?? true {
-                items.append(PlannedNotification(kind: .start, date: start, title: Self.startTitle, body: startBody(price: price)))
+                items.append(PlannedNotification(kind: .start, date: start, title: Self.startTitle, body: startBody(price: price, discounted: discounted)))
             }
         }
         return items.sorted { $0.date < $1.date }

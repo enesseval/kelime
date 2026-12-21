@@ -42,9 +42,16 @@ struct NewYearCampaignTests {
         #expect(NewYearCampaign.tl(Decimal(250)) == "250,00 TL")
     }
 
+    @Test func noOldPriceWithoutADiscount() {
+        #expect(campaign.bannerLine(price: "599,99 TL", today: day(2), discounted: false) == "Ömür boyu Pro 599,99 TL · 7 Ocak'a kadar")
+        #expect(campaign.startBody(price: "599,99 TL", discounted: false) == "Yılbaşına özel ömür boyu Pro 599,99 TL. Teklif 7 Ocak'ta bitiyor.")
+    }
+
     @Test func discountIsComputedAndRoundedDown() {
         #expect(campaign.discountLabel(price: Decimal(string: "399.99")!) == "%33 indirim")
         #expect(campaign.discountLabel(price: Decimal(string: "599.99")!) == nil)
+        #expect(campaign.discountLabel(price: Decimal(string: "700")!) == nil)
+        #expect(campaign.discountLabel(price: Decimal(string: "599.00")!) == nil)
         #expect(NewYearCampaign.amount("1.299,99 TL") == Decimal(string: "1299.99"))
     }
 
