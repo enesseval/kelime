@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.ui.profile
 
+import androidx.compose.material.icons.outlined.CardGiftcard
 import android.Manifest
 import android.app.TimePickerDialog
 import android.content.Intent
@@ -131,6 +132,10 @@ fun ProfileScreen() {
         )
     }
     var picker by remember { mutableStateOf<String?>(null) }
+    var enteringCode by remember { mutableStateOf(false) }
+    // Read again when the sheet closes: a used code hides the row.
+    val canEnterCode = remember(enteringCode) { app.invites.canEnter() }
+    if (enteringCode) InviteCodeSheet { enteringCode = false }
     var confirm by remember { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf(false) }
     val speaker = remember { Speaker(context) }
@@ -331,7 +336,12 @@ fun ProfileScreen() {
             Divider()
             LinkRow("Uygulamayı değerlendir", Icons.Outlined.StarBorder) { scope.launch { com.enesseval.kilitkelime.store.AppReview.rateFromRow(app, activity) } }
             Divider()
-            LinkRow("Arkadaşına öner", Icons.Outlined.IosShare) { com.enesseval.kilitkelime.store.AppReview.shareApp(context) }
+            LinkRow("Arkadaşını davet et", Icons.Outlined.IosShare) { router.openInvite() }
+            // Entering a friend's code: the first 7 days, until one is used (docs/V1_4_3_PLAN.md §3.2).
+            if (canEnterCode) {
+                Divider()
+                LinkRow("Davet kodum var", Icons.Outlined.CardGiftcard) { enteringCode = true }
+            }
             Divider()
             LinkRow("Öneri gönder", Icons.Outlined.ChatBubbleOutline) { router.openFeedback() }
             Divider()

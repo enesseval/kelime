@@ -61,23 +61,36 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
-### 2026-12-21 · 1.4.3 Arkadaşını davet et (kurallar `docs/V1_4_3_PLAN.md` §3) · iOS [ ] Android [ ]
+### 2026-12-21 · 1.4.3 Arkadaşını davet et (kurallar `docs/V1_4_3_PLAN.md` §3) · iOS [ ] Android [x]
 
 Arkadaş kodu kullanınca ikisine 1 hafta Pro (RevenueCat promosyon, sunucu verir). Metinler, kod
 biçimi, sınırlar, sinyaller ve testler planın §3'ünden aynen.
 
 | # | Madde | iOS | Android |
 |---|---|---|---|
-| 1 | Profil › "Arkadaşını davet et" sayfası (kod, kopyala, paylaş, durum); "Arkadaşına öner" kalkar (§3.2) | [ ] | [ ] |
-| 2 | "Davet kodun var mı?" (onboarding son adım) + Profil › "Davet kodum var" (7 gün), sonuç metinleri (§3.2) | [ ] | [ ] |
-| 3 | Android: Install Referrer `utm_content` ile otomatik claim (§3.2) | — | [ ] |
-| 4 | Davet edene şerit, 6 saatte bir durum (§3.2); paylaşım linklerine `r` (§2.6) | [ ] | [ ] |
-| 5 | Sinyaller `invite.*` (§3.5) ve 6 test (§3.6) | [ ] | [ ] |
+| 1 | Profil › "Arkadaşını davet et" sayfası (kod, kopyala, paylaş, durum); "Arkadaşına öner" kalkar (§3.2) | [ ] | [x] |
+| 2 | "Davet kodun var mı?" (onboarding son adım) + Profil › "Davet kodum var" (7 gün), sonuç metinleri (§3.2) | [ ] | [x] |
+| 3 | Android: Install Referrer `utm_content` ile otomatik claim (§3.2) | — | [x] |
+| 4 | Davet edene şerit, 6 saatte bir durum (§3.2); paylaşım linklerine `r` (§2.6) | [ ] | [x] |
+| 5 | Sinyaller `invite.*` (§3.5) ve 6 test (§3.6) | [ ] | [x] |
 
 Sunucu (lead): `supabase/functions/referral/index.ts`, `supabase/migrations/20261221000000_referrals.sql`,
 uç `https://elqtyiuvalanlsxuawar.supabase.co/functions/v1/referral` (publishable key ile, `apikey` ve
 `Authorization: Bearer` başlıkları). `site/indir.html`: `r` varsa Play `utm_content={KOD}`, iPhone'da kod
 sayfası + "Kodu kopyala ve App Store'a git". Henüz yayında değil (aşağıdaki not); istemci önce yazılabilir.
+
+**Android notları (iOS için; 21.12, derlendi ve çekirdek testleri sahte sunucuyla geçti; cihazda ve
+gerçek sunucuda denenmedi):**
+- İstemci mantığı `core/review/Invites.kt` (`InviteRules`, `Invites`), testler `InviteTest`.
+- Şeritteki N = son gösterimden beri **verilen hafta** sayısı (`weeks` farkı), `joined` farkı değil:
+  sınır (10) aşılınca hafta eklenmediği için yanlış söz verilmesin. Hesap değişince eski haftalar
+  şerit olarak gösterilmez.
+- Referrer kodu sunucuya ulaşılamazsa saklanır, sonraki açılışta yeniden denenir; sunucu bir kez
+  cevap verince bir daha denenmez.
+- "Davet kodum var" süresi: kurulum anından 7×24 saat (sunucuyla aynı).
+- Durum, açılışta ve öne gelince sorulur (6 saatte bir; RevenueCat kimliği değişince hemen), davet
+  sayfası açılınca her zaman. Kod böylece ilk açılışta üretilir ve paylaşım linklerine `r` girer.
+- "Arkadaşına öner" ile `share.app` sinyali ve `k=profile` kalktı.
 
 ### 2026-12-21 · 1.4.3 Paylaşım anları (kurallar `docs/V1_4_3_PLAN.md` §2) · iOS [ ] Android [x]
 

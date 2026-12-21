@@ -1,5 +1,7 @@
 package com.enesseval.kilitkelime.store
 
+import com.enesseval.kilitkelime.KilitKelimeApp
+import com.enesseval.kilitkelime.core.review.InviteRules
 import android.content.Context
 import com.android.installreferrer.api.InstallReferrerClient
 import com.android.installreferrer.api.InstallReferrerStateListener
@@ -27,7 +29,9 @@ object InstallReferrer {
                 override fun onInstallReferrerSetupFinished(responseCode: Int) {
                     if (responseCode == InstallReferrerClient.InstallReferrerResponse.OK) {
                         runCatching {
-                            ShareTexts.referrer(client.installReferrer.installReferrer)?.let { Analytics.signal(Analytics.Signal.INSTALL_REFERRER, it) }
+                            val referrer = client.installReferrer.installReferrer
+                            ShareTexts.referrer(referrer)?.let { Analytics.signal(Analytics.Signal.INSTALL_REFERRER, it) }
+                            InviteRules.codeFromReferrer(referrer)?.let { (context.applicationContext as KilitKelimeApp).invites.offerReferrer(it) }
                             done()
                         }
                     }

@@ -1,7 +1,6 @@
 package com.enesseval.kilitkelime.store
 
 import com.enesseval.kilitkelime.core.review.ShareProgress
-import com.enesseval.kilitkelime.core.review.ShareTexts
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -18,14 +17,11 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 
 /**
- * "Uygulamayı değerlendir", "Arkadaşına öner" and the automatic rating request (docs/SYNC.md, 2026-11-18).
+ * "Uygulamayı değerlendir" and the automatic rating request (docs/SYNC.md, 2026-11-18).
  * The request uses Play's In-App Review window; the store page is the fallback.
  */
 object AppReview {
     const val PLAY_URL = "https://play.google.com/store/apps/details?id=com.enesseval.kilitkelime"
-    /** The text is unchanged since 1.3; only the link is the tagged download page (docs/V1_4_3_PLAN.md §2.4). */
-    val SHARE_TEXT = "Kilit ekranında her gün İngilizce kelime öğreniyorum: Kilit Kelime. Ücretsiz indir: ${ShareTexts.link("profile")}"
-
     /** The In-App Review window; false when Play could not offer it. */
     private suspend fun launchInApp(activity: Activity): Boolean = runCatching {
         val manager = ReviewManagerFactory.create(activity)
@@ -47,12 +43,6 @@ object AppReview {
         Analytics.signal(Analytics.Signal.REVIEW_OPENED)
         app.model.write("review-row") { db -> ReviewPrompt.markRowTapped(db) }
         if (!launchInApp(activity)) openStorePage(activity)
-    }
-
-    fun shareApp(context: Context) {
-        Analytics.signal(Analytics.Signal.SHARE_APP)
-        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, SHARE_TEXT)
-        context.startActivity(Intent.createChooser(send, "Arkadaşına öner").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     /**

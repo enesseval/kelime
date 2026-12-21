@@ -134,11 +134,21 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
     suspend fun logIn(userID: String) {
         if (!configured) return
         runCatching { apply(Purchases.sharedInstance.awaitLogIn(userID).customerInfo) }
+        // The invite code belongs to the RevenueCat user (§3.1).
+        (context.applicationContext as com.enesseval.kilitkelime.KilitKelimeApp).invites.sync()
     }
 
     suspend fun logOut() {
         if (!configured) return
         runCatching { apply(Purchases.sharedInstance.awaitLogOut()) }
+        (context.applicationContext as com.enesseval.kilitkelime.KilitKelimeApp).invites.sync()
+    }
+
+    /** A promotional week was granted on the server: ask RevenueCat, not its cache. */
+    suspend fun reloadEntitlement() {
+        if (!configured || !Purchases.isConfigured) return
+        Purchases.sharedInstance.invalidateCustomerInfoCache()
+        refreshEntitlement()
     }
 
     /** Reads the entitlement again. */

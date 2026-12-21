@@ -106,6 +106,8 @@ fun OnboardingFlow() {
     var level by remember { mutableStateOf(CEFRLevel.A1) }
     var finishing by remember { mutableStateOf(false) }
     var tested by remember { mutableStateOf(false) }
+    var enteringCode by remember { mutableStateOf(false) }
+    if (enteringCode) com.enesseval.kilitkelime.ui.profile.InviteCodeSheet { enteringCode = false }
     val seen = remember { mutableSetOf<Step>() }
     LaunchedEffect(step) {
         val name = step.name.lowercase(java.util.Locale.ROOT)
@@ -151,7 +153,17 @@ fun OnboardingFlow() {
                     step = Step.LOCK
                 }
                 Step.PLACEMENT -> PlacementStep(onDone = { level = it; step = Step.LOCK }, onCancel = { step = Step.LEVEL })
-                Step.LOCK -> StepFrame(3, "Kilit ekranı", "En önemli adım bu: kelimeler kilit ekranında görünsün. 30 saniye sürer.", if (finishing) "…" else "Başla", onNext = ::finish, nextEnabled = !finishing) {
+                Step.LOCK -> StepFrame(
+                    3, "Kilit ekranı", "En önemli adım bu: kelimeler kilit ekranında görünsün. 30 saniye sürer.", if (finishing) "…" else "Başla",
+                    onNext = ::finish, nextEnabled = !finishing,
+                    // A friend's invite code (docs/V1_4_3_PLAN.md §3.2).
+                    secondary = if (app.invites.canEnter()) ({
+                        Text(
+                            "Davet kodun var mı?", style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = c.ink2, textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().clickable { enteringCode = true }.padding(vertical = 10.dp),
+                        )
+                    }) else null,
+                ) {
                     LockSetupContent(showTitle = false, onboarding = true)
                 }
             }

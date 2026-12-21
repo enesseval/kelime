@@ -124,9 +124,13 @@ object ShareTexts {
     const val SUBTITLE = "Bir arkadaşına göster, o da kilit ekranında öğrensin."
     private const val PAGE = "https://enesseval.github.io/kelime/indir.html"
 
-    /** `k` keeps only a–z, at most 16 letters ("listDone" → "listdone"). */
-    fun link(source: String, platform: String = "android"): String =
-        "$PAGE?k=${source.lowercase(java.util.Locale.ROOT).filter { it in 'a'..'z' }.take(16)}&p=$platform"
+    /** The learner's invite code (§3); every link carries it once the server has given one. */
+    @Volatile var inviteCode: String? = null
+
+    /** `k` keeps only a–z, at most 16 letters ("listDone" → "listdone"); `r` is the invite code. */
+    fun link(source: String, platform: String = "android", code: String? = inviteCode): String =
+        "$PAGE?k=${source.lowercase(java.util.Locale.ROOT).filter { it in 'a'..'z' }.take(16)}" +
+            (code?.let { "&r=$it" } ?: "") + "&p=$platform"
 
     /** The invitation alone, for manual shares. */
     fun invite(source: String): String = "Kilit Kelime ile kilit ekranında her gün İngilizce: ${link(source)}"

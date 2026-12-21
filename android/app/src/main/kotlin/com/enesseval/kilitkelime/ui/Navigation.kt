@@ -154,6 +154,7 @@ class AppRouter(val nav: NavHostController, private val onPaywall: (PaywallTrigg
     fun openSharedList(id: String) = nav.navigate("shared/${Uri.encode(id)}")
     fun openFeedback(cardID: String? = null) = nav.navigate("feedback?card=${cardID?.let(Uri::encode) ?: ""}")
     fun openRotation() = nav.navigate("rotation")
+    fun openInvite() = nav.navigate("invite")
     fun openLockSetup() = nav.navigate("locksetup")
     fun openWidgetLog() = nav.navigate("widgetlog")
     fun openWordHunt() = nav.navigate("wordhunt")
@@ -301,6 +302,7 @@ fun MainScaffold() {
                         composable("archive") { PuzzleArchiveScreen() }
                         composable("rotation") { RotationScreen() }
                         composable("locksetup") { LockSetupScreen() }
+                        composable("invite") { com.enesseval.kilitkelime.ui.profile.InviteScreen() }
                         composable("widgetlog") { WidgetLogScreen() }
                         composable(
                             "review?deck={deck}",
@@ -351,7 +353,7 @@ private fun TabBar(route: String, router: AppRouter) {
         route.startsWith("archive") -> Tab.PLAY
         route.startsWith("list") -> Tab.WORDS
         route.startsWith("shared") -> Tab.DISCOVER
-        route.startsWith("rotation") || route.startsWith("locksetup") || route.startsWith("widgetlog") -> Tab.PROFILE
+        route.startsWith("rotation") || route.startsWith("locksetup") || route.startsWith("widgetlog") || route.startsWith("invite") -> Tab.PROFILE
         else -> null
     }
     Column {

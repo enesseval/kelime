@@ -26,6 +26,8 @@ class KilitKelimeApp : Application() {
         private set
     lateinit var account: AccountManager
         private set
+    lateinit var invites: com.enesseval.kilitkelime.store.InviteManager
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -36,11 +38,12 @@ class KilitKelimeApp : Application() {
         model.onDataChanged = { reason -> lockScreen.refresh(reason) }
         Channels.create(this)
         Analytics.start(this)
-        com.enesseval.kilitkelime.store.InstallReferrer.sendOnce(this)
         com.enesseval.kilitkelime.analytics.CrashLog.install(this)
         com.enesseval.kilitkelime.analytics.CrashLog.sendPending(this)
         purchases = PurchaseManager(this, model)
         account = AccountManager(this, model, purchases)
+        invites = com.enesseval.kilitkelime.store.InviteManager(this)
+        com.enesseval.kilitkelime.store.InstallReferrer.sendOnce(this)
         model.scope.launch {
             model.open()
             model.refreshPro()
@@ -48,6 +51,7 @@ class KilitKelimeApp : Application() {
             lockScreen.scheduleRotation()
             Reminder.schedule(this@KilitKelimeApp, model.read { db -> Settings.int(db, SettingKey.REMINDER_TIME) })
             purchases.start()
+            invites.sync()
             account.start()
             model.checkForContent()
             com.enesseval.kilitkelime.analytics.WidgetUsage.check(this@KilitKelimeApp)

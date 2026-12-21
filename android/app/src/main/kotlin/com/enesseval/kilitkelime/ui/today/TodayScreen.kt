@@ -1,5 +1,8 @@
 package com.enesseval.kilitkelime.ui.today
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -185,6 +188,7 @@ fun TodayScreen() {
                 )
             }
         }
+        InviteRewardStrip()
         val d = data ?: return@Column
         val l = lock
         if (l != null && !l.wallpaperEnabled && !l.notificationEnabled && !d.bannerDismissed) {
@@ -217,6 +221,25 @@ fun TodayScreen() {
         d.examPlan?.let { ExamPlanCard(it) }
         WeekStatsRow(d.stats)
     }
+}
+
+/** "N arkadaşın katıldı": shown once, then gone with the screen (docs/V1_4_3_PLAN.md §3.2). */
+@Composable
+private fun InviteRewardStrip() {
+    val app = LocalApp.current
+    val c = Palette.current
+    val reward by app.invites.reward.collectAsState()
+    var shown by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(reward) {
+        val count = reward ?: return@LaunchedEffect
+        shown = count
+        app.invites.rewardSeen(count)
+    }
+    val count = shown ?: return
+    Text(
+        com.enesseval.kilitkelime.core.review.InviteRules.rewardLine(count), style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = c.greenInk,
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.greenBackground).padding(14.dp),
+    )
 }
 
 @Composable

@@ -30,6 +30,11 @@ object Analytics {
         const val SHARE_PROMPT_DISMISSED = "share.prompt.dismissed"
         const val SHARE_COMPLETED = "share.completed"
         const val INSTALL_REFERRER = "install.referrer"
+        const val INVITE_OPENED = "invite.opened"
+        const val INVITE_SHARED = "invite.shared"
+        const val INVITE_CODE_COPIED = "invite.codeCopied"
+        const val INVITE_CLAIM = "invite.claim"
+        const val INVITE_REWARD_SEEN = "invite.rewardSeen"
         const val TILE_QUICK_REVIEW = "tile.quickReview"
         const val WALLPAPER_ENABLED = "wallpaper.enabled"
         const val REMINDER_ASK = "reminder.ask"
@@ -40,7 +45,6 @@ object Analytics {
         // 1.3 (docs/SYNC.md, 2026-11-18)
         const val REVIEW_PROMPTED = "review.prompted"
         const val REVIEW_OPENED = "review.opened"
-        const val SHARE_APP = "share.app"
         // 1.4 (docs/V1_4_PLAN.md §1)
         const val ONBOARDING_STEP = "onboarding.step"
         const val PLACEMENT_STARTED = "placement.started"

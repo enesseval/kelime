@@ -55,6 +55,7 @@ class MainActivity : ComponentActivity() {
             }
             com.enesseval.kilitkelime.lock.LockSignals.daily(app)
             app.account.sync()
+            app.invites.sync()
         }
     }
 }
