@@ -335,7 +335,7 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                 }
                 if (planOffer) {
                     Text(
-                        com.enesseval.kilitkelime.core.model.YDSPlan.PAYWALL_LINK, style = KelimeType.ui(13.sp, FontWeight.SemiBold), color = c.accent,
+                        com.enesseval.kilitkelime.core.model.YDSPlan.paywallLink(state.plan?.let { com.enesseval.kilitkelime.store.campaignPrice(it.product.price) }.orEmpty()), style = KelimeType.ui(13.sp, FontWeight.SemiBold), color = c.accent,
                         textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { router.showPlan("paywall") }.wrapContentHeight(),
                     )
                 }
