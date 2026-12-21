@@ -4,6 +4,86 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2026-12-21 · 1.4.3 Arkadaşını davet et (kurallar `docs/V1_4_3_PLAN.md` §3) · iOS [x] Android [x]
+
+Arkadaş kodu kullanınca ikisine 1 hafta Pro (RevenueCat promosyon, sunucu verir). Metinler, kod
+biçimi, sınırlar, sinyaller ve testler planın §3'ünden aynen.
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 1 | Profil › "Arkadaşını davet et" sayfası (kod, kopyala, paylaş, durum); "Arkadaşına öner" kalkar (§3.2) | [x] | [x] |
+| 2 | "Davet kodun var mı?" (onboarding son adım) + Profil › "Davet kodum var" (7 gün), sonuç metinleri (§3.2) | [x] | [x] |
+| 3 | Android: Install Referrer `utm_content` ile otomatik claim (§3.2) | — | [x] |
+| 4 | Davet edene şerit, 6 saatte bir durum (§3.2); paylaşım linklerine `r` (§2.6) | [x] | [x] |
+| 5 | Sinyaller `invite.*` (§3.5) ve 6 test (§3.6) | [x] | [x] |
+
+Sunucu (lead): `supabase/functions/referral/index.ts`, `supabase/migrations/20261221000000_referrals.sql`,
+uç `https://elqtyiuvalanlsxuawar.supabase.co/functions/v1/referral` (publishable key ile, `apikey` ve
+`Authorization: Bearer` başlıkları). `site/indir.html`: `r` varsa Play `utm_content={KOD}`, iPhone'da kod
+sayfası + "Kodu kopyala ve App Store'a git". Henüz yayında değil (aşağıdaki not); istemci önce yazılabilir.
+
+**Android notları (iOS için; 21.12, derlendi ve çekirdek testleri sahte sunucuyla geçti; cihazda ve
+gerçek sunucuda denenmedi):**
+- İstemci mantığı `core/review/Invites.kt` (`InviteRules`, `Invites`), testler `InviteTest`.
+- Şeritteki N = son gösterimden beri **verilen hafta** sayısı (`weeks` farkı), `joined` farkı değil:
+  sınır (10) aşılınca hafta eklenmediği için yanlış söz verilmesin. Hesap değişince eski haftalar
+  şerit olarak gösterilmez.
+- Referrer kodu sunucuya ulaşılamazsa saklanır, sonraki açılışta yeniden denenir; sunucu bir kez
+  cevap verince bir daha denenmez.
+- "Davet kodum var" süresi: kurulum anından 7×24 saat (sunucuyla aynı).
+- Durum, açılışta ve öne gelince sorulur (6 saatte bir; RevenueCat kimliği değişince hemen), davet
+  sayfası açılınca her zaman. Kod böylece ilk açılışta üretilir ve paylaşım linklerine `r` girer.
+- "Arkadaşına öner" ile `share.app` sinyali ve `k=profile` kalktı.
+
+**iOS notları (21.12, çekirdek testleri geçti, simülatör derlemesi başarılı; sunucu yayında olmadığı için yalnız sahte aktarımla denendi, cihazda denenmedi):**
+- İstemci mantığı `KelimeCore/Share/Invite.swift` (`InviteCode`, `InviteClient` + `InviteTransport`, `InviteRules`), testler `InviteTests`; uygulama tarafı `App/Share/Invite.swift` (`InviteManager`, `InviteView`, `InviteCodeEntryView`, `InviteBanner`).
+- Şerit N = son bakıştan beri verilen hafta farkı; RevenueCat kimliği değişince eski haftalar şerit olmaz. Durum açılışta/öne gelince en çok 6 saatte bir, davet sayfası açılınca her zaman; kod UserDefaults'ta önbellekte, paylaşım linklerine `r` oradan girer.
+- `device` = `identifierForVendor`'ın SHA-256 hex'i; `installed_at` = kurulum gününün başlangıcı (ISO 8601). "Davet kodum var" kurulum gününden 7 takvim günü görünür (gün 0-6); `used` cevabı da satırı gizler. Kod kabul edilince RevenueCat bilgisi yenilenir.
+- Onboarding'de son adımda "Davet kodun var mı?" metin düğmesi; Ayarlar'da "Arkadaşına öner" ve `share.app` kalktı, yerine "Arkadaşını davet et".
+
+
+### 2026-12-21 · 1.4.3 Paylaşım anları (kurallar `docs/V1_4_3_PLAN.md` §2) · iOS [x] Android [x]
+
+Sürüm adı iki tarafta 1.4.3 olur (build'i kullanıcı isteyince). Anlar, sınırlar, metinler, link,
+sinyal adları ve testler planın §2'sinden aynen alınır. Paylaşıma ödül yok.
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 1 | `ShareMomentPolicy` (§2.1, §2.2) + 8 test senaryosu (§2.9) | [x] | [x] |
+| 2 | Sonuç ekranlarında satır içi paylaşım kartı (§2.3, §2.4) | [x] | [x] |
+| 3 | Kilometre taşı kartı + bütün kartlarda "@kilitkelime" alt satırı (§2.5) | [x] | [x] |
+| 4 | Kaynak etiketli link, elle paylaşımlar dahil (§2.6) | [x] | [x] |
+| 5 | Sinyaller `share.prompt.*`, `share.completed`, `share.card.moment`; Android `install.referrer` (§2.7) | [x] | [x] |
+| 6 | Liste paylaşımı ücretsiz (§2.8); Ayarlar › "Paylaşım önerileri" anahtarı (§2.2) | [x] | [x] |
+
+Ortak (lead, yapıldı): `site/indir.html` `?k=` okur, `web.download` sinyali, App Store `ct=share_{k}`
+(`pt=128410144`), Play `utm_campaign={k}`; `site/gizlilik.html` notu.
+`main`'e 1.4.3 ile gider.
+
+**iOS notları (21.12, çekirdek testleri 351 geçti, simülatör derlemesi başarılı, cihazda denenmedi):**
+- Kurallar `KelimeCore/Share/ShareMomentPolicy.swift`; testler `ShareMomentPolicyTests.swift` (8 senaryo + ek). Durum UserDefaults'ta JSON.
+- Eşik, ekran açılırken "ulaşılan en yüksek eşik" olarak bulunur; sorulan ya da sınır/öncelik yüzünden geçilen eşik tüketilir. Kurulum günü, ertesi gün, onboarding ve ayar kapalıyken hiçbir şey tüketilmez. Kurulum günü = ilk açılış günü ile veritabanındaki en eski çalışma/cevap gününün küçüğü; 1.4.2'den güncelleyen, çalışmışsa 2 gün beklemez.
+- Sessizlik: `quietThrough = üçüncü ret günü + 14`, ancak bugün > quietThrough olunca sorulur (ilk soru D+15), Android ile aynı. 7 günlük tür sınırı ve haftada 3 sınırı "7 gün önce" serbest.
+- İptal `share.prompt.dismissed` göndermez, yalnız sayaca eklenir. Ayar anahtarı "HATIRLATMA VE TELAFFUZ" bölümünde (ayrı Bildirimler bölümü yok).
+- Liste: dosya ve link ücretsiz, Keşfet'te herkese açmak Pro; `share` paywall kaynağı duruyor.
+
+**Android notları (iOS için; 21.12, derlendi ve çekirdek testleri geçti, cihazda denenmedi):**
+- Eşik "o turda geçildi" ile bulunur: tur açılırken ve sonuçta sayılar karşılaştırılır
+  (`ShareProgress.snapshot/candidates`). Güncelleyen eski kullanıcıya geçmiş eşik sorulmaz.
+- Seçili sınav: geri sayım sınavı; yoksa YDS listesi açıksa YDS.
+- `round`: Kelime Avı'nda ayrıca harf ipucu kullanılmamış olmalı. Hızlı Tekrar'ın kartı `Sonuç`
+  ("HIZLI TEKRAR" / "N / N doğru" / "hatasız tur").
+- Liste: link (`liste.html`) ve dosya ücretsiz; Keşfet'te herkese açmak Pro kaldı, bu yüzden `share`
+  paywall kaynağı duruyor. Liste metni: liste linki + boş satır + davet cümlesi (`k=list`).
+- Elle paylaşımda metin yalnız davet cümlesi; `k` = word, puzzle, round, weekly, streak, garden,
+  profile, list.
+- `share.completed` yalnız görsel kartlarda (Bahçe dahil) gönderilir.
+- İptal: paylaşım sayfasından uygulama seçilmeden dönülürse red sayılır. Bazı Android sürümlerinde
+  sistemin "Kopyala" düğmesi geri çağrı vermeyebilir; o zaman iptal sayılır.
+- Bahçe kartında alt satır, bitkiler alt kenara indiği için üstte "Kilit Kelime" adının altında.
+- `QueriesTest` YDS sayısı 355 → 1055 (içerik 37d0a0e ile büyüdü); iOS `QueriesTests.swift:154`
+  hâlâ 355 bekliyor.
+
 ### 2026-12-14 · Android kilit ekranı ölçümü (1.4.2 adayı) · iOS — Android [x]
 Yalnızca Android; kullanıcıya görünen hiçbir şey değişmez. Neden: yeni kuranların 70/104'ü duvar
 kâğıdını açıyor, ama kapatan, yazılamayan ve hâlâ açık olan görünmüyor. Sürüm ve versionCode
