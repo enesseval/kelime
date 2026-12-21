@@ -1,13 +1,17 @@
 # 1.4.3 planı
 
 Yön (karar 21.12): uygulama genel kalır; sınav, ikinci bir giriş kapısıdır. 1.4.3 büyüme sürümüdür:
-1. Yılbaşı kampanyası (mağaza indirimi + uygulama içi şerit), tutarlar onaylanınca yazılacak.
+1. Yılbaşı kampanyası (karar 21.12): ömür boyu 599,99 → **399,99 TL**, yıllık ilk yıl 249,99 →
+   **179,99 TL**, aylık aynı. 1.4.3 mağazada yayına girdiği gün başlar, **7 Ocak** sonunda biter.
+   Build "onaydan sonra elle yayınla" ile gönderilir; onay gelince indirim ve sürüm aynı anda açılır.
+   Uygulama içi şerit kuralları yazılacak.
 2. **Paylaşım anları** (bu belgede, §2).
 3. **Arkadaşını davet et** (1 hafta Pro ikinize, §3).
 4. Ölçüm: paylaşım hunisi (§2.7), kaynak etiketli indirme linki (§2.6), "Nereden duydun?".
 5. Yanlışlarım (ilk 10 kelime ücretsiz).
 6. Hedef seçici (Günlük / YDS / YÖKDİL / IELTS), tarih ve geri sayım.
-7. YDS Hazırlık Planı (149 TL tek sefer, ömür boyu Pro'ya dahil).
+7. YDS Hazırlık Planı (karar 21.12): ayrı ürün, **199 TL tek sefer, seçilen sınav gününe kadar**
+   geçerli (2027 YDS/1: 28 Mart); sınav günü biter. Ömür boyu Pro'ya dahil. Kuralları yazılacak.
 8. Mağaza: alt başlık, anahtar kelimeler, yeni ekran görüntüleri, 7 özel sayfa.
 
 İçerik: YDS listesi 1.036 kelime (commit 37d0a0e), 1.4.3 ile `main`'e gider.
