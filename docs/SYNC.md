@@ -61,6 +61,24 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2026-12-21 · 1.4.3 Arkadaşını davet et (kurallar `docs/V1_4_3_PLAN.md` §3) · iOS [ ] Android [ ]
+
+Arkadaş kodu kullanınca ikisine 1 hafta Pro (RevenueCat promosyon, sunucu verir). Metinler, kod
+biçimi, sınırlar, sinyaller ve testler planın §3'ünden aynen.
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 1 | Profil › "Arkadaşını davet et" sayfası (kod, kopyala, paylaş, durum); "Arkadaşına öner" kalkar (§3.2) | [ ] | [ ] |
+| 2 | "Davet kodun var mı?" (onboarding son adım) + Profil › "Davet kodum var" (7 gün), sonuç metinleri (§3.2) | [ ] | [ ] |
+| 3 | Android: Install Referrer `utm_content` ile otomatik claim (§3.2) | — | [ ] |
+| 4 | Davet edene şerit, 6 saatte bir durum (§3.2); paylaşım linklerine `r` (§2.6) | [ ] | [ ] |
+| 5 | Sinyaller `invite.*` (§3.5) ve 6 test (§3.6) | [ ] | [ ] |
+
+Sunucu (lead): `supabase/functions/referral/index.ts`, `supabase/migrations/20261221000000_referrals.sql`,
+uç `https://elqtyiuvalanlsxuawar.supabase.co/functions/v1/referral` (publishable key ile, `apikey` ve
+`Authorization: Bearer` başlıkları). `site/indir.html`: `r` varsa Play `utm_content={KOD}`, iPhone'da kod
+sayfası + "Kodu kopyala ve App Store'a git". Henüz yayında değil (aşağıdaki not); istemci önce yazılabilir.
+
 ### 2026-12-21 · 1.4.3 Paylaşım anları (kurallar `docs/V1_4_3_PLAN.md` §2) · iOS [ ] Android [x]
 
 Sürüm adı iki tarafta 1.4.3 olur (build'i kullanıcı isteyince). Anlar, sınırlar, metinler, link,
@@ -76,7 +94,7 @@ sinyal adları ve testler planın §2'sinden aynen alınır. Paylaşıma ödül 
 | 6 | Liste paylaşımı ücretsiz (§2.8); Ayarlar › "Paylaşım önerileri" anahtarı (§2.2) | [ ] | [x] |
 
 Ortak (lead, yapıldı): `site/indir.html` `?k=` okur, `web.download` sinyali, App Store `ct=share_{k}`
-(sağlayıcı kodu `PT` boş, ASC'den girilecek), Play `utm_campaign={k}`; `site/gizlilik.html` notu.
+(`pt=128410144`), Play `utm_campaign={k}`; `site/gizlilik.html` notu.
 `main`'e 1.4.3 ile gider.
 
 **Android notları (iOS için; 21.12, derlendi ve çekirdek testleri geçti, cihazda denenmedi):**

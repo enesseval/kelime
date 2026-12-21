@@ -3,7 +3,7 @@
 Yön (karar 21.12): uygulama genel kalır; sınav, ikinci bir giriş kapısıdır. 1.4.3 büyüme sürümüdür:
 1. Yılbaşı kampanyası (mağaza indirimi + uygulama içi şerit), tutarlar onaylanınca yazılacak.
 2. **Paylaşım anları** (bu belgede, §2).
-3. Arkadaşını davet et (1 hafta Pro ikinize). 1.4.4'e kayabilir; link alanı §2.6'da ayrıldı.
+3. **Arkadaşını davet et** (1 hafta Pro ikinize, §3).
 4. Ölçüm: paylaşım hunisi (§2.7), kaynak etiketli indirme linki (§2.6), "Nereden duydun?".
 5. Yanlışlarım (ilk 10 kelime ücretsiz).
 6. Hedef seçici (Günlük / YDS / YÖKDİL / IELTS), tarih ve geri sayım.
@@ -79,8 +79,8 @@ Paylaşım metni = özet + boşluk + "Kilit Kelime ile kilit ekranında her gün
 
 Sınav adı: YDS, YÖKDİL, IELTS. Süre biçimi bulmaca sonucundakiyle aynı (3:12).
 
-Elle paylaşımlar da aynı linki kullanır (§2.6): kelime kartı `k=word`, Profil › "Arkadaşına öner"
-`k=profile` (metni değişmez, yalnız link), liste paylaşımı `k=list`, elle açılan haftalık özet
+Elle paylaşımlar da aynı linki kullanır (§2.6): kelime kartı `k=word`, Profil › "Arkadaşını davet et"
+`k=invite` (§3; eski "Arkadaşına öner" satırının yerine), liste paylaşımı `k=list`, elle açılan haftalık özet
 `k=weekly`, bulmaca/oyun sonucu `k=puzzle` / `k=round`.
 
 ### 2.5 Kartlar
@@ -97,12 +97,11 @@ Elle paylaşımlar da aynı linki kullanır (§2.6): kelime kartı `k=word`, Pro
 `https://enesseval.github.io/kelime/indir.html?k={kaynak}&p={ios|android}`
 - `k`: an adı ya da elle paylaşım kaynağı (§2.4). Yalnız `[a-z]`, en çok 16 karakter.
 - `p`: paylaşan cihazın platformu (bilgi için; yönlendirme açanın cihazına göre yapılır).
-- `r`: ayrıldı (madde 3, davet kodu). 1.4.3'te gönderilmez.
+- `r`: kullanıcının davet kodu (§3). Kodu varsa bütün paylaşım linklerine eklenir.
 
 `indir.html` (lead yapar, `site/`): `k` geçerliyse kimliksiz `web.download` sinyali gönderir
 (`source` = k, `device` = ios/android/other), sonra yönlendirir:
-- iPhone → App Store kampanya linki: `ct=share_{k}` (sağlayıcı kodu `pt` girilince çalışır;
-  yoksa düz link). Sonuç ASC › Edinme › Kampanyalar'da görünür.
+- iPhone → App Store kampanya linki: `ct=share_{k}` (`pt=128410144`). Sonuç ASC › Edinme › Kampanyalar'da görünür.
 - Android → Play linki + `referrer=utm_source=kilitkelime&utm_medium=share&utm_campaign={k}`.
   Sonuç Play Console › Edinme raporlarında görünür.
 - TikTok/Instagram gibi dış kaynaklar da aynı linki kullanır: `k=tiktok`, `k=ig`.
@@ -137,3 +136,82 @@ paywall kaynağı yalnız Pro'ya özel başka paylaşım kalmadıysa kaldırıl�
 6. `round` bugün soruldu → 6 gün sonra yok, 7 gün sonra var.
 7. Ayar kapalı → hiçbiri.
 8. Link: `k` ve `p` doğru, metin §2.4'teki gibi.
+
+## 3. Arkadaşını davet et
+
+**Kural:** Davet edilen arkadaş uygulamayı kurup davet kodunu kullanınca ikisine de 1 hafta Pro.
+Ödül paylaşmaya değil, arkadaşın gelmesine bağlıdır. Pro RevenueCat "promotional" yetkisiyle
+verilir (`kelime_widget_pro`, satın alma değil); iki platformda ve hesapla girişte aynı çalışır.
+
+### 3.1 Kod
+
+- Her kullanıcının 6 karakterlik bir davet kodu olur: `ABCDEFGHJKMNPQRSTUVWXYZ23456789`
+  harflerinden (karışan 0/O, 1/I/L yok). Kod sunucuda, ilk istendiğinde RevenueCat kullanıcı
+  kimliğine (`appUserID`) bağlanarak üretilir ve değişmez.
+- Hesapla giriş yapınca RevenueCat kimliği değişirse kod yeniden istenir (yeni kimliğe yeni kod).
+
+### 3.2 Akış
+
+**Davet eden:** Profil › "Arkadaşını davet et" satırı (Uygulama bölümünde "Arkadaşına öner"in
+yerine; o satır kalkar). Açılan sayfada:
+- Başlık "Arkadaşını davet et", alt satır "Arkadaşın uygulamayı kurup kodunu girince ikinize de
+  1 hafta Pro."
+- Kod büyük harflerle, dokununca kopyalanır ("Kopyalandı").
+- **Davet linkini paylaş** düğmesi: sistem paylaşım sayfası, metin aynen:
+  "Kilit ekranında her gün İngilizce kelime öğreniyorum. Kilit Kelime'yi kur, {KOD} koduyla
+  ikimiz de 1 hafta Pro kazanalım: {link}"; link `indir.html?k=invite&r={KOD}&p={ios|android}`.
+- Altında durum: "{N} arkadaşın katıldı · {N} hafta Pro kazandın" (N=0 ise satır yok).
+- Üst sınır 10 arkadaş (10 hafta). Sınıra gelince durum satırı: "10 arkadaş sınırına ulaştın,
+  teşekkürler!"; kod ve paylaşım çalışmaya devam eder, yeni arkadaş yine 1 hafta alır.
+
+**Davet edilen:**
+- Android: Play Install Referrer'da `utm_content={KOD}` varsa ilk açılışta kod kendiliğinden
+  kullanılır (soru yok).
+- iOS ve elle: Onboarding'in son adımında küçük metin düğmesi "Davet kodun var mı?" ve Profil ›
+  "Davet kodum var" satırı (kurulumdan sonraki ilk 7 gün görünür, kod kullanıldıysa görünmez).
+  6 harflik alan, büyük harfe çevrilir, boşluklar atılır; düğme "Kullan".
+- Sonuç metinleri (aynen):
+  - Oldu (`granted` true; ardından RevenueCat bilgisi yenilenir): "1 hafta Pro'n açıldı. Arkadaşına da 1 hafta eklendi."
+  - Oldu ama `granted` false: "Kodun kaydedildi, Pro'n birazdan açılacak." (sunucu sonraki `code` çağrısında yeniden dener)
+  - Kod yok: "Bu kod bulunamadı."
+  - Kendi kodu: "Kendi kodunu kullanamazsın."
+  - Daha önce kod kullanılmış (bu cihaz ya da hesap): "Bu cihazda bir davet kodu zaten kullanıldı."
+  - Süre geçti (kurulumdan 7 günden sonra): "Davet kodları kurulumdan sonraki 7 gün içinde kullanılır."
+  - Bağlantı hatası ya da `error`: "Bağlanılamadı, birazdan tekrar dene."
+
+**Davet edene haber:** Uygulama açılınca (en çok 6 saatte bir) durum sorulur; son bakıştan beri
+yeni katılan varsa Bugün ekranında bir kez şerit: "{N} arkadaşın katıldı, {N} hafta Pro eklendi."
+
+### 3.3 Süre
+
+Her ödül, kişinin mevcut promosyon Pro bitişinin (yoksa şu anın) üstüne 7 gün ekler; birden çok
+davet birikir. Ücretli Pro'su (abonelik ya da ömür boyu) olan davet edenin sayacı yine artar.
+Pro süresi biten kullanıcıya deneme bitişi gibi davranılır (mevcut kurallar).
+
+### 3.4 Sunucu (lead, `supabase/`)
+
+Edge Function `referral` (JWT doğrulaması kapalı; uygulama publishable key ile çağırır), POST JSON:
+- `{"action":"code","rc_id"}` → `{"code","joined","weeks","capped"}`
+- `{"action":"claim","code","rc_id","device","platform","installed_at"}` → `{"ok":true,"granted":true|false}` ya da
+  `{"ok":false,"reason": "not_found" | "self" | "used" | "expired"}`
+- `device`: iOS `identifierForVendor`, Android `Settings.Secure.ANDROID_ID`; uygulama SHA-256'sını
+  gönderir. `installed_at`: ilk açılış zamanı (ISO 8601).
+- Bir `rc_id` ve bir `device` en çok bir kez kod kullanabilir. Davet eden 10'dan fazla ödül almaz.
+- Ödül: RevenueCat REST `POST /v1/subscribers/{id}/entitlements/kelime_widget_pro/promotional`
+  (`end_time_ms` ile birikir). Gizli anahtar yalnız sunucuda (`REVENUECAT_SECRET_KEY`).
+- RevenueCat isteği başarısızsa kayıt "bekliyor" kalır, bir sonraki `code` çağrısında yeniden denenir.
+
+### 3.5 Ölçüm
+
+`invite.opened` (davet sayfası), `invite.shared` {`target`}, `invite.codeCopied`,
+`invite.claim` {`result`: ok/not_found/self/used/expired/error, `auto`: true/false},
+`invite.rewardSeen` {`count`}. Web: `web.download` `source=invite`.
+
+### 3.6 Testler
+
+1. Kod biçimi ve harf kümesi; girişte küçük harf ve boşluk temizlenir.
+2. "Davet kodum var" satırı 7. günün sonunda kaybolur, kod kullanıldıysa hiç görünmez.
+3. Android: referrer'da `utm_content` varsa ilk açılışta bir kez otomatik claim, ikinci açılışta yok.
+4. Sonuç metinleri her `reason` için §3.2'deki gibi.
+5. Paylaşım linkine `r` eklenir; kod yoksa eklenmez.
+6. Şerit: yeni katılan yoksa görünmez, gösterildikten sonra aynı sayı için tekrar görünmez.

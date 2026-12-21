@@ -10,7 +10,7 @@
 // ?k=<source> (a-z, max 16) tags the App Store link (ct=share_<k>) and the Play link (utm_campaign=<k>)
 // and sends one anonymous TelemetryDeck signal "web.download" {source, device}. No cookies, no IP kept.
 (function () {
-  var PT = ""; // App Store Connect provider token; campaign links (ct) only count when it is set.
+  var PT = "128410144"; // App Store Connect provider token (ASC › Analytics › Campaigns).
   var APP = "6823302964";
   var PKG = "com.enesseval.kilitkelime";
   var ua = navigator.userAgent || "";
@@ -18,18 +18,31 @@
     : (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document)) ? "ios" : "other";
   var k = (new URLSearchParams(location.search).get("k") || "").toLowerCase();
   if (!/^[a-z]{1,16}$/.test(k)) k = "";
+  // Invite code (§3): Play carries it to the app in the install referrer; on iPhone the page shows it.
+  var r = (new URLSearchParams(location.search).get("r") || "").toUpperCase();
+  if (!/^[A-HJKMNP-Z2-9]{6}$/.test(r)) r = "";
 
   var ios = "https://apps.apple.com/app/id" + APP;
   if (k && PT) ios = "https://apps.apple.com/app/apple-store/id" + APP + "?pt=" + PT + "&ct=share_" + k + "&mt=8";
   var play = "https://play.google.com/store/apps/details?id=" + PKG;
-  if (k) play += "&referrer=" + encodeURIComponent("utm_source=kilitkelime&utm_medium=share&utm_campaign=" + k);
+  if (k) play += "&referrer=" + encodeURIComponent("utm_source=kilitkelime&utm_medium=share&utm_campaign=" + k
+    + (r ? "&utm_content=" + r : ""));
 
   window.addEventListener("DOMContentLoaded", function () {
     document.getElementById("ios").href = ios;
     document.getElementById("play").href = play;
+    if (r) {
+      document.getElementById("invite").hidden = false;
+      document.getElementById("code").textContent = r;
+      document.getElementById("copy").addEventListener("click", function () {
+        var done = function () { location.href = ios; };
+        if (navigator.clipboard) navigator.clipboard.writeText(r).then(done, done); else done();
+      });
+    }
   });
 
-  var target = device === "android" ? play : device === "ios" ? ios : null;
+  // With an invite code the iPhone stays on the page so the code can be copied first.
+  var target = device === "android" ? play : (device === "ios" && !r) ? ios : null;
   var went = false;
   function go() { if (target && !went) { went = true; location.replace(target); } }
 
@@ -58,6 +71,11 @@
 <main>
 <h1>Kilit Kelime</h1>
 <p class="muted">Kilit ekranında, gün boyu bir İngilizce kelime.</p>
+<div class="card" id="invite" hidden>
+<p>Arkadaşın seni davet etti. Uygulamayı kurup bu kodu girince ikinize de 1 hafta Pro.</p>
+<p style="font-size:2em;letter-spacing:0.15em;font-weight:700" id="code"></p>
+<p><button id="copy" type="button">Kodu kopyala ve App Store'a git</button></p>
+</div>
 <div class="card">
 <p><a id="ios" href="https://apps.apple.com/app/id6823302964">App Store'dan indir (iPhone)</a></p>
 <p><a id="play" href="https://play.google.com/store/apps/details?id=com.enesseval.kilitkelime">Google Play'den indir (Android)</a></p>
