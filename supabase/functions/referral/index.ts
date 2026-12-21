@@ -32,8 +32,11 @@ function validId(s: unknown, max = 200): s is string {
 }
 
 /** Adds one week of promotional Pro on top of the current promotional expiry. */
+/** Last RevenueCat result, returned as `grant_info` for diagnosis (no secrets). */
+let lastGrant = "";
+
 async function grantWeek(rcId: string): Promise<boolean> {
-  if (!rcKey) return false;
+  if (!rcKey) { lastGrant = "no_key"; return false; }
   const base = `https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(rcId)}`;
   const headers = { Authorization: `Bearer ${rcKey}`, "Content-Type": "application/json" };
   try {
@@ -43,14 +46,24 @@ async function grantWeek(rcId: string): Promise<boolean> {
       const ent = (await sub.json())?.subscriber?.entitlements?.[ENTITLEMENT];
       const exp = ent?.expires_date ? Date.parse(ent.expires_date) : 0;
       if (String(ent?.product_identifier ?? "").startsWith("rc_promo") && exp > start) start = exp;
+    } else {
+      lastGrant = `get_${sub.status}`;
     }
+    // RevenueCat takes either `duration` or start/end times, not both.
     const res = await fetch(`${base}/entitlements/${ENTITLEMENT}/promotional`, {
       method: "POST",
       headers,
-      body: JSON.stringify({ duration: "weekly", start_time_ms: Date.now(), end_time_ms: start + WEEK_MS }),
+      body: JSON.stringify({ start_time_ms: Date.now(), end_time_ms: start + WEEK_MS }),
     });
-    return res.ok;
-  } catch {
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      lastGrant = `post_${res.status}:${detail.slice(0, 160)}`;
+      return false;
+    }
+    lastGrant = "ok";
+    return true;
+  } catch (e) {
+    lastGrant = `exception:${String(e).slice(0, 120)}`;
     return false;
   }
 }
@@ -119,7 +132,7 @@ async function handleClaim(body: Record<string, unknown>) {
   if (!capped && await grantWeek(owner.rc_id)) {
     await db.from("referral_claims").update({ inviter_status: "granted" }).eq("id", claim.id);
   }
-  return json({ ok: true, granted: granted_ });
+  return json({ ok: true, granted: granted_, grant_info: lastGrant });
 }
 
 Deno.serve(async (req) => {
