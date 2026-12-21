@@ -4,6 +4,33 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2026-12-21 · 1.4.3 YDS Hazırlık Planı (kurallar `docs/V1_4_3_PLAN.md` §8) · iOS [x] Android [x]
+
+Ürün `yds.plan.2027a` (149 TL, tek seferlik), RevenueCat entitlement `yds_plan`, offering `ydsplan`.
+Mağaza ürünleri henüz yok: sahte/StoreKit yapılandırmasıyla geliştirin; lead kurunca gerçek denenir.
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 1 | Plan yetkisi: `yds_plan` + 28 Mart 2027 sınırı, plan neleri açar (§8.1, §8.2) | [x] | [x] |
+| 2 | YDS planı satın alma sayfası, açıldığı yerler, satın alma sonrası, Profil satırı (§8.3) | [x] | [x] |
+| 3 | Haftalık mini deneme (§8.4) | [x] | [x] |
+| 4 | Sınav sonrası kartı, sinyaller, testler (§8.5-§8.7) | [x] | [x] |
+
+**Android notları (21.12, derlendi, çekirdek testleri `YDSPlanTest` geçti; cihazda denenmedi):**
+- **Lead, mağaza:** ürün RevenueCat'te tüketilemez (non-consumable) olmalı; `yds_plan` entitlement'ı ve
+  `ydsplan` offering'i gelene kadar satın alma noktaları görünmez (kilitli satır paywall açar).
+- Profil'de geri yükleme sonrası toast planda yoktu: "Planın geri yüklendi".
+- Kartta "geçen hafta" ve "Geçen haftadan" en son çözülen **önceki** haftayı kullanır (arada hafta
+  atlansa da). Aynı haftada tekrar çözmek için satıra dokunulur. `examquiz.finished`: `score` yüzde,
+  `week` pazartesinin tarihi.
+- `ydsplan` / `afterExam` paywall'ları BASE alt metnini kullanır. Deneme cevaplarının kaynağı
+  `review_log`'da `examQuiz`.
+
+**iOS notları (YDS Hazırlık Planı):**
+- Çekirdek: `YDSPlan` (sabitler, `isActive`, açma kuralları, metinler, sınav sonrası kuralı), `ExamQuiz` (hafta, 10 öğrenilmiş + 10 görülmemiş, ilk sonuç, önceki en son çözülen hafta), ayarlar `yds_plan` / `yds_plan_ends` (önbellek; Live Activity okur), `StreakSource.examQuiz` (`exam_quiz`), `ReviewSource.examQuiz` (yanlışlar Yanlışlarım'a girer), `PaywallTrigger.ydsplan` / `afterExam`.
+- Uygulama: `PurchaseManager` offering `ydsplan`'ın ilk paketini okur (yoksa tüm giriş noktaları gizli, kilitli satır normal paywall'ı açar); `yds.plan.2027a` ömür boyu sayılmaz; satın alınca hedef YDS + 28.03.2027 + geri sayım açık + toast; geri yükleme toast "Planın geri yüklendi". Sayfa `YDSPlanView`, paywall altındaki düğme `YDSPlanLink` (mağaza fiyatı), mini deneme `ExamQuizView`. Pro'ya (ömür boyu dahil) plan sayfası, düğmesi, Profil satırı ve sınav sonrası kartı gösterilmez. Sinyaller `ydsplan.shown` {source}, `ydsplan.proTapped`, `examquiz.finished` {score=yüzde, week=pazartesi}, `Usage.purchase` kind `ydsplan`.
+- Yerel StoreKit dosyasına (`Config/KelimeWidget.storekit`) `yds.plan.2027a` 149.99 eklendi. Testler `YDSPlanTests`.
+
 ### 2026-12-21 · 1.4.3 Kampanya bildirimleri (kurallar `docs/V1_4_3_PLAN.md` §7.5) · iOS [x] Android [x]
 
 | # | Madde | iOS | Android |
