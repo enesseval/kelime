@@ -442,9 +442,11 @@ ucuz bir paket. Dil kişiye özel: "senin planın".
 
 ### 8.1 Ürün
 
-- iOS: tüketilemez (non-consumable) ürün `yds.plan.2027a`, 149,00 TL; ad "YDS Hazırlık Planı (Mart 2027)".
-  Android: tek seferlik ürün `yds.plan.2027a`, 149,00 TL. (Lead mağazalarda ve RevenueCat'te kurar.)
-- RevenueCat: entitlement `yds_plan` (bu ürün; ayrıca `pro.lifetime`), offering `ydsplan` (tek paket).
+- iOS: tüketilemez (non-consumable) ürün `yds.plan.2027a`, **149,99 TL** (App Store'da 149,00 kademesi
+  yok), yalnız Türkiye; ad "YDS Hazırlık Planı". Android: tek seferlik ürün `yds.plan.2027a`, satın alma
+  seçeneği `buy` (geriye uyumlu), Türkiye 149,99 TL. **Kuruldu 21.12** (ASC: incelemeye 1.4.3 ile gider).
+- RevenueCat (kuruldu 21.12): entitlement `yds_plan` (`yds.plan.2027a` iki mağaza + `pro.lifetime` iki
+  mağaza), offering `ydsplan`, tek paket, özel kimlik `ydsplan`. `default` offering'e dokunulmadı.
 - Geçerlilik: `yds_plan` aktif **ve** şimdi < **28 Mart 2027 23:59 (İstanbul)**. Sonrası plan yok sayılır.
   Tarih uygulamada sabit (`YDSPlan.ends`); ileride RevenueCat offering metadata `ends` varsa o kullanılır.
 - Pro'su olan (aylık, yıllık, ömür boyu, deneme) planın her şeyine zaten sahiptir; ona plan satılmaz.
