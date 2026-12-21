@@ -7,11 +7,12 @@ Yön (karar 21.12): uygulama genel kalır; sınav, ikinci bir giriş kapısıdı
    Uygulama içi şerit kuralları yazılacak.
 2. **Paylaşım anları** (bu belgede, §2).
 3. **Arkadaşını davet et** (1 hafta Pro ikinize, §3).
-4. Ölçüm: paylaşım hunisi (§2.7), kaynak etiketli indirme linki (§2.6), "Nereden duydun?".
+4. Ölçüm: paylaşım hunisi (§2.7), kaynak etiketli indirme linki (§2.6), **"Nereden duydun?"** (§5).
 5. Yanlışlarım (ilk 10 kelime ücretsiz).
-6. Hedef seçici (Günlük / YDS / YÖKDİL / IELTS), tarih ve geri sayım.
-7. YDS Hazırlık Planı (karar 21.12): ayrı ürün, **199 TL tek sefer, seçilen sınav gününe kadar**
-   geçerli (2027 YDS/1: 28 Mart); sınav günü biter. Ömür boyu Pro'ya dahil. Kuralları yazılacak.
+6. **Hedef seçici** (§4).
+7. YDS Hazırlık Planı (karar 21.12, güncel): ayrı ürün, **149 TL tek sefer**, **2027 YDS/1 sınav
+   gününde (28 Mart 2027) biter**. Yalnız bu sınav dönemi satılır; sonraki YDS şimdilik yok, tutarsa
+   yeniden değerlendirilir. Ömür boyu Pro'ya dahil. Kuralları yazılacak.
 8. Mağaza: alt başlık, anahtar kelimeler, yeni ekran görüntüleri, 7 özel sayfa.
 
 İçerik: YDS listesi 1.036 kelime (commit 37d0a0e), 1.4.3 ile `main`'e gider.
@@ -219,3 +220,80 @@ Edge Function `referral` (JWT doğrulaması kapalı; uygulama publishable key il
 4. Sonuç metinleri her `reason` için §3.2'deki gibi.
 5. Paylaşım linkine `r` eklenir; kod yoksa eklenmez.
 6. Şerit: yeni katılan yoksa görünmez, gösterildikten sonra aynı sayı için tekrar görünmez.
+
+## 4. Hedef seçici
+
+**Amaç:** Sınava hazırlananı ilk dakikada tanımak ve ona sınav listesini göstermek; uygulama genel
+kalır (varsayılan "Günlük İngilizce"). Seçim, var olan sınav ayarlarını (Profil › SEVİYE VE SINAV:
+Sınav geri sayımı anahtarı, Sınav, Sınav tarihi) yazar; yeni bir ayar deposu yok.
+
+### 4.1 Tanıtım sayfası
+
+Seviye sayfasından hemen sonra yeni sayfa; `onboarding.step` adı `goal`, sonraki sayfaların `step`
+numarası kayar.
+- Başlık: **"Ne için öğreniyorsun?"**
+- Seçenekler (tek seçim, varsayılan seçili "Günlük İngilizce"):
+  - "Günlük İngilizce", alt satır "Her gün yeni kelimeler"
+  - "YDS", "YÖKDİL", "IELTS"; ortak alt satır "Sınav listesi ve geri sayım"
+- Sınav seçilince altında "Sınav tarihi" satırı açılır:
+  - YDS: 28 Mart 2027 hazır seçili (değiştirilebilir).
+  - YÖKDİL ve IELTS: boş, "Tarihi seç" (tarih seçici, bugünden sonraki günler). Altında metin
+    düğmesi "Tarih belli değil" (tarihsiz devam).
+- Düğme: mevcut "Devam".
+- Yazdığı ayar: Günlük → geri sayım kapalı, sınav yok. Sınav → sınav = seçilen, tarih = seçilen
+  (ya da yok), geri sayım anahtarı açık. Geri sayımın kilit ekranında görünmesi eskisi gibi Pro'dur.
+
+### 4.2 Var olan kullanıcı
+
+1.4.3'ten önce tanıtımı bitirmiş ve sınavı seçili olmayan kullanıcıya Bugün ekranının üstünde
+**bir kez** kart: başlık "Ne için öğreniyorsun?", aynı 4 seçenek yan yana küçük düğmeler; sınav
+seçilince tarih satırı (§4.1 kuralları) kartın içinde açılır, "Kaydet". Sağ üstte kapat (×).
+Seçim ya da kapatma sonrası bir daha çıkmaz. Paylaşım kartı (§2) ile aynı gün çıkmaz; ikisi
+tutarsa bu kart önce.
+
+### 4.3 Sınav seçilince Bugün
+
+Var olan sınav planı kartı, hedef sınavsa **herkese** görünür:
+- Başlık: "{sınav}'ye {N} gün" (YDS -ye, YÖKDİL ve IELTS -e; var olan `ExamCountdownLine` eki);
+  tarih yoksa "{sınav} listesi".
+- Satır: "Listede {toplam} kelime · öğrendiğin {n}".
+- Düğme "Çalış": sınav listesiyle Hızlı Tekrar (sınav listeleri ücretsiz, değişmez).
+- Pro'da (deneme dahil) kartın günlük hedef satırı eskisi gibi. Pro değilse günlük hedef satırının
+  yerine kilitli satır "Günlük plan ve mini sınav" → şimdilik paywall `examPlan`; YDS Hazırlık Planı
+  (madde 7) gelince onun satın alma sayfası.
+- Profil › SEVİYE VE SINAV'da "Sınav geri sayımı" anahtarının yerine **"Hedef"** satırı: değeri
+  "Günlük İngilizce" / "YDS" / …; dokununca §4.1'deki seçenekler ve tarih. Sınav ve Sınav tarihi
+  satırları hedef sınavken görünür (eskisi gibi).
+
+### 4.4 Ölçüm
+
+`goal.selected` {`goal`: daily / yds / yokdil / ielts, `date`: set / none, `source`: onboarding /
+today / profile}. Paylaşım anlarındaki `exam` anı (§2.1) seçili hedef sınava bakar.
+
+### 4.5 Testler
+
+1. Tanıtımda YDS → sınav YDS, tarih 28.03.2027, geri sayım açık; Günlük → kapalı.
+2. YÖKDİL + "Tarih belli değil" → sınav YÖKDİL, tarih yok; Bugün başlığı "YÖKDİL listesi".
+3. Eski kullanıcı kartı: sınav seçiliyse çıkmaz; bir kez kapatılınca bir daha çıkmaz.
+4. Pro değilken Bugün kartı görünür, günlük hedef satırı kilitli.
+5. Sınav günü geçince (var olan kural) kart ve geri sayım kapanır; hedef "Günlük İngilizce" olur.
+
+## 5. Nereden duydun?
+
+Tanıtımda hedef sayfasından hemen sonra, tek dokunuşluk sayfa; `onboarding.step` adı `source`.
+- Başlık: **"Kilit Kelime'yi nereden duydun?"**
+- Seçenekler (bu sırayla, tek dokunuş seçip sonraki sayfaya geçer): "Instagram", "TikTok",
+  iOS "App Store'da arama" / Android "Google Play'de arama", "Arkadaşım önerdi",
+  "Öğretmen ya da kurs", "YouTube", "Diğer".
+- Sağ üstte "Geç" (değer `skipped`).
+- Davet kodu tanıtımdan önce otomatik kullanıldıysa (Android referrer, §3.2) sayfa gösterilmez,
+  değer `invite`.
+- Var olan kullanıcıya sorulmaz.
+
+Değerler: `instagram`, `tiktok`, `store`, `friend`, `teacher`, `youtube`, `other`, `skipped`,
+`invite`. Cihazda saklanır (`heard_from`) ve şu sinyallere `heardFrom` parametresi olarak eklenir:
+`onboarding.source` {`heardFrom`} (seçimde bir kez), `Usage.purchase`, `goal.selected`,
+`share.completed`, `invite.claim`. Böylece satın alma ve paylaşım kaynağa göre ayrılır.
+
+Testler: seçim saklanır ve `Usage.purchase` parametresine eklenir; "Geç" → `skipped`; otomatik davet
+→ sayfa yok, `invite`.

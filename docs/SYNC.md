@@ -61,6 +61,18 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2026-12-21 · 1.4.3 Hedef seçici ve "Nereden duydun?" (kurallar `docs/V1_4_3_PLAN.md` §4, §5) · iOS [ ] Android [ ]
+
+Metinler, sıra, değerler, sinyaller ve testler planın §4 ve §5'inden aynen.
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 1 | Tanıtımda `goal` sayfası (seviyeden sonra), sınav tarihi kuralları (§4.1) | [ ] | [ ] |
+| 2 | Var olan kullanıcıya Bugün'de bir kez hedef kartı (§4.2) | [ ] | [ ] |
+| 3 | Sınav hedefinde Bugün kartı herkese, Pro olmayana kilitli günlük plan satırı; Profil › "Hedef" satırı (§4.3) | [ ] | [ ] |
+| 4 | Tanıtımda `source` sayfası (§5), `heard_from` saklama ve `heardFrom` parametresi | [ ] | [ ] |
+| 5 | Sinyaller `goal.selected`, `onboarding.source` ve testler (§4.5, §5) | [ ] | [ ] |
+
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
 Sürüm adı iki tarafta 1.4.0 olur. Her alt madde planın aynı numaralı bölümüdür; sayılar, sinyal
