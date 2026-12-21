@@ -61,23 +61,40 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
-### 2026-12-21 · 1.4.3 Paylaşım anları (kurallar `docs/V1_4_3_PLAN.md` §2) · iOS [ ] Android [ ]
+### 2026-12-21 · 1.4.3 Paylaşım anları (kurallar `docs/V1_4_3_PLAN.md` §2) · iOS [ ] Android [x]
 
 Sürüm adı iki tarafta 1.4.3 olur (build'i kullanıcı isteyince). Anlar, sınırlar, metinler, link,
 sinyal adları ve testler planın §2'sinden aynen alınır. Paylaşıma ödül yok.
 
 | # | Madde | iOS | Android |
 |---|---|---|---|
-| 1 | `ShareMomentPolicy` (§2.1, §2.2) + 8 test senaryosu (§2.9) | [ ] | [ ] |
-| 2 | Sonuç ekranlarında satır içi paylaşım kartı (§2.3, §2.4) | [ ] | [ ] |
-| 3 | Kilometre taşı kartı + bütün kartlarda "@kilitkelime" alt satırı (§2.5) | [ ] | [ ] |
-| 4 | Kaynak etiketli link, elle paylaşımlar dahil (§2.6) | [ ] | [ ] |
-| 5 | Sinyaller `share.prompt.*`, `share.completed`, `share.card.moment`; Android `install.referrer` (§2.7) | [ ] | [ ] |
-| 6 | Liste paylaşımı ücretsiz (§2.8); Ayarlar › "Paylaşım önerileri" anahtarı (§2.2) | [ ] | [ ] |
+| 1 | `ShareMomentPolicy` (§2.1, §2.2) + 8 test senaryosu (§2.9) | [ ] | [x] |
+| 2 | Sonuç ekranlarında satır içi paylaşım kartı (§2.3, §2.4) | [ ] | [x] |
+| 3 | Kilometre taşı kartı + bütün kartlarda "@kilitkelime" alt satırı (§2.5) | [ ] | [x] |
+| 4 | Kaynak etiketli link, elle paylaşımlar dahil (§2.6) | [ ] | [x] |
+| 5 | Sinyaller `share.prompt.*`, `share.completed`, `share.card.moment`; Android `install.referrer` (§2.7) | [ ] | [x] |
+| 6 | Liste paylaşımı ücretsiz (§2.8); Ayarlar › "Paylaşım önerileri" anahtarı (§2.2) | [ ] | [x] |
 
 Ortak (lead, yapıldı): `site/indir.html` `?k=` okur, `web.download` sinyali, App Store `ct=share_{k}`
 (sağlayıcı kodu `PT` boş, ASC'den girilecek), Play `utm_campaign={k}`; `site/gizlilik.html` notu.
 `main`'e 1.4.3 ile gider.
+
+**Android notları (iOS için; 21.12, derlendi ve çekirdek testleri geçti, cihazda denenmedi):**
+- Eşik "o turda geçildi" ile bulunur: tur açılırken ve sonuçta sayılar karşılaştırılır
+  (`ShareProgress.snapshot/candidates`). Güncelleyen eski kullanıcıya geçmiş eşik sorulmaz.
+- Seçili sınav: geri sayım sınavı; yoksa YDS listesi açıksa YDS.
+- `round`: Kelime Avı'nda ayrıca harf ipucu kullanılmamış olmalı. Hızlı Tekrar'ın kartı `Sonuç`
+  ("HIZLI TEKRAR" / "N / N doğru" / "hatasız tur").
+- Liste: link (`liste.html`) ve dosya ücretsiz; Keşfet'te herkese açmak Pro kaldı, bu yüzden `share`
+  paywall kaynağı duruyor. Liste metni: liste linki + boş satır + davet cümlesi (`k=list`).
+- Elle paylaşımda metin yalnız davet cümlesi; `k` = word, puzzle, round, weekly, streak, garden,
+  profile, list.
+- `share.completed` yalnız görsel kartlarda (Bahçe dahil) gönderilir.
+- İptal: paylaşım sayfasından uygulama seçilmeden dönülürse red sayılır. Bazı Android sürümlerinde
+  sistemin "Kopyala" düğmesi geri çağrı vermeyebilir; o zaman iptal sayılır.
+- Bahçe kartında alt satır, bitkiler alt kenara indiği için üstte "Kilit Kelime" adının altında.
+- `QueriesTest` YDS sayısı 355 → 1055 (içerik 37d0a0e ile büyüdü); iOS `QueriesTests.swift:154`
+  hâlâ 355 bekliyor.
 
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 

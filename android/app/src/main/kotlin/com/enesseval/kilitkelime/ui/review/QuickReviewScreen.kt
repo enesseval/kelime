@@ -1,5 +1,8 @@
 package com.enesseval.kilitkelime.ui.review
 
+import com.enesseval.kilitkelime.core.review.ShareProgress
+import com.enesseval.kilitkelime.ui.share.SharePromptCard
+import com.enesseval.kilitkelime.ui.share.rememberShareSlot
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -95,8 +98,10 @@ fun QuickReviewScreen(deck: DeckID?, watering: Boolean = false) {
     var lastCorrect by remember { mutableStateOf<Boolean?>(null) }
     var lastAnswer by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
+    val share = rememberShareSlot()
 
     suspend fun start() {
+        share.start()
         val questions = app.model.write("review-start") { db ->
             if (watering) QuickReview.startWatering(db, SystemRandom(), app.model.clock.today)
             else QuickReview.start(db, SystemRandom(), deck, app.model.clock.today)
@@ -143,6 +148,8 @@ fun QuickReviewScreen(deck: DeckID?, watering: Boolean = false) {
             app.model.studied("review-finished", com.enesseval.kilitkelime.core.games.StreakSource.QUICK_REVIEW) { db ->
                 LearningStore.markStudied(app.model.clock.today, com.enesseval.kilitkelime.core.games.StreakSource.QUICK_REVIEW, db)
             }
+            // Before the rating rule: a suggested share keeps it away today.
+            share.finish(ShareProgress.round(s.score, s.questions.size))
             // After the day is written, so today counts for the rating rule.
             com.enesseval.kilitkelime.store.AppReview.afterGoodMoment(app, activity, s.score, s.questions.size)
         }
@@ -152,7 +159,7 @@ fun QuickReviewScreen(deck: DeckID?, watering: Boolean = false) {
         val s = session ?: return@Column
         @Suppress("UNUSED_EXPRESSION") tick
         if (s.isFinished) {
-            Summary(s, onDone = { router.back() }, onMore = { scope.launch { start() } })
+            Summary(s, share, onDone = { router.back() }, onMore = { scope.launch { start() } })
             return@Column
         }
         val q = s.current ?: return@Column
@@ -319,7 +326,7 @@ private fun Feedback(q: ReviewQuestion, correct: Boolean, answer: String, onNext
 /** iOS ReviewSummaryView: "TUR BİTTİ", the score, the words as chips, Bitti and Bir tur daha. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Summary(s: ReviewSession, onDone: () -> Unit, onMore: () -> Unit) {
+private fun Summary(s: ReviewSession, share: com.enesseval.kilitkelime.ui.share.ShareSlot, onDone: () -> Unit, onMore: () -> Unit) {
     val c = Palette.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 30.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
         Text("TUR BİTTİ", style = KelimeType.ui(13.sp, FontWeight.SemiBold).copy(letterSpacing = 1.sp), color = c.ink2)
@@ -333,6 +340,9 @@ private fun Summary(s: ReviewSession, onDone: () -> Unit, onMore: () -> Unit) {
                 Chips("Zorlanılan", s.newlyStruggling, c.amberInk, c.amberBackground)
                 Text("Bunlar gün boyu kilit ekranında", style = KelimeType.ui(13.sp), color = c.ink2)
             }
+        }
+        SharePromptCard(share) {
+            com.enesseval.kilitkelime.ui.word.ShareCard.Content.Game("HIZLI TEKRAR", "${s.score} / ${s.questions.size} doğru", "hatasız tur", s.questions.map { it.card })
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             PrimaryButton("Bitti", height = 52.dp, onClick = onDone)

@@ -1,5 +1,7 @@
 package com.enesseval.kilitkelime.store
 
+import com.enesseval.kilitkelime.core.review.ShareProgress
+import com.enesseval.kilitkelime.core.review.ShareTexts
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -21,7 +23,8 @@ import kotlinx.coroutines.Dispatchers
  */
 object AppReview {
     const val PLAY_URL = "https://play.google.com/store/apps/details?id=com.enesseval.kilitkelime"
-    const val SHARE_TEXT = "Kilit ekranında her gün İngilizce kelime öğreniyorum: Kilit Kelime. Ücretsiz indir: $PLAY_URL"
+    /** The text is unchanged since 1.3; only the link is the tagged download page (docs/V1_4_3_PLAN.md §2.4). */
+    val SHARE_TEXT = "Kilit ekranında her gün İngilizce kelime öğreniyorum: Kilit Kelime. Ücretsiz indir: ${ShareTexts.link("profile")}"
 
     /** The In-App Review window; false when Play could not offer it. */
     private suspend fun launchInApp(activity: Activity): Boolean = runCatching {
@@ -65,6 +68,8 @@ object AppReview {
             if (!worth) return@launch
             delay(1000)
             if (app.model.paywallShownThisSession || app.model.reminderAskOpen || app.model.reminderAskPending.value) return@launch
+            // No rating request on a day a share was suggested (docs/V1_4_3_PLAN.md §2.2).
+            if (app.model.read { db -> ShareProgress.load(db).askedOn(today) }) return@launch
             val ask = app.model.write("review-prompt") { db -> ReviewPrompt.take(db, correct, total, app.model.paywallShownThisSession, today) }
             if (!ask) return@launch
             Analytics.signal(Analytics.Signal.REVIEW_PROMPTED)

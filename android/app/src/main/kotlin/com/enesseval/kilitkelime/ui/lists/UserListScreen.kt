@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.ui.lists
 
+import com.enesseval.kilitkelime.core.review.ShareTexts
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
@@ -97,7 +98,8 @@ fun shareListFile(context: Context, shared: SharedList) {
     val file = File(dir, "${shared.title.filter { it.isLetterOrDigit() || it == ' ' }.ifBlank { "liste" }}.${SharedList.FILE_EXTENSION}")
     file.writeText(shared.encoded())
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
-    val send = Intent(Intent.ACTION_SEND).setType("application/json").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    val send = Intent(Intent.ACTION_SEND).setType("application/json").putExtra(Intent.EXTRA_STREAM, uri)
+        .putExtra(Intent.EXTRA_TEXT, ShareTexts.invite("list")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     context.startActivity(Intent.createChooser(send, shared.title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 
@@ -149,7 +151,8 @@ fun UserListScreen(listID: String) {
                         }
                         DropdownMenuItem(text = { Text("Dosya olarak gönder") }, enabled = !words.isNullOrEmpty(), onClick = {
                             menu = false
-                            if (!pro || locked) router.showPaywall(PaywallTrigger.SHARE) else scope.launch {
+                            // Free for everyone since 1.4.3 (docs/V1_4_3_PLAN.md §2.8).
+                            scope.launch {
                                 app.model.read { db -> UserLists.export(listID, db) }?.let { shareListFile(context, it); Analytics.send(Analytics.Event.listShared) }
                             }
                         })
@@ -237,7 +240,8 @@ fun UserListScreen(listID: String) {
                     ListVisibility.entries.forEachIndexed { i, option ->
                         if (i > 0) Divider()
                         SettingsRow(option.label, option.detail, onClick = {
-                            if (option != ListVisibility.PRIVATE && !pro) {
+                            // Link sharing is free (§2.8); publishing to Keşfet stays Pro.
+                            if (option == ListVisibility.PUBLIC && !pro) {
                                 visibility = false
                                 router.showPaywall(PaywallTrigger.SHARE)
                             } else {
@@ -249,7 +253,7 @@ fun UserListScreen(listID: String) {
                 Text("Liste hesabınla eşitlenir; değişikliklerin paylaştığın herkeste güncellenir.", style = KelimeType.ui(13.sp), color = c.ink2)
                 if (current.visibility != ListVisibility.PRIVATE) {
                     PrimaryButton("Linki paylaş") {
-                        shareText(context, current.title, AccountManager.link(current.id))
+                        shareText(context, current.title, AccountManager.link(current.id) + "\n\n" + ShareTexts.invite("list"))
                         Analytics.send(Analytics.Event.listShared)
                     }
                 }

@@ -1,5 +1,9 @@
 package com.enesseval.kilitkelime.ui.puzzle
 
+import com.enesseval.kilitkelime.core.review.ShareCandidate
+import com.enesseval.kilitkelime.core.review.ShareMoment
+import com.enesseval.kilitkelime.ui.share.SharePromptCard
+import com.enesseval.kilitkelime.ui.share.rememberShareSlot
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.geometry.CornerRadius
@@ -114,8 +118,10 @@ fun CrosswordScreen(dayText: String?, personal: Boolean) {
     var menu by remember { mutableStateOf(false) }
     var confirmRestart by remember { mutableStateOf(false) }
     var announced by remember { mutableIntStateOf(-1) }
+    val share = rememberShareSlot()
 
     LaunchedEffect(Unit) {
+        share.start()
         val clock = app.model.clock
         val result = app.model.read { db ->
             val prefs = Preferences.load(db)
@@ -200,6 +206,9 @@ fun CrosswordScreen(dayText: String?, personal: Boolean) {
                 completedAt = app.model.clock.now
                 save(true)
                 app.model.write("puzzle-done") { db -> PuzzleStore.recordCompletion(g, app.model.clock, db) }
+                // Today's daily puzzle without a hint is a share moment; before the rating rule below.
+                val unaided = !personal && g.hintsUsed == 0 && (dayText == null || LocalDates.parse(dayText) == app.model.clock.today)
+                share.finish(if (unaided) ShareCandidate(ShareMoment.PUZZLE, name = time(seconds)) else null)
                 if (!personal && (dayText == null || LocalDates.parse(dayText) == app.model.clock.today)) app.model.puzzleFinished()
                 // Today's daily puzzle finished counts as a good moment (the archive and the personal one do not).
                 if (!personal && (dayText == null || LocalDates.parse(dayText) == app.model.clock.today)) com.enesseval.kilitkelime.store.AppReview.afterGoodMoment(app, activity, 1, 1)
@@ -242,7 +251,7 @@ fun CrosswordScreen(dayText: String?, personal: Boolean) {
             failed -> Box(Modifier.padding(20.dp)) { EmptyText("Bulmaca hazırlanamadı") }
             l == null || g == null -> {}
             completedAt != null -> Completion(
-                g, l, seconds, onAgain = { confirmRestart = true }, onClose = { router.back() },
+                g, l, seconds, share, onAgain = { confirmRestart = true }, onClose = { router.back() },
                 next = if (l.isDaily) nextGame else null,
                 onNext = { game ->
                     router.back()
@@ -283,6 +292,7 @@ fun CrosswordScreen(dayText: String?, personal: Boolean) {
                     confirmRestart = false
                     val current = loaded ?: return@clickable
                     scope.launch {
+                        share.start()
                         app.model.read { db -> db.execute("DELETE FROM puzzle_progress WHERE puzzle_key = ?", listOf(current.key)) }
                         game = CrosswordGame(current.puzzle)
                         seconds = 0
@@ -368,13 +378,25 @@ private fun ClueBar(entry: CrosswordEntry, meaning: String, onStep: (Int) -> Uni
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun Completion(
-    game: CrosswordGame, loaded: Loaded, seconds: Int, onAgain: () -> Unit, onClose: () -> Unit,
+    game: CrosswordGame, loaded: Loaded, seconds: Int, share: com.enesseval.kilitkelime.ui.share.ShareSlot,
+    onAgain: () -> Unit, onClose: () -> Unit,
     next: com.enesseval.kilitkelime.core.games.Game?, onNext: (com.enesseval.kilitkelime.core.games.Game) -> Unit,
 ) {
     val c = Palette.current
     val helped = game.puzzle.orderedEntries.filter { it.id in game.helped }.mapNotNull { loaded.cards[it.cardID] }
     val helpedCells = game.puzzle.entries.filter { it.id in game.helped }.flatMap { it.cells }.map { it.row to it.col }.toSet()
     var sharing by remember { mutableStateOf(false) }
+    fun card(): com.enesseval.kilitkelime.ui.word.ShareCard.Content {
+        val cells = HashMap<Pair<Int, Int>, Boolean?>()
+        for (entry in game.puzzle.entries) for (cell in entry.cells) {
+            val key = cell.row to cell.col
+            cells[key] = key !in helpedCells
+        }
+        return com.enesseval.kilitkelime.ui.word.ShareCard.Content.Puzzle(
+            if (loaded.isDaily) "Günün Bulmacası" else "Sana Özel Bulmaca",
+            game.puzzle.width, game.puzzle.height, cells, game.puzzle.entries.size, time(seconds), game.hintsUsed,
+        )
+    }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 30.dp, bottom = 24.dp).navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(22.dp),
@@ -410,6 +432,7 @@ private fun Completion(
                 )
             }
         }
+        SharePromptCard(share) { card() }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             PrimaryButton("Sonucu paylaş", height = 52.dp) { sharing = true }
             // The next free game (docs/V1_2_PLAN.md §3); Pro is not pushed here.
@@ -422,17 +445,5 @@ private fun Completion(
             if (loaded.isDaily) Text("Yarın yeni bulmaca seni bekliyor.", style = KelimeType.ui(13.sp), color = c.ink2, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
     }
-    if (sharing) {
-        val cells = HashMap<Pair<Int, Int>, Boolean?>()
-        for (entry in game.puzzle.entries) for (cell in entry.cells) {
-            val key = cell.row to cell.col
-            cells[key] = key !in helpedCells
-        }
-        com.enesseval.kilitkelime.ui.share.ShareCardSheet(
-            com.enesseval.kilitkelime.ui.word.ShareCard.Content.Puzzle(
-                if (loaded.isDaily) "Günün Bulmacası" else "Sana Özel Bulmaca",
-                game.puzzle.width, game.puzzle.height, cells, game.puzzle.entries.size, time(seconds), game.hintsUsed,
-            ),
-        ) { sharing = false }
-    }
+    if (sharing) com.enesseval.kilitkelime.ui.share.ShareCardSheet(card()) { sharing = false }
 }

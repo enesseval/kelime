@@ -1,7 +1,8 @@
 package com.enesseval.kilitkelime.ui.word
 
+import com.enesseval.kilitkelime.core.review.ShareTexts
+import com.enesseval.kilitkelime.store.ShareSheetLauncher
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.DashPathEffect
@@ -12,7 +13,6 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
-import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
 import com.enesseval.kilitkelime.R
 import com.enesseval.kilitkelime.analytics.Analytics
@@ -27,7 +27,7 @@ import java.time.format.DateTimeFormatter
 /**
  * Share images, drawn like the iOS ones (`ShareCard.swift`, `ShareFrame`): 360 × 640 points at 3×
  * (1080 × 1920), 36 pt padding, left aligned, in Açık / Koyu / Mavi, and the line
- * "Kilit Kelime · Kilit ekranında İngilizce" at the bottom (the word card shows only the name).
+ * "Kilit ekranında İngilizce · @kilitkelime" at the bottom of every card.
  * Every size below is in iOS points and multiplied by [S].
  */
 object ShareCard {
@@ -41,8 +41,11 @@ object ShareCard {
         BLUE("Mavi", 0xFF21386B.toInt(), 0xFFF2EEE7.toInt(), 0xFFA39C91.toInt(), 0x1CF2EEE7, 0xFF2A2825.toInt(), 0xFF75BE8F.toInt(), 0xFFEEAC53.toInt()),
     }
 
-    /** What a card shows. [type] is the `share.card` signal parameter; [title] the sheet title. */
-    sealed class Content(val type: String, val title: String) {
+    /**
+     * What a card shows. [type] names the file; [title] is the sheet title and the `kind` signal parameter;
+     * [source] tags the download link of a manual share (docs/V1_4_3_PLAN.md §2.6).
+     */
+    sealed class Content(val type: String, val title: String, val source: String = type) {
         class Word(val card: Card) : Content("word", "Kartı paylaş")
 
         /** Grid cells: null = block, true = solved without help (green), false = with help (amber). */
@@ -51,9 +54,11 @@ object ShareCard {
             val words: Int, val time: String, val hints: Int,
         ) : Content("puzzle", "Bulmaca sonucu")
 
-        class Game(val kicker: String, val headline: String, val detail: String, val words: List<Card>) : Content("game", "Sonuç")
+        class Game(val kicker: String, val headline: String, val detail: String, val words: List<Card>) : Content("game", "Sonuç", "round")
         class Weekly(val weekStart: LocalDate, val learned: Int, val shown: Int, val streak: Int, val wordOfWeek: Card?) : Content("weekly", "Haftalık özet")
         class Streak(val current: Int, val studied: Set<LocalDate>, val frozen: Set<LocalDate>, val today: LocalDate) : Content("streak", "Seri")
+        /** "Kilometre taşı": the Streak card's layout without the calendar. */
+        class Milestone(val label: String, val number: Int, val line: String) : Content("milestone", "Kilometre taşı")
     }
 
     const val WIDTH = 1080
@@ -132,9 +137,6 @@ object ShareCard {
                     y += enLayout.height + 6 * S
                     canvas.save(); canvas.translate(PAD, y); trLayout.draw(canvas); canvas.restore()
                 }
-                val name = paint(f.sans, 14f, look.ink2, 600)
-                canvas.drawText("Kilit Kelime", PAD, HEIGHT - PAD - name.descent(), name)
-                return bitmap
             }
             is Content.Puzzle -> {
                 var y = kicker(content.name.uppercase(TR), top + 30 * S)
@@ -205,14 +207,16 @@ object ShareCard {
                 y = text("gün üst üste İngilizce", paint(f.sans, 22f, look.ink, 600), y)
                 drawCalendar(canvas, content, look, f, y + 40 * S, dot = 26 * S)
             }
+            is Content.Milestone -> {
+                var y = kicker(content.label.uppercase(TR), top + 40 * S)
+                y = text("${content.number}", paint(f.serif, 140f, look.ink, tracking = -4f), y + 4 * S)
+                text(content.line, paint(f.sans, 22f, look.ink, 600), y)
+            }
         }
 
-        // ShareFrame footer: "Kilit Kelime · Kilit ekranında İngilizce", ink2.
-        val name = paint(f.sans, 14f, look.ink2, 600)
-        val tagline = paint(f.sans, 13f, look.ink2)
-        val baseline = HEIGHT - PAD - name.descent()
-        canvas.drawText("Kilit Kelime", PAD, baseline, name)
-        canvas.drawText("· Kilit ekranında İngilizce", PAD + name.measureText("Kilit Kelime") + 6 * S, baseline, tagline)
+        // ShareFrame footer, ink2.
+        val footer = paint(f.sans, 14f, look.ink2, 600)
+        canvas.drawText(ShareTexts.CARD_LINE, PAD, HEIGHT - PAD - footer.descent(), footer)
         return bitmap
     }
 
@@ -250,19 +254,23 @@ object ShareCard {
         }
     }
 
-    /** Writes the image to the cache and opens the share sheet. */
-    fun share(context: Context, content: Content, look: Look, signal: String = Analytics.Signal.SHARE_CARD) {
+    /**
+     * Writes the image to the cache and opens the share sheet with [text] (the tagged download link).
+     * [moment] is the share moment, or "manual"; [fromPrompt] marks the result screen's "Paylaş".
+     */
+    fun share(
+        context: Context, content: Content, look: Look, signal: String = Analytics.Signal.SHARE_CARD,
+        moment: String = ShareSheetLauncher.MANUAL, text: String = ShareTexts.invite(content.source), fromPrompt: Boolean = false,
+    ) {
         val dir = File(context.cacheDir, "share").apply { mkdirs() }
         val file = File(dir, "kilit-kelime-${content.type}.png")
         val bitmap = render(context, content, look)
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         bitmap.recycle()
         // Same parameter as iOS: `kind` = the share sheet title ("Seri", "Haftalık özet", "Sonuç", …).
-        Analytics.signal(Analytics.Signal.SHARE_CARD, mapOf("kind" to content.title))
+        Analytics.signal(Analytics.Signal.SHARE_CARD, mapOf("kind" to content.title, "moment" to moment))
         if (signal != Analytics.Signal.SHARE_CARD) Analytics.signal(signal)
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
-        val send = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        context.startActivity(Intent.createChooser(send, "Paylaş").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        ShareSheetLauncher.image(context, file, text, content.title, moment, fromPrompt)
     }
 
     private class Fonts(context: Context) {

@@ -1,5 +1,8 @@
 package com.enesseval.kilitkelime.ui.today
 
+import com.enesseval.kilitkelime.core.review.ShareProgress
+import com.enesseval.kilitkelime.ui.share.SharePromptCard
+import com.enesseval.kilitkelime.ui.share.rememberShareSlot
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -191,6 +194,7 @@ fun WeeklyScreen() {
     val pro by app.model.isPro.collectAsState()
     val summary by loadData(pro) { db -> StatsQueries.lastWeek(db, app.model.clock, pro) }
     var sharing by remember { mutableStateOf(false) }
+    val share = rememberShareSlot()
     PushedScreen("Geçen hafta", close = true) {
         val s = summary ?: return@PushedScreen
         Gap(8.dp)
@@ -223,6 +227,10 @@ fun WeeklyScreen() {
                 Text("Önce zorlandın, sonunda öğrendin.", style = KelimeType.ui(13.sp), color = c.greenInk)
             }
         }
+        if (share.prompt != null) {
+            Gap(18.dp)
+            SharePromptCard(share) { ShareCard.Content.Weekly(s.weekStart, s.learned, s.shown, s.streak, s.wordOfWeek) }
+        }
         Gap(18.dp)
         PrimaryButton("Haftanı paylaş", height = 52.dp) {
             sharing = true
@@ -231,7 +239,10 @@ fun WeeklyScreen() {
     }
     val s = summary
     LaunchedEffect(s != null) {
-        if (s != null) app.model.prefs.update { it.copy(lastWeeklySummary = s.weekStart.toString()) }
+        if (s != null) {
+            app.model.prefs.update { it.copy(lastWeeklySummary = s.weekStart.toString()) }
+            share.finish(app.model.read { db -> ShareProgress.weekly(db, s.weekStart, s.learned) })
+        }
     }
     if (sharing && s != null) {
         ShareCardSheet(ShareCard.Content.Weekly(s.weekStart, s.learned, s.shown, s.streak, s.wordOfWeek)) { sharing = false }

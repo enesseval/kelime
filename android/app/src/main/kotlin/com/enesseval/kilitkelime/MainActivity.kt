@@ -44,6 +44,8 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         val app = application as KilitKelimeApp
+        // Back from the share sheet without a chosen app: counts like "Şimdi değil".
+        com.enesseval.kilitkelime.store.ShareSheetLauncher.checkCancelled(app)
         // The slot may have changed while the app was away; also pick up a new day.
         app.model.scope.launch {
             com.enesseval.kilitkelime.analytics.PermissionSignal.daily(app, app.model.prefs.current().notificationsRequested)

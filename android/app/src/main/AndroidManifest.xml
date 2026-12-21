@@ -110,6 +110,7 @@
         </receiver>
 
         <receiver android:name=".lock.SlotAlarmReceiver" android:exported="false" />
+        <receiver android:name=".store.ShareChosenReceiver" android:exported="false" />
         <receiver android:name=".lock.BootReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

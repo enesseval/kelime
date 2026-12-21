@@ -1,5 +1,7 @@
 package com.enesseval.kilitkelime.ui.games
 
+import com.enesseval.kilitkelime.core.review.ShareProgress
+import com.enesseval.kilitkelime.ui.share.rememberShareSlot
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -138,6 +140,8 @@ fun SentenceScreen() {
         if (game != null) Analytics.signal(Game.SENTENCE.startedSignal)
     }
     val g = game
+    val share = rememberShareSlot(round)
+    LaunchedEffect(share) { share.start() }
     @Suppress("UNUSED_VARIABLE") val v = version
     LaunchedEffect(g, finished) { while (g != null && !finished) { delay(1000); seconds++ } }
     LaunchedEffect(wrongPlaces) {
@@ -167,6 +171,7 @@ fun SentenceScreen() {
                 onAgain = { round++ },
                 onClose = { router.back() },
                 share = ShareCard.Content.Game("CÜMLE KUR", "$score / ${g.items.size} doğru", time(seconds), g.firstTryCards),
+                suggestion = share,
                 sentences = g.items.map { SentenceTokens.sentence(it.tokens) to it.card.exampleTR },
             )
             return@GameFrame
@@ -185,6 +190,7 @@ fun SentenceScreen() {
                 scope.launch {
                     app.model.studied("sentence", Game.SENTENCE.source) { db -> g.record(secs, app.model.clock, db) }
                     Analytics.signal(Game.SENTENCE.signal, mapOf("score" to "$score", "seconds" to "$secs"))
+                    share.finish(ShareProgress.round(score, g.items.size))
                     com.enesseval.kilitkelime.store.AppReview.afterGoodMoment(app, activity, score, g.items.size)
                 }
             }
@@ -303,6 +309,8 @@ fun GapFillScreen() {
         picked = null; left = GapFillGame.SECONDS; finished = false; loaded = true; version++
     }
     val g = game
+    val share = rememberShareSlot(round)
+    LaunchedEffect(share) { share.start() }
     @Suppress("UNUSED_VARIABLE") val v = version
     LaunchedEffect(g, started, finished) {
         if (!started || g == null) return@LaunchedEffect
@@ -315,6 +323,7 @@ fun GapFillScreen() {
             if (g.answered > 0) app.model.scope.launch {
                 app.model.studied("gapfill", Game.GAP_FILL.source) { db -> g.record(secs, app.model.clock, db) }
                 Analytics.signal(Game.GAP_FILL.signal, mapOf("score" to "${g.score}", "seconds" to "$secs"))
+                share.finish(ShareProgress.round(g.score, g.answered))
                 com.enesseval.kilitkelime.store.AppReview.afterGoodMoment(app, activity, g.score, g.answered)
             }
         }
@@ -353,6 +362,7 @@ fun GapFillScreen() {
                 onAgain = { round++; started = true },
                 onClose = { router.back() },
                 share = ShareCard.Content.Game("BOŞLUĞU DOLDUR", "${g.score} doğru", "60 saniyede · $answered soru", g.questions.take(g.answered).map { it.card }.filter { q -> g.missedCards.none { it.id == q.id } }),
+                suggestion = share,
             )
             return@GameFrame
         }

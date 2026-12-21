@@ -105,6 +105,7 @@ private data class SettingsData(
     val exam: Pair<DeckID, LocalDate>?,
     val reminder: Int?,
     val speechRate: Float,
+    val shareSuggestions: Boolean,
 )
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -126,6 +127,7 @@ fun ProfileScreen() {
         SettingsData(
             Preferences.load(db), Curriculum.levels(db), ExamCountdown.load(db), Settings.int(db, SettingKey.REMINDER_TIME),
             Settings.string(db, SettingKey.SPEECH_RATE)?.toFloatOrNull() ?: 0.9f,
+            com.enesseval.kilitkelime.core.review.ShareProgress.enabled(db),
         )
     }
     var picker by remember { mutableStateOf<String?>(null) }
@@ -311,6 +313,10 @@ fun ProfileScreen() {
                 SettingsRow("Saat", Reminder.label(minutes), onClick = {
                     TimePickerDialog(context, { _, h, m -> scope.launch { setReminder(h * 60 + m) } }, minutes / 60, minutes % 60, true).show()
                 })
+            }
+            Divider()
+            SettingsToggle("Paylaşım önerileri", d.shareSuggestions) { on ->
+                scope.launch { app.model.write("share-suggestions") { db -> com.enesseval.kilitkelime.core.review.ShareProgress.setEnabled(on, db) } }
             }
             Divider()
             SettingsRow("Ses ve hız", "en-US · %.1f×".format(d.speechRate), onClick = { picker = "speech" })

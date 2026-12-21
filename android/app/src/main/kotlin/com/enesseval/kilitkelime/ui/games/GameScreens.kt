@@ -1,5 +1,8 @@
 package com.enesseval.kilitkelime.ui.games
 
+import com.enesseval.kilitkelime.core.review.ShareProgress
+import com.enesseval.kilitkelime.ui.share.SharePromptCard
+import com.enesseval.kilitkelime.ui.share.rememberShareSlot
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
@@ -135,6 +138,8 @@ fun WordHuntScreen() {
         if (hunt != null) Analytics.signal(Game.WORD_HUNT.startedSignal)
     }
     val h = hunt
+    val share = rememberShareSlot(round)
+    LaunchedEffect(share) { share.start() }
     val done = h != null && found.size == h.words.size
     LaunchedEffect(h, done) { while (h != null && !done) { delay(1000); seconds++ } }
     LaunchedEffect(done) {
@@ -142,6 +147,8 @@ fun WordHuntScreen() {
             recorded = true
             app.model.studied("word-hunt", Game.WORD_HUNT.source) { db -> h.record(found, hinted, seconds, app.model.clock, db) }
             Analytics.signal(Game.WORD_HUNT.signal, mapOf("seconds" to "$seconds", "hints" to "${hinted.size}"))
+            // Perfect only without a shown letter. Before the rating rule: a suggested share keeps it away today.
+            share.finish(if (hinted.isEmpty()) ShareProgress.round(found.size, h.words.size) else null)
             com.enesseval.kilitkelime.store.AppReview.afterGoodMoment(app, activity, found.size, h.words.size)
         }
     }
@@ -163,6 +170,7 @@ fun WordHuntScreen() {
                 onAgain = { round++ },
                 onClose = { router.back() },
                 share = ShareCard.Content.Game("KELİME AVI", "${h.words.size} kelime", "${time(seconds)} · ${hinted.size} ipucu", h.words.map { it.card }),
+                suggestion = share,
             )
             return@GameFrame
         }
@@ -343,6 +351,8 @@ fun MatchScreen() {
         picked = null; pickedRight = null; miss = null; correct = null; left = MatchGame.SECONDS; finished = false; newBest = false; loaded = true
     }
     val g = game
+    val share = rememberShareSlot(round)
+    LaunchedEffect(share) { share.start() }
 
     /** Plays the green pair now: after its 0.42 s, on the next tap, or when time runs out. */
     fun commitCorrect() {
@@ -370,6 +380,7 @@ fun MatchScreen() {
             if (g.answered > 0) app.model.scope.launch {
                 app.model.studied("match", Game.MATCH.source) { db -> g.record(secs, app.model.clock, db) }
                 Analytics.signal(Game.MATCH.signal, mapOf("score" to "${g.score}"))
+                share.finish(ShareProgress.round(g.score, g.answered))
                 com.enesseval.kilitkelime.store.AppReview.afterGoodMoment(app, activity, g.score, g.answered)
             }
         }
@@ -416,6 +427,7 @@ fun MatchScreen() {
                 onAgain = { round++; started = true },
                 onClose = { router.back() },
                 share = ShareCard.Content.Game("EŞLEŞTİR", "${g.score} eşleşme", "60 saniyede", g.firstTryCards),
+                suggestion = share,
             )
             return@GameFrame
         }
@@ -567,6 +579,7 @@ internal fun GameResult(
     title: String, headline: String, stats: List<Pair<String, String>>, words: List<com.enesseval.kilitkelime.core.model.Card>,
     wordsTitle: String = "Bu turun kelimeleri", onAgain: () -> Unit, onClose: () -> Unit, share: ShareCard.Content,
     sentences: List<Pair<String, String>> = emptyList(),
+    suggestion: com.enesseval.kilitkelime.ui.share.ShareSlot? = null,
 ) {
     val c = Palette.current
     var sharing by remember { mutableStateOf(false) }
@@ -608,6 +621,7 @@ internal fun GameResult(
                 }
             }
         }
+        suggestion?.let { slot -> SharePromptCard(slot) { share } }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             PrimaryButton("Sonucu paylaş", height = 52.dp) { sharing = true }
             Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {

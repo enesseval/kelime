@@ -36,6 +36,7 @@ class KilitKelimeApp : Application() {
         model.onDataChanged = { reason -> lockScreen.refresh(reason) }
         Channels.create(this)
         Analytics.start(this)
+        com.enesseval.kilitkelime.store.InstallReferrer.sendOnce(this)
         com.enesseval.kilitkelime.analytics.CrashLog.install(this)
         com.enesseval.kilitkelime.analytics.CrashLog.sendPending(this)
         purchases = PurchaseManager(this, model)

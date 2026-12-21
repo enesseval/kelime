@@ -1,13 +1,13 @@
 package com.enesseval.kilitkelime.ui.garden
 
+import com.enesseval.kilitkelime.core.review.ShareTexts
+import com.enesseval.kilitkelime.store.ShareSheetLauncher
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
-import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.createBitmap
 import com.enesseval.kilitkelime.R
@@ -29,11 +29,9 @@ object GardenShare {
         val bitmap = render(context, plants, theme)
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         bitmap.recycle()
-        Analytics.signal(Analytics.Signal.SHARE_CARD, mapOf("kind" to "Bahçe"))
+        Analytics.signal(Analytics.Signal.SHARE_CARD, mapOf("kind" to "Bahçe", "moment" to ShareSheetLauncher.MANUAL))
         Analytics.signal(Analytics.Signal.GARDEN_SHARED)
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
-        val send = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        context.startActivity(Intent.createChooser(send, "Paylaş").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        ShareSheetLauncher.image(context, file, ShareTexts.invite("garden"), "Bahçe", ShareSheetLauncher.MANUAL)
     }
 
     private fun render(context: Context, plants: List<Plant>, theme: GardenTheme): Bitmap {
@@ -56,6 +54,9 @@ object GardenShare {
         paint.textSize = 52f
         paint.isFakeBoldText = true
         canvas.drawText("Kilit Kelime", width / 2, 430f, paint)
+        paint.isFakeBoldText = false
+        paint.textSize = 36f
+        canvas.drawText(ShareTexts.CARD_LINE, width / 2, 490f, paint)
 
         // The screen's own layout and order; a big garden shows its first five rows.
         val cell = GardenLayout.cell(width)

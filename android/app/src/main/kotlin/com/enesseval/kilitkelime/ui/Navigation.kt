@@ -228,7 +228,9 @@ fun MainScaffold() {
         if (fullScreen.any { currentRoute.startsWith(it) } || reminderAsk) return@LaunchedEffect
         app.model.paywallMomentPending.value = false
         app.model.streakMomentPending.value = false
-        if (offer && !app.model.isPro.value) {
+        // A share suggested on this result wins over the offer for today (docs/V1_4_3_PLAN.md §2.2).
+        val shareAsked = app.model.read { db -> com.enesseval.kilitkelime.core.review.ShareProgress.load(db).askedOn(app.model.clock.today) }
+        if (offer && !app.model.isPro.value && !shareAsked) {
             router.showPaywall(PaywallTrigger.MOMENT)
             Analytics.signal(Analytics.Signal.PAYWALL_MOMENT, mapOf("moment" to "studyDays"))
         } else if (streak) {

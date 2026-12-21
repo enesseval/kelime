@@ -63,6 +63,9 @@ enum class SettingKey(val key: String) {
     MATCH_RECENT("match_recent"),
     SENTENCE_RECENT("sentence_recent"),
     GAPFILL_RECENT("gapfill_recent"),
+    /** 1.4.3: the "Paylaşım önerileri" switch ("0" = off) and what the share rules remember (JSON). */
+    SHARE_SUGGESTIONS("share_suggestions"),
+    SHARE_STATE("share_state"),
 }
 
 /** Typed access to the `settings` table. Values are stored as text. */

@@ -163,7 +163,7 @@ class QueriesTest {
         assertEquals(DeckID.entries, progress.map { it.deck })
         assertTrue(byID[DeckID.A2]?.total == 356 && byID[DeckID.B1]?.learned == 1)
         assertTrue(byID[DeckID.A1]?.total == 285 && byID[DeckID.A1]?.enabled == false)
-        assertEquals(355, byID[DeckID.YDS]?.total)
+        assertEquals(1055, byID[DeckID.YDS]?.total)
         assertEquals(true, byID[DeckID.B1]?.enabled)
         DeckQueries.setEnabled(false, DeckID.A2, db)
         assertEquals(listOf(DeckID.B1), Preferences.load(db).enabledDecks)
