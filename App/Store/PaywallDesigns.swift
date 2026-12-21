@@ -398,7 +398,7 @@ private struct PlanTiles: View {
                     VStack(spacing: 6) {
                         Text(option.title).font(KelimeFont.ui(13, weight: .semibold, relativeTo: .footnote)).foregroundStyle(Palette.ink2)
                         if option == .lifetime, app.purchases.campaignDiscounted, let campaign = app.purchases.campaign {
-                            Text(campaign.lifetimeWas)
+                            Text(app.purchases.lifetimeWasStoreText ?? campaign.lifetimeWas)
                                 .font(KelimeFont.ui(12, relativeTo: .caption))
                                 .strikethrough()
                                 .foregroundStyle(Palette.ink2)

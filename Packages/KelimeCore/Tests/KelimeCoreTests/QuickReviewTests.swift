@@ -262,3 +262,14 @@ struct OptionLeakTests {
         #expect(OptionStyle.display(["Monday", "tree", "river"]) == ["Monday", "tree", "river"])
     }
 }
+
+@Suite struct ShareDetailTests {
+    @Test func allCorrectSaysSo() {
+        #expect(ReviewSession.shareDetail(score: 10, total: 10) == "hepsi doğru")
+    }
+
+    @Test func otherwiseShowsTheScore() {
+        #expect(ReviewSession.shareDetail(score: 8, total: 10) == "8/10 doğru")
+        #expect(ReviewSession.shareDetail(score: 0, total: 9) == "0/9 doğru")
+    }
+}

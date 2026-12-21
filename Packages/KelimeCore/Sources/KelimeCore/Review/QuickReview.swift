@@ -243,6 +243,13 @@ public enum QuickReview {
 
 /// The running state of one session. Pure: the app records answers through `LearningStore`
 /// and feeds the resulting states back in.
+public extension ReviewSession {
+    /// The line under the score on the share image: "hepsi doğru" only when every answer was right.
+    static func shareDetail(score: Int, total: Int) -> String {
+        score == total ? "hepsi doğru" : "\(score)/\(total) doğru"
+    }
+}
+
 public struct ReviewSession: Sendable {
     public struct Result: Sendable, Equatable {
         public var card: Card

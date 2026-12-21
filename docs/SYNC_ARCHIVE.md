@@ -4,6 +4,15 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2026-12-22 · Paylaşım görseli alt metni, kampanya fiyat biçimi (1.4.3)
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 1 | Hızlı Tekrar sonu paylaşım görselinin alt metni yalnızca tüm cevaplar doğruysa "hepsi doğru"; değilse "{d}/{N} doğru" (başlık "{d} / {N}") | [x] | [x] |
+| 2 | Kampanya paywall'ında ömür boyu kartında üstü çizili eski fiyat, yeni fiyatla aynı para biçiminde (mağaza biçimi: "₺399,99" yanında "₺599,99"); Android'de eski fiyatın sayısı mağaza dizesine yerleştirilir | [x] | [x] |
+
+iOS: `ReviewSession.shareDetail(score:total:)` (KelimeCore, testler `ShareDetailTests`) yazar alt metni; kampanya eski fiyatı `PurchaseManager.lifetimeWasStoreText` ile mağazanın fiyat biçiminde ("₺599,99"); banner ve bildirim metinleri "399,99 TL" kalır. Dosyalar: `App/Review/QuickReviewView.swift`, `App/Store/PaywallDesigns.swift`, `App/Store/PurchaseManager.swift`.
+
 ### 2026-12-21 · Cihaz testi düzeltmeleri (1.4.3)
 
 | # | Madde | iOS | Android |

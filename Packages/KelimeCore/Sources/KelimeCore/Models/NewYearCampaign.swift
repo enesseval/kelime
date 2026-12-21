@@ -77,7 +77,7 @@ public struct NewYearCampaign: Equatable, Sendable {
     }
 
     /// The number in a price text such as "599,99 TL" or "1.299,99 TL".
-    static func amount(_ text: String) -> Decimal? {
+    public static func amount(_ text: String) -> Decimal? {
         var s = text.filter { $0.isNumber || $0 == "," || $0 == "." }
         if s.contains(",") { s = s.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".") }
         return Decimal(string: s, locale: Locale(identifier: "en_US_POSIX"))

@@ -73,6 +73,12 @@ final class PurchaseManager {
         guard let product = lifetime?.storeProduct else { return nil }
         return product.currencyCode == "TRY" ? NewYearCampaign.tl(product.priceDecimalNumber.decimalValue) : product.localizedPriceString
     }
+    /// The campaign's old price in the store's own money format ("₺599,99", next to "₺399,99").
+    var lifetimeWasStoreText: String? {
+        guard let campaign, let product = lifetime?.storeProduct, let was = NewYearCampaign.amount(campaign.lifetimeWas),
+              let text = product.priceFormatter?.string(from: NSDecimalNumber(decimal: was)) else { return campaign?.lifetimeWas }
+        return text
+    }
     /// The free-trial texts apply ("7 gün deneme").
     var offersTrial: Bool { yearlyIntro == .trial }
     private(set) var loadingProducts = false

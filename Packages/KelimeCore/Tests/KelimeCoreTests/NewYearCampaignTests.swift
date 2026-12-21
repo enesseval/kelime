@@ -125,3 +125,10 @@ struct NewYearCampaignTests {
         }
     }
 }
+
+@Suite struct CampaignAmountTests {
+    @Test func readsTheNumberOfAPriceText() {
+        #expect(NewYearCampaign.amount("599,99 TL") == Decimal(string: "599.99"))
+        #expect(NewYearCampaign.amount("1.299,99 TL") == Decimal(string: "1299.99"))
+    }
+}

@@ -391,7 +391,7 @@ struct ReviewSummaryView: View {
             }
             ShareMomentCard { style in
                 AnyView(GameShareCard(title: "HIZLI TEKRAR", headline: "\(session.score)/\(session.questions.count)",
-                                      detail: "hepsi doğru", words: session.newlyLearned, style: style))
+                                      detail: ReviewSession.shareDetail(score: session.score, total: session.questions.count), words: session.newlyLearned, style: style))
             }
             Spacer()
             Button("Bitti", action: onDone).buttonStyle(PrimaryButtonStyle(height: 52))
