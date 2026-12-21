@@ -53,6 +53,18 @@ public enum ExamGoal {
     /// The YDS date offered first (28 March 2027).
     public static let ydsDate = LocalDate(year: 2027, month: 3, day: 28)
 
+    private static let monthNames = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+
+    /// The line that replaces the YDS date question: "YDS 2027/1 · 28 Mart 2027 · 97 gün kaldı"
+    /// (the first session carries its name; another date reads "YDS · 12 Nisan 2027 · ...").
+    public static func ydsInfoLine(date: LocalDate, today: LocalDate) -> String {
+        let name = date == ydsDate ? "YDS 2027/1" : "YDS"
+        let left = max(0, date.days(since: today))
+        return "\(name) · \(date.day) \(monthNames[date.month - 1]) \(date.year) · \(left) gün kaldı"
+    }
+
+    public static let ydsOtherDateButton = "Farklı bir tarihe gireceğim"
+
     /// The default date of a goal card: YDS has one, the others ask.
     public static func defaultDate(for exam: DeckID) -> LocalDate? { exam == .yds ? ydsDate : nil }
 

@@ -33,7 +33,7 @@ public enum InviteClaimResult: Equatable, Sendable {
     public var message: String {
         switch self {
         case .ok(true): "1 hafta Pro'n açıldı. Arkadaşına da 1 hafta eklendi."
-        case .ok(false): "Kodun kaydedildi, Pro'n birazdan açılacak."
+        case .ok(false): "Kodun kaydedildi. Pro üyeliğin birkaç dakika içinde hesabına tanımlanacak."
         case .notFound: "Bu kod bulunamadı."
         case .selfCode: "Kendi kodunu kullanamazsın."
         case .used: "Bu cihazda bir davet kodu zaten kullanıldı."
@@ -116,6 +116,18 @@ public struct InviteClient: Sendable {
 
 public enum InviteRules {
     public static let claimDays = 7
+    /// After an accepted code whose grant was not there yet (`granted:false`): the entitlement is read
+    /// again after 10 seconds, 60 seconds and 5 minutes; when Pro arrives the toast below shows.
+    public static let refetchDelays: [TimeInterval] = [10, 60, 300]
+    public static let grantedToast = "Pro üyeliğin tanımlandı!"
+    /// The inviter's status is read on every foreground, at most this often (10 minutes).
+    public static let statusInterval: TimeInterval = 600
+
+    /// Whether the inviter's status is due: never read, or the last read is older than `statusInterval`.
+    public static func statusDue(last: Date?, now: Date) -> Bool {
+        guard let last else { return true }
+        return now.timeIntervalSince(last) >= statusInterval
+    }
 
     /// Profil › "Davet kodum var": the first 7 days after install, never once a code was used.
     public static func showsCodeRow(installDay: LocalDate, today: LocalDate, claimed: Bool) -> Bool {

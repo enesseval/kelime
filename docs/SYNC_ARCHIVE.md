@@ -4,6 +4,17 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2026-12-22 · 1.4.3 cihaz testi sonrası (kurallar `docs/V1_4_3_PLAN.md` "Cihaz testi sonrası değişiklikler") · iOS [x] Android [x]
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 1 | YDS seçilince bilgi satırı "YDS 2027/1 · 28 Mart 2027 · N gün kaldı" + "Farklı bir tarihe gireceğim" | [x] | [x] |
+| 2 | Yanlışlarım → "Zorlandığın kelimeler" birleştirmesi, tüm metinler, ayrı filtre kalkar | [x] | [x] |
+| 3 | Davet bekleme metni, kabul sonrası 10 sn/60 sn/5 dk yenileme, "Pro üyeliğin tanımlandı!", davet eden 10 dk | [x] | [x] |
+| 4 | Yılbaşı şeridi: × sağ üst, "İncele" tam genişlik; × sonrası 3 gün + dönüş 4. gün | [x] | [x] |
+| 5 | YDS planı sayfası alttan yarım sayfa, ana paywall stili | [x] | [x] |
+| 6 | iOS otomatik test (§9) | [x] | — |
+
 ### 2026-12-22 · Paylaşım görseli alt metni, kampanya fiyat biçimi (1.4.3)
 
 | # | Madde | iOS | Android |

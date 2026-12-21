@@ -75,6 +75,11 @@ public enum YDSPlan {
     // MARK: Texts
 
     public static let title = "YDS'ye kadar senin planın"
+    /// The big serif line of the half sheet (cihaz testi sonrası, 22.12): "YDS'ye 97 gün".
+    public static func headline(daysLeft: Int) -> String { daysLeft == 0 ? "YDS bugün" : "YDS'ye \(daysLeft) gün" }
+    public static let kicker = "YDS HAZIRLIK PLANI"
+    /// One symbol per bullet, in the order of `bullets`.
+    public static let bulletSymbols = ["calendar.badge.clock", "lock.iphone", "checklist", "arrow.counterclockwise"]
     public static func subtitle(daysLeft: Int) -> String {
         daysLeft == 0 ? "Sınav bugün." : "Sınava \(daysLeft) gün var. Her gün ne çalışacağını senin için ayarlayalım."
     }
@@ -82,7 +87,7 @@ public enum YDSPlan {
         "Sınav tarihine göre günlük kelime planı",
         "Kilit ekranında YDS geri sayımı",
         "Her hafta 20 soruluk mini deneme",
-        "Yanlış yaptığın kelimelerin hepsini tekrar",
+        "Zorlandığın kelimelerin hepsini tekrar",
     ]
     public static func priceLine(_ price: String) -> String { "\(price) · tek seferlik · 28 Mart 2027'ye kadar" }
     public static let buyButton = "Planımı başlat"

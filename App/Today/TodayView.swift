@@ -397,9 +397,11 @@ struct CampaignBanner: View {
 
     var body: some View {
         let price = model.purchases.lifetimeCampaignPrice ?? ""
-        HStack(alignment: .top, spacing: 10) {
+        ZStack(alignment: .topTrailing) {
             VStack(alignment: .leading, spacing: 8) {
-                Text(NewYearCampaign.bannerTitle).font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))
+                Text(NewYearCampaign.bannerTitle)
+                    .font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))
+                    .padding(.trailing, 36)
                 Text(campaign.bannerLine(price: price, today: model.clock.today, discounted: model.purchases.campaignDiscounted))
                     .font(KelimeFont.ui(14, relativeTo: .subheadline))
                     .foregroundStyle(Palette.ink2)
@@ -409,7 +411,10 @@ struct CampaignBanner: View {
                     model.router.showPaywall(.newyear)
                 }
                 .buttonStyle(PrimaryButtonStyle(height: 44))
+                .frame(maxWidth: .infinity)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // The × sits in the card's top-right corner, 8 pt from the edges.
             Button {
                 CampaignStore.dismiss(today: model.clock.today)
                 Analytics.signal("campaign.banner.dismissed", [:])
@@ -418,6 +423,7 @@ struct CampaignBanner: View {
                 Image(systemName: "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.ink2).frame(width: 44, height: 44)
             }
             .accessibilityLabel("Kapat")
+            .padding(.top, -8).padding(.trailing, -8)
         }
         .foregroundStyle(Palette.ink)
         .surfaceCard()

@@ -40,7 +40,7 @@ public enum PaywallTrigger: String, Sendable, CaseIterable, Identifiable {
         case .moment: "Güzel gidiyorsun"
         case .trialEnded: "3 günlük deneme bitti"
         case .garden: "Bahçe temaları"
-        case .mistakes: "Zayıf kelimelerinin hepsi"
+        case .mistakes: "Zorlandığın kelimelerin hepsi"
         case .newyear: "Yılbaşına özel"
         case .ydsplan, .afterExam: Self.base.headline(deck: deck)
         }

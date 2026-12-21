@@ -70,6 +70,8 @@ struct MainTabView: View {
         }
         .sheet(item: $router.ydsPlan) { request in
             YDSPlanView(source: request.source).environment(model)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
         }
         .fullScreenCover(isPresented: $router.examQuizPresented) {
             ExamQuizView().environment(model)
@@ -186,6 +188,7 @@ extension View {
             case .widgetMode: WidgetModePickerView()
             case .widgetLog: WidgetLogView()
             case .usageCounters: UsageCountersView()
+            case .autoTest: AutoTestView()
             case .rotation: RotationPickerView()
             case .unit(let id): UnitView(unitID: id)
             case .userList(let id): UserListView(listID: id)

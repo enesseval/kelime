@@ -28,6 +28,11 @@ struct MistakesTests {
         try db.reader.read { db in try Mistakes.entries(db: db).map(\.cardID) }
     }
 
+    /// Only the words that entered by the rule (the `mistake` table), not the merged list.
+    func entered(_ db: AppDatabase) throws -> [String] {
+        try db.reader.read { db in try String.fetchAll(db, sql: "SELECT card_id FROM mistake ORDER BY card_id") }
+    }
+
     // 1
     @Test func wrongEntersTwoCorrectDaysLeave() throws {
         let db = try makeDatabase()
@@ -55,14 +60,14 @@ struct MistakesTests {
     @Test func aWrongWidgetAnswerOnlyResetsAListedWord() throws {
         let db = try makeDatabase()
         try answer(db, "b1-curious", false, day: 0, source: .widget)
-        #expect(try ids(db).isEmpty)
+        #expect(try entered(db).isEmpty)
         try answer(db, "b1-curious", false, day: 0)
         try answer(db, "b1-curious", true, day: 1)
         try answer(db, "b1-curious", false, day: 2, source: .widget)
         try answer(db, "b1-curious", true, day: 3)
-        #expect(try ids(db) == ["b1-curious"])
+        #expect(try entered(db) == ["b1-curious"])
         try answer(db, "b1-curious", true, day: 4)
-        #expect(try ids(db).isEmpty)
+        #expect(try entered(db).isEmpty)
     }
 
     // 3
@@ -80,7 +85,7 @@ struct MistakesTests {
         try db.writer.write { db in
             _ = try LearningStore.record(.markedStruggling, cardID: "b1-curious", source: .wordDetail, clock: clock(day: 0), db: db)
         }
-        #expect(try ids(db).isEmpty)
+        #expect(try entered(db).isEmpty)
     }
 
     // 4
@@ -130,7 +135,7 @@ struct MistakesTests {
     @Test func textsAndLimitLine() {
         #expect(Mistakes.roundSummary(correct: 7, words: 9, removed: 2) == "7/9 doğru · 2 kelime listeden çıktı")
         #expect(Mistakes.roundSummary(correct: 7, words: 9, removed: 0) == "7/9 doğru")
-        #expect(Mistakes.limitLine(14) == "14 zayıf kelimen var, ilk 10'unu çalışıyorum.")
+        #expect(Mistakes.limitLine(14) == "14 zorlandığın kelime var, ilk 10'unu çalışıyorsun.")
         #expect(Mistakes.proLine(14) == "14 kelimenin hepsini tekrar etmek için Pro")
         #expect(Mistakes.showsLimitLine(count: 11, isPro: false, alreadyShown: false))
         #expect(!Mistakes.showsLimitLine(count: 11, isPro: false, alreadyShown: true))
@@ -145,5 +150,16 @@ struct MistakesTests {
             try WordQueries.list(segment: .all, filter: WordFilter(mistakesOnly: true), db: db)
         }
         #expect(items.map(\.id) == ["b1-curious"])
+    }
+
+    @Test func theListMergesStrugglingWords() throws {
+        let db = try makeDatabase()
+        // A wrong widget answer makes the word struggling: it is in the one list, though not in `mistake`.
+        try answer(db, "b1-curious", false, day: 0, source: .widget)
+        #expect(try entered(db).isEmpty)
+        #expect(try ids(db) == ["b1-curious"])
+        #expect(try db.reader.read { db in try Mistakes.count(db: db) } == 1)
+        try answer(db, "b1-curious", false, day: 0)
+        #expect(try db.reader.read { db in try Mistakes.count(db: db) } == 1)
     }
 }

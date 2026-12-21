@@ -33,7 +33,7 @@ final class InviteManager {
     private static let seenKey = "invite.seenWeeks"
     private static let checkedKey = "invite.checked"
     private static let claimedKey = "invite.claimed"
-    static let interval: TimeInterval = 6 * 3600
+    static let interval: TimeInterval = InviteRules.statusInterval
 
     var client = InviteClient(transport: ReferralTransport())
     private(set) var status: InviteStatus? = InviteManager.cachedStatus()
@@ -59,7 +59,7 @@ final class InviteManager {
         guard let rc = rcID else { return }
         let d = UserDefaults.standard
         let sameUser = d.string(forKey: Self.rcKey) == rc
-        if sameUser, let last = d.object(forKey: Self.checkedKey) as? Date, now.timeIntervalSince(last) < Self.interval { return }
+        if sameUser, !InviteRules.statusDue(last: d.object(forKey: Self.checkedKey) as? Date, now: now) { return }
         await refresh()
     }
 
@@ -111,6 +111,19 @@ final class InviteManager {
             await purchases.refreshEntitlement()
         }
         return result
+    }
+
+    /// After `ok(granted: false)`: reads the entitlement again at 10 s, 60 s and 5 min; `onPro` runs
+    /// once when Pro has arrived (the app shows the toast).
+    func watchEntitlement(purchases: PurchaseManager, onPro: @escaping @MainActor () -> Void) {
+        let wasPurchased = purchases.isPurchased
+        Task { @MainActor in
+            for delay in InviteRules.refetchDelays {
+                try? await Task.sleep(for: .seconds(delay))
+                await purchases.refreshEntitlement()
+                if !wasPurchased, purchases.isPurchased { onPro(); return }
+            }
+        }
     }
 
     /// SHA-256 hex of `identifierForVendor`.
@@ -241,6 +254,10 @@ struct InviteCodeEntryView: View {
         let result = await app.invite.claim(text, inOnboarding: app.showOnboarding, purchases: app.purchases, today: app.clock.today)
         message = result.message
         done = result.isOK
+        if result == .ok(granted: false) {
+            let app = app
+            app.invite.watchEntitlement(purchases: app.purchases) { app.pendingToast = InviteRules.grantedToast }
+        }
         busy = false
     }
 }

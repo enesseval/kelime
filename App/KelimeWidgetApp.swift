@@ -19,6 +19,13 @@ struct KelimeWidgetApp: App {
                 .environment(model)
                 .task {
                     await model.start()
+                    // `-autotest 1` (Debug or TestFlight developer builds): runs the self test with no taps
+                    // and writes Documents/autotest-latest.log (docs/V1_4_3_TEST.md).
+                    if AutoTestRunner.launchRequested {
+                        try? await Task.sleep(for: .seconds(6))   // lets RevenueCat and the store load
+                        let runner = AutoTestRunner(purchases: model.purchases)
+                        await runner.run()
+                    }
                     // A reminder tap opens a Quick Review once the app is ready.
                     appDelegate.onCampaignTap = { [model] kind in
                         Analytics.signal("campaign.notification.opened", ["kind": kind])

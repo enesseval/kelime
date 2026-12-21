@@ -71,8 +71,8 @@ struct WordsView: View {
         }
         .onChange(of: sort) { UsageCounter.count(.sort) }
         .onChange(of: showFilters) { _, shown in if shown { UsageCounter.count(.filter) } }
-        .onChange(of: filter.mistakesOnly) { _, on in
-            guard on else { return }
+        .onChange(of: segment) { _, now in
+            guard now == .struggling else { return }
             Task {
                 let count = await model.read { db in try Mistakes.count(db: db) } ?? 0
                 Analytics.signal("mistakes.opened", ["count": "\(count)", "source": "words"])
@@ -214,7 +214,7 @@ struct WordsView: View {
             let segment = segment, search = search, sort = sort
             let filter = segment == .all ? filter : WordFilter()
             items = await model.read { db in try WordQueries.list(segment: segment, search: search, filter: filter, sort: sort, db: db) } ?? []
-            let pro = model.mistakesUnlimited, only = filter.mistakesOnly
+            let pro = model.mistakesUnlimited, only = segment == .struggling
             lockedIDs = only ? (await model.read { db in try Mistakes.lockedIDs(db: db, isPro: pro) } ?? []) : []
             stats = await model.read { db in try StatsQueries.week(db: db, clock: clock) }
         }

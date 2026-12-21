@@ -14,15 +14,6 @@ struct WordFilterSheet: View {
                     group("SEVİYE", options: CEFRLevel.allCases, selection: $filter.levels) { $0.rawValue }
                     group("DURUM", options: LearningState.allCases, selection: $filter.states) { $0.filterLabel }
                     group("TÜR", options: WordKind.allCases, selection: $filter.kinds) { $0.label }
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("ÖZEL")
-                            .font(KelimeFont.ui(12, weight: .semibold, relativeTo: .caption))
-                            .tracking(0.7)
-                            .foregroundStyle(Palette.ink2)
-                        Button { filter.mistakesOnly.toggle() } label: { FilterChip(title: "Yanlışlarım", on: filter.mistakesOnly) }
-                            .buttonStyle(.plain)
-                            .accessibilityAddTraits(filter.mistakesOnly ? .isSelected : [])
-                    }
                 }
                 .padding(20)
             }
@@ -83,7 +74,6 @@ struct ActiveFilters: View {
                 ForEach(WordKind.allCases.filter(filter.kinds.contains), id: \.self) { kind in
                     chip(kind.label) { filter.kinds.remove(kind) }
                 }
-                if filter.mistakesOnly { chip("Yanlışlarım") { filter.mistakesOnly = false } }
                 Button("Temizle") { filter = WordFilter() }
                     .font(KelimeFont.ui(13, weight: .semibold, relativeTo: .footnote))
                     .foregroundStyle(Palette.accent)

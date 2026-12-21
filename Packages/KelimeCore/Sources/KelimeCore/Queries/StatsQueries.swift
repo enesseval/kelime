@@ -40,7 +40,7 @@ public enum StatsQueries {
         let learned = try Int.fetchOne(db, sql: """
             SELECT COUNT(*) FROM card_state WHERE state = ? AND last_answered_on BETWEEN ? AND ?
             """, arguments: [LearningState.learned, start, end]) ?? 0
-        let struggling = try CardState.filter(CardState.Columns.state == LearningState.struggling).fetchCount(db)
+        let struggling = try Mistakes.count(db: db)
         // The same days the streak counts: a finished round, a solved crossword word or a game.
         let reviewedDays = try Set(LocalDate.fetchAll(db, sql: """
             SELECT day FROM streak_day WHERE day BETWEEN ? AND ?

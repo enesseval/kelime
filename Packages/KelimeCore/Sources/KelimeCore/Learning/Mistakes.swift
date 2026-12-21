@@ -80,14 +80,27 @@ public enum Mistakes {
         }
     }
 
-    /// Oldest entry first (by the day it entered).
+    /// The one list "Zorlandığın kelimeler" (cihaz testi sonrası, 22.12): the words that entered by
+    /// the rule above together with the words whose state is "struggling". Oldest entry first.
     public static func entries(db: Database) throws -> [Entry] {
-        try Row.fetchAll(db, sql: "SELECT card_id, entered_on, last_wrong_at FROM mistake ORDER BY entered_on, last_wrong_at, card_id")
+        var list = try Row.fetchAll(db, sql: "SELECT card_id, entered_on, last_wrong_at FROM mistake")
             .map { Entry(cardID: $0["card_id"], enteredOn: $0["entered_on"], lastWrongAt: $0["last_wrong_at"]) }
+        let known = Set(list.map(\.cardID))
+        let fallback = LocalDate(year: 2026, month: 1, day: 1)
+        for row in try Row.fetchAll(db, sql: "SELECT card_id, last_answered_on FROM card_state WHERE state = 'struggling'") {
+            let id: String = row["card_id"]
+            guard !known.contains(id) else { continue }
+            let day: LocalDate = (row["last_answered_on"] as LocalDate?) ?? fallback
+            list.append(Entry(cardID: id, enteredOn: day, lastWrongAt: day.startDate(in: .current)))
+        }
+        return list.sorted { ($0.enteredOn.string, $0.lastWrongAt, $0.cardID) < ($1.enteredOn.string, $1.lastWrongAt, $1.cardID) }
     }
 
+    /// The size of that list: the number Bugün calls "zorlanılan".
     public static func count(db: Database) throws -> Int {
-        try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM mistake") ?? 0
+        try Int.fetchOne(db, sql: """
+            SELECT COUNT(*) FROM (SELECT card_id FROM mistake UNION SELECT card_id FROM card_state WHERE state = 'struggling')
+            """) ?? 0
     }
 
     /// The words a round draws from: Pro, all; free, the oldest 10.
@@ -112,18 +125,18 @@ public enum Mistakes {
     public static func remaining(of ids: [String], db: Database) throws -> Int {
         guard !ids.isEmpty else { return 0 }
         let marks = Array(repeating: "?", count: ids.count).joined(separator: ",")
-        return try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM mistake WHERE card_id IN (\(marks))", arguments: StatementArguments(ids)) ?? 0
+        return try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM (SELECT card_id FROM mistake UNION SELECT card_id FROM card_state WHERE state = 'struggling') WHERE card_id IN (\(marks))", arguments: StatementArguments(ids)) ?? 0
     }
 
     // MARK: Texts and rules
 
-    public static let cardTitle = "Senin zayıf kelimelerin"
+    public static let cardTitle = "Zorlandığın kelimeler"
     public static func cardLine(_ n: Int) -> String { "\(n) kelime seni bekliyor" }
     public static let cardButton = "Tekrar et"
-    public static func playTitle(_ n: Int) -> String { "Yanlışlarım · \(n)" }
-    public static let playEmptyLine = "Yanlış yaptığın kelimeler burada toplanır"
+    public static func playTitle(_ n: Int) -> String { "Zorlandıkların · \(n)" }
+    public static let playEmptyLine = "Zorlandığın kelimeler burada toplanır"
     public static func proLine(_ n: Int) -> String { "\(n) kelimenin hepsini tekrar etmek için Pro" }
-    public static func limitLine(_ n: Int) -> String { "\(n) zayıf kelimen var, ilk 10'unu çalışıyorum." }
+    public static func limitLine(_ n: Int) -> String { "\(n) zorlandığın kelime var, ilk 10'unu çalışıyorsun." }
 
     public static func showsCard(count: Int) -> Bool { count >= cardMinimum }
 

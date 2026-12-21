@@ -55,14 +55,15 @@ struct NewYearCampaignTests {
         #expect(NewYearCampaign.amount("1.299,99 TL") == Decimal(string: "1299.99"))
     }
 
-    @Test func dismissHidesThreeDaysAndReturnsOnTheSixth() {
+    @Test func dismissHidesTheDayAndThreeMoreAndReturnsOnTheFourth() {
         let c = campaign
         var state = NewYearCampaign.BannerState()
         #expect(c.bannerVisible(isLifetime: false, state: state, today: day(1)))
         state.dismissedOn = day(1)
         #expect(!c.bannerVisible(isLifetime: false, state: state, today: day(2)))
         #expect(!c.bannerVisible(isLifetime: false, state: state, today: day(3)))
-        #expect(c.bannerVisible(isLifetime: false, state: state, today: day(4)))
+        #expect(!c.bannerVisible(isLifetime: false, state: state, today: day(4)))
+        #expect(c.bannerVisible(isLifetime: false, state: state, today: day(5)))
         // Closed on the 4th: hidden to the 6th, which brings it back once.
         state.dismissedOn = day(4)
         #expect(!c.bannerVisible(isLifetime: false, state: state, today: day(5)))

@@ -63,7 +63,7 @@ public enum WordSort: String, CaseIterable, Sendable {
         case .reverseAlphabetical: "Z–A"
         case .level: "Seviye"
         case .recentlyStudied: "Son çalışılan"
-        case .mostMissed: "En çok yanlış"
+        case .mostMissed: "En çok zorlanılan"
         }
     }
 
@@ -149,7 +149,7 @@ public enum WordQueries {
         var conditions: [String] = []
         var arguments: [any DatabaseValueConvertible] = []
         switch segment {
-        case .struggling: conditions.append("s.state = 'struggling'")
+        case .struggling: conditions.append("(s.state = 'struggling' OR c.id IN (SELECT card_id FROM mistake))")
         case .learned: conditions.append("s.state = 'learned'")
         case .favorites: conditions.append("s.favorite = 1")
         case .all:
@@ -169,7 +169,9 @@ public enum WordQueries {
             arguments += filter.levels.sorted().map(\.rawValue)
         }
         if !filter.states.isEmpty {
-            conditions.append("COALESCE(s.state, 'new') IN (\(Array(repeating: "?", count: filter.states.count).joined(separator: ",")))")
+            let inStates = "COALESCE(s.state, 'new') IN (\(Array(repeating: "?", count: filter.states.count).joined(separator: ",")))"
+            // "Zorlanılan" is the merged list: struggling words and the ones that entered by a wrong answer.
+            conditions.append(filter.states.contains(.struggling) ? "(\(inStates) OR c.id IN (SELECT card_id FROM mistake))" : inStates)
             arguments += filter.states.map(\.rawValue).sorted()
         }
         if !filter.kinds.isEmpty {

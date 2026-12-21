@@ -12,24 +12,44 @@ struct YDSPlanView: View {
     @State private var toast: String?
 
     private var purchases: PurchaseManager { app.purchases }
+    private var daysLeft: Int { YDSPlan.daysLeft(today: app.clock.today) ?? 0 }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                Text(YDSPlan.title).font(KelimeFont.english(30, relativeTo: .largeTitle)).tracking(-0.6)
-                Text(YDSPlan.subtitle(daysLeft: YDSPlan.daysLeft(today: app.clock.today) ?? 0))
-                    .font(KelimeFont.ui(16, relativeTo: .body))
-                    .foregroundStyle(Palette.ink2)
-                VStack(alignment: .leading, spacing: 12) {
-                    ForEach(YDSPlan.bullets, id: \.self) { line in
-                        HStack(alignment: .top, spacing: 10) {
-                            Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.green)
-                            Text(line).font(KelimeFont.ui(16, relativeTo: .body))
+            VStack(spacing: 18) {
+                VStack(spacing: 6) {
+                    Text(YDSPlan.kicker)
+                        .font(KelimeFont.ui(12, weight: .bold, relativeTo: .caption))
+                        .tracking(1.2)
+                        .foregroundStyle(Palette.accent)
+                    Text(YDSPlan.headline(daysLeft: daysLeft))
+                        .font(KelimeFont.english(36, relativeTo: .largeTitle))
+                        .tracking(-0.8)
+                        .minimumScaleFactor(0.7)
+                        .lineLimit(1)
+                    Text(YDSPlan.subtitle(daysLeft: daysLeft))
+                        .font(KelimeFont.ui(14, relativeTo: .subheadline))
+                        .foregroundStyle(Palette.ink2)
+                }
+                .multilineTextAlignment(.center)
+                VStack(spacing: 8) {
+                    ForEach(Array(YDSPlan.bullets.enumerated()), id: \.offset) { i, line in
+                        HStack(spacing: 12) {
+                            Image(systemName: YDSPlan.bulletSymbols[i])
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(Palette.accent)
+                                .frame(width: 32, height: 32)
+                                .background(Palette.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                            Text(line).font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
+                            Spacer(minLength: 0)
                         }
+                        .padding(12)
+                        .frame(minHeight: 56)
+                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Palette.line))
+                        .accessibilityElement(children: .combine)
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .surfaceCard()
                 if let price = purchases.ydsPlanPrice {
                     Text(YDSPlan.priceLine(price))
                         .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
@@ -41,6 +61,7 @@ struct YDSPlanView: View {
             .padding(.bottom, 12)
             .readableWidth(700)
         }
+        .scrollIndicators(.hidden)
         .safeAreaInset(edge: .bottom, spacing: 0) { footer }
         .screenBackground()
         .toast($toast)

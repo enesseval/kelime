@@ -119,6 +119,29 @@ struct GoalPicker: View {
     }
 
     @ViewBuilder private var dateRow: some View {
+        if draft.kind == .yds && !draft.picking {
+            ydsInfo
+        } else {
+            dateQuestion
+        }
+    }
+
+    /// YDS has one date: an info line instead of the question, and a text button for another date.
+    private var ydsInfo: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(ExamGoal.ydsInfoLine(date: draft.date ?? ExamGoal.ydsDate, today: AppClock.system.today))
+                .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
+            Button(ExamGoal.ydsOtherDateButton) { draft.picking = true }
+                .font(KelimeFont.ui(14, relativeTo: .subheadline))
+                .foregroundStyle(Palette.accent)
+                .frame(minHeight: 44, alignment: .leading)
+        }
+        .foregroundStyle(Palette.ink)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onAppear { if draft.date == nil { draft.date = ExamGoal.ydsDate } }
+    }
+
+    @ViewBuilder private var dateQuestion: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("Sınavın ne zaman?").font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))

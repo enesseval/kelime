@@ -15,6 +15,7 @@ enum Route: Hashable {
     case rotation
     case widgetLog
     case usageCounters
+    case autoTest
     case unit(String)
     case userList(String)
     case story(String, String)
@@ -32,6 +33,7 @@ enum Route: Hashable {
         case .rotation: "rotation"
         case .widgetLog: "widgetLog"
         case .usageCounters: "usageCounters"
+        case .autoTest: "autoTest"
         case .unit: "unit"
         case .userList: "userList"
         case .story: "story"

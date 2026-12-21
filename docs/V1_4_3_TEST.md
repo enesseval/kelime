@@ -79,3 +79,24 @@ RevenueCat'te test metadata'sını açar (testten sonra kapatır).
 | 23 | denenemedi (sayfa doğru) | Debug paketinde Play ürünü yok, kilitli satır paywall açıyor. Sayfa geliştirici önizlemesiyle kontrol edildi (149,99 TL satırı önizlemeye özel). |
 | 24, 25, 27 | denenemedi | Ürün yüklenmiyor; satın alma yapılmadı. |
 | 29 | kısmen | Satın alma ekranı ve bildirim çalışıyor, çökme yok; widget eklenmedi (ana ekran değiştirilmedi). |
+
+## iOS otomatik test (22.12)
+
+Profil › GELİŞTİRİCİ › "Otomatik test" (yalnız Debug ya da DEV_TOOLS'lu TestFlight yapısı). Düğme senaryoları
+sırayla çalıştırır: geçti / kaldı / atlandı ve kısa not. Kayıt `Documents/autotest-{tarih}.log` ve
+`autotest-latest.log`; "Kaydı paylaş" ile gönderilir. İzole geçici veritabanı ve sanal saat kullanılır;
+RevenueCat, mağaza ve Supabase'den canlı okur, satın alma yapmaz. Bir adım kalırsa diğerleri sürer.
+Kapsam: A hedef yazımı, B güncelleme alımı, C Zorlandıklar girişi/çıkışı/10 sınırı, D paylaşım anları,
+E davet (gerçek kod, sonuç metinleri), F kampanya (canlı metadata, şerit/× kuralı, fiyat biçimi, bildirim planı;
+bildirim izni yoksa atlanır), G YDS planı (canlı teklif, tarih sınırı, mini deneme dağılımı), H YDS listesi.
+
+Dokunmadan çalıştırma (USB iPhone; cihaz kimliği `xcrun devicectl list devices` ile):
+
+```
+xcrun devicectl device process launch --device <ID> --terminate-existing com.enesseval.kelime -autotest 1
+sleep 60
+xcrun devicectl device copy from --device <ID> --domain-type appDataContainer \
+  --domain-identifier com.enesseval.kelime --source Documents/autotest-latest.log --destination ~/Desktop/autotest.log
+```
+
+Simülatör: `xcrun simctl launch <SIM> com.enesseval.kelime -autotest 1`, kayıt `$(xcrun simctl get_app_container <SIM> com.enesseval.kelime data)/Documents/autotest-latest.log`.

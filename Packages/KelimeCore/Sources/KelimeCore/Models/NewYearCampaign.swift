@@ -91,9 +91,10 @@ public struct NewYearCampaign: Equatable, Sendable {
         public init(dismissedOn: LocalDate? = nil) { self.dismissedOn = dismissedOn }
     }
 
-    public static let hiddenDays = 3
+    /// After × the banner is hidden that day and the 3 days after; it returns on day 4.
+    public static let hiddenDays = 4
 
-    /// Who sees it (§7.3): not a lifetime owner; after × hidden for 3 days, and from the day
+    /// Who sees it (§7.3): not a lifetime owner; after × hidden for the day and the next 3, and from the day
     /// before the last day on once more if it was closed earlier.
     public func bannerVisible(isLifetime: Bool, state: BannerState, today: LocalDate) -> Bool {
         guard !isLifetime, today <= endsDay else { return false }

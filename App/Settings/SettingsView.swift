@@ -418,6 +418,11 @@ struct SettingsView: View {
                 .buttonStyle(.plain)
                 Divider().overlay(Palette.line)
             }
+            NavigationLink(value: Route.autoTest) {
+                SettingsRowLabel("Otomatik test", value: "")
+            }
+            .buttonStyle(.plain)
+            Divider().overlay(Palette.line)
             NavigationLink(value: Route.usageCounters) {
                 SettingsRowLabel("Kullanım sayaçları", value: "")
             }
