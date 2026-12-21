@@ -361,7 +361,7 @@ private fun Summary(s: ReviewSession, share: com.enesseval.kilitkelime.ui.share.
             }
         }
         SharePromptCard(share) {
-            com.enesseval.kilitkelime.ui.word.ShareCard.Content.Game("HIZLI TEKRAR", "${s.score} / ${s.questions.size} doğru", "hatasız tur", s.questions.map { it.card })
+            com.enesseval.kilitkelime.ui.word.ShareCard.Content.Game("HIZLI TEKRAR", "${s.score} / ${s.questions.size}", if (s.score == s.questions.size) "hepsi doğru" else "${s.score}/${s.questions.size} doğru", s.questions.map { it.card })
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             PrimaryButton("Bitti", height = 52.dp, onClick = onDone)

@@ -270,7 +270,7 @@ fun PaywallScreen(trigger: PaywallTrigger) {
     else listOfNotNull(if (trial) "7 gün deneme, sonra yıllık" else "Yıllık yenilenir", state.annual?.perMonth()?.let { "ayda $it" }).joinToString(" · ")
     val campaign = state.campaign
     val lifetimeDiscount = state.lifetime?.let { campaign?.discount(it.product.price.amountMicros, it.product.price.currencyCode) }
-    val lifetimeWas = state.lifetime?.let { campaign?.was(it.product.price.amountMicros, it.product.price.currencyCode) }
+    val lifetimeWas = state.lifetime?.let { campaign?.was(it.product.price.amountMicros, it.product.price.currencyCode)?.let { was -> com.enesseval.kilitkelime.store.oldPriceLike(it.product.price, was) } }
     val cta = when (plan) {
         Plan.ANNUAL -> if (trial) "7 gün denemeyi başlat" else if (intro != null) FirstYear.BUTTON else state.annual?.let { "Abone ol · ${it.price()}/yıl" } ?: "Abone ol"
         Plan.MONTHLY -> state.monthly?.let { "Abone ol · ${it.price()}/ay" } ?: "Abone ol"

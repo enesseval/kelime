@@ -61,6 +61,13 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2026-12-22 · Paylaşım görseli alt metni, kampanya fiyat biçimi (1.4.3)
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 1 | Hızlı Tekrar sonu paylaşım görselinin alt metni yalnızca tüm cevaplar doğruysa "hepsi doğru"; değilse "{d}/{N} doğru" (başlık "{d} / {N}") | [ ] | [x] |
+| 2 | Kampanya paywall'ında ömür boyu kartında üstü çizili eski fiyat, yeni fiyatla aynı para biçiminde (mağaza biçimi: "₺399,99" yanında "₺599,99"); Android'de eski fiyatın sayısı mağaza dizesine yerleştirilir | [ ] | [x] |
+
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
 Sürüm adı iki tarafta 1.4.0 olur. Her alt madde planın aynı numaralı bölümüdür; sayılar, sinyal
