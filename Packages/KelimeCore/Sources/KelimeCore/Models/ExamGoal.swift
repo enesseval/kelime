@@ -15,6 +15,16 @@ public enum GoalChoice: Equatable, Sendable {
         }
     }
 
+    /// Toast after the Bugün goal card saves: "Hazır! Bugün ekranın YDS için ayarlandı."
+    public var readyToast: String {
+        let name: String
+        switch self {
+        case .daily: name = "günlük İngilizce"
+        case .exam(let deck, _): name = deck == .yds ? "YDS" : deck == .yokdil ? "YÖKDİL" : "IELTS"
+        }
+        return "Hazır! Bugün ekranın \(name) için ayarlandı."
+    }
+
     /// `goal.selected` `date`.
     public var signalDate: String {
         if case .exam(_, let date) = self, date != nil { return "set" }

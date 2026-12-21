@@ -35,6 +35,28 @@ final class PurchaseManager {
     private let trialManager = ReverseTrialManager(store: KeychainTrialStore())
     private var trialExpiry: Task<Void, Never>?
     private(set) var trialEligible = true
+    /// The year-end campaign, read from the offering's metadata; nil when off or ended.
+    private(set) var campaignMetadata: NewYearCampaign?
+    /// The campaign while it runs (the end date is checked on every read).
+    var campaign: NewYearCampaign? {
+        guard let campaignMetadata, AppClock.system.now < campaignMetadata.ends else { return nil }
+        return campaignMetadata
+    }
+    /// A lifetime buyer: no banner, no campaign reminder.
+    private(set) var isLifetime = CampaignStore.isLifetimeOwner
+
+    /// What the yearly plan's store offer is (§7.2): a free trial, a first year paid up front, or none.
+    var yearlyIntro: YearlyIntroKind {
+        guard trialEligible else { return .none }
+        guard let annual else { return .trial }
+        if let intro = annual.storeProduct.introductoryDiscount, intro.paymentMode == .payUpFront {
+            let normal = campaign?.yearlyAfter ?? annual.storeProduct.localizedPriceString
+            return .paidFirstYear(price: intro.localizedPriceString, normal: normal)
+        }
+        return .trial
+    }
+    /// The free-trial texts apply ("7 gün deneme").
+    var offersTrial: Bool { yearlyIntro == .trial }
     private(set) var loadingProducts = false
     private(set) var lastError: String?
     /// What RevenueCat last reported, for Geliştirici: active entitlements and products.
@@ -138,13 +160,23 @@ final class PurchaseManager {
         Task { await loadProducts() }
     }
 
+    /// Re-reads the offering's metadata (the campaign switch) and plans or removes the reminder.
+    func refreshCampaign() async {
+        if let offering = try? await Purchases.shared.offerings().current {
+            campaignMetadata = NewYearCampaign.parse(offering.metadata, now: AppClock.system.now)
+        }
+        await CampaignStore.syncReminder(campaign: campaign, lifetimePrice: lifetime?.storeProduct.localizedPriceString, isPro: isPurchased)
+    }
+
     func loadProducts() async {
         guard Self.isOnSale, packages.isEmpty, !loadingProducts else { return }
         loadingProducts = true
         defer { loadingProducts = false }
         do {
             let order: [PackageType] = [.monthly, .annual, .lifetime]
-            let available = try await Purchases.shared.offerings().current?.availablePackages ?? []
+            let offering = try await Purchases.shared.offerings().current
+            campaignMetadata = NewYearCampaign.parse(offering?.metadata, now: AppClock.system.now)
+            let available = offering?.availablePackages ?? []
             packages = available.sorted { (order.firstIndex(of: $0.packageType) ?? 9) < (order.firstIndex(of: $1.packageType) ?? 9) }
             if packages.isEmpty { lastError = "Ürünler yüklenemedi" }
             if let annual {
@@ -165,7 +197,9 @@ final class PurchaseManager {
         let (result, reason) = await buy(package)
         switch result {
         case .purchased(let kind, let product):
-            UsageCounter.count(.purchase, signal: .purchase(kind: kind, product: product, source: source))
+            var signal = UsageSignal.purchase(kind: kind, product: product, source: source)
+            if campaign != nil { signal.parameters["campaign"] = NewYearCampaign.paywallSource }
+            UsageCounter.count(.purchase, signal: signal)
         case .cancelled:
             Analytics.send(.purchaseCancelled(product: product, source: source))
         case .failed:
@@ -238,6 +272,11 @@ final class PurchaseManager {
         if let info {
             let entitlements = info.entitlements.active.keys.sorted().joined(separator: ", ")
             diagnostics = "Yetki: \(entitlements.isEmpty ? "yok" : entitlements) · Ürünler: \(products.isEmpty ? "yok" : products.sorted().joined(separator: ", "))"
+        }
+        if let info {
+            let lifetimeBought = info.entitlements[Self.entitlement].map { $0.isActive && $0.expirationDate == nil } ?? false
+            isLifetime = lifetimeBought || !info.nonSubscriptions.isEmpty
+            CampaignStore.isLifetimeOwner = isLifetime
         }
         updateTrial()
         isPurchased = Self.isOnSale && active

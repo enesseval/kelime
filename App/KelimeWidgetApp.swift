@@ -20,6 +20,10 @@ struct KelimeWidgetApp: App {
                 .task {
                     await model.start()
                     // A reminder tap opens a Quick Review once the app is ready.
+                    appDelegate.onCampaignTap = { [model] in
+                        Analytics.signal("campaign.notification.opened", [:])
+                        model.router.showPaywall(.newyear)
+                    }
                     appDelegate.onReminderTap = { [model] in
                         model.openedByLink = true
                         Task { await model.startQuickReview() }

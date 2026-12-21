@@ -1,3 +1,4 @@
+import Foundation
 import GRDB
 
 /// Numbered schema migrations. Never edit a migration that has shipped; add a new one.
@@ -174,6 +175,19 @@ enum Migrations {
                 SELECT answered_on, group_concat(DISTINCT source) FROM review_log
                 WHERE source IN ('quickReview', 'puzzle') GROUP BY answered_on
                 """)
+        }
+
+        migrator.registerMigration("v8") { db in
+            // 1.4.3: Yanlışlarım. Built once from the last 30 days of the answer log.
+            try db.create(table: "mistake") { t in
+                t.primaryKey("card_id", .text)
+                t.column("entered_on", .text).notNull()
+                t.column("last_wrong_at", .datetime).notNull()
+                t.column("last_wrong_on", .text).notNull()
+                t.column("correct_days", .integer).notNull().defaults(to: 0)
+                t.column("last_correct_on", .text)
+            }
+            try Mistakes.importHistory(db: db, today: LocalDate(Date(), calendar: .current))
         }
 
         return migrator

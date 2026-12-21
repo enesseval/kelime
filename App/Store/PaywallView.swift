@@ -45,7 +45,8 @@ struct PaywallView: View {
         case .rotation: "rotation"
         case .personalPuzzle, .archive: "puzzle"
         case .discover: "discover"
-        case .base, .moment, .trialEnded, .garden: nil
+        case .base, .moment, .trialEnded, .garden, .newyear: nil
+        case .mistakes: "puzzle"
         }
     }
 
@@ -220,6 +221,8 @@ struct PaywallView: View {
         case .moment: "Birkaç gündür buradasın. Ücretsiz olan her şey öyle kalır; Pro daha fazlasını açar."
         case .trialEnded: "Ücretsiz olan her şey öyle kalır; Pro denemede kullandıklarını geri açar."
         case .garden: "Gece ve Sonbahar temaları Pro ile açılır; bahçen ve Gündüz teması ücretsiz."
+        case .mistakes: "Ücretsizde ilk 10 zayıf kelimen açık. Pro ile hepsini tekrar et."
+        case .newyear: "Yılbaşına özel fiyatla ömür boyu Pro."
         }
     }
 
@@ -234,14 +237,14 @@ struct PaywallView: View {
     /// "7 gün deneme, sonra yıllık · ayda …".
     private var annualNote: String {
         let perMonth = purchases.annual?.storeProduct.localizedPricePerMonth.map { "ayda \($0)" }
-        let lead = purchases.trialEligible ? "7 gün deneme, sonra yıllık" : "Yıllık yenilenir"
+        let lead = purchases.offersTrial ? "7 gün deneme, sonra yıllık" : "Yıllık yenilenir"
         return [lead, perMonth].compactMap { $0 }.joined(separator: " · ")
     }
 
     private var ctaTitle: String {
         switch plan {
         case .annual:
-            if purchases.trialEligible { "7 gün denemeyi başlat" }
+            if purchases.offersTrial { "7 gün denemeyi başlat" }
             else { purchases.annual.map { "Abone ol · \($0.storeProduct.localizedPriceString)/yıl" } ?? "Abone ol" }
         case .monthly: purchases.monthly.map { "Abone ol · \($0.storeProduct.localizedPriceString)/ay" } ?? "Abone ol"
         case .lifetime: purchases.lifetime.map { "Satın al · \($0.storeProduct.localizedPriceString)" } ?? "Satın al"

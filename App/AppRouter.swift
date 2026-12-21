@@ -98,6 +98,8 @@ final class AppRouter {
     var reviewDeck: DeckID?
     /// The presented Quick Review waters the garden: only thirsty plants, `garden.watered` at the end.
     var waterMode = false
+    /// A Yanlışlarım round (Quick Review on the learner's weak words).
+    var mistakesMode = false
     /// Presents a crossword full screen.
     var puzzle: PuzzleRequest?
     /// Presents a game full screen.
@@ -180,6 +182,7 @@ final class AppRouter {
     func startQuickReview(deck: DeckID? = nil) {
         UsageCounter.count(.quickReview)
         waterMode = false
+        mistakesMode = false
         reviewDeck = deck
         reviewPresented = true
     }
@@ -188,6 +191,12 @@ final class AppRouter {
     func startWatering() {
         startQuickReview()
         waterMode = true
+    }
+
+    /// Yanlışlarım: a Quick Review of the weak words, `source` is today / play / words.
+    func startMistakes(source: String) {
+        startQuickReview()
+        mistakesMode = true
     }
 
     /// Opens a daily crossword (today by default).

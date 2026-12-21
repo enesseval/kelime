@@ -4,6 +4,13 @@ import Testing
 @testable import KelimeCore
 
 struct GoalTests {
+    @Test func readyToastNamesTheGoal() {
+        #expect(GoalChoice.daily.readyToast == "Hazır! Bugün ekranın günlük İngilizce için ayarlandı.")
+        #expect(GoalChoice.exam(.yds, date: nil).readyToast == "Hazır! Bugün ekranın YDS için ayarlandı.")
+        #expect(GoalChoice.exam(.yokdil, date: nil).readyToast == "Hazır! Bugün ekranın YÖKDİL için ayarlandı.")
+        #expect(GoalChoice.exam(.ielts, date: nil).readyToast == "Hazır! Bugün ekranın IELTS için ayarlandı.")
+    }
+
     let istanbul = TimeZone(identifier: "Europe/Istanbul")!
     var clock: AppClock { .fixed(try! Date("2026-12-22T09:00:00Z", strategy: .iso8601), timeZone: istanbul) }
 

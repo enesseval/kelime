@@ -16,6 +16,10 @@ public enum PaywallTrigger: String, Sendable, CaseIterable, Identifiable {
     case trialEnded
     /// A Pro garden theme (Gece, Sonbahar).
     case garden
+    /// Yanlışlarım beyond the free 10 words.
+    case mistakes
+    /// The year-end campaign (banner, notification).
+    case newyear
 
     public var id: String { rawValue }
 
@@ -32,6 +36,8 @@ public enum PaywallTrigger: String, Sendable, CaseIterable, Identifiable {
         case .moment: "Güzel gidiyorsun"
         case .trialEnded: "3 günlük deneme bitti"
         case .garden: "Bahçe temaları"
+        case .mistakes: "Zayıf kelimelerinin hepsi"
+        case .newyear: "Yılbaşına özel"
         }
     }
 }

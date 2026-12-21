@@ -57,6 +57,8 @@ enum Reminder {
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     @MainActor private var handled: Set<String> = []
     @MainActor private var pending: String?
+    /// The year-end reminder opens the campaign paywall.
+    @MainActor var onCampaignTap: (() -> Void)?
     @MainActor var onReminderTap: (() -> Void)? {
         didSet { flushPending() }
     }
@@ -73,6 +75,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         // Developer check reminders only ask the user to tap the widget; they open nothing.
         if response.notification.request.identifier.hasPrefix(DevTools.checkReminderPrefix) { return }
+        if response.notification.request.identifier == CampaignStore.reminderID {
+            await MainActor.run { onCampaignTap?() }
+            return
+        }
         let key = response.notification.request.identifier + "|" + String(response.notification.date.timeIntervalSince1970)
         await MainActor.run {
             guard !handled.contains(key) else { return }

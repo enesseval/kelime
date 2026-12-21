@@ -117,11 +117,11 @@ struct OnboardingView: View {
     // MARK: - 4 Goal
 
     private var goalPage: some View {
-        page(title: "Ne için öğreniyorsun?",
-             subtitle: "Sınava hazırlanıyorsan listesini ve geri sayımını Bugün'de görürsün.") {
+        page(title: "İlerlemeni sana göre ayarlayalım",
+             subtitle: "Hedefini seç; kelime listeni, Bugün ekranını ve geri sayımını buna göre hazırlayalım.") {
             GoalPicker(draft: $goal, glass: true, onNoDate: { saveGoal() })
         } footer: {
-            Button("Devam") { saveGoal() }
+            Button("Benim için hazırla") { saveGoal() }
             .buttonStyle(PrimaryButtonStyle(height: 54))
         }
     }
@@ -129,7 +129,8 @@ struct OnboardingView: View {
     // MARK: - 5 Source
 
     private var sourcePage: some View {
-        page(title: "Kilit Kelime'yi nereden duydun?") {
+        page(title: "Son bir soru: bizi nereden duydun?",
+             subtitle: "Seni buraya getiren yolu bilmek, senin gibi daha çok kişiye ulaşmamızı sağlar.") {
             VStack(spacing: 10) {
                 ForEach(HeardFrom.options, id: \.value) { option in
                     Button { chooseSource(option.value) } label: {

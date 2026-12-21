@@ -110,15 +110,18 @@ public struct WordFilter: Sendable, Equatable {
     public var levels: Set<CEFRLevel> = []
     public var states: Set<LearningState> = []
     public var kinds: Set<WordKind> = []
+    /// Only the words in Yanlışlarım.
+    public var mistakesOnly = false
 
-    public init(levels: Set<CEFRLevel> = [], states: Set<LearningState> = [], kinds: Set<WordKind> = []) {
+    public init(levels: Set<CEFRLevel> = [], states: Set<LearningState> = [], kinds: Set<WordKind> = [], mistakesOnly: Bool = false) {
         self.levels = levels
         self.states = states
         self.kinds = kinds
+        self.mistakesOnly = mistakesOnly
     }
 
-    public var isEmpty: Bool { levels.isEmpty && states.isEmpty && kinds.isEmpty }
-    public var count: Int { levels.count + states.count + kinds.count }
+    public var isEmpty: Bool { levels.isEmpty && states.isEmpty && kinds.isEmpty && !mistakesOnly }
+    public var count: Int { levels.count + states.count + kinds.count + (mistakesOnly ? 1 : 0) }
 }
 
 public enum WordQueries {
@@ -174,6 +177,7 @@ public enum WordQueries {
             conditions.append("c.pos IN (\(Array(repeating: "?", count: poses.count).joined(separator: ",")))")
             arguments += poses
         }
+        if filter.mistakesOnly { conditions.append("c.id IN (SELECT card_id FROM mistake)") }
         let sql = """
             SELECT c.*, COALESCE(s.state, 'new') AS user_state, COALESCE(s.favorite, 0) AS user_favorite,
                 (SELECT MAX(r.answered_at) FROM review_log r WHERE r.card_id = c.id) AS last_studied,

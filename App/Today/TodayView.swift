@@ -16,6 +16,8 @@ struct TodayData: Sendable {
     var examCard: ExamGoalCard?
     /// An exam is the goal (the one-time goal card is for learners without one).
     var examSet: Bool
+    /// Words in Yanlışlarım.
+    var mistakes: Int
     /// The lock-screen countdown (Live Activity) is switched on.
     var lockCountdownOn: Bool
     var streak: StreakStatus
@@ -47,6 +49,7 @@ struct TodayData: Sendable {
             course: try Curriculum.state(db: db),
             examCard: try ExamGoal.card(db: db, clock: clock),
             examSet: try ExamGoal.current(db: db, clock: clock) != nil,
+            mistakes: try Mistakes.count(db: db),
             lockCountdownOn: try Settings.bool(.examCountdownOn, in: db),
             streak: try Streak.status(db: db, clock: clock),
             weeklySummary: try WeeklySummary.isNew(db: db, clock: clock)
@@ -62,6 +65,8 @@ struct TodayView: View {
     @State private var widgetInstalled = true
     @State private var showGuide = false
     @State private var goalCardClosed = false
+    @State private var toast: String?
+    @State private var bannerState = CampaignStore.bannerState()
 
     /// The one-time goal card: after the learner finished onboarding before 1.4.3, no exam picked.
     private func showGoalCard(_ data: TodayData) -> Bool {
@@ -76,8 +81,15 @@ struct TodayView: View {
                 header
                 InviteBanner()
                 if let data {
+                    if let campaign = model.purchases.campaign, model.purchases.price(.lifetime) != nil,
+                       campaign.bannerVisible(isLifetime: model.purchases.isLifetime, state: bannerState, today: model.clock.today) {
+                        CampaignBanner(campaign: campaign) { bannerState = CampaignStore.bannerState() }
+                    }
                     if showGoalCard(data) {
-                        GoalCard { goalCardClosed = true }
+                        GoalCard { choice in
+                            goalCardClosed = true
+                            if let choice { toast = choice.readyToast }
+                        }
                             .onAppear { GoalCardState.noteShown(today: model.clock.today) }
                     }
                     if !widgetInstalled && !data.bannerDismissed {
@@ -112,6 +124,9 @@ struct TodayView: View {
                     if let card = data.examCard {
                         ExamPlanCard(card: card, lockCountdownOn: data.lockCountdownOn)
                     }
+                    if Mistakes.showsCard(count: data.mistakes) {
+                        MistakesCard(count: data.mistakes)
+                    }
                     WeekStatsRow(stats: data.stats)
                 }
             }
@@ -132,6 +147,7 @@ struct TodayView: View {
             }
         }
         .sheet(isPresented: $showGuide) { WidgetGuideView() }
+        .toast($toast)
     }
 
     private var header: some View {
@@ -285,6 +301,63 @@ struct ExamPlanCard: View {
                 .buttonStyle(OutlineButtonStyle())
             }
         }
+        .foregroundStyle(Palette.ink)
+        .surfaceCard()
+    }
+}
+
+/// The year-end banner at the top of Bugün (§7.3).
+struct CampaignBanner: View {
+    @Environment(AppModel.self) private var model
+    let campaign: NewYearCampaign
+    let onDismiss: () -> Void
+
+    var body: some View {
+        let price = model.purchases.price(.lifetime) ?? ""
+        HStack(alignment: .top, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(NewYearCampaign.bannerTitle).font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))
+                Text(campaign.bannerLine(price: price, today: model.clock.today))
+                    .font(KelimeFont.ui(14, relativeTo: .subheadline))
+                    .foregroundStyle(Palette.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(NewYearCampaign.bannerButton) {
+                    Analytics.signal("campaign.banner.tapped", [:])
+                    model.router.showPaywall(.newyear)
+                }
+                .buttonStyle(PrimaryButtonStyle(height: 44))
+            }
+            Button {
+                CampaignStore.dismiss(today: model.clock.today)
+                Analytics.signal("campaign.banner.dismissed", [:])
+                onDismiss()
+            } label: {
+                Image(systemName: "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.ink2).frame(width: 44, height: 44)
+            }
+            .accessibilityLabel("Kapat")
+        }
+        .foregroundStyle(Palette.ink)
+        .surfaceCard()
+        .onAppear { if !price.isEmpty { Analytics.signal("campaign.banner.shown", [:]) } }
+    }
+}
+
+/// Bugün's Yanlışlarım card: shown from 3 words on.
+struct MistakesCard: View {
+    @Environment(AppModel.self) private var model
+    let count: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(Mistakes.cardTitle).font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))
+            Text(Mistakes.cardLine(count)).font(KelimeFont.ui(14, relativeTo: .subheadline)).foregroundStyle(Palette.ink2)
+            Button(Mistakes.cardButton) {
+                Analytics.signal("mistakes.opened", ["count": "\(count)", "source": "today"])
+                model.router.startMistakes(source: "today")
+            }
+            .buttonStyle(PrimaryButtonStyle(height: 44))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(Palette.ink)
         .surfaceCard()
     }

@@ -135,7 +135,7 @@ extension PurchaseManager {
         switch plan {
         case .monthly: "Her ay yenilenir"
         case .annual:
-            [trialEligible ? "7 gün deneme" : nil, annual?.storeProduct.localizedPricePerMonth.map { "ayda \($0)" }]
+            YearlyPlanTexts.note(yearlyIntro) ?? [offersTrial ? "7 gün deneme" : nil, annual?.storeProduct.localizedPricePerMonth.map { "ayda \($0)" }]
                 .compactMap { $0 }.joined(separator: " · ")
         case .lifetime: "Tek seferlik ödeme"
         }
@@ -144,11 +144,18 @@ extension PurchaseManager {
     func ctaTitle(_ plan: PaywallPlan) -> String {
         switch plan {
         case .annual:
-            if trialEligible { return "7 gün denemeyi başlat" }
+            if offersTrial { return "7 gün denemeyi başlat" }
+            if let text = YearlyPlanTexts.button(yearlyIntro) { return text }
             return price(.annual).map { "Abone ol · \($0)/yıl" } ?? "Abone ol"
         case .monthly: return price(.monthly).map { "Abone ol · \($0)/ay" } ?? "Abone ol"
         case .lifetime: return price(.lifetime).map { "Satın al · \($0)" } ?? "Satın al"
         }
+    }
+
+    /// "%33 indirim" on the lifetime plan while the campaign runs.
+    var campaignDiscount: String? {
+        guard let campaign, let price = lifetime?.storeProduct.priceDecimalNumber.decimalValue else { return nil }
+        return campaign.discountLabel(price: price)
     }
 
     /// "%41 tasarruf" on the annual plan.
@@ -240,7 +247,9 @@ struct PaywallFrame<Content: View>: View {
         switch plan {
         case .lifetime:
             return "Tek seferlik ödeme; abonelik değildir, yenilenmez. Satın alımın Geri yükle ile her cihazına gelir."
-        case .annual where purchases.trialEligible:
+        case .annual where YearlyPlanTexts.legal(purchases.yearlyIntro) != nil:
+            return YearlyPlanTexts.legal(purchases.yearlyIntro) ?? ""
+        case .annual where purchases.offersTrial:
             let price = purchases.price(.annual).map { "yılda \($0)" } ?? "yıllık ücret"
             return "7 gün deneme, sonra \(price). Deneme bitmeden en az 24 saat önce iptal edersen ücret alınmaz."
         case .annual, .monthly:
@@ -326,7 +335,8 @@ private func orderedFeatures(for trigger: PaywallTrigger) -> [PaywallView.Featur
     case .rotation: "rotation"
     case .personalPuzzle, .archive: "puzzle"
     case .discover: "discover"
-    case .base, .moment, .trialEnded, .garden: nil
+    case .base, .moment, .trialEnded, .garden, .newyear: nil
+    case .mistakes: "puzzle"
     }
     guard let focus else { return PaywallView.features }
     return PaywallView.features.filter { $0.id == focus } + PaywallView.features.filter { $0.id != focus }
@@ -386,6 +396,12 @@ private struct PlanTiles: View {
                 Button { withAnimation(.snappy) { plan = option } } label: {
                     VStack(spacing: 6) {
                         Text(option.title).font(KelimeFont.ui(13, weight: .semibold, relativeTo: .footnote)).foregroundStyle(Palette.ink2)
+                        if option == .lifetime, let campaign = app.purchases.campaign {
+                            Text(campaign.lifetimeWas)
+                                .font(KelimeFont.ui(12, relativeTo: .caption))
+                                .strikethrough()
+                                .foregroundStyle(Palette.ink2)
+                        }
                         PriceText(price: app.purchases.price(option), size: 18)
                         Text(app.purchases.note(option))
                             .font(KelimeFont.ui(11, relativeTo: .caption2))
@@ -401,6 +417,7 @@ private struct PlanTiles: View {
                     .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(selected ? Palette.accent : Palette.line, lineWidth: selected ? 2 : 1))
                     .overlay(alignment: .top) {
                         if option == .annual, let badge = app.purchases.savingBadge { SavingBadge(text: badge).offset(y: -9) }
+                        if option == .lifetime, let label = app.purchases.campaignDiscount { SavingBadge(text: label).offset(y: -9) }
                     }
                     .contentShape(Rectangle())
                 }
@@ -465,6 +482,8 @@ private func subtitle(_ trigger: PaywallTrigger) -> String {
     case .moment: "Birkaç gündür buradasın. Ücretsiz olan her şey öyle kalır; Pro daha fazlasını açar."
     case .trialEnded: "Ücretsiz olan her şey öyle kalır; Pro denemede kullandıklarını geri açar."
     case .garden: "Gece ve Sonbahar temaları Pro ile açılır; bahçen ve Gündüz teması ücretsiz."
+    case .mistakes: "Ücretsizde ilk 10 zayıf kelimen açık. Pro ile hepsini tekrar et."
+    case .newyear: "Yılbaşına özel fiyatla ömür boyu Pro."
     }
 }
 
@@ -608,7 +627,14 @@ struct SettingsPaywall: View {
 /// A lock screen widget changing words, Normal against Çok sık.
 struct WidgetPaywall: View {
     let request: AppRouter.PaywallRequest
-    @State private var plan: PaywallPlan = .annual
+    @State private var plan: PaywallPlan
+    @Environment(AppModel.self) private var app
+
+    init(request: AppRouter.PaywallRequest) {
+        self.request = request
+        // The campaign opens with the lifetime plan chosen.
+        _plan = State(initialValue: request.trigger == .newyear ? .lifetime : .annual)
+    }
     @State private var tick = 0
     @Environment(\.paywallCard) private var card
     private let words = [("resilient", "dayanıklı"), ("eager", "istekli"), ("thrive", "gelişmek"), ("subtle", "ince, belli belirsiz"), ("vivid", "canlı")]
@@ -616,6 +642,14 @@ struct WidgetPaywall: View {
     var body: some View {
         PaywallFrame(plan: $plan, fitsScreen: true) {
             VStack(spacing: 6) {
+                if let campaign = app.purchases.campaign {
+                    Text(campaign.paywallStrip)
+                        .font(KelimeFont.ui(12, weight: .bold, relativeTo: .caption))
+                        .foregroundStyle(Palette.greenInk)
+                        .padding(.vertical, 5)
+                        .padding(.horizontal, 12)
+                        .background(Palette.greenBackground, in: Capsule())
+                }
                 Kicker()
                 Text(request.trigger.headline(deck: request.deck))
                     .font(KelimeFont.english(32, relativeTo: .largeTitle))

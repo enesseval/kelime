@@ -13,17 +13,22 @@ struct QuickReviewView: View {
     @State private var lastCorrect: Bool?
     @State private var lastAnswer = ""
     @State private var isSaving = false
+    /// Yanlışlarım round: the words it started with, and the lines for its summary.
+    @State private var mistakeIDs: [String] = []
+    @State private var roundLines: [String] = []
 
     var body: some View {
         Group {
             if let session {
                 if session.isFinished {
-                    ReviewSummaryView(session: session) { dismiss() } onMore: {
+                    ReviewSummaryView(session: session, extraLines: roundLines) { dismiss() } onMore: {
                         Task { await startAnotherRound() }
                     }
                     .task(id: session.id) {
                         if model.router.waterMode { Analytics.send(.gardenWatered(count: session.score)) }
-                        await model.recordStudy(.quickReview, accuracy: Double(session.score) / Double(max(1, session.questions.count)), roundWords: session.questions.count)
+                        await model.recordStudy(model.router.mistakesMode ? .mistakes : .quickReview,
+                                                accuracy: Double(session.score) / Double(max(1, session.questions.count)), roundWords: session.questions.count)
+                        if model.router.mistakesMode { await finishMistakesRound(session) }
                     }
                 } else if let question = session.current {
                     questionScreen(question, session: session)
@@ -38,14 +43,35 @@ struct QuickReviewView: View {
         .task { await load() }
     }
 
+    /// The Yanlışlarım summary: "d/N doğru · k kelime listeden çıktı", and once the list passed 10
+    /// for a free learner the line about the first 10.
+    private func finishMistakesRound(_ session: ReviewSession) async {
+        let ids = mistakeIDs, pro = model.isPro
+        let (left, total) = await model.read { db in (try Mistakes.remaining(of: ids, db: db), try Mistakes.count(db: db)) } ?? (ids.count, 0)
+        let removed = max(0, ids.count - left)
+        var lines = [Mistakes.roundSummary(correct: session.score, words: session.questions.count, removed: removed)]
+        let shown = UserDefaults.standard.bool(forKey: "mistakes.limitShown")
+        if Mistakes.showsLimitLine(count: total, isPro: pro, alreadyShown: shown) {
+            UserDefaults.standard.set(true, forKey: "mistakes.limitShown")
+            lines.append(Mistakes.limitLine(total))
+        }
+        roundLines = lines
+        Analytics.signal("mistakes.round.finished", ["words": "\(session.questions.count)", "correct": "\(session.score)", "removed": "\(removed)"])
+    }
+
     // MARK: - Loading
 
     private func load() async {
         guard session == nil else { return }
         let deck = model.router.reviewDeck, today = model.clock.today
         let watering = model.router.waterMode
+        let mistakes = model.router.mistakesMode, pro = model.isPro
         let questions: [ReviewQuestion] = await model.read { db -> [ReviewQuestion] in
             var rng = SystemRandomNumberGenerator()
+            if mistakes {
+                let ids = try Mistakes.roundCardIDs(db: db, isPro: pro)
+                return try QuickReview.makeQuestions(cardIDs: ids, db: db, using: &rng)
+            }
             if watering {
                 // The garden's thirsty plants, in garden order (not the usual study order).
                 let ids = Garden.thirstyIDs(try Garden.plants(db: db, today: today))
@@ -54,12 +80,14 @@ struct QuickReviewView: View {
             return try QuickReview.makeQuestions(db: db, deck: deck, today: today, using: &rng)
         } ?? []
         if questions.isEmpty { dismiss(); return }
+        mistakeIDs = mistakes ? questions.map(\.id) : []
         session = ReviewSession(questions: questions)
         await model.rememberReviewRound(ids: questions.map(\.id), wrong: [])
     }
 
     private func startAnotherRound() async {
         session = nil
+        roundLines = []
         picked = nil
         typed = ""
         lastCorrect = nil
@@ -331,6 +359,8 @@ struct InkButtonStyle: ButtonStyle {
 
 struct ReviewSummaryView: View {
     let session: ReviewSession
+    /// Extra lines under the score (the Yanlışlarım round).
+    var extraLines: [String] = []
     let onDone: () -> Void
     let onMore: () -> Void
 
@@ -345,6 +375,9 @@ struct ReviewSummaryView: View {
                 Text("/ \(session.questions.count)").font(KelimeFont.ui(20, relativeTo: .title3)).foregroundStyle(Palette.ink2)
             }
             .accessibilityElement(children: .combine)
+            ForEach(extraLines, id: \.self) { line in
+                Text(line).font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body)).foregroundStyle(Palette.ink2)
+            }
             if !session.newlyLearned.isEmpty {
                 chips("Öğrenildi", words: session.newlyLearned, ink: Palette.greenInk, background: Palette.greenBackground)
             }

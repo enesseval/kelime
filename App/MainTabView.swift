@@ -197,6 +197,8 @@ extension View {
 struct PlayData: Sendable {
     var puzzle: DailyPuzzleInfo?
     var strugglingCount: Int
+    /// Words in Yanlışlarım.
+    var mistakes: Int
     var matchBest: Int
     var gapFillBest: Int
     /// Archive puzzles a free learner can still open this week.
@@ -206,6 +208,7 @@ struct PlayData: Sendable {
         PlayData(
             puzzle: try DailyPuzzleInfo.load(db: db, clock: clock),
             strugglingCount: try StatsQueries.week(db: db, clock: clock).strugglingNow,
+            mistakes: try Mistakes.count(db: db),
             matchBest: try Settings.int(.matchBest, in: db) ?? 0,
             gapFillBest: try GamePool.best(.gapFill, db: db),
             archiveRemaining: try ArchiveQuota.remaining(today: clock.today, db: db)
@@ -248,6 +251,14 @@ struct PlayView: View {
                 }
 
                 VStack(spacing: 0) {
+                    proRow(Mistakes.playTitle(data?.mistakes ?? 0),
+                           (data?.mistakes ?? 0) == 0 ? Mistakes.playEmptyLine : Mistakes.cardLine(data?.mistakes ?? 0), locked: false) {
+                        guard let count = data?.mistakes, count > 0 else { return }
+                        Analytics.signal("mistakes.opened", ["count": "\(count)", "source": "play"])
+                        model.router.startMistakes(source: "play")
+                    }
+                    .opacity((data?.mistakes ?? 0) == 0 ? 0.5 : 1)
+                    Rectangle().fill(Palette.line).frame(height: 1).padding(.leading, 20)
                     proRow("Bulmaca arşivi", archiveSubtitle, locked: false) {
                         if model.isPro || (data?.archiveRemaining ?? 1) > 0 {
                             model.router.openArchive()

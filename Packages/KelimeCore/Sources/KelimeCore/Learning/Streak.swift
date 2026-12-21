@@ -9,6 +9,8 @@ public enum StreakSource: String, Sendable, CaseIterable {
     case match
     case sentence
     case gapFill
+    /// A Yanlışlarım round.
+    case mistakes
 }
 
 /// The study streak: local days in a row on which the learner finished a Quick Review, solved

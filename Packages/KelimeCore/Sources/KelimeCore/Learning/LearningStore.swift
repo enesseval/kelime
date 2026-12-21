@@ -25,6 +25,7 @@ public enum LearningStore {
         let today = LocalDate(now, calendar: clock.calendar)
         let next = LearningRules.apply(event, to: try state(of: cardID, db: db), on: today)
         try next.save(db)
+        try Mistakes.record(event, cardID: cardID, source: source, now: now, today: today, db: db)
 
         if case .answered(let correct) = event {
             var log = ReviewLog(cardID: cardID, answeredAt: now, answeredOn: today, correct: correct, source: source, sessionID: sessionID)

@@ -17,6 +17,8 @@ struct WordsView: View {
     @State private var search = ""
     /// Tümü only; reset each launch.
     @State private var filter = WordFilter()
+    /// Yanlışlarım words a free learner sees locked (the 11th onward).
+    @State private var lockedIDs: Set<String> = []
     @State private var showFilters = false
     /// Kept across launches.
     @AppStorage("words.sort") private var sort: WordSort = .alphabetical
@@ -65,6 +67,13 @@ struct WordsView: View {
         }
         .onChange(of: sort) { UsageCounter.count(.sort) }
         .onChange(of: showFilters) { _, shown in if shown { UsageCounter.count(.filter) } }
+        .onChange(of: filter.mistakesOnly) { _, on in
+            guard on else { return }
+            Task {
+                let count = await model.read { db in try Mistakes.count(db: db) } ?? 0
+                Analytics.signal("mistakes.opened", ["count": "\(count)", "source": "words"])
+            }
+        }
         .onChange(of: showDecks) { _, shown in if shown { UsageCounter.count(.units) } }
         .onChange(of: openRow) { _, row in
             if row != nil { swipeTip.invalidate(reason: .actionPerformed) }
@@ -133,13 +142,32 @@ struct WordsView: View {
                 .padding(.horizontal, 20)
             LazyVStack(spacing: 0) {
                 ForEach(items) { item in
-                    SwipeRow(id: item.id, actions: actions(for: item), openRow: $openRow) {
-                        model.router.openWord(item.id)
-                    } content: {
-                        WordRow(item: item)
+                    if lockedIDs.contains(item.id) {
+                        Button { model.router.showPaywall(.mistakes) } label: {
+                            WordRow(item: item).opacity(0.45).overlay(alignment: .trailing) {
+                                Image(systemName: "lock.fill").foregroundStyle(Palette.ink2).padding(.trailing, 20)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .id(item.id)
+                    } else {
+                        SwipeRow(id: item.id, actions: actions(for: item), openRow: $openRow) {
+                            model.router.openWord(item.id)
+                        } content: {
+                            WordRow(item: item)
+                        }
+                        .id(item.id)
                     }
-                    .id(item.id)
                     Rectangle().fill(Palette.line).frame(height: 1).padding(.leading, 20)
+                }
+                if !lockedIDs.isEmpty {
+                    Button { model.router.showPaywall(.mistakes) } label: {
+                        Text(Mistakes.proLine(Mistakes.freeLimit + lockedIDs.count))
+                            .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
+                            .foregroundStyle(Palette.accent)
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             .animation(.snappy, value: items.map(\.id))
@@ -182,6 +210,8 @@ struct WordsView: View {
             let segment = segment, search = search, sort = sort
             let filter = segment == .all ? filter : WordFilter()
             items = await model.read { db in try WordQueries.list(segment: segment, search: search, filter: filter, sort: sort, db: db) } ?? []
+            let pro = model.isPro, only = filter.mistakesOnly
+            lockedIDs = only ? (await model.read { db in try Mistakes.lockedIDs(db: db, isPro: pro) } ?? []) : []
             stats = await model.read { db in try StatsQueries.week(db: db, clock: clock) }
         }
     }

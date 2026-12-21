@@ -15,7 +15,7 @@ enum GoalKind: String, CaseIterable, Identifiable {
         }
     }
 
-    var subtitle: String { self == .daily ? "Her gün yeni kelimeler" : "Sınav listesi ve geri sayım" }
+    var subtitle: String { self == .daily ? "Kendi hızında, her gün biraz" : "Sınavına özel liste ve geri sayım" }
 
     var deck: DeckID? {
         switch self {
@@ -52,7 +52,8 @@ struct GoalDraft: Equatable {
         guard new != kind else { return }
         kind = new
         date = new.deck.flatMap(ExamGoal.defaultDate)
-        picking = false
+        // YÖKDİL and IELTS ask for the date at once.
+        picking = new.deck != nil && date == nil
     }
 }
 
@@ -120,21 +121,31 @@ struct GoalPicker: View {
     @ViewBuilder private var dateRow: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("Sınav tarihi").font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
+                Text("Sınavın ne zaman?").font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
                 Spacer()
-                if draft.date != nil || draft.picking {
+                if draft.date != nil && !draft.picking {
                     DatePicker("", selection: Binding(
                         get: { (draft.date ?? Self.tomorrow).startDate(in: .current) },
                         set: { draft.date = LocalDate($0, calendar: .current); draft.picking = true }
                     ), in: Date.now.addingTimeInterval(86_400)..., displayedComponents: .date)
                     .labelsHidden()
                     .environment(\.locale, Locale(identifier: "tr_TR"))
-                } else {
-                    Button("Tarihi seç") { draft.date = Self.tomorrow; draft.picking = true }
+                } else if !draft.picking {
+                    Button("Tarihi seç") { draft.picking = true }
                         .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
                         .foregroundStyle(Palette.accent)
                         .frame(minHeight: 44)
                 }
+            }
+            if draft.picking {
+                // Opens by itself for YÖKDİL and IELTS: the learner is asked for a date.
+                DatePicker("", selection: Binding(
+                    get: { (draft.date ?? Self.tomorrow).startDate(in: .current) },
+                    set: { draft.date = LocalDate($0, calendar: .current) }
+                ), in: Date.now.addingTimeInterval(86_400)..., displayedComponents: .date)
+                .datePickerStyle(.graphical)
+                .labelsHidden()
+                .environment(\.locale, Locale(identifier: "tr_TR"))
             }
             if draft.kind != .yds {
                 Button { draft.date = nil; draft.picking = false; onNoDate?() } label: {
@@ -154,17 +165,23 @@ struct GoalPicker: View {
 /// Bugün's one-time goal card for learners who finished onboarding before 1.4.3.
 struct GoalCard: View {
     @Environment(AppModel.self) private var app
-    let onDone: () -> Void
+    let onDone: (GoalChoice?) -> Void
     @State private var draft = GoalDraft()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Ne için öğreniyorsun?").font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Seni daha iyi tanıyalım").font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))
+                    Text("Hedefini seç, Bugün ekranını sana göre hazırlayalım.")
+                        .font(KelimeFont.ui(13, relativeTo: .footnote))
+                        .foregroundStyle(Palette.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Spacer()
                 Button {
                     GoalCardState.markSeen()
-                    onDone()
+                    onDone(nil)
                 } label: { Image(systemName: "xmark").foregroundStyle(Palette.ink2).frame(width: 44, height: 44) }
                     .accessibilityLabel("Kapat")
             }
@@ -178,7 +195,7 @@ struct GoalCard: View {
     private func save(_ choice: GoalChoice) {
         Task {
             await app.setGoal(choice, source: "today")
-            onDone()
+            onDone(choice)
         }
     }
 
@@ -224,7 +241,7 @@ struct GoalSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("Ne için öğreniyorsun?").font(KelimeFont.english(30, relativeTo: .largeTitle))
+                    Text("İlerlemeni sana göre ayarlayalım").font(KelimeFont.english(30, relativeTo: .largeTitle))
                     GoalPicker(draft: $draft, onNoDate: { Task { await app.setGoal(GoalDraft(.exam(draft.kind.deck ?? .yds, date: nil)).choice, source: "profile"); dismiss() } })
                     Button("Kaydet") {
                         Task { await app.setGoal(draft.choice, source: "profile"); dismiss() }

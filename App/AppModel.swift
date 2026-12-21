@@ -40,6 +40,7 @@ final class AppModel {
     func becameActive() async {
         guard let database else { return }
         await purchases.refreshEntitlement()
+        await purchases.refreshCampaign()
         await invite.refreshIfDue()
         await WidgetRefresher.refresh(database)
         dataVersion += 1
