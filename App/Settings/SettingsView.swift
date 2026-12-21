@@ -37,6 +37,7 @@ struct SettingsView: View {
     @State private var pickingGoal = false
     @State private var enteringCode = false
     @AppStorage(ShareMoments.enabledKey) private var shareMoments = true
+    @AppStorage(CampaignStore.enabledKey) private var campaignNotifications = true
     @State private var dayOffset = DevClock.dayOffset
 
     var body: some View {
@@ -70,6 +71,18 @@ struct SettingsView: View {
         .sheet(isPresented: $inviting) { InviteView().environment(app) }
         .sheet(isPresented: $enteringCode) { InviteCodeEntryView().environment(app).presentationDetents([.medium]) }
         .toast($toast)
+        .onChange(of: campaignNotifications) { _, on in
+            Analytics.signal("campaign.notifications.toggle", ["on": on ? "true" : "false"])
+            Task {
+                if on {
+                    await CampaignStore.syncNotifications(campaign: app.purchases.campaign,
+                                                          lifetimePrice: app.purchases.lifetimeCampaignPrice,
+                                                          isLifetime: app.purchases.isLifetime)
+                } else {
+                    CampaignStore.cancelAll()
+                }
+            }
+        }
     }
 
     // MARK: - Sections
@@ -200,6 +213,12 @@ struct SettingsView: View {
             Divider().overlay(Palette.line)
             SettingsRow("Paylaşım önerileri") {
                 Toggle("", isOn: $shareMoments)
+                    .labelsHidden()
+                    .tint(Palette.green)
+            }
+            Divider().overlay(Palette.line)
+            SettingsRow("Kampanya bildirimleri", subtitle: "İndirim ve özel tekliflerden haberdar ol") {
+                Toggle("", isOn: $campaignNotifications)
                     .labelsHidden()
                     .tint(Palette.green)
             }
@@ -559,16 +578,23 @@ struct SettingsSection<Content: View>: View {
 
 struct SettingsRow<Trailing: View>: View {
     let title: String
+    var subtitle: String?
     @ViewBuilder let trailing: Trailing
 
-    init(_ title: String, @ViewBuilder trailing: () -> Trailing) {
+    init(_ title: String, subtitle: String? = nil, @ViewBuilder trailing: () -> Trailing) {
         self.title = title
+        self.subtitle = subtitle
         self.trailing = trailing()
     }
 
     var body: some View {
         HStack {
-            Text(title).font(KelimeFont.ui(15, relativeTo: .body)).foregroundStyle(Palette.ink)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(KelimeFont.ui(15, relativeTo: .body)).foregroundStyle(Palette.ink)
+                if let subtitle {
+                    Text(subtitle).font(KelimeFont.ui(12, relativeTo: .caption)).foregroundStyle(Palette.ink2)
+                }
+            }
             Spacer()
             trailing
         }

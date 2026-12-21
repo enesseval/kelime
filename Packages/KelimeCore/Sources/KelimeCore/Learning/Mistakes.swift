@@ -29,6 +29,9 @@ public enum Mistakes {
                 try noteCorrect(cardID, on: today, db: db)
             } else if entrySources.contains(source) {
                 try noteWrong(cardID, at: now, on: today, db: db)
+            } else if source == .widget {
+                // A wrong widget answer adds nothing, but a listed word starts counting again.
+                try db.execute(sql: "UPDATE mistake SET correct_days = 0, last_correct_on = NULL WHERE card_id = ?", arguments: [cardID])
             }
         case .hintUsed:
             if source == .puzzle { try noteWrong(cardID, at: now, on: today, db: db) }

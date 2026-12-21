@@ -313,7 +313,7 @@ struct CampaignBanner: View {
     let onDismiss: () -> Void
 
     var body: some View {
-        let price = model.purchases.price(.lifetime) ?? ""
+        let price = model.purchases.lifetimeCampaignPrice ?? ""
         HStack(alignment: .top, spacing: 10) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(NewYearCampaign.bannerTitle).font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))

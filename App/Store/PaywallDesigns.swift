@@ -482,8 +482,8 @@ private func subtitle(_ trigger: PaywallTrigger) -> String {
     case .moment: "Birkaç gündür buradasın. Ücretsiz olan her şey öyle kalır; Pro daha fazlasını açar."
     case .trialEnded: "Ücretsiz olan her şey öyle kalır; Pro denemede kullandıklarını geri açar."
     case .garden: "Gece ve Sonbahar temaları Pro ile açılır; bahçen ve Gündüz teması ücretsiz."
-    case .mistakes: "Ücretsizde ilk 10 zayıf kelimen açık. Pro ile hepsini tekrar et."
-    case .newyear: "Yılbaşına özel fiyatla ömür boyu Pro."
+    case .mistakes: "Zayıf kelimelerinin hepsini tekrar et."
+    case .newyear: "Ömür boyu Pro yılbaşına özel fiyatla."
     }
 }
 

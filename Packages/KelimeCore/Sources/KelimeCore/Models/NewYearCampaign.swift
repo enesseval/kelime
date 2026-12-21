@@ -52,15 +52,25 @@ public struct NewYearCampaign: Equatable, Sendable {
             : "Ömür boyu Pro \(price) (\(lifetimeWas) yerine) · \(endsText)'a kadar"
     }
 
-    /// The reminder text (§7.5).
-    public func reminderText(price: String) -> String { "Yılbaşı fırsatı yarın bitiyor: Ömür boyu Pro \(price)." }
-
     /// "%33 indirim": from the store price and the old price, rounded down. Nil when either cannot be read.
     public func discountLabel(price: Decimal) -> String? {
         guard let was = Self.amount(lifetimeWas), was > 0, price < was else { return nil }
         let percent = NSDecimalNumber(decimal: (1 - price / was) * 100).doubleValue
         return "%\(Int(percent.rounded(.down) + 1e-9))"
             .appending(" indirim")
+    }
+
+    /// "399,99 TL": the way the metadata writes prices (not the store's "₺399,99").
+    public static func tl(_ price: Decimal) -> String {
+        let cents = NSDecimalNumber(decimal: price * 100).rounding(accordingToBehavior: nil).intValue
+        let whole = String(cents / 100)
+        var grouped = ""
+        for (i, ch) in whole.reversed().enumerated() {
+            if i > 0, i % 3 == 0 { grouped.append(".") }
+            grouped.append(ch)
+        }
+        let cents2 = String(format: "%02d", cents % 100)
+        return String(grouped.reversed()) + "," + cents2 + " TL"
     }
 
     /// The number in a price text such as "599,99 TL" or "1.299,99 TL".
@@ -90,16 +100,59 @@ public struct NewYearCampaign: Equatable, Sendable {
         return today.days(since: dismissed) >= Self.hiddenDays
     }
 
-    // MARK: Reminder
+    // MARK: Notifications (§7.5)
 
-    /// When the local notification fires: the day before the last day at 12:00, only for learners
-    /// without Pro who allowed notifications, and only while it is still ahead.
-    public func reminderDate(isPro: Bool, notificationsAllowed: Bool, now: Date, calendar: Calendar) -> Date? {
-        guard !isPro, notificationsAllowed else { return nil }
+    public enum NotificationKind: String, Sendable { case start, lastday }
+
+    public struct PlannedNotification: Equatable, Sendable {
+        public var kind: NotificationKind
+        public var date: Date
+        public var title: String
+        public var body: String
+    }
+
+    public static let startTitle = "Yeni yıla İngilizceyle girelim mi?"
+    public static let lastDayTitle = "Yarın son gün"
+    public func startBody(price: String) -> String {
+        "Yılbaşına özel ömür boyu Pro \(lifetimeWas) yerine \(price). Teklif \(endsText)'ta bitiyor."
+    }
+    public static func lastDayBody(price: String) -> String { "Ömür boyu Pro'yu \(price)'ye almak için yarına kadar vaktin var." }
+
+    /// Start notification time: three hours after the first launch; inside 21:00-09:00 it waits for
+    /// the next 12:00.
+    public static func startDate(launch: Date, calendar: Calendar) -> Date {
+        let plain = launch.addingTimeInterval(3 * 3600)
+        let hour = calendar.component(.hour, from: plain)
+        guard hour >= 21 || hour < 9 else { return plain }
+        let base = hour >= 21 ? (calendar.date(byAdding: .day, value: 1, to: plain) ?? plain) : plain
+        return calendar.date(bySettingHour: 12, minute: 0, second: 0, of: base) ?? plain
+    }
+
+    /// The last-day reminder: the day before the last day at 12:00.
+    public func lastDayDate(calendar: Calendar) -> Date? {
         let day = endsDay.adding(days: -1)
-        guard let date = calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day, hour: 12)),
-              date > now, now < ends else { return nil }
-        return date
+        return calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day, hour: 12))
+    }
+
+    /// The notifications to have pending now: at most two, only for learners without a lifetime
+    /// Pro who allowed notifications and keep the setting on. The start one is planned once
+    /// (`startAlreadyPlanned`), and not at all when it would land on the last-day reminder's day.
+    public func notifications(price: String, isLifetime: Bool, allowed: Bool, enabled: Bool,
+                              startAlreadyPlanned: Bool, now: Date, calendar: Calendar) -> [PlannedNotification] {
+        guard !isLifetime, allowed, enabled, now < ends else { return [] }
+        var items: [PlannedNotification] = []
+        let last = lastDayDate(calendar: calendar)
+        if let last, last > now {
+            items.append(PlannedNotification(kind: .lastday, date: last, title: Self.lastDayTitle, body: Self.lastDayBody(price: price)))
+        }
+        if !startAlreadyPlanned {
+            let start = Self.startDate(launch: now, calendar: calendar)
+            let sameDayAsLast = last.map { calendar.isDate(start, inSameDayAs: $0) } ?? false
+            if start < ends, !sameDayAsLast, last.map({ start < $0 }) ?? true {
+                items.append(PlannedNotification(kind: .start, date: start, title: Self.startTitle, body: startBody(price: price)))
+            }
+        }
+        return items.sorted { $0.date < $1.date }
     }
 }
 

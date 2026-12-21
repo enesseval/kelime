@@ -231,6 +231,7 @@ final class AppRouter {
     func showPaywall(_ trigger: PaywallTrigger, deck: DeckID? = nil) {
         UsageCounter.count(.paywallShown, signal: UsageSignal.paywallShown(trigger))
         PaywallMoment.noteShown(trigger)
+        CampaignStore.paywallOpened()
         paywall = PaywallRequest(trigger: trigger, deck: deck)
     }
 

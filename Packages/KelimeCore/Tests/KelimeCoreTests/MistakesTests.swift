@@ -52,6 +52,19 @@ struct MistakesTests {
         #expect(try ids(db).isEmpty)
     }
 
+    @Test func aWrongWidgetAnswerOnlyResetsAListedWord() throws {
+        let db = try makeDatabase()
+        try answer(db, "b1-curious", false, day: 0, source: .widget)
+        #expect(try ids(db).isEmpty)
+        try answer(db, "b1-curious", false, day: 0)
+        try answer(db, "b1-curious", true, day: 1)
+        try answer(db, "b1-curious", false, day: 2, source: .widget)
+        try answer(db, "b1-curious", true, day: 3)
+        #expect(try ids(db) == ["b1-curious"])
+        try answer(db, "b1-curious", true, day: 4)
+        #expect(try ids(db).isEmpty)
+    }
+
     // 3
     @Test func aPuzzleHintEnters() throws {
         let db = try makeDatabase()

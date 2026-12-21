@@ -34,7 +34,12 @@ struct NewYearCampaignTests {
     @Test func bannerTexts() {
         #expect(campaign.bannerLine(price: "399,99 TL", today: day(2)) == "Ömür boyu Pro 399,99 TL (599,99 TL yerine) · 7 Ocak'a kadar")
         #expect(campaign.bannerLine(price: "399,99 TL", today: day(7)) == "Ömür boyu Pro 399,99 TL · bugün son gün")
-        #expect(campaign.reminderText(price: "399,99 TL") == "Yılbaşı fırsatı yarın bitiyor: Ömür boyu Pro 399,99 TL.")
+            }
+
+    @Test func pricesAreWrittenLikeTheMetadata() {
+        #expect(NewYearCampaign.tl(Decimal(string: "399.99")!) == "399,99 TL")
+        #expect(NewYearCampaign.tl(Decimal(string: "1299.9")!) == "1.299,90 TL")
+        #expect(NewYearCampaign.tl(Decimal(250)) == "250,00 TL")
     }
 
     @Test func discountIsComputedAndRoundedDown() {
@@ -65,17 +70,42 @@ struct NewYearCampaignTests {
         #expect(campaign.bannerVisible(isLifetime: false, state: .init(), today: day(1)))   // monthly or yearly subscribers see it
     }
 
-    @Test func reminderRules() {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "Europe/Istanbul")!
-        let c = campaign
-        let when = c.reminderDate(isPro: false, notificationsAllowed: true, now: now, calendar: calendar)
-        let parts = calendar.dateComponents([.month, .day, .hour], from: when!)
+    var cal: Calendar { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "Europe/Istanbul")!; return c }
+    func at(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }   // UTC
+
+    @Test func startNotificationTimeAndTexts() {
+        // 10:00 Istanbul + 3h = 13:00: as is.
+        #expect(NewYearCampaign.startDate(launch: at("2026-12-28T07:00:00Z"), calendar: cal) == at("2026-12-28T10:00:00Z"))
+        // 19:00 + 3h = 22:00: next day 12:00.
+        #expect(NewYearCampaign.startDate(launch: at("2026-12-28T16:00:00Z"), calendar: cal) == at("2026-12-29T09:00:00Z"))
+        // 04:00 + 3h = 07:00: that day 12:00.
+        #expect(NewYearCampaign.startDate(launch: at("2026-12-28T01:00:00Z"), calendar: cal) == at("2026-12-28T09:00:00Z"))
+        let list = campaign.notifications(price: "399,99 TL", isLifetime: false, allowed: true, enabled: true, startAlreadyPlanned: false, now: at("2026-12-28T07:00:00Z"), calendar: cal)
+        #expect(list.map(\.kind) == [.start, .lastday])
+        #expect(list[0].title == "Yeni yıla İngilizceyle girelim mi?")
+        #expect(list[0].body == "Yılbaşına özel ömür boyu Pro 599,99 TL yerine 399,99 TL. Teklif 7 Ocak'ta bitiyor.")
+        #expect(list[1].title == "Yarın son gün")
+        #expect(list[1].body == "Ömür boyu Pro'yu 399,99 TL'ye almak için yarına kadar vaktin var.")
+        let parts = cal.dateComponents([.month, .day, .hour], from: list[1].date)
         #expect(parts.month == 1 && parts.day == 6 && parts.hour == 12)
-        #expect(c.reminderDate(isPro: true, notificationsAllowed: true, now: now, calendar: calendar) == nil)
-        #expect(c.reminderDate(isPro: false, notificationsAllowed: false, now: now, calendar: calendar) == nil)
-        let late = try! Date("2027-01-06T10:00:00Z", strategy: .iso8601)   // after 12:00 Istanbul
-        #expect(c.reminderDate(isPro: false, notificationsAllowed: true, now: late, calendar: calendar) == nil)
+    }
+
+    @Test func notificationRules() {
+        let now = at("2026-12-28T07:00:00Z")
+        func plan(lifetime: Bool = false, allowed: Bool = true, enabled: Bool = true, started: Bool = false, now: Date = now) -> [NewYearCampaign.NotificationKind] {
+            campaign.notifications(price: "x", isLifetime: lifetime, allowed: allowed, enabled: enabled, startAlreadyPlanned: started, now: now, calendar: cal).map(\.kind)
+        }
+        #expect(plan(lifetime: true).isEmpty)
+        #expect(plan(allowed: false).isEmpty)
+        #expect(plan(enabled: false).isEmpty)
+        #expect(plan(started: true) == [.lastday])           // the start one only once
+        // First launch on 6 January: only the last-day one (or none when 12:00 has passed).
+        #expect(plan(now: at("2027-01-06T05:00:00Z")) == [.lastday])
+        #expect(plan(now: at("2027-01-06T10:00:00Z")).isEmpty)
+        // Launch on 5 January evening: start moves to 6 Jan 12:00, same day: only the last-day one.
+        #expect(plan(now: at("2027-01-05T17:00:00Z")) == [.lastday])
+        // Ended campaign: nothing.
+        #expect(plan(now: at("2027-01-08T00:00:00Z")).isEmpty)
     }
 
     @Test func yearlyTextsFollowTheIntroOffer() {

@@ -23,24 +23,59 @@ enum CampaignStore {
         set { UserDefaults.standard.set(newValue, forKey: lifetimeKey) }
     }
 
-    /// Plans the 6 January 12:00 reminder, or removes it when the campaign is off, ended, the learner
-    /// has Pro, or notifications are not allowed. Safe to call often: it replaces the same request.
-    static func syncReminder(campaign: NewYearCampaign?, lifetimePrice: String?, isPro: Bool, now: Date = AppClock.system.now) async {
-        let center = UNUserNotificationCenter.current()
-        guard let campaign, let price = lifetimePrice else {
-            center.removePendingNotificationRequests(withIdentifiers: [reminderID])
-            return
+    static let startID = "campaign-newyear-start"
+    static let startPlannedKey = "campaign.startPlanned"
+    static let enabledKey = "campaign.notifications"
+
+    /// "Kampanya bildirimleri" in Profil; on by default.
+    static var notificationsEnabled: Bool {
+        get { UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: enabledKey) }
+    }
+
+    static func kind(of identifier: String) -> String? {
+        identifier == startID ? "start" : identifier == reminderID ? "lastday" : nil
+    }
+
+    static func cancelAll() {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [startID, reminderID])
+    }
+
+    /// The paywall was opened: the start notification is no longer needed.
+    static func paywallOpened() {
+        Task {
+            let center = UNUserNotificationCenter.current()
+            guard await center.pendingNotificationRequests().contains(where: { $0.identifier == startID }) else { return }
+            center.removePendingNotificationRequests(withIdentifiers: [startID])
         }
+    }
+
+    /// Plans the start and last-day notifications (§7.5), or removes them when the campaign is off
+    /// or ended, the learner owns lifetime Pro, the setting is off or notifications are not
+    /// allowed. Safe to call often: the start one is planned once.
+    static func syncNotifications(campaign: NewYearCampaign?, lifetimePrice: String?, isLifetime: Bool, now: Date = AppClock.system.now) async {
+        guard let campaign, let price = lifetimePrice else { cancelAll(); return }
+        let defaults = UserDefaults.standard
         let allowed = await Reminder.isAuthorized()
-        guard let date = campaign.reminderDate(isPro: isPro, notificationsAllowed: allowed, now: now, calendar: .current) else {
-            center.removePendingNotificationRequests(withIdentifiers: [reminderID])
-            return
+        let planned = defaults.bool(forKey: startPlannedKey)
+        let items = campaign.notifications(price: price, isLifetime: isLifetime, allowed: allowed, enabled: notificationsEnabled,
+                                           startAlreadyPlanned: planned, now: now, calendar: .current)
+        let center = UNUserNotificationCenter.current()
+        if !items.contains(where: { $0.kind == .lastday }) { center.removePendingNotificationRequests(withIdentifiers: [reminderID]) }
+        if isLifetime || !allowed || !notificationsEnabled { center.removePendingNotificationRequests(withIdentifiers: [startID]) }
+        let pending = Set(await center.pendingNotificationRequests().map(\.identifier))
+        for item in items {
+            let id = item.kind == .start ? startID : reminderID
+            if item.kind == .lastday, pending.contains(id) { continue }
+            let content = UNMutableNotificationContent()
+            content.title = item.title
+            content.body = item.body
+            content.sound = .default
+            let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: item.date)
+            try? await center.add(UNNotificationRequest(identifier: id, content: content,
+                                                        trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)))
+            if item.kind == .start { defaults.set(true, forKey: startPlannedKey) }
+            Analytics.signal("campaign.notification.scheduled", ["kind": item.kind.rawValue])
         }
-        let content = UNMutableNotificationContent()
-        content.body = campaign.reminderText(price: price)
-        content.sound = .default
-        let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
-        try? await center.add(UNNotificationRequest(identifier: reminderID, content: content,
-                                                    trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)))
     }
 }

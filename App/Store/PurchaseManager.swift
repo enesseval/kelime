@@ -55,6 +55,11 @@ final class PurchaseManager {
         }
         return .trial
     }
+    /// The lifetime price as campaign texts write it ("399,99 TL"); the store's text outside Turkey.
+    var lifetimeCampaignPrice: String? {
+        guard let product = lifetime?.storeProduct else { return nil }
+        return product.currencyCode == "TRY" ? NewYearCampaign.tl(product.priceDecimalNumber.decimalValue) : product.localizedPriceString
+    }
     /// The free-trial texts apply ("7 gün deneme").
     var offersTrial: Bool { yearlyIntro == .trial }
     private(set) var loadingProducts = false
@@ -165,7 +170,7 @@ final class PurchaseManager {
         if let offering = try? await Purchases.shared.offerings().current {
             campaignMetadata = NewYearCampaign.parse(offering.metadata, now: AppClock.system.now)
         }
-        await CampaignStore.syncReminder(campaign: campaign, lifetimePrice: lifetime?.storeProduct.localizedPriceString, isPro: isPurchased)
+        await CampaignStore.syncNotifications(campaign: campaign, lifetimePrice: lifetimeCampaignPrice, isLifetime: isLifetime)
     }
 
     func loadProducts() async {
