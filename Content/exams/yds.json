@@ -1555,6 +1555,3631 @@
    "word": "affluent",
    "pos": "adj",
    "level": "C1"
+  },
+  {
+   "word": "perception",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "stimulate",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "inhibition",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "impulse",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "conditioning",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "disposition",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "resilience",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "empathy",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "compassion",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "hostility",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "anxiety",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "compulsion",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "obsession",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "delusion",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "hallucination",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "apathy",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "fatigue",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "alertness",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "attentive",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "distract",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "recall",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "intuition",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "introspection",
+   "pos": "n",
+   "level": "C2"
+  },
+  {
+   "word": "subconscious",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "unconscious",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "rational",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "irrational",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "deliberate",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "unwitting",
+   "pos": "adj",
+   "level": "C2"
+  },
+  {
+   "word": "conformity",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "compliance",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "defiance",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "altruism",
+   "pos": "n",
+   "level": "C2"
+  },
+  {
+   "word": "narcissism",
+   "pos": "n",
+   "level": "C2"
+  },
+  {
+   "word": "temperament",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "arousal",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "frustration",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "grief",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "mourning",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "coping",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "maladaptive",
+   "pos": "adj",
+   "level": "C2"
+  },
+  {
+   "word": "manifest",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "pedagogy",
+   "pos": "n",
+   "level": "C2"
+  },
+  {
+   "word": "numeracy",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "acquisition",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "comprehension",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "proficiency",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "attainment",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "assessment",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "rote",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "memorise",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "internalise",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "articulate",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "vocational",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "tertiary",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "dropout",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "disparity",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "inequity",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "inclusive",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "segregate",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "mentor",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "guidance",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "discipline",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "autonomy",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "self-esteem",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "socialisation",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "milestone",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "infancy",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "adolescence",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "puberty",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "maturation",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "dyslexia",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "remedial",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "enrolment",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "syllabus",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "credential",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "adaptation",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "genome",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "chromosome",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "hereditary",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "lineage",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "niche",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "symbiosis",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "parasite",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "predator",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "prey",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "forage",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "hibernate",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "migrate",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "reproduce",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "offspring",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "fertility",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "organism",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "cellular",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "enzyme",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "homeostasis",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "synthesis",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "secrete",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "antibody",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "immunity",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "pathogen",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "virulent",
+   "pos": "adj",
+   "level": "C2"
+  },
+  {
+   "word": "dormant",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "diversify",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "convergent",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "analogous",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "pollinate",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "photosynthesis",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "acceleration",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "momentum",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "inertia",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "friction",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "gravitational",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "trajectory",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "oscillate",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "amplitude",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "frequency",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "wavelength",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "spectrum",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "refract",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "isotope",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "fission",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "fusion",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "particle",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "quantum",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "relativity",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "entropy",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "conductivity",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "magnetic",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "electromagnetic",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "vacuum",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "buoyancy",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "celestial",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "cosmos",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "galaxy",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "exoplanet",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "asteroid",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "comet",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "meteorite",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "eclipse",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "propulsion",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "payload",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "infrastructure",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "automation",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "algorithm",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "database",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "hardware",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "interface",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "protocol",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "encryption",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "vulnerability",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "privacy",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "surveillance",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "retrieve",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "process",
+   "pos": "v",
+   "level": "B1"
+  },
+  {
+   "word": "deploy",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "virtual",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "remote",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "scalable",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "compatible",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "redundant",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "capacity",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "bandwidth",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "storage",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "archive",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "sensor",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "compute",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "monitor",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "disrupt",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "connectivity",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "authentication",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "malicious",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "ubiquitous",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "productivity",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "efficiency",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "tariff",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "investment",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "asset",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "liability",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "equity",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "merger",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "monopoly",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "enterprise",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "corporation",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "stakeholder",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "executive",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "accountability",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "stagnate",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "outsource",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "compensate",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "turnover",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "shortage",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "viable",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "lucrative",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "bankrupt",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "sustainable",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "volatile",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "entrepreneurship",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "diplomacy",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "alliance",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "negotiation",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "mediation",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "intervention",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "statute",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "amendment",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "precedent",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "litigation",
+   "pos": "n",
+   "level": "C2"
+  },
+  {
+   "word": "acquit",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "comply",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "revoke",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "deter",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "escalate",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "concession",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "grievance",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "asylum",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "refugee",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "extradition",
+   "pos": "n",
+   "level": "C2"
+  },
+  {
+   "word": "corruption",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "bureaucracy",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "legitimacy",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "mandate",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "regime",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "authoritarian",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "bilateral",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "multilateral",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "unilateral",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "lawful",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "arbitrary",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "humanitarian",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "detain",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "coercion",
+   "pos": "n",
+   "level": "C2"
+  },
+  {
+   "word": "narrative",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "genre",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "motif",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "metaphor",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "satire",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "irony",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "allegory",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "protagonist",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "anthology",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "manuscript",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "censorship",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "propaganda",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "journalism",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "editorial",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "coverage",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "circulation",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "patronage",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "exhibition",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "restoration",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "authenticity",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "plagiarism",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "copyright",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "depict",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "portray",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "evoke",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "convey",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "critique",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "endorse",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "disseminate",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "curate",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "compose",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "improvisation",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "repertoire",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "aesthetic",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "eloquent",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "vivid",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "nuanced",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "contemporary",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "bestseller",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "fictional",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "bilingual",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "dialect",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "syntax",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "semantics",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "fluency",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "ambiguity",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "connotation",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "literal",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "figurative",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "idiom",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "jargon",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "slang",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "rhetoric",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "eloquence",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "discourse",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "utterance",
+   "pos": "n",
+   "level": "C2"
+  },
+  {
+   "word": "vernacular",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "interpret",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "imply",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "infer",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "clarify",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "elaborate",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "reiterate",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "paraphrase",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "verbal",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "nonverbal",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "literate",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "illiterate",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "multilingual",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "extinct",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "revive",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "coin",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "nuance",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "misconception",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "cultivate",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "livestock",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "irrigation",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "fertiliser",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "pesticide",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "erosion",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "arable",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "malnutrition",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "starvation",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "scarcity",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "abundance",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "subsistence",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "staple",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "perishable",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "preservative",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "additive",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "nutrient",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "intake",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "carbohydrate",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "domesticate",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "graze",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "sow",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "reap",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "replenish",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "shortfall",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "pasture",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "reserve",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "extract",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "refine",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "distribute",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "exhaust",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "harness",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "grid",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "reactor",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "output",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "petroleum",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "thermal",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "footprint",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "transition",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "dependency",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "reliance",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "feasibility",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "prototype",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "blueprint",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "durable",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "resilient",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "fault",
+   "pos": "n",
+   "level": "B1"
+  },
+  {
+   "word": "maintenance",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "urbanisation",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "demographic",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "census",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "overcrowding",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "sprawl",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "metropolis",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "municipality",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "slum",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "gentrification",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "displacement",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "resettlement",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "emigrate",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "immigrate",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "repatriate",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "assimilate",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "diaspora",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "exodus",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "influx",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "transient",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "sedentary",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "cosmopolitan",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "homogeneous",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "congestion",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "sanitation",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "amenity",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "depopulation",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "dwell",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "inhabit",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "relocate",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "cohesion",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "excavation",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "archaeology",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "anthropology",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "remnant",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "inscription",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "decipher",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "chronology",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "sanctuary",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "mythology",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "folklore",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "clan",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "kinship",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "nomad",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "hunter-gatherer",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "archaic",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "ancestral",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "intact",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "restore",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "collapse",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "barter",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "finding",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "methodology",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "criterion",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "sample",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "implication",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "premise",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "notion",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "assertion",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "contention",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "objection",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "paradox",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "contradiction",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "discrepancy",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "validity",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "reliability",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "consistency",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "contend",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "demonstrate",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "verify",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "refute",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "contradict",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "acknowledge",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "concede",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "highlight",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "attribute",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "deduce",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "cite",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "considerably",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "substantially",
+   "pos": "adv",
+   "level": "C1"
+  },
+  {
+   "word": "significantly",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "markedly",
+   "pos": "adv",
+   "level": "C1"
+  },
+  {
+   "word": "drastically",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "dramatically",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "marginally",
+   "pos": "adv",
+   "level": "C1"
+  },
+  {
+   "word": "barely",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "scarcely",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "practically",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "merely",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "solely",
+   "pos": "adv",
+   "level": "C1"
+  },
+  {
+   "word": "exclusively",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "largely",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "entirely",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "inevitably",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "undoubtedly",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "allegedly",
+   "pos": "adv",
+   "level": "C1"
+  },
+  {
+   "word": "presumably",
+   "pos": "adv",
+   "level": "C1"
+  },
+  {
+   "word": "apparently",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "seemingly",
+   "pos": "adv",
+   "level": "C1"
+  },
+  {
+   "word": "potentially",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "gradually",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "steadily",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "simultaneously",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "unavoidable",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "widespread",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "scarce",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "abundant",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "plausible",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "negligible",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "undermine",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "enhance",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "eliminate",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "aggravate",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "exacerbate",
+   "pos": "v",
+   "level": "C2"
+  },
+  {
+   "word": "impose",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "retain",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "sustain",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "obtain",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "prevail",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "persist",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "cease",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "halt",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "diminish",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "decline",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "distort",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "neglect",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "overlook",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "distinguish",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "anticipate",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "adopt",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "adapt",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "comprehend",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "epidemiology",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "diagnosis",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "prognosis",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "acute",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "infectious",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "outbreak",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "pandemic",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "quarantine",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "vaccination",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "antibiotic",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "resistance",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "relapse",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "remission",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "screening",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "placebo",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "trial",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "efficacy",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "congenital",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "preventive",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "administer",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "immunise",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "rehabilitate",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "ailment",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "endemic",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "deterrence",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "incarceration",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "probation",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "parole",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "offence",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "fraud",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "bribery",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "extortion",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "smuggling",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "vandalism",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "delinquency",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "inequality",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "discrimination",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "stigma",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "exploitation",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "trafficking",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "homelessness",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "addiction",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "penal",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "punitive",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "lenient",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "indict",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "pardon",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "harass",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "coerce",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "subvert",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "jury",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "appeal",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "exclusion",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "coup",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "insurgency",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "rebellion",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "uprising",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "armistice",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "ceasefire",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "annexation",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "colonialism",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "imperialism",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "nationalism",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "secession",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "hegemony",
+   "pos": "n",
+   "level": "C2"
+  },
+  {
+   "word": "totalitarian",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "autocracy",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "oligarchy",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "aristocracy",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "feudalism",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "monarchy",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "referendum",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "suffrage",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "dissident",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "exile",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "occupation",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "blockade",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "siege",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "casualty",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "atrocity",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "genocide",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "reparation",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "depose",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "abdicate",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "subjugate",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "mobilise",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "appease",
+   "pos": "v",
+   "level": "C1"
+  },
+  {
+   "word": "consolidate",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "fragment",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "overthrow",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "successor",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "predecessor",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "aftermath",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "turmoil",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "upheaval",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "seismic",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "tectonic",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "eruption",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "tsunami",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "avalanche",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "landslide",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "cyclone",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "tremor",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "basin",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "plateau",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "peninsula",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "strait",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "topography",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "elevation",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "altitude",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "latitude",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "hemisphere",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "sediment",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "desertification",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "submerge",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "evacuate",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "inundate",
+   "pos": "v",
+   "level": "C2"
+  },
+  {
+   "word": "monsoon",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "terrain",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "drawback",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "outcome",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "tendency",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "scope",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "extent",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "constraint",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "prerequisite",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "deterrent",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "repercussion",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "precedence",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "versatility",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "proximity",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "prevalence",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "proportion",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "ratio",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "threshold",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "benchmark",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "controversy",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "dilemma",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "predicament",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "plight",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "medium",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "facet",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "anomaly",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "deviation",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "shortcoming",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "merit",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "burden",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "menace",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "safeguard",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "reluctant",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "adequate",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "consistent",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "rigorous",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "detrimental",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "conclusive",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "inconclusive",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "comprehensive",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "exhaustive",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "explicit",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "implicit",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "coherent",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "incompatible",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "conspicuous",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "subtle",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "pronounced",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "eminent",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "notable",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "modest",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "excessive",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "insufficient",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "versatile",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "fragile",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "robust",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "prone",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "dubious",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "sceptical",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "notwithstanding",
+   "pos": "prep",
+   "level": "C1"
+  },
+  {
+   "word": "thereby",
+   "pos": "adv",
+   "level": "C1"
+  },
+  {
+   "word": "whereby",
+   "pos": "adv",
+   "level": "C1"
+  },
+  {
+   "word": "conversely",
+   "pos": "adv",
+   "level": "C1"
+  },
+  {
+   "word": "likewise",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "accordingly",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "alternatively",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "albeit",
+   "pos": "conj",
+   "level": "C1"
+  },
+  {
+   "word": "provided",
+   "pos": "conj",
+   "level": "B2"
+  },
+  {
+   "word": "amid",
+   "pos": "prep",
+   "level": "B2"
+  },
+  {
+   "word": "via",
+   "pos": "prep",
+   "level": "B2"
+  },
+  {
+   "word": "alongside",
+   "pos": "prep",
+   "level": "B2"
+  },
+  {
+   "word": "hitherto",
+   "pos": "adv",
+   "level": "C2"
+  },
+  {
+   "word": "henceforth",
+   "pos": "adv",
+   "level": "C2"
+  },
+  {
+   "word": "incidentally",
+   "pos": "adv",
+   "level": "C1"
+  },
+  {
+   "word": "admittedly",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "supposedly",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "ostensibly",
+   "pos": "adv",
+   "level": "C1"
+  },
+  {
+   "word": "reportedly",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "conceivably",
+   "pos": "adv",
+   "level": "C1"
+  },
+  {
+   "word": "undeniably",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "indisputably",
+   "pos": "adv",
+   "level": "C1"
+  },
+  {
+   "word": "arguably",
+   "pos": "adv",
+   "level": "B2"
+  },
+  {
+   "word": "mitigation",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "stewardship",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "reforestation",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "acidification",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "ozone",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "canopy",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "wetland",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "reef",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "poaching",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "overfishing",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "landfill",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "biodegradable",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "invasive",
+   "pos": "adj",
+   "level": "B2"
+  },
+  {
+   "word": "biosphere",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "offset",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "curb",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "degrade",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "reclaim",
+   "pos": "v",
+   "level": "B2"
+  },
+  {
+   "word": "patriarchy",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "custody",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "cohabitation",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "adoption",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "parenthood",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "maternity",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "dementia",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "frailty",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "caregiver",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "breadwinner",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "egalitarian",
+   "pos": "adj",
+   "level": "C1"
+  },
+  {
+   "word": "stereotyping",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "empowerment",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "emancipation",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "parity",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "secularisation",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "modernisation",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "individualism",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "solidarity",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "alienation",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "reconciliation",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "taboo",
+   "pos": "n",
+   "level": "B2"
+  },
+  {
+   "word": "ethos",
+   "pos": "n",
+   "level": "C1"
+  },
+  {
+   "word": "cohort",
+   "pos": "n",
+   "level": "C1"
   }
  ],
  "cards": [
@@ -3526,6 +7151,5640 @@
    ],
    "example_en": "Staff retention is a major problem.",
    "example_tr": "Çalışanları elde tutmak büyük bir sorun."
+  },
+  {
+   "word": "stimulate",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "uyarmak",
+    "teşvik etmek"
+   ],
+   "example_en": "Exercise can stimulate brain activity.",
+   "example_tr": "Egzersiz beyin aktivitesini uyarabilir.",
+   "note": "stimulate growth/interest"
+  },
+  {
+   "word": "inhibition",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "ketlenme",
+    "çekingenlik"
+   ],
+   "example_en": "Fear often causes social inhibition.",
+   "example_tr": "Korku sıklıkla sosyal çekingenliğe yol açar.",
+   "note": ""
+  },
+  {
+   "word": "impulse",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "dürtü",
+    "itki"
+   ],
+   "example_en": "Young children often act on impulse.",
+   "example_tr": "Küçük çocuklar sık sık dürtüyle hareket eder.",
+   "note": "on impulse: düşünmeden, ani bir dürtüyle"
+  },
+  {
+   "word": "conditioning",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "koşullanma",
+    "şartlanma"
+   ],
+   "example_en": "Conditioning can shape human habits.",
+   "example_tr": "Koşullanma insan alışkanlıklarını şekillendirebilir.",
+   "note": ""
+  },
+  {
+   "word": "disposition",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "mizaç",
+    "eğilim"
+   ],
+   "example_en": "She has a calm disposition under stress.",
+   "example_tr": "Stres altında bile sakin bir mizacı vardır.",
+   "note": ""
+  },
+  {
+   "word": "compassion",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "şefkat",
+    "merhamet"
+   ],
+   "example_en": "Nurses show compassion to every patient.",
+   "example_tr": "Hemşireler her hastaya şefkat gösterir.",
+   "note": "compassion for: -e şefkat"
+  },
+  {
+   "word": "hostility",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "düşmanlık",
+    "husumet"
+   ],
+   "example_en": "The plan met with strong hostility.",
+   "example_tr": "Plan güçlü bir düşmanlıkla karşılandı.",
+   "note": "hostility towards: -e düşmanlık"
+  },
+  {
+   "word": "compulsion",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "zorlantı",
+    "dayanılmaz istek"
+   ],
+   "example_en": "He felt a compulsion to check the door.",
+   "example_tr": "Kapıyı kontrol etme zorlantısı hissetti.",
+   "note": ""
+  },
+  {
+   "word": "obsession",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "takıntı",
+    "saplantı"
+   ],
+   "example_en": "His obsession with money ruined his life.",
+   "example_tr": "Paraya olan takıntısı hayatını mahvetti.",
+   "note": "obsession with: -e takıntı"
+  },
+  {
+   "word": "delusion",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "sanrı",
+    "yanılgı"
+   ],
+   "example_en": "That belief is simply a delusion.",
+   "example_tr": "Bu inanç yalnızca bir yanılgıdır.",
+   "note": "illusion (göz yanılsaması) ile karıştırma"
+  },
+  {
+   "word": "hallucination",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "halüsinasyon",
+    "sanrı"
+   ],
+   "example_en": "High fever can cause a hallucination.",
+   "example_tr": "Yüksek ateş halüsinasyona neden olabilir.",
+   "note": ""
+  },
+  {
+   "word": "fatigue",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "yorgunluk",
+    "bitkinlik"
+   ],
+   "example_en": "Lack of sleep leads to severe fatigue.",
+   "example_tr": "Uykusuzluk şiddetli yorgunluğa yol açar.",
+   "note": ""
+  },
+  {
+   "word": "alertness",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "uyanıklık",
+    "tetikte olma"
+   ],
+   "example_en": "Coffee can briefly boost alertness.",
+   "example_tr": "Kahve uyanıklığı kısa süreliğine artırabilir.",
+   "note": ""
+  },
+  {
+   "word": "attentive",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "dikkatli",
+    "özenli"
+   ],
+   "example_en": "The students were attentive during class.",
+   "example_tr": "Öğrenciler ders boyunca dikkatliydi.",
+   "note": "attentive to: -e karşı dikkatli"
+  },
+  {
+   "word": "distract",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "dikkatini dağıtmak"
+   ],
+   "example_en": "Loud noises distract workers easily.",
+   "example_tr": "Yüksek sesler çalışanların dikkatini kolayca dağıtır.",
+   "note": "distract from: -den uzaklaştırmak"
+  },
+  {
+   "word": "recall",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "hatırlamak",
+    "geri çağırmak"
+   ],
+   "example_en": "Older adults may recall old events well.",
+   "example_tr": "Yaşlılar eski olayları iyi hatırlayabilir.",
+   "note": ""
+  },
+  {
+   "word": "introspection",
+   "pos": "n",
+   "level": "C2",
+   "tr": [
+    "içebakış",
+    "iç gözlem"
+   ],
+   "example_en": "Quiet time allows deep introspection.",
+   "example_tr": "Sessiz zaman derin bir içebakışa olanak tanır.",
+   "note": ""
+  },
+  {
+   "word": "unconscious",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "bilinçdışı",
+    "bilinçsiz"
+   ],
+   "example_en": "Some fears remain unconscious for years.",
+   "example_tr": "Bazı korkular yıllarca bilinçdışı kalır.",
+   "note": ""
+  },
+  {
+   "word": "irrational",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "mantıksız",
+    "akıldışı"
+   ],
+   "example_en": "Stress can lead to irrational decisions.",
+   "example_tr": "Stres mantıksız kararlara yol açabilir.",
+   "note": ""
+  },
+  {
+   "word": "deliberate",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "kasıtlı",
+    "bilinçli"
+   ],
+   "example_en": "The delay was a deliberate choice.",
+   "example_tr": "Gecikme kasıtlı bir tercihti.",
+   "note": "zıt anlam: accidental (kazara)"
+  },
+  {
+   "word": "unwitting",
+   "pos": "adj",
+   "level": "C2",
+   "tr": [
+    "farkında olmayan",
+    "bilmeden"
+   ],
+   "example_en": "He became an unwitting victim of fraud.",
+   "example_tr": "Farkında olmadan dolandırıcılığın kurbanı oldu.",
+   "note": ""
+  },
+  {
+   "word": "defiance",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "karşı gelme",
+    "başkaldırı"
+   ],
+   "example_en": "They acted in defiance of the law.",
+   "example_tr": "Yasaya karşı gelerek hareket ettiler.",
+   "note": "in defiance of: -e karşı gelerek"
+  },
+  {
+   "word": "altruism",
+   "pos": "n",
+   "level": "C2",
+   "tr": [
+    "özgecilik",
+    "fedakârlık"
+   ],
+   "example_en": "True altruism expects nothing in return.",
+   "example_tr": "Gerçek özgecilik karşılık beklemez.",
+   "note": ""
+  },
+  {
+   "word": "narcissism",
+   "pos": "n",
+   "level": "C2",
+   "tr": [
+    "narsisizm",
+    "özseverlik"
+   ],
+   "example_en": "Social media may encourage narcissism.",
+   "example_tr": "Sosyal medya narsisizmi teşvik edebilir.",
+   "note": ""
+  },
+  {
+   "word": "temperament",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "mizaç",
+    "huy"
+   ],
+   "example_en": "Babies differ greatly in temperament.",
+   "example_tr": "Bebekler mizaç bakımından büyük farklılık gösterir.",
+   "note": ""
+  },
+  {
+   "word": "arousal",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "uyarılma",
+    "canlanma"
+   ],
+   "example_en": "Emotional arousal can improve memory.",
+   "example_tr": "Duygusal uyarılma belleği güçlendirebilir.",
+   "note": ""
+  },
+  {
+   "word": "frustration",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "hayal kırıklığı",
+    "bıkkınlık"
+   ],
+   "example_en": "Long delays cause frustration at work.",
+   "example_tr": "Uzun gecikmeler işte bıkkınlığa yol açar.",
+   "note": ""
+  },
+  {
+   "word": "grief",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "keder",
+    "yas",
+    "acı"
+   ],
+   "example_en": "People experience grief after a loss.",
+   "example_tr": "İnsanlar bir kaybın ardından keder yaşar.",
+   "note": ""
+  },
+  {
+   "word": "mourning",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "yas",
+    "matem"
+   ],
+   "example_en": "Cultures vary in their mourning rituals.",
+   "example_tr": "Kültürlerin yas ritüelleri farklılık gösterir.",
+   "note": ""
+  },
+  {
+   "word": "coping",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "başa çıkma"
+   ],
+   "example_en": "Healthy coping reduces daily stress.",
+   "example_tr": "Sağlıklı başa çıkma günlük stresi azaltır.",
+   "note": "coping strategy: başa çıkma stratejisi"
+  },
+  {
+   "word": "maladaptive",
+   "pos": "adj",
+   "level": "C2",
+   "tr": [
+    "uyumsuz",
+    "işlevsiz"
+   ],
+   "example_en": "Avoidance is a maladaptive habit.",
+   "example_tr": "Kaçınma uyumsuz bir alışkanlıktır.",
+   "note": ""
+  },
+  {
+   "word": "pedagogy",
+   "pos": "n",
+   "level": "C2",
+   "tr": [
+    "eğitbilim",
+    "pedagoji"
+   ],
+   "example_en": "Modern pedagogy values active learning.",
+   "example_tr": "Modern pedagoji aktif öğrenmeye önem verir.",
+   "note": ""
+  },
+  {
+   "word": "comprehension",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "anlama",
+    "kavrama"
+   ],
+   "example_en": "Reading daily improves comprehension.",
+   "example_tr": "Her gün okumak anlama becerisini geliştirir.",
+   "note": "reading comprehension: okuduğunu anlama"
+  },
+  {
+   "word": "attainment",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "başarı",
+    "erişi",
+    "kazanım"
+   ],
+   "example_en": "Funding can raise student attainment.",
+   "example_tr": "Finansman öğrenci başarısını artırabilir.",
+   "note": ""
+  },
+  {
+   "word": "rote",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "ezbere dayalı"
+   ],
+   "example_en": "Exams often rely on rote learning.",
+   "example_tr": "Sınavlar sıklıkla ezbere öğrenmeye dayanır.",
+   "note": "rote learning: ezberci öğrenme"
+  },
+  {
+   "word": "memorise",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "ezberlemek"
+   ],
+   "example_en": "Students must memorise key dates.",
+   "example_tr": "Öğrenciler önemli tarihleri ezberlemelidir.",
+   "note": ""
+  },
+  {
+   "word": "internalise",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "içselleştirmek"
+   ],
+   "example_en": "Children internalise rules at school.",
+   "example_tr": "Çocuklar kuralları okulda içselleştirir.",
+   "note": ""
+  },
+  {
+   "word": "vocational",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "mesleki"
+   ],
+   "example_en": "Many teens choose vocational training.",
+   "example_tr": "Birçok genç mesleki eğitimi seçer.",
+   "note": "vocational training: mesleki eğitim"
+  },
+  {
+   "word": "tertiary",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "yükseköğretim",
+    "üçüncül"
+   ],
+   "example_en": "More adults now enter tertiary education.",
+   "example_tr": "Artık daha çok yetişkin yükseköğretime giriyor.",
+   "note": "tertiary education: yükseköğretim"
+  },
+  {
+   "word": "dropout",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "okulu bırakan",
+    "terk"
+   ],
+   "example_en": "Poverty raises the school dropout rate.",
+   "example_tr": "Yoksulluk okulu bırakma oranını artırır.",
+   "note": ""
+  },
+  {
+   "word": "inequity",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "eşitsizlik",
+    "adaletsizlik"
+   ],
+   "example_en": "The policy aims to reduce inequity.",
+   "example_tr": "Politika eşitsizliği azaltmayı amaçlıyor.",
+   "note": ""
+  },
+  {
+   "word": "inclusive",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "kapsayıcı"
+   ],
+   "example_en": "Good schools create inclusive spaces.",
+   "example_tr": "İyi okullar kapsayıcı ortamlar yaratır.",
+   "note": ""
+  },
+  {
+   "word": "segregate",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "ayırmak",
+    "ayrıştırmak"
+   ],
+   "example_en": "It is wrong to segregate pupils by wealth.",
+   "example_tr": "Öğrencileri servete göre ayırmak yanlıştır.",
+   "note": ""
+  },
+  {
+   "word": "mentor",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "akıl hocası",
+    "rehber"
+   ],
+   "example_en": "A good mentor supports young staff.",
+   "example_tr": "İyi bir akıl hocası genç çalışanları destekler.",
+   "note": ""
+  },
+  {
+   "word": "guidance",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "rehberlik",
+    "yol gösterme"
+   ],
+   "example_en": "Students need clear career guidance.",
+   "example_tr": "Öğrencilerin net bir kariyer rehberliğine ihtiyacı var.",
+   "note": ""
+  },
+  {
+   "word": "autonomy",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "özerklik",
+    "bağımsızlık"
+   ],
+   "example_en": "Remote work gives staff more autonomy.",
+   "example_tr": "Uzaktan çalışma çalışanlara daha çok özerklik verir.",
+   "note": ""
+  },
+  {
+   "word": "socialisation",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "toplumsallaşma"
+   ],
+   "example_en": "Play is vital for early socialisation.",
+   "example_tr": "Oyun erken toplumsallaşma için hayati önemdedir.",
+   "note": ""
+  },
+  {
+   "word": "infancy",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "bebeklik"
+   ],
+   "example_en": "Brain growth is rapid during infancy.",
+   "example_tr": "Beyin gelişimi bebeklikte hızlıdır.",
+   "note": "in its infancy: henüz başlangıç aşamasında"
+  },
+  {
+   "word": "adolescence",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "ergenlik"
+   ],
+   "example_en": "Sleep patterns shift during adolescence.",
+   "example_tr": "Uyku düzeni ergenlikte değişir.",
+   "note": ""
+  },
+  {
+   "word": "puberty",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "ergenlik çağı",
+    "buluğ"
+   ],
+   "example_en": "Physical changes begin at puberty.",
+   "example_tr": "Fiziksel değişimler ergenlik çağında başlar.",
+   "note": ""
+  },
+  {
+   "word": "maturation",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "olgunlaşma"
+   ],
+   "example_en": "Brain maturation continues into adulthood.",
+   "example_tr": "Beyin olgunlaşması yetişkinliğe dek sürer.",
+   "note": ""
+  },
+  {
+   "word": "dyslexia",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "disleksi"
+   ],
+   "example_en": "Early help aids children with dyslexia.",
+   "example_tr": "Erken destek disleksili çocuklara yardımcı olur.",
+   "note": ""
+  },
+  {
+   "word": "remedial",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "telafi edici",
+    "iyileştirici"
+   ],
+   "example_en": "Some pupils need remedial reading classes.",
+   "example_tr": "Bazı öğrencilerin telafi okuma derslerine ihtiyacı var.",
+   "note": ""
+  },
+  {
+   "word": "enrolment",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "kayıt"
+   ],
+   "example_en": "University enrolment rose last year.",
+   "example_tr": "Üniversite kayıtları geçen yıl arttı.",
+   "note": ""
+  },
+  {
+   "word": "syllabus",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "ders izlencesi",
+    "müfredat"
+   ],
+   "example_en": "The new syllabus includes coding.",
+   "example_tr": "Yeni müfredat kodlamayı içeriyor.",
+   "note": ""
+  },
+  {
+   "word": "credential",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "belge",
+    "yeterlilik"
+   ],
+   "example_en": "A degree is a useful work credential.",
+   "example_tr": "Diploma işe yarar bir yeterlilik belgesidir.",
+   "note": ""
+  },
+  {
+   "word": "adaptation",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "uyum",
+    "uyarlama"
+   ],
+   "example_en": "Survival depends on rapid adaptation.",
+   "example_tr": "Hayatta kalmak hızlı uyuma bağlıdır.",
+   "note": "adaptation to: -e uyum"
+  },
+  {
+   "word": "chromosome",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "kromozom"
+   ],
+   "example_en": "Each chromosome carries many genes.",
+   "example_tr": "Her kromozom birçok gen taşır.",
+   "note": ""
+  },
+  {
+   "word": "lineage",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "soy",
+    "köken"
+   ],
+   "example_en": "The family can trace its lineage far back.",
+   "example_tr": "Aile soyunu çok eskilere kadar izleyebiliyor.",
+   "note": ""
+  },
+  {
+   "word": "niche",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "niş",
+    "ekolojik niş"
+   ],
+   "example_en": "Every species fills a specific niche.",
+   "example_tr": "Her tür belirli bir nişi doldurur.",
+   "note": ""
+  },
+  {
+   "word": "parasite",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "parazit",
+    "asalak"
+   ],
+   "example_en": "A parasite lives on a host organism.",
+   "example_tr": "Parazit, bir konak organizma üzerinde yaşar.",
+   "note": ""
+  },
+  {
+   "word": "forage",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "yiyecek aramak"
+   ],
+   "example_en": "Bees forage for nectar during the day.",
+   "example_tr": "Arılar gün içinde nektar arar.",
+   "note": "forage for: -i aramak"
+  },
+  {
+   "word": "hibernate",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "kış uykusuna yatmak"
+   ],
+   "example_en": "Bears hibernate throughout the cold winter.",
+   "example_tr": "Ayılar soğuk kış boyunca kış uykusuna yatar.",
+   "note": ""
+  },
+  {
+   "word": "migrate",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "göç etmek"
+   ],
+   "example_en": "Many birds migrate south in autumn.",
+   "example_tr": "Birçok kuş sonbaharda güneye göç eder.",
+   "note": ""
+  },
+  {
+   "word": "reproduce",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "üremek",
+    "çoğalmak"
+   ],
+   "example_en": "Most plants reproduce by producing seeds.",
+   "example_tr": "Çoğu bitki tohum üreterek çoğalır.",
+   "note": ""
+  },
+  {
+   "word": "fertility",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "doğurganlık",
+    "verimlilik"
+   ],
+   "example_en": "Fertility rates have fallen in many countries.",
+   "example_tr": "Birçok ülkede doğurganlık oranları düştü.",
+   "note": ""
+  },
+  {
+   "word": "cellular",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "hücresel"
+   ],
+   "example_en": "Oxygen is vital for cellular energy.",
+   "example_tr": "Oksijen hücresel enerji için hayati önemdedir.",
+   "note": ""
+  },
+  {
+   "word": "enzyme",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "enzim"
+   ],
+   "example_en": "An enzyme speeds up chemical reactions.",
+   "example_tr": "Enzim kimyasal tepkimeleri hızlandırır.",
+   "note": ""
+  },
+  {
+   "word": "homeostasis",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "iç denge",
+    "homeostaz"
+   ],
+   "example_en": "Sweating helps maintain homeostasis.",
+   "example_tr": "Terlemek vücudun iç dengesini korumaya yardım eder.",
+   "note": ""
+  },
+  {
+   "word": "secrete",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "salgılamak"
+   ],
+   "example_en": "Special glands secrete vital hormones.",
+   "example_tr": "Özel bezler hayati hormonlar salgılar.",
+   "note": ""
+  },
+  {
+   "word": "antibody",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "antikor"
+   ],
+   "example_en": "Each antibody targets a specific germ.",
+   "example_tr": "Her antikor belirli bir mikrobu hedef alır.",
+   "note": ""
+  },
+  {
+   "word": "virulent",
+   "pos": "adj",
+   "level": "C2",
+   "tr": [
+    "öldürücü",
+    "şiddetli"
+   ],
+   "example_en": "A virulent virus spreads very quickly.",
+   "example_tr": "Öldürücü bir virüs çok hızlı yayılır.",
+   "note": ""
+  },
+  {
+   "word": "diversify",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "çeşitlendirmek"
+   ],
+   "example_en": "Firms must diversify to reduce risk.",
+   "example_tr": "Şirketler riski azaltmak için çeşitlenmelidir.",
+   "note": ""
+  },
+  {
+   "word": "convergent",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "yakınsak",
+    "birleşen"
+   ],
+   "example_en": "Sharks and dolphins show convergent evolution.",
+   "example_tr": "Köpekbalıkları ve yunuslar yakınsak evrim gösterir.",
+   "note": ""
+  },
+  {
+   "word": "analogous",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "benzer",
+    "örnek"
+   ],
+   "example_en": "Bat and bird wings are analogous organs.",
+   "example_tr": "Yarasa ve kuş kanatları benzer organlardır.",
+   "note": "analogous to: -e benzer"
+  },
+  {
+   "word": "pollinate",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "tozlaştırmak"
+   ],
+   "example_en": "Insects pollinate many fruit trees.",
+   "example_tr": "Böcekler birçok meyve ağacını tozlaştırır.",
+   "note": ""
+  },
+  {
+   "word": "photosynthesis",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "fotosentez"
+   ],
+   "example_en": "Plants make food through photosynthesis.",
+   "example_tr": "Bitkiler fotosentez yoluyla besin üretir.",
+   "note": ""
+  },
+  {
+   "word": "acceleration",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "ivme",
+    "hızlanma"
+   ],
+   "example_en": "Gravity causes downward acceleration.",
+   "example_tr": "Yerçekimi aşağı yönlü ivmeye neden olur.",
+   "note": ""
+  },
+  {
+   "word": "momentum",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "momentum",
+    "ivme"
+   ],
+   "example_en": "The campaign is gaining momentum.",
+   "example_tr": "Kampanya giderek ivme kazanıyor.",
+   "note": "gain/lose momentum: ivme kazanmak/kaybetmek"
+  },
+  {
+   "word": "inertia",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "eylemsizlik",
+    "atalet"
+   ],
+   "example_en": "Inertia keeps moving objects in motion.",
+   "example_tr": "Eylemsizlik hareket eden cisimleri harekette tutar.",
+   "note": ""
+  },
+  {
+   "word": "gravitational",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "kütleçekimsel"
+   ],
+   "example_en": "The Moon exerts a gravitational pull.",
+   "example_tr": "Ay kütleçekimsel bir çekim uygular.",
+   "note": "gravitational pull: çekim kuvveti"
+  },
+  {
+   "word": "trajectory",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "yörünge",
+    "gidişat"
+   ],
+   "example_en": "Wind alters the trajectory of a ball.",
+   "example_tr": "Rüzgâr bir topun yörüngesini değiştirir.",
+   "note": ""
+  },
+  {
+   "word": "oscillate",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "salınmak",
+    "gidip gelmek"
+   ],
+   "example_en": "Prices oscillate between highs and lows.",
+   "example_tr": "Fiyatlar yüksek ve düşük arasında gidip gelir.",
+   "note": ""
+  },
+  {
+   "word": "amplitude",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "genlik"
+   ],
+   "example_en": "Loud sounds have a high amplitude.",
+   "example_tr": "Yüksek seslerin genliği yüksektir.",
+   "note": ""
+  },
+  {
+   "word": "frequency",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "sıklık",
+    "frekans"
+   ],
+   "example_en": "The frequency of storms is rising.",
+   "example_tr": "Fırtınaların sıklığı artıyor.",
+   "note": ""
+  },
+  {
+   "word": "wavelength",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "dalga boyu"
+   ],
+   "example_en": "Red light has a long wavelength.",
+   "example_tr": "Kırmızı ışığın dalga boyu uzundur.",
+   "note": ""
+  },
+  {
+   "word": "spectrum",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "yelpaze",
+    "spektrum"
+   ],
+   "example_en": "The survey covered a wide spectrum of views.",
+   "example_tr": "Anket geniş bir görüş yelpazesini kapsadı.",
+   "note": ""
+  },
+  {
+   "word": "refract",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "kırmak (ışığı)"
+   ],
+   "example_en": "Glass lenses refract light.",
+   "example_tr": "Cam mercekler ışığı kırar.",
+   "note": ""
+  },
+  {
+   "word": "isotope",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "izotop"
+   ],
+   "example_en": "Scientists use an isotope to date bones.",
+   "example_tr": "Bilim insanları kemikleri izotopla tarihlendirir.",
+   "note": ""
+  },
+  {
+   "word": "fission",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "bölünme",
+    "fisyon"
+   ],
+   "example_en": "Nuclear fission splits heavy atoms.",
+   "example_tr": "Nükleer fisyon ağır atomları böler.",
+   "note": ""
+  },
+  {
+   "word": "fusion",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "kaynaşma",
+    "füzyon"
+   ],
+   "example_en": "Nuclear fusion powers the Sun.",
+   "example_tr": "Güneş'e nükleer füzyon güç verir.",
+   "note": ""
+  },
+  {
+   "word": "relativity",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "görelilik"
+   ],
+   "example_en": "Einstein developed the theory of relativity.",
+   "example_tr": "Einstein görelilik kuramını geliştirdi.",
+   "note": ""
+  },
+  {
+   "word": "conductivity",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "iletkenlik"
+   ],
+   "example_en": "Copper has very high conductivity.",
+   "example_tr": "Bakırın iletkenliği çok yüksektir.",
+   "note": ""
+  },
+  {
+   "word": "magnetic",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "manyetik"
+   ],
+   "example_en": "Earth has a protective magnetic field.",
+   "example_tr": "Dünya'nın koruyucu bir manyetik alanı vardır.",
+   "note": "magnetic field: manyetik alan"
+  },
+  {
+   "word": "electromagnetic",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "elektromanyetik"
+   ],
+   "example_en": "Radio signals are electromagnetic waves.",
+   "example_tr": "Radyo sinyalleri elektromanyetik dalgalardır.",
+   "note": ""
+  },
+  {
+   "word": "vacuum",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "boşluk",
+    "vakum"
+   ],
+   "example_en": "Sound cannot travel through a vacuum.",
+   "example_tr": "Ses boşlukta yayılamaz.",
+   "note": ""
+  },
+  {
+   "word": "buoyancy",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "kaldırma kuvveti"
+   ],
+   "example_en": "Buoyancy allows heavy ships to float.",
+   "example_tr": "Kaldırma kuvveti ağır gemilerin yüzmesini sağlar.",
+   "note": ""
+  },
+  {
+   "word": "celestial",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "göksel"
+   ],
+   "example_en": "Stars are distant celestial bodies.",
+   "example_tr": "Yıldızlar uzak gök cisimleridir.",
+   "note": "celestial body: gök cismi"
+  },
+  {
+   "word": "cosmos",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "evren",
+    "kozmos"
+   ],
+   "example_en": "Telescopes help us explore the cosmos.",
+   "example_tr": "Teleskoplar evreni keşfetmemize yardım eder.",
+   "note": ""
+  },
+  {
+   "word": "galaxy",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "galaksi",
+    "gökada"
+   ],
+   "example_en": "Our galaxy contains billions of stars.",
+   "example_tr": "Galaksimiz milyarlarca yıldız içerir.",
+   "note": ""
+  },
+  {
+   "word": "exoplanet",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "ötegezegen"
+   ],
+   "example_en": "An exoplanet orbits a distant star.",
+   "example_tr": "Ötegezegen uzak bir yıldızın çevresinde döner.",
+   "note": ""
+  },
+  {
+   "word": "asteroid",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "asteroit",
+    "küçük gezegen"
+   ],
+   "example_en": "An asteroid is mostly rock and metal.",
+   "example_tr": "Asteroit çoğunlukla kaya ve metalden oluşur.",
+   "note": ""
+  },
+  {
+   "word": "comet",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "kuyruklu yıldız"
+   ],
+   "example_en": "A comet is made of ice and dust.",
+   "example_tr": "Kuyruklu yıldız buz ve tozdan oluşur.",
+   "note": ""
+  },
+  {
+   "word": "meteorite",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "göktaşı",
+    "meteorit"
+   ],
+   "example_en": "A meteorite is a space rock found on Earth.",
+   "example_tr": "Göktaşı, Dünya'da bulunan bir uzay kayasıdır.",
+   "note": ""
+  },
+  {
+   "word": "eclipse",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "tutulma"
+   ],
+   "example_en": "A solar eclipse briefly darkens the sky.",
+   "example_tr": "Güneş tutulması gökyüzünü kısa süre karartır.",
+   "note": "solar/lunar eclipse: güneş/ay tutulması"
+  },
+  {
+   "word": "propulsion",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "itki",
+    "itme gücü"
+   ],
+   "example_en": "Rockets rely on chemical propulsion.",
+   "example_tr": "Roketler kimyasal itkiye dayanır.",
+   "note": ""
+  },
+  {
+   "word": "payload",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "faydalı yük"
+   ],
+   "example_en": "The rocket carried a satellite payload.",
+   "example_tr": "Roket faydalı yük olarak bir uydu taşıdı.",
+   "note": ""
+  },
+  {
+   "word": "automation",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "otomasyon"
+   ],
+   "example_en": "Automation lowers labour costs.",
+   "example_tr": "Otomasyon işgücü maliyetlerini düşürür.",
+   "note": ""
+  },
+  {
+   "word": "database",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "veritabanı"
+   ],
+   "example_en": "The library uses a digital database.",
+   "example_tr": "Kütüphane dijital bir veritabanı kullanır.",
+   "note": ""
+  },
+  {
+   "word": "hardware",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "donanım"
+   ],
+   "example_en": "Modern hardware gets faster every year.",
+   "example_tr": "Modern donanım her yıl daha da hızlanıyor.",
+   "note": "zıt anlam: software (yazılım)"
+  },
+  {
+   "word": "interface",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "arayüz"
+   ],
+   "example_en": "A simple interface helps new users.",
+   "example_tr": "Basit bir arayüz yeni kullanıcılara yardım eder.",
+   "note": "user interface: kullanıcı arayüzü"
+  },
+  {
+   "word": "protocol",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "protokol",
+    "kural dizisi"
+   ],
+   "example_en": "Hospitals follow a strict safety protocol.",
+   "example_tr": "Hastaneler katı bir güvenlik protokolü uygular.",
+   "note": ""
+  },
+  {
+   "word": "encryption",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "şifreleme"
+   ],
+   "example_en": "Strong encryption protects private data.",
+   "example_tr": "Güçlü şifreleme özel verileri korur.",
+   "note": ""
+  },
+  {
+   "word": "vulnerability",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "savunmasızlık",
+    "açık"
+   ],
+   "example_en": "Updates fix a security vulnerability.",
+   "example_tr": "Güncellemeler bir güvenlik açığını kapatır.",
+   "note": ""
+  },
+  {
+   "word": "retrieve",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "geri almak",
+    "erişmek"
+   ],
+   "example_en": "Users can retrieve old files quickly.",
+   "example_tr": "Kullanıcılar eski dosyalara hızla erişebilir.",
+   "note": ""
+  },
+  {
+   "word": "process",
+   "pos": "v",
+   "level": "B1",
+   "tr": [
+    "işlemek"
+   ],
+   "example_en": "Computers process data in seconds.",
+   "example_tr": "Bilgisayarlar verileri saniyeler içinde işler.",
+   "note": ""
+  },
+  {
+   "word": "deploy",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "konuşlandırmak",
+    "kullanmak"
+   ],
+   "example_en": "The army will deploy more troops.",
+   "example_tr": "Ordu daha fazla asker konuşlandıracak.",
+   "note": ""
+  },
+  {
+   "word": "remote",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "uzak",
+    "uzaktan"
+   ],
+   "example_en": "Many firms allow remote work today.",
+   "example_tr": "Bugün birçok şirket uzaktan çalışmaya izin veriyor.",
+   "note": ""
+  },
+  {
+   "word": "scalable",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "ölçeklenebilir"
+   ],
+   "example_en": "Start-ups need a scalable business model.",
+   "example_tr": "Girişimler ölçeklenebilir bir iş modeli ister.",
+   "note": ""
+  },
+  {
+   "word": "compatible",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "uyumlu"
+   ],
+   "example_en": "This app is compatible with most phones.",
+   "example_tr": "Bu uygulama çoğu telefonla uyumludur.",
+   "note": "compatible with: -le uyumlu"
+  },
+  {
+   "word": "capacity",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "kapasite",
+    "yetenek"
+   ],
+   "example_en": "The stadium has a capacity of 50,000.",
+   "example_tr": "Stadyumun kapasitesi 50.000 kişidir.",
+   "note": ""
+  },
+  {
+   "word": "bandwidth",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "bant genişliği"
+   ],
+   "example_en": "Video calls require high bandwidth.",
+   "example_tr": "Görüntülü aramalar yüksek bant genişliği gerektirir.",
+   "note": ""
+  },
+  {
+   "word": "storage",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "depolama",
+    "saklama"
+   ],
+   "example_en": "Cloud storage keeps files safe online.",
+   "example_tr": "Bulut depolama dosyaları çevrimiçi güvende tutar.",
+   "note": ""
+  },
+  {
+   "word": "archive",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "arşiv"
+   ],
+   "example_en": "The library holds a rare film archive.",
+   "example_tr": "Kütüphanede nadir bir film arşivi bulunur.",
+   "note": ""
+  },
+  {
+   "word": "sensor",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "sensör",
+    "algılayıcı"
+   ],
+   "example_en": "A motion sensor turns on the light.",
+   "example_tr": "Hareket sensörü ışığı açar.",
+   "note": ""
+  },
+  {
+   "word": "compute",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "hesaplamak"
+   ],
+   "example_en": "Computers can compute complex sums fast.",
+   "example_tr": "Bilgisayarlar karmaşık hesapları hızla yapabilir.",
+   "note": ""
+  },
+  {
+   "word": "monitor",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "izlemek",
+    "takip etmek"
+   ],
+   "example_en": "Doctors monitor heart rates closely.",
+   "example_tr": "Doktorlar kalp atış hızını yakından izler.",
+   "note": ""
+  },
+  {
+   "word": "disrupt",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "aksatmak",
+    "bozmak"
+   ],
+   "example_en": "Heavy snow can disrupt air travel.",
+   "example_tr": "Yoğun kar hava ulaşımını aksatabilir.",
+   "note": ""
+  },
+  {
+   "word": "connectivity",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "bağlantı",
+    "erişim"
+   ],
+   "example_en": "Rural areas need better connectivity.",
+   "example_tr": "Kırsal bölgelerin daha iyi bağlantıya ihtiyacı var.",
+   "note": ""
+  },
+  {
+   "word": "authentication",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "kimlik doğrulama"
+   ],
+   "example_en": "Banks now use two-step authentication.",
+   "example_tr": "Bankalar artık iki adımlı kimlik doğrulama kullanıyor.",
+   "note": ""
+  },
+  {
+   "word": "malicious",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "kötü niyetli",
+    "zararlı"
+   ],
+   "example_en": "Avoid clicking on malicious links.",
+   "example_tr": "Zararlı bağlantılara tıklamaktan kaçının.",
+   "note": "malicious software: zararlı yazılım"
+  },
+  {
+   "word": "enterprise",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "girişim",
+    "işletme"
+   ],
+   "example_en": "The state supports private enterprise.",
+   "example_tr": "Devlet özel girişimi destekler.",
+   "note": ""
+  },
+  {
+   "word": "corporation",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "şirket",
+    "kuruluş"
+   ],
+   "example_en": "A global corporation employs thousands.",
+   "example_tr": "Küresel bir şirket binlerce kişiyi çalıştırır.",
+   "note": ""
+  },
+  {
+   "word": "executive",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "yönetici"
+   ],
+   "example_en": "The senior executive signed the deal.",
+   "example_tr": "Üst düzey yönetici anlaşmayı imzaladı.",
+   "note": "chief executive: genel müdür (CEO)"
+  },
+  {
+   "word": "stagnate",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "durgunlaşmak",
+    "yerinde saymak"
+   ],
+   "example_en": "Wages may stagnate during a recession.",
+   "example_tr": "Durgunlukta ücretler yerinde sayabilir.",
+   "note": ""
+  },
+  {
+   "word": "turnover",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "ciro",
+    "personel devri"
+   ],
+   "example_en": "The company has high staff turnover.",
+   "example_tr": "Şirkette personel devir hızı yüksek.",
+   "note": ""
+  },
+  {
+   "word": "entrepreneurship",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "girişimcilik"
+   ],
+   "example_en": "Grants help encourage entrepreneurship.",
+   "example_tr": "Hibeler girişimciliği teşvik etmeye yardımcı olur.",
+   "note": ""
+  },
+  {
+   "word": "alliance",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "ittifak",
+    "birlik"
+   ],
+   "example_en": "The two nations formed an alliance.",
+   "example_tr": "İki ülke bir ittifak kurdu.",
+   "note": "form an alliance: ittifak kurmak"
+  },
+  {
+   "word": "negotiation",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "müzakere",
+    "görüşme"
+   ],
+   "example_en": "Peace requires patient negotiation.",
+   "example_tr": "Barış sabırlı bir müzakere gerektirir.",
+   "note": ""
+  },
+  {
+   "word": "mediation",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "arabuluculuk"
+   ],
+   "example_en": "The dispute ended through mediation.",
+   "example_tr": "Anlaşmazlık arabuluculukla sona erdi.",
+   "note": ""
+  },
+  {
+   "word": "amendment",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "değişiklik",
+    "ek"
+   ],
+   "example_en": "Parliament passed an amendment to the law.",
+   "example_tr": "Meclis yasada bir değişikliği kabul etti.",
+   "note": ""
+  },
+  {
+   "word": "comply",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "uymak"
+   ],
+   "example_en": "Firms must comply with safety laws.",
+   "example_tr": "Şirketler güvenlik yasalarına uymalıdır.",
+   "note": "comply with: -e uymak"
+  },
+  {
+   "word": "revoke",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "iptal etmek",
+    "geri almak"
+   ],
+   "example_en": "Courts can revoke a driving licence.",
+   "example_tr": "Mahkemeler ehliyeti iptal edebilir.",
+   "note": ""
+  },
+  {
+   "word": "deter",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "caydırmak",
+    "vazgeçirmek"
+   ],
+   "example_en": "Heavy fines help deter illegal dumping.",
+   "example_tr": "Ağır cezalar kaçak çöp dökümünü caydırır.",
+   "note": "deter sb from: -i -den caydırmak"
+  },
+  {
+   "word": "escalate",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "tırmanmak",
+    "kızışmak"
+   ],
+   "example_en": "Minor disputes can quickly escalate.",
+   "example_tr": "Küçük anlaşmazlıklar hızla tırmanabilir.",
+   "note": ""
+  },
+  {
+   "word": "concession",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "taviz",
+    "ödün"
+   ],
+   "example_en": "Each side made a small concession.",
+   "example_tr": "Her iki taraf da küçük bir taviz verdi.",
+   "note": "make a concession: taviz vermek"
+  },
+  {
+   "word": "grievance",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "şikâyet",
+    "yakınma"
+   ],
+   "example_en": "Staff filed a grievance over low pay.",
+   "example_tr": "Çalışanlar düşük ücret yüzünden şikâyette bulundu.",
+   "note": ""
+  },
+  {
+   "word": "asylum",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "sığınma",
+    "iltica"
+   ],
+   "example_en": "He applied for political asylum.",
+   "example_tr": "Siyasi sığınma başvurusunda bulundu.",
+   "note": "seek/grant asylum: sığınma istemek/vermek"
+  },
+  {
+   "word": "refugee",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "mülteci",
+    "sığınmacı"
+   ],
+   "example_en": "Every refugee has the right to safety.",
+   "example_tr": "Her mültecinin güvenlik hakkı vardır.",
+   "note": ""
+  },
+  {
+   "word": "extradition",
+   "pos": "n",
+   "level": "C2",
+   "tr": [
+    "suçlu iadesi"
+   ],
+   "example_en": "The state requested his extradition.",
+   "example_tr": "Devlet onun iadesini talep etti.",
+   "note": ""
+  },
+  {
+   "word": "corruption",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "yolsuzluk",
+    "yozlaşma"
+   ],
+   "example_en": "Strict laws help fight corruption.",
+   "example_tr": "Sıkı yasalar yolsuzlukla mücadeleye yardım eder.",
+   "note": ""
+  },
+  {
+   "word": "bureaucracy",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "bürokrasi",
+    "kırtasiyecilik"
+   ],
+   "example_en": "Excessive bureaucracy slows down trade.",
+   "example_tr": "Aşırı bürokrasi ticareti yavaşlatır.",
+   "note": ""
+  },
+  {
+   "word": "legitimacy",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "meşruiyet"
+   ],
+   "example_en": "Fair elections give a state legitimacy.",
+   "example_tr": "Adil seçimler bir devlete meşruiyet kazandırır.",
+   "note": ""
+  },
+  {
+   "word": "bilateral",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "ikili",
+    "iki taraflı"
+   ],
+   "example_en": "They signed a bilateral trade deal.",
+   "example_tr": "İkili bir ticaret anlaşması imzaladılar.",
+   "note": ""
+  },
+  {
+   "word": "multilateral",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "çok taraflı"
+   ],
+   "example_en": "Climate change needs multilateral action.",
+   "example_tr": "İklim değişikliği çok taraflı eylem gerektirir.",
+   "note": ""
+  },
+  {
+   "word": "unilateral",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "tek taraflı"
+   ],
+   "example_en": "Critics opposed the unilateral decision.",
+   "example_tr": "Eleştirmenler tek taraflı karara karşı çıktı.",
+   "note": ""
+  },
+  {
+   "word": "lawful",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "yasal",
+    "hukuka uygun"
+   ],
+   "example_en": "Peaceful protest is a lawful right.",
+   "example_tr": "Barışçıl protesto yasal bir haktır.",
+   "note": ""
+  },
+  {
+   "word": "humanitarian",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "insani"
+   ],
+   "example_en": "The UN sent urgent humanitarian aid.",
+   "example_tr": "BM acil insani yardım gönderdi.",
+   "note": "humanitarian aid/crisis: insani yardım/kriz"
+  },
+  {
+   "word": "detain",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "gözaltına almak",
+    "alıkoymak"
+   ],
+   "example_en": "Police can detain suspects briefly.",
+   "example_tr": "Polis şüphelileri kısa süreliğine gözaltına alabilir.",
+   "note": ""
+  },
+  {
+   "word": "coercion",
+   "pos": "n",
+   "level": "C2",
+   "tr": [
+    "zorlama",
+    "baskı"
+   ],
+   "example_en": "Consent given under coercion is not valid.",
+   "example_tr": "Zorlama altında verilen rıza geçerli değildir.",
+   "note": ""
+  },
+  {
+   "word": "anthology",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "seçki",
+    "antoloji"
+   ],
+   "example_en": "She edited a modern poetry anthology.",
+   "example_tr": "Modern bir şiir seçkisi derledi.",
+   "note": ""
+  },
+  {
+   "word": "manuscript",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "el yazması",
+    "taslak"
+   ],
+   "example_en": "Scholars studied the old manuscript.",
+   "example_tr": "Akademisyenler eski el yazmasını inceledi.",
+   "note": ""
+  },
+  {
+   "word": "journalism",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "gazetecilik"
+   ],
+   "example_en": "Honest journalism serves the public.",
+   "example_tr": "Dürüst gazetecilik halka hizmet eder.",
+   "note": ""
+  },
+  {
+   "word": "editorial",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "başyazı"
+   ],
+   "example_en": "Today's editorial calls for tax reform.",
+   "example_tr": "Bugünkü başyazı vergi reformu çağrısında bulunuyor.",
+   "note": ""
+  },
+  {
+   "word": "coverage",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "haberleştirme",
+    "kapsam"
+   ],
+   "example_en": "The event drew wide media coverage.",
+   "example_tr": "Etkinlik medyada geniş yer buldu.",
+   "note": "media coverage: medyada yer alma"
+  },
+  {
+   "word": "circulation",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "tiraj",
+    "dolaşım"
+   ],
+   "example_en": "Newspaper circulation has fallen.",
+   "example_tr": "Gazete tirajları düştü.",
+   "note": ""
+  },
+  {
+   "word": "patronage",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "himaye",
+    "destek"
+   ],
+   "example_en": "Artists once relied on royal patronage.",
+   "example_tr": "Sanatçılar bir zamanlar saray himayesine dayanırdı.",
+   "note": ""
+  },
+  {
+   "word": "restoration",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "restorasyon",
+    "onarım"
+   ],
+   "example_en": "The old church needs careful restoration.",
+   "example_tr": "Eski kilise özenli bir restorasyona ihtiyaç duyuyor.",
+   "note": ""
+  },
+  {
+   "word": "authenticity",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "özgünlük",
+    "sahici olma"
+   ],
+   "example_en": "Experts checked the painting's authenticity.",
+   "example_tr": "Uzmanlar tablonun sahte olup olmadığını inceledi.",
+   "note": ""
+  },
+  {
+   "word": "copyright",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "telif hakkı"
+   ],
+   "example_en": "Books are protected by copyright.",
+   "example_tr": "Kitaplar telif hakkıyla korunur.",
+   "note": ""
+  },
+  {
+   "word": "evoke",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "uyandırmak",
+    "çağrıştırmak"
+   ],
+   "example_en": "Old songs often evoke warm memories.",
+   "example_tr": "Eski şarkılar çoğu zaman sıcak anılar uyandırır.",
+   "note": ""
+  },
+  {
+   "word": "curate",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "seçip düzenlemek"
+   ],
+   "example_en": "Experts curate the museum displays.",
+   "example_tr": "Uzmanlar müze sergilerini seçip düzenler.",
+   "note": ""
+  },
+  {
+   "word": "compose",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "bestelemek",
+    "oluşturmak"
+   ],
+   "example_en": "Mozart began to compose as a child.",
+   "example_tr": "Mozart çocukken beste yapmaya başladı.",
+   "note": "be composed of: -den oluşmak"
+  },
+  {
+   "word": "improvisation",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "doğaçlama"
+   ],
+   "example_en": "Jazz values skill in improvisation.",
+   "example_tr": "Caz, doğaçlama becerisine değer verir.",
+   "note": ""
+  },
+  {
+   "word": "repertoire",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "repertuvar",
+    "dağarcık"
+   ],
+   "example_en": "The choir has a wide repertoire.",
+   "example_tr": "Koronun geniş bir repertuvarı var.",
+   "note": ""
+  },
+  {
+   "word": "vivid",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "canlı",
+    "parlak"
+   ],
+   "example_en": "She gave a vivid description of Rome.",
+   "example_tr": "Roma'yı canlı bir şekilde betimledi.",
+   "note": ""
+  },
+  {
+   "word": "bestseller",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "çok satan"
+   ],
+   "example_en": "Her first novel became a bestseller.",
+   "example_tr": "İlk romanı çok satanlar arasına girdi.",
+   "note": ""
+  },
+  {
+   "word": "fictional",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "kurgusal",
+    "hayali"
+   ],
+   "example_en": "The play is set in a fictional town.",
+   "example_tr": "Oyun hayali bir kasabada geçiyor.",
+   "note": ""
+  },
+  {
+   "word": "bilingual",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "iki dilli"
+   ],
+   "example_en": "Many children grow up bilingual today.",
+   "example_tr": "Bugün birçok çocuk iki dilli büyüyor.",
+   "note": ""
+  },
+  {
+   "word": "syntax",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "sözdizimi"
+   ],
+   "example_en": "Syntax governs how words form sentences.",
+   "example_tr": "Sözdizimi kelimelerin cümle kuruluşunu belirler.",
+   "note": ""
+  },
+  {
+   "word": "semantics",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "anlambilim"
+   ],
+   "example_en": "Semantics studies meaning in language.",
+   "example_tr": "Anlambilim dildeki anlamı inceler.",
+   "note": ""
+  },
+  {
+   "word": "ambiguity",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "belirsizlik",
+    "çift anlamlılık"
+   ],
+   "example_en": "Legal texts try to avoid ambiguity.",
+   "example_tr": "Hukuki metinler belirsizlikten kaçınmaya çalışır.",
+   "note": ""
+  },
+  {
+   "word": "figurative",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "mecazi"
+   ],
+   "example_en": "Poetry often uses figurative language.",
+   "example_tr": "Şiir sık sık mecazi dil kullanır.",
+   "note": "zıt anlam: literal (gerçek anlamlı)"
+  },
+  {
+   "word": "slang",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "argo"
+   ],
+   "example_en": "Young people often use slang.",
+   "example_tr": "Gençler sık sık argo kullanır.",
+   "note": ""
+  },
+  {
+   "word": "utterance",
+   "pos": "n",
+   "level": "C2",
+   "tr": [
+    "söz",
+    "sözce",
+    "ifade"
+   ],
+   "example_en": "Each utterance was recorded for study.",
+   "example_tr": "Her sözce inceleme için kaydedildi.",
+   "note": ""
+  },
+  {
+   "word": "vernacular",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "yerel dil",
+    "halk dili"
+   ],
+   "example_en": "Writers began using the vernacular.",
+   "example_tr": "Yazarlar halk dilini kullanmaya başladı.",
+   "note": ""
+  },
+  {
+   "word": "clarify",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "açıklığa kavuşturmak"
+   ],
+   "example_en": "The report aims to clarify the rules.",
+   "example_tr": "Rapor kuralları açıklığa kavuşturmayı amaçlıyor.",
+   "note": ""
+  },
+  {
+   "word": "elaborate",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "ayrıntılandırmak"
+   ],
+   "example_en": "Please elaborate on your plan.",
+   "example_tr": "Lütfen planınızı ayrıntılandırın.",
+   "note": "elaborate on: -i ayrıntılı açıklamak"
+  },
+  {
+   "word": "verbal",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "sözlü",
+    "sözel"
+   ],
+   "example_en": "They reached a verbal agreement.",
+   "example_tr": "Sözlü bir anlaşmaya vardılar.",
+   "note": ""
+  },
+  {
+   "word": "nonverbal",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "sözsüz"
+   ],
+   "example_en": "Eye contact is a nonverbal signal.",
+   "example_tr": "Göz teması sözsüz bir işarettir.",
+   "note": "nonverbal communication: sözsüz iletişim"
+  },
+  {
+   "word": "literate",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "okuryazar"
+   ],
+   "example_en": "Most adults today are literate.",
+   "example_tr": "Bugün yetişkinlerin çoğu okuryazardır.",
+   "note": "zıt anlam: illiterate"
+  },
+  {
+   "word": "illiterate",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "okuryazar olmayan"
+   ],
+   "example_en": "Many illiterate adults learn to read late.",
+   "example_tr": "Okuryazar olmayan birçok yetişkin geç okumayı öğrenir.",
+   "note": ""
+  },
+  {
+   "word": "multilingual",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "çok dilli"
+   ],
+   "example_en": "Switzerland is a multilingual country.",
+   "example_tr": "İsviçre çok dilli bir ülkedir.",
+   "note": ""
+  },
+  {
+   "word": "revive",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "canlandırmak",
+    "diriltmek"
+   ],
+   "example_en": "Schools try to revive dying languages.",
+   "example_tr": "Okullar ölmekte olan dilleri canlandırmaya çalışır.",
+   "note": ""
+  },
+  {
+   "word": "coin",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "türetmek (söz)"
+   ],
+   "example_en": "Scientists often coin new terms.",
+   "example_tr": "Bilim insanları sık sık yeni terimler türetir.",
+   "note": "coin a term/phrase: yeni bir terim türetmek"
+  },
+  {
+   "word": "misconception",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "yanılgı",
+    "yanlış kanı"
+   ],
+   "example_en": "That is a common misconception.",
+   "example_tr": "Bu yaygın bir yanılgıdır.",
+   "note": ""
+  },
+  {
+   "word": "livestock",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "çiftlik hayvanları"
+   ],
+   "example_en": "Drought threatens crops and livestock.",
+   "example_tr": "Kuraklık ekinleri ve çiftlik hayvanlarını tehdit eder.",
+   "note": ""
+  },
+  {
+   "word": "arable",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "ekilebilir"
+   ],
+   "example_en": "Deserts have little arable land.",
+   "example_tr": "Çöllerde çok az ekilebilir arazi vardır.",
+   "note": "arable land: ekilebilir arazi"
+  },
+  {
+   "word": "malnutrition",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "yetersiz beslenme"
+   ],
+   "example_en": "Poverty often leads to malnutrition.",
+   "example_tr": "Yoksulluk çoğu zaman yetersiz beslenmeye yol açar.",
+   "note": ""
+  },
+  {
+   "word": "starvation",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "açlık",
+    "açlıktan ölme"
+   ],
+   "example_en": "Severe drought can lead to starvation.",
+   "example_tr": "Şiddetli kuraklık açlığa yol açabilir.",
+   "note": ""
+  },
+  {
+   "word": "abundance",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "bolluk"
+   ],
+   "example_en": "The region has an abundance of water.",
+   "example_tr": "Bölgede bol miktarda su vardır.",
+   "note": "in abundance: bol miktarda"
+  },
+  {
+   "word": "subsistence",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "geçim",
+    "geçimlik"
+   ],
+   "example_en": "Many rely on subsistence farming.",
+   "example_tr": "Pek çok kişi geçimlik tarıma dayanır.",
+   "note": "subsistence farming: geçimlik tarım"
+  },
+  {
+   "word": "staple",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "temel gıda",
+    "temel ürün"
+   ],
+   "example_en": "Rice is a staple across East Asia.",
+   "example_tr": "Pirinç Doğu Asya'nın temel gıdasıdır.",
+   "note": ""
+  },
+  {
+   "word": "perishable",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "çabuk bozulan"
+   ],
+   "example_en": "Fresh milk is a perishable product.",
+   "example_tr": "Taze süt çabuk bozulan bir üründür.",
+   "note": ""
+  },
+  {
+   "word": "preservative",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "koruyucu madde"
+   ],
+   "example_en": "Salt acts as a natural preservative.",
+   "example_tr": "Tuz doğal bir koruyucu madde işlevi görür.",
+   "note": ""
+  },
+  {
+   "word": "additive",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "katkı maddesi"
+   ],
+   "example_en": "Every food additive must be tested.",
+   "example_tr": "Her gıda katkı maddesi test edilmelidir.",
+   "note": ""
+  },
+  {
+   "word": "nutrient",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "besin öğesi"
+   ],
+   "example_en": "Iron is a vital nutrient for blood.",
+   "example_tr": "Demir kan için hayati bir besin öğesidir.",
+   "note": ""
+  },
+  {
+   "word": "carbohydrate",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "karbonhidrat"
+   ],
+   "example_en": "Starch is a complex carbohydrate.",
+   "example_tr": "Nişasta karmaşık bir karbonhidrattır.",
+   "note": ""
+  },
+  {
+   "word": "graze",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "otlamak",
+    "otlatmak"
+   ],
+   "example_en": "Sheep graze on the hills.",
+   "example_tr": "Koyunlar tepelerde otlar.",
+   "note": ""
+  },
+  {
+   "word": "sow",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "ekmek (tohum)"
+   ],
+   "example_en": "Farmers sow wheat in autumn.",
+   "example_tr": "Çiftçiler buğdayı sonbaharda eker.",
+   "note": ""
+  },
+  {
+   "word": "reap",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "biçmek",
+    "elde etmek"
+   ],
+   "example_en": "Early investors reap the rewards.",
+   "example_tr": "Erken yatırım yapanlar ödülleri toplar.",
+   "note": "reap the benefits: faydasını görmek"
+  },
+  {
+   "word": "replenish",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "yenilemek",
+    "yeniden doldurmak"
+   ],
+   "example_en": "Rain helps replenish water reserves.",
+   "example_tr": "Yağmur su rezervlerini yenilemeye yardım eder.",
+   "note": ""
+  },
+  {
+   "word": "shortfall",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "açık",
+    "eksiklik"
+   ],
+   "example_en": "The budget faces a large shortfall.",
+   "example_tr": "Bütçe büyük bir açıkla karşı karşıya.",
+   "note": ""
+  },
+  {
+   "word": "pasture",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "otlak",
+    "mera"
+   ],
+   "example_en": "Cows feed on green pasture.",
+   "example_tr": "İnekler yeşil merada beslenir.",
+   "note": ""
+  },
+  {
+   "word": "reserve",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "rezerv",
+    "koruma alanı"
+   ],
+   "example_en": "Wolves live in this nature reserve.",
+   "example_tr": "Kurtlar bu doğa koruma alanında yaşar.",
+   "note": ""
+  },
+  {
+   "word": "refine",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "arıtmak",
+    "geliştirmek"
+   ],
+   "example_en": "Plants refine crude oil into fuel.",
+   "example_tr": "Tesisler ham petrolü arıtarak yakıta çevirir.",
+   "note": ""
+  },
+  {
+   "word": "distribute",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "dağıtmak"
+   ],
+   "example_en": "Pipes distribute clean water to homes.",
+   "example_tr": "Borular temiz suyu evlere dağıtır.",
+   "note": ""
+  },
+  {
+   "word": "exhaust",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "tüketmek",
+    "bitirmek"
+   ],
+   "example_en": "Overfishing can exhaust fish stocks.",
+   "example_tr": "Aşırı avlanma balık stoklarını tüketebilir.",
+   "note": ""
+  },
+  {
+   "word": "harness",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "yararlanmak",
+    "dizginlemek"
+   ],
+   "example_en": "Turbines harness the power of wind.",
+   "example_tr": "Türbinler rüzgârın gücünden yararlanır.",
+   "note": ""
+  },
+  {
+   "word": "grid",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "şebeke",
+    "ızgara"
+   ],
+   "example_en": "Solar panels feed the national grid.",
+   "example_tr": "Güneş panelleri ulusal şebekeyi besler.",
+   "note": "power grid: elektrik şebekesi"
+  },
+  {
+   "word": "reactor",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "reaktör"
+   ],
+   "example_en": "A nuclear reactor produces heat.",
+   "example_tr": "Nükleer reaktör ısı üretir.",
+   "note": ""
+  },
+  {
+   "word": "output",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "üretim",
+    "çıktı"
+   ],
+   "example_en": "Factory output rose last month.",
+   "example_tr": "Fabrika üretimi geçen ay arttı.",
+   "note": ""
+  },
+  {
+   "word": "petroleum",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "petrol"
+   ],
+   "example_en": "Plastics are made from petroleum.",
+   "example_tr": "Plastikler petrolden yapılır.",
+   "note": ""
+  },
+  {
+   "word": "transition",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "geçiş",
+    "dönüşüm"
+   ],
+   "example_en": "The transition to clean energy takes time.",
+   "example_tr": "Temiz enerjiye geçiş zaman alır.",
+   "note": "transition to: -e geçiş"
+  },
+  {
+   "word": "dependency",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "bağımlılık"
+   ],
+   "example_en": "The country wants less energy dependency.",
+   "example_tr": "Ülke enerjide daha az bağımlılık istiyor.",
+   "note": ""
+  },
+  {
+   "word": "reliance",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "bağımlılık",
+    "güvenme"
+   ],
+   "example_en": "Heavy reliance on oil creates risks.",
+   "example_tr": "Petrole aşırı bağımlılık risk yaratır.",
+   "note": "reliance on: -e dayanma"
+  },
+  {
+   "word": "feasibility",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "uygulanabilirlik"
+   ],
+   "example_en": "Engineers studied the plan's feasibility.",
+   "example_tr": "Mühendisler planın uygulanabilirliğini inceledi.",
+   "note": "feasibility study: fizibilite çalışması"
+  },
+  {
+   "word": "blueprint",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "plan",
+    "taslak",
+    "yol haritası"
+   ],
+   "example_en": "The report is a blueprint for reform.",
+   "example_tr": "Rapor reform için bir yol haritasıdır.",
+   "note": ""
+  },
+  {
+   "word": "durable",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "dayanıklı",
+    "kalıcı"
+   ],
+   "example_en": "Stone is a very durable material.",
+   "example_tr": "Taş çok dayanıklı bir malzemedir.",
+   "note": ""
+  },
+  {
+   "word": "fault",
+   "pos": "n",
+   "level": "B1",
+   "tr": [
+    "fay",
+    "kusur",
+    "hata"
+   ],
+   "example_en": "An active fault runs under the city.",
+   "example_tr": "Şehrin altından aktif bir fay geçiyor.",
+   "note": "fault line: fay hattı"
+  },
+  {
+   "word": "maintenance",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "bakım"
+   ],
+   "example_en": "Old bridges need regular maintenance.",
+   "example_tr": "Eski köprüler düzenli bakım gerektirir.",
+   "note": ""
+  },
+  {
+   "word": "census",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "nüfus sayımı"
+   ],
+   "example_en": "A census is held every ten years.",
+   "example_tr": "Nüfus sayımı her on yılda bir yapılır.",
+   "note": ""
+  },
+  {
+   "word": "overcrowding",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "aşırı kalabalık"
+   ],
+   "example_en": "Rapid growth causes overcrowding.",
+   "example_tr": "Hızlı büyüme aşırı kalabalığa yol açar.",
+   "note": ""
+  },
+  {
+   "word": "sprawl",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "plansız yayılma"
+   ],
+   "example_en": "Urban sprawl eats up farmland.",
+   "example_tr": "Kentsel yayılma tarım arazilerini yutuyor.",
+   "note": "urban sprawl: kentsel yayılma"
+  },
+  {
+   "word": "municipality",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "belediye"
+   ],
+   "example_en": "The municipality opened a new park.",
+   "example_tr": "Belediye yeni bir park açtı.",
+   "note": ""
+  },
+  {
+   "word": "slum",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "gecekondu bölgesi"
+   ],
+   "example_en": "A third of the city lives in a slum.",
+   "example_tr": "Kentin üçte biri gecekondu bölgesinde yaşıyor.",
+   "note": ""
+  },
+  {
+   "word": "resettlement",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "yeniden yerleşim"
+   ],
+   "example_en": "The dam required village resettlement.",
+   "example_tr": "Baraj, köyün yeniden yerleşimini gerektirdi.",
+   "note": ""
+  },
+  {
+   "word": "emigrate",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "göç etmek (yurt dışına)"
+   ],
+   "example_en": "Many doctors emigrate for better pay.",
+   "example_tr": "Birçok doktor daha iyi maaş için yurt dışına göç eder.",
+   "note": "emigrate from: -den göç etmek"
+  },
+  {
+   "word": "immigrate",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "göç etmek (bir ülkeye)"
+   ],
+   "example_en": "Many people immigrate to Canada.",
+   "example_tr": "Birçok kişi Kanada'ya göç eder.",
+   "note": "immigrate to: -e göç etmek"
+  },
+  {
+   "word": "repatriate",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "ülkesine geri göndermek"
+   ],
+   "example_en": "Museums may repatriate stolen relics.",
+   "example_tr": "Müzeler çalınmış eserleri ülkelerine iade edebilir.",
+   "note": ""
+  },
+  {
+   "word": "assimilate",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "asimile olmak",
+    "özümsemek"
+   ],
+   "example_en": "Newcomers often assimilate slowly.",
+   "example_tr": "Yeni gelenler çoğu zaman yavaş uyum sağlar.",
+   "note": ""
+  },
+  {
+   "word": "exodus",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "kitlesel göç"
+   ],
+   "example_en": "The war caused a mass exodus.",
+   "example_tr": "Savaş kitlesel bir göçe yol açtı.",
+   "note": "mass exodus: kitlesel göç"
+  },
+  {
+   "word": "influx",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "akın",
+    "yoğun giriş"
+   ],
+   "example_en": "Summer brings an influx of tourists.",
+   "example_tr": "Yaz, turist akını getirir.",
+   "note": "influx of: -in akını"
+  },
+  {
+   "word": "transient",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "geçici",
+    "kısa süreli"
+   ],
+   "example_en": "Most side effects are transient.",
+   "example_tr": "Yan etkilerin çoğu geçicidir.",
+   "note": ""
+  },
+  {
+   "word": "congestion",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "tıkanıklık",
+    "sıkışıklık"
+   ],
+   "example_en": "Congestion wastes time and fuel.",
+   "example_tr": "Trafik sıkışıklığı zaman ve yakıt israf ettirir.",
+   "note": "traffic congestion: trafik sıkışıklığı"
+  },
+  {
+   "word": "amenity",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "olanak",
+    "hizmet"
+   ],
+   "example_en": "A park is a valuable local amenity.",
+   "example_tr": "Park, değerli bir yerel olanaktır.",
+   "note": ""
+  },
+  {
+   "word": "depopulation",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "nüfus azalması"
+   ],
+   "example_en": "Rural depopulation threatens small farms.",
+   "example_tr": "Kırsal nüfus azalması küçük çiftlikleri tehdit ediyor.",
+   "note": ""
+  },
+  {
+   "word": "dwell",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "yaşamak",
+    "ikamet etmek"
+   ],
+   "example_en": "Some bats dwell in caves.",
+   "example_tr": "Bazı yarasalar mağaralarda yaşar.",
+   "note": "dwell on: üzerinde çok durmak"
+  },
+  {
+   "word": "inhabit",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "yaşamak",
+    "yerleşmek"
+   ],
+   "example_en": "Many rare birds inhabit this forest.",
+   "example_tr": "Bu ormanda birçok nadir kuş yaşar.",
+   "note": "edat almaz: inhabit a place"
+  },
+  {
+   "word": "relocate",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "taşınmak",
+    "taşımak"
+   ],
+   "example_en": "The firm will relocate to the coast.",
+   "example_tr": "Şirket kıyıya taşınacak.",
+   "note": ""
+  },
+  {
+   "word": "excavation",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "kazı"
+   ],
+   "example_en": "The excavation revealed old stone walls.",
+   "example_tr": "Kazı eski taş duvarları ortaya çıkardı.",
+   "note": ""
+  },
+  {
+   "word": "archaeology",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "arkeoloji"
+   ],
+   "example_en": "Modern archaeology uses satellite images.",
+   "example_tr": "Modern arkeoloji uydu görüntülerinden yararlanır.",
+   "note": ""
+  },
+  {
+   "word": "anthropology",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "antropoloji",
+    "insanbilim"
+   ],
+   "example_en": "Anthropology studies human societies.",
+   "example_tr": "Antropoloji insan toplumlarını inceler.",
+   "note": ""
+  },
+  {
+   "word": "remnant",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "kalıntı",
+    "artık"
+   ],
+   "example_en": "This wall is a remnant of an old fort.",
+   "example_tr": "Bu duvar eski bir kalenin kalıntısıdır.",
+   "note": ""
+  },
+  {
+   "word": "inscription",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "yazıt",
+    "kitabe"
+   ],
+   "example_en": "The inscription records a treaty.",
+   "example_tr": "Yazıt bir antlaşmayı kayıt altına alır.",
+   "note": ""
+  },
+  {
+   "word": "decipher",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "çözmek",
+    "deşifre etmek"
+   ],
+   "example_en": "Experts tried to decipher the old text.",
+   "example_tr": "Uzmanlar eski metni çözmeye çalıştı.",
+   "note": ""
+  },
+  {
+   "word": "chronology",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "kronoloji",
+    "zamandizin"
+   ],
+   "example_en": "A clear chronology helps us study history.",
+   "example_tr": "Net bir kronoloji tarihi incelememize yardım eder.",
+   "note": ""
+  },
+  {
+   "word": "sanctuary",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "sığınak",
+    "koruma alanı"
+   ],
+   "example_en": "The island is a sanctuary for sea birds.",
+   "example_tr": "Ada, deniz kuşları için bir koruma alanıdır.",
+   "note": ""
+  },
+  {
+   "word": "mythology",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "mitoloji"
+   ],
+   "example_en": "Greek mythology shaped Western art.",
+   "example_tr": "Yunan mitolojisi Batı sanatını şekillendirdi.",
+   "note": ""
+  },
+  {
+   "word": "clan",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "klan",
+    "boy"
+   ],
+   "example_en": "Each clan had its own leader.",
+   "example_tr": "Her klanın kendi lideri vardı.",
+   "note": ""
+  },
+  {
+   "word": "kinship",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "akrabalık",
+    "yakınlık"
+   ],
+   "example_en": "Kinship ties kept the group together.",
+   "example_tr": "Akrabalık bağları grubu bir arada tuttu.",
+   "note": ""
+  },
+  {
+   "word": "nomad",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "göçebe"
+   ],
+   "example_en": "A nomad moves with the seasons.",
+   "example_tr": "Göçebe mevsimlere göre yer değiştirir.",
+   "note": ""
+  },
+  {
+   "word": "hunter-gatherer",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "avcı-toplayıcı"
+   ],
+   "example_en": "A hunter-gatherer lived on wild food.",
+   "example_tr": "Avcı-toplayıcılar yabani besinlerle geçinirdi.",
+   "note": ""
+  },
+  {
+   "word": "archaic",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "eski",
+    "modası geçmiş"
+   ],
+   "example_en": "The law still uses archaic terms.",
+   "example_tr": "Yasa hâlâ eskimiş terimler kullanıyor.",
+   "note": ""
+  },
+  {
+   "word": "ancestral",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "atalardan kalma"
+   ],
+   "example_en": "They returned to their ancestral home.",
+   "example_tr": "Atalarından kalma evlerine döndüler.",
+   "note": ""
+  },
+  {
+   "word": "intact",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "bozulmamış",
+    "sağlam"
+   ],
+   "example_en": "The ancient tomb remained intact.",
+   "example_tr": "Antik mezar bozulmadan kaldı.",
+   "note": "remain intact: sağlam kalmak"
+  },
+  {
+   "word": "restore",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "onarmak",
+    "yeniden kurmak"
+   ],
+   "example_en": "Teams work to restore the old bridge.",
+   "example_tr": "Ekipler eski köprüyü onarmak için çalışıyor.",
+   "note": ""
+  },
+  {
+   "word": "collapse",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "çökmek",
+    "yıkılmak"
+   ],
+   "example_en": "Weak buildings can collapse in a quake.",
+   "example_tr": "Zayıf binalar depremde çökebilir.",
+   "note": ""
+  },
+  {
+   "word": "barter",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "takas etmek"
+   ],
+   "example_en": "Early farmers used to barter grain.",
+   "example_tr": "İlk çiftçiler tahıl takas ederdi.",
+   "note": ""
+  },
+  {
+   "word": "finding",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "bulgu"
+   ],
+   "example_en": "This finding supports the theory.",
+   "example_tr": "Bu bulgu kuramı destekliyor.",
+   "note": "çoğu zaman çoğul: findings"
+  },
+  {
+   "word": "criterion",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "ölçüt",
+    "kriter"
+   ],
+   "example_en": "Cost is a key criterion for buyers.",
+   "example_tr": "Maliyet, alıcılar için temel bir ölçüttür.",
+   "note": "çoğulu: criteria"
+  },
+  {
+   "word": "assertion",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "iddia",
+    "sav"
+   ],
+   "example_en": "His assertion lacks clear proof.",
+   "example_tr": "İddiası net bir kanıttan yoksun.",
+   "note": ""
+  },
+  {
+   "word": "contention",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "iddia",
+    "anlaşmazlık"
+   ],
+   "example_en": "Water rights are a source of contention.",
+   "example_tr": "Su hakları bir anlaşmazlık kaynağıdır.",
+   "note": "bone of contention: çekişme konusu"
+  },
+  {
+   "word": "contradiction",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "çelişki"
+   ],
+   "example_en": "There is a clear contradiction here.",
+   "example_tr": "Burada açık bir çelişki var.",
+   "note": ""
+  },
+  {
+   "word": "reliability",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "güvenilirlik"
+   ],
+   "example_en": "Tests check the reliability of the data.",
+   "example_tr": "Testler verilerin güvenilirliğini sınar.",
+   "note": ""
+  },
+  {
+   "word": "consistency",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "tutarlılık"
+   ],
+   "example_en": "Good research needs consistency.",
+   "example_tr": "İyi bir araştırma tutarlılık gerektirir.",
+   "note": ""
+  },
+  {
+   "word": "contradict",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "çelişmek",
+    "yalanlamak"
+   ],
+   "example_en": "New findings contradict the old view.",
+   "example_tr": "Yeni bulgular eski görüşle çelişiyor.",
+   "note": "edat almaz: contradict sth"
+  },
+  {
+   "word": "cite",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "kaynak göstermek",
+    "anmak"
+   ],
+   "example_en": "Authors must cite their sources.",
+   "example_tr": "Yazarlar kaynaklarını göstermek zorundadır.",
+   "note": ""
+  },
+  {
+   "word": "markedly",
+   "pos": "adv",
+   "level": "C1",
+   "tr": [
+    "belirgin şekilde"
+   ],
+   "example_en": "Air quality improved markedly.",
+   "example_tr": "Hava kalitesi belirgin şekilde iyileşti.",
+   "note": ""
+  },
+  {
+   "word": "drastically",
+   "pos": "adv",
+   "level": "B2",
+   "tr": [
+    "büyük ölçüde",
+    "köklü olarak"
+   ],
+   "example_en": "Prices fell drastically in one week.",
+   "example_tr": "Fiyatlar bir haftada büyük ölçüde düştü.",
+   "note": ""
+  },
+  {
+   "word": "dramatically",
+   "pos": "adv",
+   "level": "B2",
+   "tr": [
+    "çarpıcı biçimde"
+   ],
+   "example_en": "Sea levels could rise dramatically.",
+   "example_tr": "Deniz seviyeleri çarpıcı biçimde yükselebilir.",
+   "note": ""
+  },
+  {
+   "word": "marginally",
+   "pos": "adv",
+   "level": "C1",
+   "tr": [
+    "çok az",
+    "hafifçe"
+   ],
+   "example_en": "Sales rose marginally this month.",
+   "example_tr": "Satışlar bu ay çok az arttı.",
+   "note": ""
+  },
+  {
+   "word": "barely",
+   "pos": "adv",
+   "level": "B2",
+   "tr": [
+    "ancak",
+    "güçbela",
+    "zar zor"
+   ],
+   "example_en": "We could barely see the hills.",
+   "example_tr": "Tepeleri zar zor görebiliyorduk.",
+   "note": "olumsuz anlam taşır: hardly, scarcely"
+  },
+  {
+   "word": "practically",
+   "pos": "adv",
+   "level": "B2",
+   "tr": [
+    "neredeyse",
+    "pratikte"
+   ],
+   "example_en": "The two plans are practically the same.",
+   "example_tr": "İki plan neredeyse aynıdır.",
+   "note": ""
+  },
+  {
+   "word": "solely",
+   "pos": "adv",
+   "level": "C1",
+   "tr": [
+    "yalnızca",
+    "tek başına"
+   ],
+   "example_en": "Success rarely depends solely on luck.",
+   "example_tr": "Başarı nadiren yalnızca şansa bağlıdır.",
+   "note": ""
+  },
+  {
+   "word": "exclusively",
+   "pos": "adv",
+   "level": "B2",
+   "tr": [
+    "yalnızca",
+    "sadece"
+   ],
+   "example_en": "This plant grows exclusively in Turkey.",
+   "example_tr": "Bu bitki yalnızca Türkiye'de yetişir.",
+   "note": ""
+  },
+  {
+   "word": "largely",
+   "pos": "adv",
+   "level": "B2",
+   "tr": [
+    "büyük ölçüde",
+    "çoğunlukla"
+   ],
+   "example_en": "The delay was largely due to weather.",
+   "example_tr": "Gecikme büyük ölçüde hava koşullarından kaynaklandı.",
+   "note": ""
+  },
+  {
+   "word": "entirely",
+   "pos": "adv",
+   "level": "B2",
+   "tr": [
+    "tamamen",
+    "bütünüyle"
+   ],
+   "example_en": "The process is entirely automatic.",
+   "example_tr": "Süreç tamamen otomatiktir.",
+   "note": ""
+  },
+  {
+   "word": "undoubtedly",
+   "pos": "adv",
+   "level": "B2",
+   "tr": [
+    "kuşkusuz",
+    "şüphesiz"
+   ],
+   "example_en": "Water is undoubtedly vital for life.",
+   "example_tr": "Su kuşkusuz yaşam için hayati önemdedir.",
+   "note": ""
+  },
+  {
+   "word": "allegedly",
+   "pos": "adv",
+   "level": "C1",
+   "tr": [
+    "iddiaya göre"
+   ],
+   "example_en": "He allegedly took money from the fund.",
+   "example_tr": "İddiaya göre fondan para aldı.",
+   "note": ""
+  },
+  {
+   "word": "seemingly",
+   "pos": "adv",
+   "level": "C1",
+   "tr": [
+    "görünüşte",
+    "görünüşe göre"
+   ],
+   "example_en": "It was a seemingly simple task.",
+   "example_tr": "Görünüşte basit bir görevdi.",
+   "note": ""
+  },
+  {
+   "word": "potentially",
+   "pos": "adv",
+   "level": "B2",
+   "tr": [
+    "potansiyel olarak"
+   ],
+   "example_en": "This virus is potentially dangerous.",
+   "example_tr": "Bu virüs potansiyel olarak tehlikelidir.",
+   "note": ""
+  },
+  {
+   "word": "gradually",
+   "pos": "adv",
+   "level": "B2",
+   "tr": [
+    "yavaş yavaş",
+    "giderek"
+   ],
+   "example_en": "The ice sheet is gradually melting.",
+   "example_tr": "Buz tabakası yavaş yavaş eriyor.",
+   "note": ""
+  },
+  {
+   "word": "simultaneously",
+   "pos": "adv",
+   "level": "B2",
+   "tr": [
+    "aynı anda",
+    "eş zamanlı"
+   ],
+   "example_en": "Two events occurred simultaneously.",
+   "example_tr": "İki olay aynı anda gerçekleşti.",
+   "note": ""
+  },
+  {
+   "word": "unavoidable",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "kaçınılmaz"
+   ],
+   "example_en": "Some delay is unavoidable.",
+   "example_tr": "Bir miktar gecikme kaçınılmazdır.",
+   "note": ""
+  },
+  {
+   "word": "negligible",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "önemsiz",
+    "göz ardı edilebilir"
+   ],
+   "example_en": "The risk to users is negligible.",
+   "example_tr": "Kullanıcılar için risk göz ardı edilebilir düzeyde.",
+   "note": "negligent (ihmalkâr) ile karıştırma"
+  },
+  {
+   "word": "eliminate",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "ortadan kaldırmak",
+    "elemek"
+   ],
+   "example_en": "Vaccines can eliminate some diseases.",
+   "example_tr": "Aşılar bazı hastalıkları ortadan kaldırabilir.",
+   "note": ""
+  },
+  {
+   "word": "aggravate",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "kötüleştirmek",
+    "ağırlaştırmak"
+   ],
+   "example_en": "Smoke can aggravate lung problems.",
+   "example_tr": "Duman akciğer sorunlarını kötüleştirebilir.",
+   "note": ""
+  },
+  {
+   "word": "impose",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "dayatmak",
+    "koymak"
+   ],
+   "example_en": "States may impose taxes on imports.",
+   "example_tr": "Devletler ithalata vergi koyabilir.",
+   "note": "impose sth on sb: -e bir şey dayatmak"
+  },
+  {
+   "word": "retain",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "korumak",
+    "elde tutmak"
+   ],
+   "example_en": "Clay soil can retain water well.",
+   "example_tr": "Killi toprak suyu iyi tutabilir.",
+   "note": ""
+  },
+  {
+   "word": "sustain",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "sürdürmek",
+    "desteklemek"
+   ],
+   "example_en": "Earth can sustain many forms of life.",
+   "example_tr": "Dünya pek çok yaşam biçimini sürdürebilir.",
+   "note": ""
+  },
+  {
+   "word": "prevail",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "hâkim olmak",
+    "galip gelmek"
+   ],
+   "example_en": "Dry winds prevail in this region.",
+   "example_tr": "Bu bölgede kuru rüzgârlar hâkimdir.",
+   "note": ""
+  },
+  {
+   "word": "persist",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "sürmek",
+    "ısrar etmek"
+   ],
+   "example_en": "If symptoms persist, see a doctor.",
+   "example_tr": "Belirtiler sürerse doktora görünün.",
+   "note": "persist in doing sth: -de ısrar etmek"
+  },
+  {
+   "word": "cease",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "durmak",
+    "sona ermek"
+   ],
+   "example_en": "The firm will cease trading next year.",
+   "example_tr": "Şirket gelecek yıl faaliyetlerine son verecek.",
+   "note": ""
+  },
+  {
+   "word": "halt",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "durdurmak",
+    "durmak"
+   ],
+   "example_en": "New laws aim to halt forest loss.",
+   "example_tr": "Yeni yasalar orman kaybını durdurmayı amaçlıyor.",
+   "note": ""
+  },
+  {
+   "word": "diminish",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "azaltmak",
+    "azalmak"
+   ],
+   "example_en": "Scandals can diminish public trust.",
+   "example_tr": "Skandallar kamuoyunun güvenini azaltabilir.",
+   "note": ""
+  },
+  {
+   "word": "distort",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "çarpıtmak",
+    "bozmak"
+   ],
+   "example_en": "Media bias can distort the facts.",
+   "example_tr": "Medyadaki taraflılık gerçekleri çarpıtabilir.",
+   "note": ""
+  },
+  {
+   "word": "neglect",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "ihmal etmek"
+   ],
+   "example_en": "Cities must not neglect public parks.",
+   "example_tr": "Şehirler parkları ihmal etmemelidir.",
+   "note": ""
+  },
+  {
+   "word": "overlook",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "göz ardı etmek",
+    "atlamak"
+   ],
+   "example_en": "Studies often overlook small risks.",
+   "example_tr": "Araştırmalar küçük riskleri sık sık göz ardı eder.",
+   "note": ""
+  },
+  {
+   "word": "adopt",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "benimsemek",
+    "evlat edinmek"
+   ],
+   "example_en": "Many firms adopt green policies.",
+   "example_tr": "Birçok şirket çevreci politikalar benimsiyor.",
+   "note": "adapt (uyum sağlamak) ile karıştırma"
+  },
+  {
+   "word": "epidemiology",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "epidemiyoloji"
+   ],
+   "example_en": "Epidemiology tracks how diseases spread.",
+   "example_tr": "Epidemiyoloji hastalıkların nasıl yayıldığını izler.",
+   "note": ""
+  },
+  {
+   "word": "infectious",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "bulaşıcı"
+   ],
+   "example_en": "Clean water prevents infectious disease.",
+   "example_tr": "Temiz su bulaşıcı hastalıkları önler.",
+   "note": ""
+  },
+  {
+   "word": "quarantine",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "karantina"
+   ],
+   "example_en": "The quarantine lasted two weeks.",
+   "example_tr": "Karantina iki hafta sürdü.",
+   "note": "in quarantine: karantinada"
+  },
+  {
+   "word": "antibiotic",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "antibiyotik"
+   ],
+   "example_en": "An antibiotic cannot kill a virus.",
+   "example_tr": "Antibiyotik virüsü öldüremez.",
+   "note": ""
+  },
+  {
+   "word": "resistance",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "direnç",
+    "direniş"
+   ],
+   "example_en": "Drug resistance is a global threat.",
+   "example_tr": "İlaç direnci küresel bir tehdittir.",
+   "note": "resistance to: -e direnç"
+  },
+  {
+   "word": "relapse",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "nüksetme",
+    "yeniden kötüleşme"
+   ],
+   "example_en": "Early care lowers the risk of relapse.",
+   "example_tr": "Erken tedavi nüksetme riskini düşürür.",
+   "note": ""
+  },
+  {
+   "word": "remission",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "hafifleme",
+    "iyileşme dönemi"
+   ],
+   "example_en": "Her cancer is now in remission.",
+   "example_tr": "Kanseri şu anda gerileme döneminde.",
+   "note": "in remission: hastalığın gerilediği dönemde"
+  },
+  {
+   "word": "screening",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "tarama"
+   ],
+   "example_en": "Regular screening saves many lives.",
+   "example_tr": "Düzenli tarama pek çok hayat kurtarır.",
+   "note": ""
+  },
+  {
+   "word": "congenital",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "doğuştan"
+   ],
+   "example_en": "The baby has a congenital heart defect.",
+   "example_tr": "Bebekte doğuştan bir kalp kusuru var.",
+   "note": ""
+  },
+  {
+   "word": "preventive",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "önleyici"
+   ],
+   "example_en": "Vaccines are a key preventive measure.",
+   "example_tr": "Aşılar temel bir önleyici tedbirdir.",
+   "note": ""
+  },
+  {
+   "word": "immunise",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "aşılamak",
+    "bağışık kılmak"
+   ],
+   "example_en": "Clinics immunise children against measles.",
+   "example_tr": "Klinikler çocukları kızamığa karşı aşılar.",
+   "note": "immunise against: -e karşı aşılamak"
+  },
+  {
+   "word": "rehabilitate",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "ıslah etmek",
+    "iyileştirmek"
+   ],
+   "example_en": "Prisons should rehabilitate offenders.",
+   "example_tr": "Cezaevleri suçluları ıslah etmelidir.",
+   "note": ""
+  },
+  {
+   "word": "ailment",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "rahatsızlık",
+    "hastalık"
+   ],
+   "example_en": "A minor ailment kept him at home.",
+   "example_tr": "Hafif bir rahatsızlık onu evde tuttu.",
+   "note": ""
+  },
+  {
+   "word": "endemic",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "endemik",
+    "yöreye özgü"
+   ],
+   "example_en": "Malaria is endemic in many tropical areas.",
+   "example_tr": "Sıtma pek çok tropikal bölgede endemiktir.",
+   "note": ""
+  },
+  {
+   "word": "deterrence",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "caydırıcılık"
+   ],
+   "example_en": "Harsh laws aim at crime deterrence.",
+   "example_tr": "Sert yasalar suçu caydırmayı amaçlar.",
+   "note": ""
+  },
+  {
+   "word": "incarceration",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "hapsetme",
+    "hapis"
+   ],
+   "example_en": "High incarceration rates strain budgets.",
+   "example_tr": "Yüksek hapis oranları bütçeleri zorlar.",
+   "note": ""
+  },
+  {
+   "word": "probation",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "denetimli serbestlik"
+   ],
+   "example_en": "The court put him on probation.",
+   "example_tr": "Mahkeme onu denetimli serbestliğe tabi tuttu.",
+   "note": ""
+  },
+  {
+   "word": "parole",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "şartlı tahliye"
+   ],
+   "example_en": "She was released on parole.",
+   "example_tr": "Şartlı tahliyeyle serbest bırakıldı.",
+   "note": ""
+  },
+  {
+   "word": "bribery",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "rüşvet"
+   ],
+   "example_en": "The law strictly bans bribery.",
+   "example_tr": "Yasa rüşveti kesinlikle yasaklar.",
+   "note": ""
+  },
+  {
+   "word": "extortion",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "şantaj",
+    "haraç"
+   ],
+   "example_en": "The gang was charged with extortion.",
+   "example_tr": "Çete haraç toplamakla suçlandı.",
+   "note": ""
+  },
+  {
+   "word": "smuggling",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "kaçakçılık"
+   ],
+   "example_en": "Border guards fight smuggling.",
+   "example_tr": "Sınır muhafızları kaçakçılıkla mücadele eder.",
+   "note": ""
+  },
+  {
+   "word": "vandalism",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "vandalizm",
+    "tahribat"
+   ],
+   "example_en": "Cameras help reduce vandalism.",
+   "example_tr": "Kameralar tahribatı azaltmaya yardım eder.",
+   "note": ""
+  },
+  {
+   "word": "delinquency",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "suçluluk",
+    "suç işleme"
+   ],
+   "example_en": "Poverty can lead to juvenile delinquency.",
+   "example_tr": "Yoksulluk çocuk suçluluğuna yol açabilir.",
+   "note": "juvenile delinquency: çocuk suçluluğu"
+  },
+  {
+   "word": "stigma",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "damga",
+    "leke"
+   ],
+   "example_en": "Mental illness still carries a stigma.",
+   "example_tr": "Ruhsal hastalıklar hâlâ bir damga taşıyor.",
+   "note": ""
+  },
+  {
+   "word": "exploitation",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "sömürü",
+    "istismar"
+   ],
+   "example_en": "Laws protect workers from exploitation.",
+   "example_tr": "Yasalar işçileri sömürüye karşı korur.",
+   "note": ""
+  },
+  {
+   "word": "trafficking",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "kaçakçılık",
+    "insan ticareti"
+   ],
+   "example_en": "Treaties target human trafficking.",
+   "example_tr": "Antlaşmalar insan kaçakçılığını hedef alır.",
+   "note": "human/drug trafficking: insan/uyuşturucu kaçakçılığı"
+  },
+  {
+   "word": "homelessness",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "evsizlik"
+   ],
+   "example_en": "Affordable housing reduces homelessness.",
+   "example_tr": "Uygun fiyatlı konut evsizliği azaltır.",
+   "note": ""
+  },
+  {
+   "word": "penal",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "ceza ile ilgili",
+    "cezai"
+   ],
+   "example_en": "The country reformed its penal code.",
+   "example_tr": "Ülke ceza kanununu yeniden düzenledi.",
+   "note": "penal code: ceza kanunu"
+  },
+  {
+   "word": "indict",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "suçlamak",
+    "itham etmek"
+   ],
+   "example_en": "Prosecutors may indict the former mayor.",
+   "example_tr": "Savcılar eski belediye başkanını suçlayabilir.",
+   "note": "indict for: ile suçlamak"
+  },
+  {
+   "word": "pardon",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "affetmek"
+   ],
+   "example_en": "Presidents can pardon some prisoners.",
+   "example_tr": "Cumhurbaşkanları bazı mahkûmları affedebilir.",
+   "note": ""
+  },
+  {
+   "word": "harass",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "taciz etmek",
+    "rahatsız etmek"
+   ],
+   "example_en": "No one should harass their staff.",
+   "example_tr": "Kimse çalışanlarını taciz etmemelidir.",
+   "note": ""
+  },
+  {
+   "word": "coerce",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "zorlamak",
+    "baskı yapmak"
+   ],
+   "example_en": "Police cannot coerce a confession.",
+   "example_tr": "Polis zorla itiraf alamaz.",
+   "note": "coerce sb into sth: -i bir şeye zorlamak"
+  },
+  {
+   "word": "subvert",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "baltalamak",
+    "yıkmak"
+   ],
+   "example_en": "Corrupt officials can subvert justice.",
+   "example_tr": "Yozlaşmış yetkililer adaleti baltalayabilir.",
+   "note": ""
+  },
+  {
+   "word": "jury",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "jüri"
+   ],
+   "example_en": "The jury reached a fair verdict.",
+   "example_tr": "Jüri adil bir karara vardı.",
+   "note": ""
+  },
+  {
+   "word": "exclusion",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "dışlanma",
+    "hariç tutma"
+   ],
+   "example_en": "Social exclusion harms young people.",
+   "example_tr": "Sosyal dışlanma gençlere zarar verir.",
+   "note": ""
+  },
+  {
+   "word": "insurgency",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "ayaklanma",
+    "isyan"
+   ],
+   "example_en": "The region faced a long insurgency.",
+   "example_tr": "Bölge uzun bir ayaklanmayla karşı karşıya kaldı.",
+   "note": ""
+  },
+  {
+   "word": "rebellion",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "isyan",
+    "başkaldırı"
+   ],
+   "example_en": "High taxes sparked a rebellion.",
+   "example_tr": "Yüksek vergiler bir isyanı ateşledi.",
+   "note": ""
+  },
+  {
+   "word": "uprising",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "ayaklanma"
+   ],
+   "example_en": "The uprising was quickly crushed.",
+   "example_tr": "Ayaklanma hızla bastırıldı.",
+   "note": ""
+  },
+  {
+   "word": "armistice",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "ateşkes",
+    "mütareke"
+   ],
+   "example_en": "The armistice of 1918 ended the fighting.",
+   "example_tr": "1918 mütarekesi çatışmaları sona erdirdi.",
+   "note": ""
+  },
+  {
+   "word": "ceasefire",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "ateşkes"
+   ],
+   "example_en": "The fragile ceasefire held for months.",
+   "example_tr": "Kırılgan ateşkes aylarca sürdü.",
+   "note": ""
+  },
+  {
+   "word": "annexation",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "ilhak"
+   ],
+   "example_en": "The annexation was not recognised.",
+   "example_tr": "İlhak tanınmadı.",
+   "note": ""
+  },
+  {
+   "word": "colonialism",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "sömürgecilik"
+   ],
+   "example_en": "Colonialism reshaped global trade.",
+   "example_tr": "Sömürgecilik küresel ticareti yeniden biçimlendirdi.",
+   "note": ""
+  },
+  {
+   "word": "imperialism",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "emperyalizm"
+   ],
+   "example_en": "Historians study the age of imperialism.",
+   "example_tr": "Tarihçiler emperyalizm çağını inceler.",
+   "note": ""
+  },
+  {
+   "word": "nationalism",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "milliyetçilik"
+   ],
+   "example_en": "Nationalism shaped modern Europe.",
+   "example_tr": "Milliyetçilik modern Avrupa'yı biçimlendirdi.",
+   "note": ""
+  },
+  {
+   "word": "secession",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "ayrılma (devletten)"
+   ],
+   "example_en": "The region voted against secession.",
+   "example_tr": "Bölge ayrılmaya karşı oy kullandı.",
+   "note": ""
+  },
+  {
+   "word": "totalitarian",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "totaliter",
+    "baskıcı"
+   ],
+   "example_en": "A totalitarian state controls the press.",
+   "example_tr": "Totaliter bir devlet basını denetler.",
+   "note": ""
+  },
+  {
+   "word": "aristocracy",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "aristokrasi",
+    "soylular"
+   ],
+   "example_en": "The aristocracy lost much of its power.",
+   "example_tr": "Aristokrasi gücünün çoğunu yitirdi.",
+   "note": ""
+  },
+  {
+   "word": "feudalism",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "feodalizm"
+   ],
+   "example_en": "Medieval Europe was based on feudalism.",
+   "example_tr": "Orta Çağ Avrupası feodalizme dayanıyordu.",
+   "note": ""
+  },
+  {
+   "word": "monarchy",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "monarşi",
+    "krallık"
+   ],
+   "example_en": "Britain is a constitutional monarchy.",
+   "example_tr": "Britanya anayasal bir monarşidir.",
+   "note": ""
+  },
+  {
+   "word": "suffrage",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "oy hakkı"
+   ],
+   "example_en": "Turkish women won suffrage in 1934.",
+   "example_tr": "Türk kadınları 1934'te oy hakkı kazandı.",
+   "note": ""
+  },
+  {
+   "word": "dissident",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "muhalif"
+   ],
+   "example_en": "The dissident was sent to prison.",
+   "example_tr": "Muhalif hapse gönderildi.",
+   "note": ""
+  },
+  {
+   "word": "exile",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "sürgün"
+   ],
+   "example_en": "The writer spent years in exile.",
+   "example_tr": "Yazar sürgünde yıllar geçirdi.",
+   "note": "in exile: sürgünde"
+  },
+  {
+   "word": "occupation",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "işgal",
+    "meslek"
+   ],
+   "example_en": "The occupation ended after the war.",
+   "example_tr": "İşgal savaştan sonra sona erdi.",
+   "note": ""
+  },
+  {
+   "word": "blockade",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "abluka"
+   ],
+   "example_en": "The naval blockade stopped food ships.",
+   "example_tr": "Deniz ablukası gıda gemilerini durdurdu.",
+   "note": ""
+  },
+  {
+   "word": "siege",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "kuşatma"
+   ],
+   "example_en": "The city survived a long siege.",
+   "example_tr": "Şehir uzun bir kuşatmaya dayandı.",
+   "note": "under siege: kuşatma altında"
+  },
+  {
+   "word": "casualty",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "kayıp (ölü/yaralı)"
+   ],
+   "example_en": "There was not a single casualty.",
+   "example_tr": "Tek bir kayıp bile yaşanmadı.",
+   "note": ""
+  },
+  {
+   "word": "atrocity",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "vahşet",
+    "zulüm"
+   ],
+   "example_en": "Both sides committed an atrocity.",
+   "example_tr": "İki taraf da bir vahşet gerçekleştirdi.",
+   "note": ""
+  },
+  {
+   "word": "genocide",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "soykırım"
+   ],
+   "example_en": "The treaty aims to prevent genocide.",
+   "example_tr": "Antlaşma soykırımı önlemeyi amaçlar.",
+   "note": ""
+  },
+  {
+   "word": "reparation",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "tazminat",
+    "telafi"
+   ],
+   "example_en": "The court ordered full reparation.",
+   "example_tr": "Mahkeme tam tazminat ödenmesine hükmetti.",
+   "note": "çoğu zaman çoğul: war reparations (savaş tazminatı)"
+  },
+  {
+   "word": "depose",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "tahttan indirmek",
+    "devirmek"
+   ],
+   "example_en": "The army tried to depose the king.",
+   "example_tr": "Ordu kralı tahttan indirmeye çalıştı.",
+   "note": ""
+  },
+  {
+   "word": "abdicate",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "tahttan çekilmek"
+   ],
+   "example_en": "Edward VIII chose to abdicate in 1936.",
+   "example_tr": "VIII. Edward 1936'da tahttan çekilmeyi seçti.",
+   "note": ""
+  },
+  {
+   "word": "subjugate",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "boyun eğdirmek"
+   ],
+   "example_en": "Empires sought to subjugate tribes.",
+   "example_tr": "İmparatorluklar kabilelere boyun eğdirmeye çalıştı.",
+   "note": ""
+  },
+  {
+   "word": "mobilise",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "seferber etmek"
+   ],
+   "example_en": "Leaders must mobilise public support.",
+   "example_tr": "Liderler halk desteğini seferber etmelidir.",
+   "note": ""
+  },
+  {
+   "word": "appease",
+   "pos": "v",
+   "level": "C1",
+   "tr": [
+    "yatıştırmak",
+    "gönlünü almak"
+   ],
+   "example_en": "The policy failed to appease the crowd.",
+   "example_tr": "Politika kalabalığı yatıştıramadı.",
+   "note": ""
+  },
+  {
+   "word": "fragment",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "parçalanmak",
+    "bölmek"
+   ],
+   "example_en": "Conflict can fragment a society.",
+   "example_tr": "Çatışma bir toplumu bölebilir.",
+   "note": ""
+  },
+  {
+   "word": "overthrow",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "devirmek"
+   ],
+   "example_en": "Rebels plotted to overthrow the regime.",
+   "example_tr": "İsyancılar rejimi devirmeyi planladı.",
+   "note": ""
+  },
+  {
+   "word": "successor",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "halef",
+    "ardıl"
+   ],
+   "example_en": "The board named a successor.",
+   "example_tr": "Yönetim kurulu bir halef belirledi.",
+   "note": "zıt anlam: predecessor (selef)"
+  },
+  {
+   "word": "predecessor",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "selef",
+    "öncel"
+   ],
+   "example_en": "She replaced her predecessor.",
+   "example_tr": "Selefinin yerini aldı.",
+   "note": "zıt anlam: successor (halef)"
+  },
+  {
+   "word": "aftermath",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "sonrası",
+    "ardı"
+   ],
+   "example_en": "Prices rose in the aftermath of the war.",
+   "example_tr": "Savaşın ardından fiyatlar yükseldi.",
+   "note": "in the aftermath of: -in ardından"
+  },
+  {
+   "word": "turmoil",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "kargaşa",
+    "çalkantı"
+   ],
+   "example_en": "The country was in political turmoil.",
+   "example_tr": "Ülke siyasi bir kargaşanın içindeydi.",
+   "note": ""
+  },
+  {
+   "word": "upheaval",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "çalkantı",
+    "altüst oluş"
+   ],
+   "example_en": "The reform caused social upheaval.",
+   "example_tr": "Reform toplumsal bir altüst oluşa yol açtı.",
+   "note": ""
+  },
+  {
+   "word": "seismic",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "sismik",
+    "depremsel"
+   ],
+   "example_en": "Sensors detect seismic activity.",
+   "example_tr": "Sensörler sismik hareketleri algılar.",
+   "note": ""
+  },
+  {
+   "word": "eruption",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "patlama",
+    "püskürme"
+   ],
+   "example_en": "The eruption covered the town in ash.",
+   "example_tr": "Patlama kasabayı külle kapladı.",
+   "note": "volcanic eruption: yanardağ patlaması"
+  },
+  {
+   "word": "tsunami",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "tsunami"
+   ],
+   "example_en": "A strong quake can trigger a tsunami.",
+   "example_tr": "Güçlü bir deprem tsunamiyi tetikleyebilir.",
+   "note": ""
+  },
+  {
+   "word": "avalanche",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "çığ"
+   ],
+   "example_en": "An avalanche blocked the mountain road.",
+   "example_tr": "Bir çığ dağ yolunu kapattı.",
+   "note": ""
+  },
+  {
+   "word": "landslide",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "heyelan",
+    "ezici zafer"
+   ],
+   "example_en": "Heavy rain caused a landslide.",
+   "example_tr": "Şiddetli yağmur heyelana neden oldu.",
+   "note": "win by a landslide: ezici zafer kazanmak"
+  },
+  {
+   "word": "cyclone",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "kasırga",
+    "siklon"
+   ],
+   "example_en": "The cyclone damaged coastal homes.",
+   "example_tr": "Kasırga kıyıdaki evlere zarar verdi.",
+   "note": ""
+  },
+  {
+   "word": "tremor",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "sarsıntı",
+    "titreme"
+   ],
+   "example_en": "People felt a minor tremor last night.",
+   "example_tr": "İnsanlar dün gece hafif bir sarsıntı hissetti.",
+   "note": ""
+  },
+  {
+   "word": "basin",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "havza",
+    "leğen"
+   ],
+   "example_en": "The Amazon basin holds vast forests.",
+   "example_tr": "Amazon havzası geniş ormanlara sahiptir.",
+   "note": ""
+  },
+  {
+   "word": "plateau",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "plato",
+    "durgunluk"
+   ],
+   "example_en": "Prices reached a plateau last year.",
+   "example_tr": "Fiyatlar geçen yıl durağan bir seviyeye ulaştı.",
+   "note": "reach a plateau: bir düzeyde durmak"
+  },
+  {
+   "word": "peninsula",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "yarımada"
+   ],
+   "example_en": "Gallipoli is a peninsula in Turkey.",
+   "example_tr": "Gelibolu, Türkiye'de bir yarımadadır.",
+   "note": ""
+  },
+  {
+   "word": "strait",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "boğaz"
+   ],
+   "example_en": "Ships pass through the strait daily.",
+   "example_tr": "Gemiler her gün boğazdan geçer.",
+   "note": ""
+  },
+  {
+   "word": "topography",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "topografya",
+    "yer şekilleri"
+   ],
+   "example_en": "Topography shapes the local climate.",
+   "example_tr": "Yer şekilleri yerel iklimi biçimlendirir.",
+   "note": ""
+  },
+  {
+   "word": "elevation",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "yükselti",
+    "rakım"
+   ],
+   "example_en": "The village lies at a high elevation.",
+   "example_tr": "Köy yüksek bir rakımda bulunur.",
+   "note": ""
+  },
+  {
+   "word": "altitude",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "irtifa",
+    "yükseklik"
+   ],
+   "example_en": "Air gets thinner at high altitude.",
+   "example_tr": "Yüksek irtifada hava incelir.",
+   "note": ""
+  },
+  {
+   "word": "latitude",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "enlem"
+   ],
+   "example_en": "Climate varies with latitude.",
+   "example_tr": "İklim enleme göre değişir.",
+   "note": "longitude: boylam"
+  },
+  {
+   "word": "hemisphere",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "yarımküre"
+   ],
+   "example_en": "It is summer in the southern hemisphere.",
+   "example_tr": "Güney yarımkürede yaz mevsimi.",
+   "note": ""
+  },
+  {
+   "word": "desertification",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "çölleşme"
+   ],
+   "example_en": "Drought speeds up desertification.",
+   "example_tr": "Kuraklık çölleşmeyi hızlandırır.",
+   "note": ""
+  },
+  {
+   "word": "submerge",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "su altında bırakmak",
+    "batmak"
+   ],
+   "example_en": "Rising seas could submerge islands.",
+   "example_tr": "Yükselen denizler adaları su altında bırakabilir.",
+   "note": ""
+  },
+  {
+   "word": "evacuate",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "tahliye etmek"
+   ],
+   "example_en": "Officials had to evacuate the coast.",
+   "example_tr": "Yetkililer kıyıyı tahliye etmek zorunda kaldı.",
+   "note": ""
+  },
+  {
+   "word": "inundate",
+   "pos": "v",
+   "level": "C2",
+   "tr": [
+    "su basmak",
+    "boğmak"
+   ],
+   "example_en": "Heavy rains can inundate the valley.",
+   "example_tr": "Şiddetli yağmurlar vadiyi su altında bırakabilir.",
+   "note": "be inundated with: -e boğulmak"
+  },
+  {
+   "word": "monsoon",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "muson"
+   ],
+   "example_en": "The monsoon brings vital rain to India.",
+   "example_tr": "Muson, Hindistan'a hayati yağmurlar getirir.",
+   "note": ""
+  },
+  {
+   "word": "scope",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "kapsam",
+    "olanak"
+   ],
+   "example_en": "The study has a broad scope.",
+   "example_tr": "Çalışmanın kapsamı geniştir.",
+   "note": "beyond the scope of: kapsamı dışında"
+  },
+  {
+   "word": "constraint",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "kısıt",
+    "kısıtlama"
+   ],
+   "example_en": "Budget is a major constraint.",
+   "example_tr": "Bütçe önemli bir kısıttır.",
+   "note": "constraint on: üzerinde kısıt"
+  },
+  {
+   "word": "prerequisite",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "ön koşul",
+    "önşart"
+   ],
+   "example_en": "Trust is a prerequisite for peace.",
+   "example_tr": "Güven barışın ön koşuludur.",
+   "note": "prerequisite for: için ön koşul"
+  },
+  {
+   "word": "repercussion",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "yankı",
+    "olumsuz sonuç"
+   ],
+   "example_en": "The crisis had a global repercussion.",
+   "example_tr": "Krizin küresel bir yankısı oldu.",
+   "note": "çoğu zaman çoğul: repercussions"
+  },
+  {
+   "word": "precedence",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "öncelik"
+   ],
+   "example_en": "Safety must take precedence over speed.",
+   "example_tr": "Güvenlik hızdan önce gelmelidir.",
+   "note": "take precedence over: -den önce gelmek"
+  },
+  {
+   "word": "versatility",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "çok yönlülük"
+   ],
+   "example_en": "The tool is valued for its versatility.",
+   "example_tr": "Alet çok yönlülüğü nedeniyle değerlidir.",
+   "note": ""
+  },
+  {
+   "word": "proximity",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "yakınlık"
+   ],
+   "example_en": "The town benefits from proximity to the port.",
+   "example_tr": "Kasaba limana yakın olmasından yararlanır.",
+   "note": "proximity to: -e yakınlık"
+  },
+  {
+   "word": "threshold",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "eşik"
+   ],
+   "example_en": "Noise passed the safe threshold.",
+   "example_tr": "Gürültü güvenli eşiği aştı.",
+   "note": ""
+  },
+  {
+   "word": "controversy",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "tartışma",
+    "anlaşmazlık"
+   ],
+   "example_en": "The new law sparked controversy.",
+   "example_tr": "Yeni yasa tartışmalara yol açtı.",
+   "note": ""
+  },
+  {
+   "word": "predicament",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "çıkmaz",
+    "zor durum"
+   ],
+   "example_en": "The firm faces a financial predicament.",
+   "example_tr": "Şirket mali bir çıkmazla karşı karşıya.",
+   "note": ""
+  },
+  {
+   "word": "plight",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "kötü durum",
+    "çile"
+   ],
+   "example_en": "The report highlights the plight of refugees.",
+   "example_tr": "Rapor mültecilerin kötü durumuna dikkat çekiyor.",
+   "note": ""
+  },
+  {
+   "word": "facet",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "yön",
+    "boyut"
+   ],
+   "example_en": "Trust is a key facet of teamwork.",
+   "example_tr": "Güven, ekip çalışmasının temel bir yönüdür.",
+   "note": ""
+  },
+  {
+   "word": "deviation",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "sapma"
+   ],
+   "example_en": "The data show a slight deviation.",
+   "example_tr": "Veriler hafif bir sapma gösteriyor.",
+   "note": "deviation from: -den sapma"
+  },
+  {
+   "word": "shortcoming",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "eksiklik",
+    "kusur"
+   ],
+   "example_en": "Every method has a shortcoming.",
+   "example_tr": "Her yöntemin bir eksikliği vardır.",
+   "note": ""
+  },
+  {
+   "word": "merit",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "değer",
+    "erdem",
+    "liyakat"
+   ],
+   "example_en": "The plan has some merit.",
+   "example_tr": "Planın bazı artıları var.",
+   "note": "on merit: liyakate göre"
+  },
+  {
+   "word": "menace",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "tehdit",
+    "tehlike"
+   ],
+   "example_en": "Air pollution is a menace to health.",
+   "example_tr": "Hava kirliliği sağlık için bir tehdittir.",
+   "note": "menace to: için tehdit"
+  },
+  {
+   "word": "safeguard",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "güvence",
+    "koruma"
+   ],
+   "example_en": "The rule is a safeguard against fraud.",
+   "example_tr": "Kural dolandırıcılığa karşı bir güvencedir.",
+   "note": "safeguard against: -e karşı güvence"
+  },
+  {
+   "word": "consistent",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "tutarlı",
+    "istikrarlı"
+   ],
+   "example_en": "The results are consistent with past data.",
+   "example_tr": "Sonuçlar geçmiş verilerle tutarlı.",
+   "note": "consistent with: ile tutarlı"
+  },
+  {
+   "word": "detrimental",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "zararlı"
+   ],
+   "example_en": "Smoking is detrimental to health.",
+   "example_tr": "Sigara sağlığa zararlıdır.",
+   "note": "detrimental to: -e zararlı"
+  },
+  {
+   "word": "conclusive",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "kesin",
+    "kesin sonuçlu"
+   ],
+   "example_en": "There is no conclusive proof yet.",
+   "example_tr": "Henüz kesin bir kanıt yok.",
+   "note": ""
+  },
+  {
+   "word": "exhaustive",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "kapsamlı",
+    "eksiksiz"
+   ],
+   "example_en": "The team did an exhaustive review.",
+   "example_tr": "Ekip kapsamlı bir inceleme yaptı.",
+   "note": "exhausting (yorucu) ile karıştırma"
+  },
+  {
+   "word": "incompatible",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "uyumsuz",
+    "bağdaşmaz"
+   ],
+   "example_en": "The two systems are incompatible.",
+   "example_tr": "İki sistem birbiriyle uyumsuz.",
+   "note": "incompatible with: ile bağdaşmaz"
+  },
+  {
+   "word": "conspicuous",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "göze çarpan",
+    "dikkat çekici"
+   ],
+   "example_en": "The error was conspicuous.",
+   "example_tr": "Hata göze çarpıyordu.",
+   "note": ""
+  },
+  {
+   "word": "pronounced",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "belirgin",
+    "bariz"
+   ],
+   "example_en": "The gap became more pronounced.",
+   "example_tr": "Aradaki fark daha belirgin hâle geldi.",
+   "note": ""
+  },
+  {
+   "word": "eminent",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "seçkin",
+    "ünlü"
+   ],
+   "example_en": "An eminent scholar led the team.",
+   "example_tr": "Ekibi seçkin bir bilim insanı yönetti.",
+   "note": "imminent (yakın, eli kulağında) ile karıştırma"
+  },
+  {
+   "word": "notable",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "dikkate değer",
+    "önemli"
+   ],
+   "example_en": "There was a notable rise in solar power.",
+   "example_tr": "Güneş enerjisinde dikkate değer bir artış oldu.",
+   "note": ""
+  },
+  {
+   "word": "modest",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "ılımlı",
+    "mütevazı"
+   ],
+   "example_en": "The study showed a modest gain.",
+   "example_tr": "Çalışma ılımlı bir artış gösterdi.",
+   "note": ""
+  },
+  {
+   "word": "excessive",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "aşırı"
+   ],
+   "example_en": "Excessive noise can harm health.",
+   "example_tr": "Aşırı gürültü sağlığa zarar verebilir.",
+   "note": ""
+  },
+  {
+   "word": "insufficient",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "yetersiz"
+   ],
+   "example_en": "The data is insufficient to prove it.",
+   "example_tr": "Veriler bunu kanıtlamaya yetmiyor.",
+   "note": "zıt anlam: sufficient (yeterli)"
+  },
+  {
+   "word": "versatile",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "çok yönlü",
+    "çok amaçlı"
+   ],
+   "example_en": "Carbon is a versatile element.",
+   "example_tr": "Karbon çok yönlü bir elementtir.",
+   "note": ""
+  },
+  {
+   "word": "fragile",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "kırılgan",
+    "narin"
+   ],
+   "example_en": "Arctic ecosystems are fragile.",
+   "example_tr": "Kutup ekosistemleri kırılgandır.",
+   "note": ""
+  },
+  {
+   "word": "prone",
+   "pos": "adj",
+   "level": "C1",
+   "tr": [
+    "eğilimli",
+    "yatkın"
+   ],
+   "example_en": "Dry forests are prone to wildfires.",
+   "example_tr": "Kuru ormanlar yangınlara yatkındır.",
+   "note": "be prone to: -e yatkın olmak"
+  },
+  {
+   "word": "dubious",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "şüpheli",
+    "kuşkulu"
+   ],
+   "example_en": "The claim is based on dubious data.",
+   "example_tr": "İddia şüpheli verilere dayanıyor.",
+   "note": ""
+  },
+  {
+   "word": "sceptical",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "şüpheci",
+    "kuşkucu"
+   ],
+   "example_en": "Many scientists are sceptical of the results.",
+   "example_tr": "Birçok bilim insanı sonuçlara kuşkuyla bakıyor.",
+   "note": "sceptical of/about: -den kuşkulu"
+  },
+  {
+   "word": "conversely",
+   "pos": "adv",
+   "level": "C1",
+   "tr": [
+    "tersine",
+    "buna karşılık"
+   ],
+   "example_en": "Conversely, cold air holds less water.",
+   "example_tr": "Buna karşılık soğuk hava daha az su tutar.",
+   "note": ""
+  },
+  {
+   "word": "likewise",
+   "pos": "adv",
+   "level": "B2",
+   "tr": [
+    "aynı şekilde",
+    "benzer biçimde"
+   ],
+   "example_en": "Likewise, plants need water to grow.",
+   "example_tr": "Aynı şekilde bitkilerin büyümek için suya ihtiyacı var.",
+   "note": ""
+  },
+  {
+   "word": "accordingly",
+   "pos": "adv",
+   "level": "B2",
+   "tr": [
+    "buna göre",
+    "bu nedenle"
+   ],
+   "example_en": "Costs rose and prices rose accordingly.",
+   "example_tr": "Maliyetler arttı, fiyatlar da buna göre yükseldi.",
+   "note": ""
+  },
+  {
+   "word": "alternatively",
+   "pos": "adv",
+   "level": "B2",
+   "tr": [
+    "alternatif olarak",
+    "ya da"
+   ],
+   "example_en": "Alternatively, wind can power the grid.",
+   "example_tr": "Alternatif olarak şebekeye rüzgârla güç verilebilir.",
+   "note": ""
+  },
+  {
+   "word": "provided",
+   "pos": "conj",
+   "level": "B2",
+   "tr": [
+    "şartıyla",
+    "koşuluyla"
+   ],
+   "example_en": "Trees grow well provided they get sun.",
+   "example_tr": "Ağaçlar güneş almaları şartıyla iyi büyür.",
+   "note": "provided (that) = if, as long as"
+  },
+  {
+   "word": "amid",
+   "pos": "prep",
+   "level": "B2",
+   "tr": [
+    "ortasında",
+    "arasında"
+   ],
+   "example_en": "The deal passed amid public concern.",
+   "example_tr": "Anlaşma kamuoyu endişeleri arasında kabul edildi.",
+   "note": ""
+  },
+  {
+   "word": "via",
+   "pos": "prep",
+   "level": "B2",
+   "tr": [
+    "yoluyla",
+    "üzerinden"
+   ],
+   "example_en": "The virus spreads via tiny drops.",
+   "example_tr": "Virüs küçük damlacıklar yoluyla yayılır.",
+   "note": ""
+  },
+  {
+   "word": "alongside",
+   "pos": "prep",
+   "level": "B2",
+   "tr": [
+    "yanında",
+    "ile birlikte"
+   ],
+   "example_en": "Robots work alongside humans.",
+   "example_tr": "Robotlar insanlarla birlikte çalışıyor.",
+   "note": ""
+  },
+  {
+   "word": "incidentally",
+   "pos": "adv",
+   "level": "C1",
+   "tr": [
+    "bu arada",
+    "tesadüfen"
+   ],
+   "example_en": "Incidentally, the trend began in Japan.",
+   "example_tr": "Bu arada, bu eğilim Japonya'da başladı.",
+   "note": ""
+  },
+  {
+   "word": "supposedly",
+   "pos": "adv",
+   "level": "B2",
+   "tr": [
+    "güya",
+    "sözde"
+   ],
+   "example_en": "The drug supposedly cures the illness.",
+   "example_tr": "İlaç güya hastalığı tedavi ediyor.",
+   "note": ""
+  },
+  {
+   "word": "reportedly",
+   "pos": "adv",
+   "level": "B2",
+   "tr": [
+    "bildirildiğine göre"
+   ],
+   "example_en": "The glacier is reportedly melting fast.",
+   "example_tr": "Bildirildiğine göre buzul hızla eriyor.",
+   "note": ""
+  },
+  {
+   "word": "conceivably",
+   "pos": "adv",
+   "level": "C1",
+   "tr": [
+    "akla yatkın biçimde",
+    "belki"
+   ],
+   "example_en": "Life could conceivably exist on Mars.",
+   "example_tr": "Mars'ta belki de yaşam olabilir.",
+   "note": ""
+  },
+  {
+   "word": "undeniably",
+   "pos": "adv",
+   "level": "B2",
+   "tr": [
+    "inkâr edilemez biçimde"
+   ],
+   "example_en": "Climate change is undeniably real.",
+   "example_tr": "İklim değişikliği inkâr edilemez bir gerçek.",
+   "note": ""
+  },
+  {
+   "word": "indisputably",
+   "pos": "adv",
+   "level": "C1",
+   "tr": [
+    "tartışmasız"
+   ],
+   "example_en": "Clean water is indisputably vital.",
+   "example_tr": "Temiz su tartışmasız biçimde hayati önemdedir.",
+   "note": ""
+  },
+  {
+   "word": "arguably",
+   "pos": "adv",
+   "level": "B2",
+   "tr": [
+    "tartışmaya açık olsa da"
+   ],
+   "example_en": "Printing was arguably the key invention.",
+   "example_tr": "Matbaa belki de en önemli icattı.",
+   "note": "en iyi/en önemli gibi iddialarla sık kullanılır"
+  },
+  {
+   "word": "mitigation",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "hafifletme",
+    "azaltma"
+   ],
+   "example_en": "Flood mitigation saves lives.",
+   "example_tr": "Sel risklerini azaltma hayat kurtarır.",
+   "note": "climate change mitigation: iklim değişikliğiyle mücadele"
+  },
+  {
+   "word": "stewardship",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "koruma",
+    "sorumlu yönetim"
+   ],
+   "example_en": "Good stewardship protects forests.",
+   "example_tr": "Sorumlu yönetim ormanları korur.",
+   "note": "environmental stewardship: çevreyi koruma sorumluluğu"
+  },
+  {
+   "word": "reforestation",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "yeniden ağaçlandırma"
+   ],
+   "example_en": "Reforestation helps absorb carbon.",
+   "example_tr": "Yeniden ağaçlandırma karbonu emmeye yardım eder.",
+   "note": ""
+  },
+  {
+   "word": "acidification",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "asitlenme"
+   ],
+   "example_en": "Ocean acidification harms coral reefs.",
+   "example_tr": "Okyanus asitlenmesi mercan resiflerine zarar verir.",
+   "note": ""
+  },
+  {
+   "word": "ozone",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "ozon"
+   ],
+   "example_en": "The ozone layer blocks harmful rays.",
+   "example_tr": "Ozon tabakası zararlı ışınları engeller.",
+   "note": ""
+  },
+  {
+   "word": "canopy",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "orman örtüsü",
+    "tente"
+   ],
+   "example_en": "Little light reaches below the canopy.",
+   "example_tr": "Orman örtüsünün altına çok az ışık ulaşır.",
+   "note": ""
+  },
+  {
+   "word": "wetland",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "sulak alan"
+   ],
+   "example_en": "A wetland filters water naturally.",
+   "example_tr": "Sulak alan suyu doğal yolla süzer.",
+   "note": ""
+  },
+  {
+   "word": "reef",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "resif"
+   ],
+   "example_en": "A healthy reef supports many species.",
+   "example_tr": "Sağlıklı bir resif birçok türü barındırır.",
+   "note": "coral reef: mercan resifi"
+  },
+  {
+   "word": "poaching",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "kaçak avcılık"
+   ],
+   "example_en": "Poaching threatens elephants.",
+   "example_tr": "Kaçak avcılık filleri tehdit ediyor.",
+   "note": ""
+  },
+  {
+   "word": "overfishing",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "aşırı avlanma"
+   ],
+   "example_en": "Overfishing has emptied many seas.",
+   "example_tr": "Aşırı avlanma pek çok denizi boşalttı.",
+   "note": ""
+  },
+  {
+   "word": "biodegradable",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "doğada çözünebilen"
+   ],
+   "example_en": "Paper bags are biodegradable.",
+   "example_tr": "Kâğıt poşetler doğada çözünebilir.",
+   "note": ""
+  },
+  {
+   "word": "invasive",
+   "pos": "adj",
+   "level": "B2",
+   "tr": [
+    "istilacı"
+   ],
+   "example_en": "An invasive plant can harm local species.",
+   "example_tr": "İstilacı bir bitki yerli türlere zarar verebilir.",
+   "note": "invasive species: istilacı tür"
+  },
+  {
+   "word": "biosphere",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "biyosfer"
+   ],
+   "example_en": "All living things form the biosphere.",
+   "example_tr": "Tüm canlılar biyosferi oluşturur.",
+   "note": ""
+  },
+  {
+   "word": "curb",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "dizginlemek",
+    "sınırlamak"
+   ],
+   "example_en": "New laws aim to curb air pollution.",
+   "example_tr": "Yeni yasalar hava kirliliğini sınırlamayı amaçlıyor.",
+   "note": ""
+  },
+  {
+   "word": "reclaim",
+   "pos": "v",
+   "level": "B2",
+   "tr": [
+    "geri kazanmak",
+    "ıslah etmek"
+   ],
+   "example_en": "The Dutch reclaim land from the sea.",
+   "example_tr": "Hollandalılar denizden toprak kazanır.",
+   "note": ""
+  },
+  {
+   "word": "patriarchy",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "ataerkillik"
+   ],
+   "example_en": "Patriarchy shaped early legal codes.",
+   "example_tr": "Ataerkillik ilk yasaları biçimlendirdi.",
+   "note": ""
+  },
+  {
+   "word": "cohabitation",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "birlikte yaşama"
+   ],
+   "example_en": "Cohabitation before marriage is rising.",
+   "example_tr": "Evlilik öncesi birlikte yaşama artıyor.",
+   "note": ""
+  },
+  {
+   "word": "adoption",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "benimseme",
+    "evlat edinme"
+   ],
+   "example_en": "The adoption of new technology is fast.",
+   "example_tr": "Yeni teknolojinin benimsenmesi hızlı.",
+   "note": ""
+  },
+  {
+   "word": "parenthood",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "ebeveynlik"
+   ],
+   "example_en": "Parenthood changes daily routines.",
+   "example_tr": "Ebeveynlik günlük alışkanlıkları değiştirir.",
+   "note": ""
+  },
+  {
+   "word": "maternity",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "annelik",
+    "doğum"
+   ],
+   "example_en": "She is on maternity leave.",
+   "example_tr": "Doğum iznindedir.",
+   "note": "maternity leave: doğum izni"
+  },
+  {
+   "word": "dementia",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "demans",
+    "bunama"
+   ],
+   "example_en": "Dementia affects memory in older adults.",
+   "example_tr": "Demans yaşlılarda belleği etkiler.",
+   "note": ""
+  },
+  {
+   "word": "frailty",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "zayıflık",
+    "kırılganlık"
+   ],
+   "example_en": "Frailty increases the risk of falls.",
+   "example_tr": "Zayıflık düşme riskini artırır.",
+   "note": ""
+  },
+  {
+   "word": "caregiver",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "bakım veren",
+    "bakıcı"
+   ],
+   "example_en": "A caregiver often faces chronic stress.",
+   "example_tr": "Bakım veren kişi çoğu zaman kronik stres yaşar.",
+   "note": ""
+  },
+  {
+   "word": "breadwinner",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "evin geçimini sağlayan"
+   ],
+   "example_en": "She is the main breadwinner at home.",
+   "example_tr": "Evin geçimini sağlayan asıl kişi o.",
+   "note": ""
+  },
+  {
+   "word": "stereotyping",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "kalıp yargı",
+    "genelleme"
+   ],
+   "example_en": "Gender stereotyping limits choices.",
+   "example_tr": "Cinsiyet kalıp yargıları seçenekleri kısıtlar.",
+   "note": ""
+  },
+  {
+   "word": "empowerment",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "güçlendirme"
+   ],
+   "example_en": "Education drives women's empowerment.",
+   "example_tr": "Eğitim kadınların güçlenmesini sağlar.",
+   "note": ""
+  },
+  {
+   "word": "emancipation",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "özgürleşme",
+    "kurtuluş"
+   ],
+   "example_en": "The law led to the emancipation of slaves.",
+   "example_tr": "Yasa kölelerin özgürleşmesini sağladı.",
+   "note": ""
+  },
+  {
+   "word": "parity",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "eşitlik",
+    "denklik"
+   ],
+   "example_en": "Firms aim for pay parity.",
+   "example_tr": "Şirketler ücret eşitliğini hedefliyor.",
+   "note": ""
+  },
+  {
+   "word": "secularisation",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "laikleşme",
+    "sekülerleşme"
+   ],
+   "example_en": "Secularisation reshaped European law.",
+   "example_tr": "Laikleşme Avrupa hukukunu yeniden biçimlendirdi.",
+   "note": ""
+  },
+  {
+   "word": "modernisation",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "modernleşme",
+    "çağdaşlaşma"
+   ],
+   "example_en": "Rapid modernisation changed rural life.",
+   "example_tr": "Hızlı modernleşme kırsal yaşamı değiştirdi.",
+   "note": ""
+  },
+  {
+   "word": "individualism",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "bireycilik"
+   ],
+   "example_en": "Individualism is strong in the West.",
+   "example_tr": "Batı'da bireycilik güçlüdür.",
+   "note": ""
+  },
+  {
+   "word": "reconciliation",
+   "pos": "n",
+   "level": "B2",
+   "tr": [
+    "uzlaşma",
+    "barışma"
+   ],
+   "example_en": "Peace requires reconciliation.",
+   "example_tr": "Barış uzlaşma gerektirir.",
+   "note": ""
+  },
+  {
+   "word": "ethos",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "değerler",
+    "anlayış"
+   ],
+   "example_en": "The school ethos values curiosity.",
+   "example_tr": "Okulun anlayışı merakı önemser.",
+   "note": ""
+  },
+  {
+   "word": "cohort",
+   "pos": "n",
+   "level": "C1",
+   "tr": [
+    "grup",
+    "kuşak"
+   ],
+   "example_en": "Each cohort took the same survey.",
+   "example_tr": "Her grup aynı anketi yanıtladı.",
+   "note": "age cohort: yaş grubu"
   }
  ]
 }
