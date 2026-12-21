@@ -21,6 +21,10 @@ struct KelimeWidgetApp: App {
                     await model.start()
                     // `-autotest 1` (Debug or TestFlight developer builds): runs the self test with no taps
                     // and writes Documents/autotest-latest.log (docs/V1_4_3_TEST.md).
+                    if let code = InviteClaimProbe.requestedCode {
+                        try? await Task.sleep(for: .seconds(6))
+                        await InviteClaimProbe.run(code: code, model: model)
+                    }
                     if AutoTestRunner.launchRequested {
                         try? await Task.sleep(for: .seconds(6))   // lets RevenueCat and the store load
                         let runner = AutoTestRunner(purchases: model.purchases)

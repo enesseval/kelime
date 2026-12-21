@@ -474,3 +474,38 @@ struct AutoTestView: View {
         switch o { case .passed: "✓"; case .failed: "✗"; case .skipped: "–" }
     }
 }
+
+/// `-inviteclaim CODE` (DevTools only): runs the real claim flow of "Davet kodum var" and logs every
+/// step to `Documents/invite-claim.log`: the server answer, then the entitlement at 10 s, 60 s and 5 min.
+@MainActor
+enum InviteClaimProbe {
+    static var requestedCode: String? {
+        guard DevTools.isAvailable, let code = UserDefaults.standard.string(forKey: "inviteclaim"), !code.isEmpty else { return nil }
+        return code
+    }
+
+    static func run(code: String, model: AppModel) async {
+        let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("invite-claim.log")
+        var lines: [String] = []
+        func log(_ text: String) {
+            lines.append("\(Date.now.formatted(date: .omitted, time: .standard)) \(text)")
+            try? lines.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
+        }
+        let purchases = model.purchases
+        log("başladı kod=\(code) rcID=\(Purchases.isConfigured ? Purchases.shared.appUserID : "yok") cihaz=\(InviteManager.deviceHash().prefix(8))… isPurchased=\(purchases.isPurchased)")
+        let result = await model.invite.claim(code, purchases: purchases, today: AppClock.system.today)
+        log("sunucu sonucu=\(result.signalResult) granted=\(result == .ok(granted: true)) metin=\"\(result.message)\"")
+        log("kabul sonrası isPurchased=\(purchases.isPurchased) \(purchases.diagnostics)")
+        guard result.isOK else { log("bitti (kabul yok)"); return }
+        var granted = purchases.isPurchased
+        var waited: TimeInterval = 0
+        for delay in InviteRules.refetchDelays {
+            try? await Task.sleep(for: .seconds(delay - waited))
+            waited = delay
+            await purchases.refreshEntitlement()
+            log("yeniden okuma \(Int(delay)) sn: isPurchased=\(purchases.isPurchased) \(purchases.diagnostics)")
+            if !granted, purchases.isPurchased { granted = true; log("toast: \(InviteRules.grantedToast)") }
+        }
+        log("bitti isPurchased=\(purchases.isPurchased)")
+    }
+}

@@ -100,3 +100,6 @@ xcrun devicectl device copy from --device <ID> --domain-type appDataContainer \
 ```
 
 Simülatör: `xcrun simctl launch <SIM> com.enesseval.kelime -autotest 1`, kayıt `$(xcrun simctl get_app_container <SIM> com.enesseval.kelime data)/Documents/autotest-latest.log`.
+
+İki cihazlı davet denemesi (yalnız DEV_TOOLS): `xcrun devicectl device process launch --device <ID> --terminate-existing com.enesseval.kelime -- -inviteclaim KOD`
+gerçek kabul akışını çalıştırır; `Documents/invite-claim.log` sunucu cevabını ve 10 sn / 60 sn / 5 dk'daki hak durumunu yazar (~5,5 dk sürer; uygulama açık kalmalı).
