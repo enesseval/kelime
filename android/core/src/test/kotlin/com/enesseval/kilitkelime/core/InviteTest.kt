@@ -63,7 +63,7 @@ class InviteTest {
 
     @Test fun resultTexts() {
         val cases = mapOf(
-            """{"ok":true,"granted":true}""" to "1 hafta Pro'n açıldı. Arkadaşına da 1 hafta eklendi.",
+            """{"ok":true,"granted":true}""" to "1 haftalık Pro üyeliğin tanımlandı. Arkadaşına da 1 hafta eklendi.",
             """{"ok":true,"granted":false}""" to "Kodun kaydedildi. Pro üyeliğin birkaç dakika içinde hesabına tanımlanacak.",
             """{"ok":false,"reason":"not_found"}""" to "Bu kod bulunamadı.",
             """{"ok":false,"reason":"self"}""" to "Kendi kodunu kullanamazsın.",

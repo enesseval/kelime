@@ -25,7 +25,7 @@ object CardQueries {
         content.condition?.let { filter = filter + " AND " + it }
         val sql = Sql(
             """SELECT c.id, COALESCE(s.state, 'new') AS state, s.last_shown_at,
-                      COALESCE(s.correct_streak, 0) AS streak, s.last_answered_on
+                      COALESCE(s.correct_streak, 0) AS streak, s.last_answered_on, COALESCE(s.score, 1) AS score
                FROM card c LEFT JOIN card_state s ON s.card_id = c.id WHERE """,
         ) + filter
         return db.query(sql) { row ->
@@ -33,7 +33,7 @@ object CardQueries {
             val last = row.localDate("last_answered_on")
             val due = day != null && state == LearningState.LEARNED && last != null &&
                 SpacedReview.isDue(CardState(row.requireString("id"), state, row.int("streak") ?: 0, lastAnsweredOn = last), day)
-            SchedulerCandidate(row.requireString("id"), state, row.instant("last_shown_at"), due)
+            SchedulerCandidate(row.requireString("id"), state, row.instant("last_shown_at"), due, row.int("score") ?: 1)
         }
     }
 

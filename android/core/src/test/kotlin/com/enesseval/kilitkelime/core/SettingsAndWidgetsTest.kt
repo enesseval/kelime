@@ -154,6 +154,7 @@ class ProgressResetTest {
         db.execute("DROP TABLE streak_day")
         db.execute("DROP TABLE game_result")
         db.execute("DROP TABLE widget_shown")
+        for (column in listOf("score", "score_day", "score_gain")) db.execute("ALTER TABLE card_state DROP COLUMN $column")
         db.execute("INSERT INTO review_log (card_id, answered_at, answered_on, correct, source) VALUES ('x', 0, '2026-10-01', 1, 'quickReview')")
         db.execute("INSERT INTO review_log (card_id, answered_at, answered_on, correct, source) VALUES ('x', 0, '2026-10-02', 1, 'widget')")
         Migrations.migrate(db)

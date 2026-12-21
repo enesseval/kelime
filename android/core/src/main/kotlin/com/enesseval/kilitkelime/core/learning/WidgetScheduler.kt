@@ -14,6 +14,8 @@ data class SchedulerCandidate(
     val lastShownAt: Instant? = null,
     /** A learned word whose review day has come. */
     val due: Boolean = false,
+    /** The word score, 0–10 (§10). */
+    val score: Int = WordScore.START,
 )
 
 /**
@@ -49,9 +51,27 @@ object WidgetScheduler {
             if (w > 0) c.cardID to w else null
         }
         val fresh = weighted.filter { it.first !in excluded }
-        weightedChoice(fresh, rng)?.let { return it }
+        scoreChoice(fresh.mapNotNull { f -> candidates.firstOrNull { it.cardID == f.first } }, rng)?.let { return it }
         val available = weighted.map { it.first }.toSet()
         return window.reversed().firstOrNull { it in available }
+    }
+
+    /**
+     * §10.2: 70 % of the time one of the lowest scores (the longest unseen first), 30 % of the time a word
+     * with score 4 or more (the longest unseen first); a side without words gives way to the other.
+     */
+    internal fun scoreChoice(eligible: List<SchedulerCandidate>, rng: RandomSource): String? {
+        if (eligible.isEmpty()) return null
+        val low = eligible.filter { it.score < WordScore.HIGH_FROM }
+        val high = eligible.filter { it.score >= WordScore.HIGH_FROM }
+        val group = when {
+            high.isEmpty() -> low
+            low.isEmpty() -> high
+            rng.doubleUntil(0.0, 1.0) < 0.7 -> low
+            else -> high
+        }
+        val seen = { c: SchedulerCandidate -> c.lastShownAt?.toEpochMilli() ?: 0L }
+        return group.shuffledWith(rng).sortedWith(compareBy({ it.score.takeIf { s -> s < WordScore.HIGH_FROM } ?: 0 }, seen)).first().cardID
     }
 
     internal fun weightedChoice(items: List<Pair<String, Double>>, rng: RandomSource): String? {

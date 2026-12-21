@@ -19,7 +19,7 @@ object CampaignPreview {
         val campaign = Campaign.parse(
             mapOf(
                 "campaign" to Campaign.NAME, "ends" to "2027-01-07T23:59:00+03:00",
-                "lifetime_was" to "599,99 TL", "yearly_after" to "249,99 TL",
+                "lifetime_was" to "699,99 TL", "yearly_after" to "249,99 TL",
             ),
             app.model.clock.now,
         ) ?: return

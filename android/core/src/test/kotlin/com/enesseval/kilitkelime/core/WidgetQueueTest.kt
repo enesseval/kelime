@@ -108,7 +108,7 @@ class WidgetQueueTest {
     @Test fun strugglingCardsShowUpMoreOften() {
         val db = TestSupport.bundled(Preferences(rotationInterval = RotationInterval.THIRTY_MINUTES, isPro = true))
         val ids = db.strings("SELECT card_id FROM unit_card WHERE unit_id IN ('a2-core', 'b1-core') ORDER BY card_id LIMIT 10")
-        for (id in ids) CardState(id, LearningState.STRUGGLING).save(db)
+        for (id in ids) CardState(id, LearningState.STRUGGLING, score = 0).save(db)
         var hits = 0
         var total = 0
         for (day in 0 until 10) {

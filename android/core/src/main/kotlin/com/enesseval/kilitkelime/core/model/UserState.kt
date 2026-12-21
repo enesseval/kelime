@@ -34,13 +34,19 @@ data class CardState(
     val lastAnsweredOn: LocalDate? = null,
     val timesShown: Int = 0,
     val favorite: Boolean = false,
+    /** 0–10, 1.4.3 §10: it only steers which words a round picks. */
+    val score: Int = 1,
+    /** The day [scoreGain] counts for. */
+    val scoreDay: LocalDate? = null,
+    /** Points won on [scoreDay] (at most 2). */
+    val scoreGain: Int = 0,
 ) {
     fun save(db: SqlDb) {
         db.execute(
             """INSERT OR REPLACE INTO card_state
-               (card_id, state, correct_streak, last_shown_at, last_answered_on, times_shown, favorite)
-               VALUES (?, ?, ?, ?, ?, ?, ?)""",
-            listOf(cardID, state, correctStreak, lastShownAt, lastAnsweredOn, timesShown, favorite),
+               (card_id, state, correct_streak, last_shown_at, last_answered_on, times_shown, favorite, score, score_day, score_gain)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            listOf(cardID, state, correctStreak, lastShownAt, lastAnsweredOn, timesShown, favorite, score, scoreDay, scoreGain),
         )
     }
 
@@ -53,6 +59,9 @@ data class CardState(
             lastAnsweredOn = row.localDate("last_answered_on"),
             timesShown = row.int("times_shown") ?: 0,
             favorite = row.bool("favorite"),
+            score = row.int("score") ?: 1,
+            scoreDay = row.localDate("score_day"),
+            scoreGain = row.int("score_gain") ?: 0,
         )
 
         fun fetch(db: SqlDb, cardID: String): CardState? =

@@ -32,6 +32,8 @@ object LearningRules {
 
     fun apply(event: LearningEvent, current: CardState, day: LocalDate): CardState {
         var next = current
+        val (score, scoreDay, scoreGain) = WordScore.after(event, current, day)
+        next = next.copy(score = score, scoreDay = scoreDay, scoreGain = scoreGain)
         when (event) {
             is LearningEvent.Answered -> if (!event.correct) {
                 next = next.copy(state = LearningState.STRUGGLING, correctStreak = 0)
@@ -60,6 +62,37 @@ object LearningRules {
         if (event != LearningEvent.HintUsed) next = next.copy(lastAnsweredOn = day)
         return next
     }
+}
+
+/**
+ * The word score, 0–10 (docs/V1_4_3_PLAN.md §10.1). Learning states do not change; the score picks the words of a round.
+ * - A word starts at 1. A right answer +1, at most +2 on one day.
+ * - A wrong answer or a hint: 0 when the score is 0–3, else minus 3 (at least 1).
+ * - "Biliyorum": at least 7. "Zorlanıyorum": 0.
+ */
+object WordScore {
+    const val MAX = 10
+    const val START = 1
+    const val DAILY_GAIN = 2
+    /** From this score a word counts as "higher" when a round is picked. */
+    const val HIGH_FROM = 4
+
+    /** The new score, the day the gain counts for and the gain on that day. */
+    fun after(event: LearningEvent, current: CardState, day: LocalDate): Triple<Int, LocalDate?, Int> {
+        val score = current.score
+        return when (event) {
+            is LearningEvent.Answered -> if (event.correct) {
+                val gained = if (current.scoreDay == day) current.scoreGain else 0
+                if (gained >= DAILY_GAIN || score >= MAX) Triple(score, current.scoreDay, current.scoreGain)
+                else Triple(score + 1, day, gained + 1)
+            } else Triple(lowered(score), current.scoreDay, current.scoreGain)
+            LearningEvent.HintUsed -> Triple(lowered(score), current.scoreDay, current.scoreGain)
+            LearningEvent.MarkedKnown -> Triple(maxOf(score, 7), current.scoreDay, current.scoreGain)
+            LearningEvent.MarkedStruggling -> Triple(0, current.scoreDay, current.scoreGain)
+        }
+    }
+
+    private fun lowered(score: Int) = if (score <= 3) 0 else maxOf(1, score - 3)
 }
 
 /**

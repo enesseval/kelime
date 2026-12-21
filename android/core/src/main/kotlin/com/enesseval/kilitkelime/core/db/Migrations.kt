@@ -135,6 +135,17 @@ object Migrations {
             "CREATE INDEX game_result_on_day ON game_result(day)",
             "CREATE TABLE widget_shown (slot_start INTEGER PRIMARY KEY NOT NULL, card_id TEXT NOT NULL)",
         ),
+        // v8 (1.4.3, §10): the word score, 0–10. Existing words start from their state: new 1,
+        // struggling 0 + streak, learned 5 + streak (at most 10).
+        listOf(
+            "ALTER TABLE card_state ADD COLUMN score INTEGER NOT NULL DEFAULT 1",
+            "ALTER TABLE card_state ADD COLUMN score_day TEXT",
+            "ALTER TABLE card_state ADD COLUMN score_gain INTEGER NOT NULL DEFAULT 0",
+            """UPDATE card_state SET score = CASE state
+                 WHEN 'struggling' THEN MIN(10, correct_streak)
+                 WHEN 'learned' THEN MIN(10, 5 + correct_streak)
+                 ELSE 1 END""",
+        ),
     )
 
     val latest: Int get() = all.size

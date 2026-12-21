@@ -41,13 +41,23 @@ class WidgetSchedulerTest {
         }
     }
 
-    @Test fun strugglingIsPickedAboutThreeTimesAsOften() {
+    @Test fun lowScoresComeAboutSeventyPercentOfTheTime() {
         val rng = SeededGenerator(42u)
-        val pool = listOf(SchedulerCandidate("s", LearningState.STRUGGLING), SchedulerCandidate("n", LearningState.NEW))
+        val pool = listOf(SchedulerCandidate("low", LearningState.STRUGGLING, score = 0), SchedulerCandidate("high", LearningState.NEW, score = 6))
         val counts = HashMap<String, Int>()
         repeat(20_000) { counts.merge(WidgetScheduler.pick(pool, emptyList(), now, rng)!!, 1, Int::plus) }
-        val ratio = counts.getValue("s").toDouble() / counts.getValue("n")
-        assertTrue("ratio $ratio", ratio in 2.8..3.2)
+        val share = counts.getValue("low") / 20_000.0
+        assertTrue("share $share", share in 0.68..0.72)
+    }
+
+    @Test fun theLowestScoreAndTheLongestUnseenGoFirst() {
+        val pool = listOf(
+            SchedulerCandidate("two", LearningState.NEW, score = 2),
+            SchedulerCandidate("oneNew", LearningState.NEW, now.minusSeconds(60), score = 1),
+            SchedulerCandidate("oneOld", LearningState.NEW, now.minusSeconds(600), score = 1),
+        )
+        assertEquals("oneOld", WidgetScheduler.pick(pool, emptyList(), now, SeededGenerator(1u)))
+        assertEquals("oneNew", WidgetScheduler.pick(pool, listOf("oneOld"), now, SeededGenerator(1u)))
     }
 
     @Test fun recentlyShownLearnedCardsAreSkipped() {

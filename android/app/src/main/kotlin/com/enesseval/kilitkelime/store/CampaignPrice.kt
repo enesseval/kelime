@@ -9,7 +9,7 @@ fun campaignPrice(price: Price): String =
     else price.formatted
 
 /**
- * The campaign's old price ("599,99 TL") written the way the store writes [price] ("₺399,99"), so the
+ * The campaign's old price ("699,99 TL") written the way the store writes [price] ("₺399,99"), so the
  * struck-through price and the new one share one money format. Falls back to the metadata text.
  */
 fun oldPriceLike(price: Price, was: String): String {

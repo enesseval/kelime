@@ -8,6 +8,7 @@ import com.enesseval.kilitkelime.core.learning.LearningEvent
 import com.enesseval.kilitkelime.core.learning.OptionStyle
 import com.enesseval.kilitkelime.core.learning.LearningStore
 import com.enesseval.kilitkelime.core.learning.RandomSource
+import com.enesseval.kilitkelime.core.learning.RoundPicker
 import com.enesseval.kilitkelime.core.learning.intUntil
 import com.enesseval.kilitkelime.core.learning.shuffledWith
 import com.enesseval.kilitkelime.core.model.Card
@@ -38,20 +39,19 @@ enum class Game(val raw: String, val title: String, val signal: String, val sour
 object GameWords {
     /** [pick] for a game that remembers its rounds: the cards of the last rounds come last (§9.1). */
     fun pickFresh(db: SqlDb, rng: RandomSource, count: Int, today: java.time.LocalDate?, key: SettingKey, filter: (Card) -> Boolean = { true }): List<Card> {
-        val remembered = RecentCards.rounds(db, key).sumOf { it.size }
-        val wide = pick(db, rng, count + remembered, today, filter)
-        return RecentCards.order(wide, db, key).take(count)
+        // §10.2: the words of the last two rounds of this game come last.
+        val avoid = RecentCards.rounds(db, key).takeLast(RoundPicker.AVOID_ROUNDS).flatten().toSet()
+        return pickAvoiding(db, rng, count, today, avoid, filter)
     }
 
-    fun pick(db: SqlDb, rng: RandomSource, count: Int, today: java.time.LocalDate? = null, filter: (Card) -> Boolean = { true }): List<Card> {
+    fun pick(db: SqlDb, rng: RandomSource, count: Int, today: java.time.LocalDate? = null, filter: (Card) -> Boolean = { true }): List<Card> =
+        pickAvoiding(db, rng, count, today, emptySet(), filter)
+
+    fun pickAvoiding(db: SqlDb, rng: RandomSource, count: Int, today: java.time.LocalDate?, avoid: Set<String>, filter: (Card) -> Boolean): List<Card> {
         val prefs = Preferences.load(db)
         val candidates = CardQueries.candidates(prefs.entitledDecks, db, today)
-        fun ids(p: (com.enesseval.kilitkelime.core.learning.SchedulerCandidate) -> Boolean) = candidates.filter(p).map { it.cardID }.shuffledWith(rng)
-        val struggling = ids { it.state == LearningState.STRUGGLING }
-        val shownNew = ids { it.state == LearningState.NEW && it.lastShownAt != null }
-        val due = ids { it.state == LearningState.LEARNED && it.due }
-        val rest = ids { !(it.state == LearningState.STRUGGLING || (it.state == LearningState.NEW && it.lastShownAt != null) || (it.state == LearningState.LEARNED && it.due)) }
-        val ordered = (struggling + shownNew + due + rest).distinct()
+        // §10.2: 70 % of the lowest scores, 30 % of the higher ones.
+        val ordered = RoundPicker.ranked(RoundPicker.entries(db, candidates.map { it.cardID }), avoid, rng)
         val result = mutableListOf<Card>()
         val meanings = mutableSetOf<String>()
         val words = mutableSetOf<String>()

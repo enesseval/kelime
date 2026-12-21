@@ -96,6 +96,18 @@ object Mistakes {
     fun round(items: List<Item>, isPro: Boolean): List<String> =
         (if (isPro) items else byEntry(items).take(FREE_LIMIT)).sortedByDescending { it.lastWrong }.take(MAX_ROUND).map { it.cardID }
 
+    /**
+     * §10.2: the lowest scores first, then the longest unseen; words of the last two rounds come last, so a short
+     * list still fills a round. Only this list's words.
+     */
+    fun round(items: List<Item>, isPro: Boolean, db: SqlDb): List<String> {
+        val open = if (isPro) items else byEntry(items).take(FREE_LIMIT)
+        val entries = RoundPicker.entries(db, open.map { it.cardID })
+        val avoid = com.enesseval.kilitkelime.core.review.QuickReview.recentRounds(db)
+        val ordered = entries.sortedWith(compareBy({ it.id in avoid }, { it.score }, { it.seen }))
+        return ordered.take(MAX_ROUND).map { it.id }
+    }
+
     /** "{d}/{N} doğru · {k} kelime listeden çıktı". */
     fun summary(correct: Int, total: Int, removed: Int): String =
         "$correct/$total doğru" + if (removed > 0) " · $removed kelime listeden çıktı" else ""

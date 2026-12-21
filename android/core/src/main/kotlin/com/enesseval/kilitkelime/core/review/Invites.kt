@@ -51,7 +51,7 @@ object InviteRules {
 
 /** A claim's answer: [raw] is `invite.claim`'s `result`. */
 enum class ClaimResult(val raw: String, val message: String) {
-    OK("ok", "1 hafta Pro'n açıldı. Arkadaşına da 1 hafta eklendi."),
+    OK("ok", "1 haftalık Pro üyeliğin tanımlandı. Arkadaşına da 1 hafta eklendi."),
     /** Accepted, the week not granted yet (the server retries). */
     OK_LATER("ok", "Kodun kaydedildi. Pro üyeliğin birkaç dakika içinde hesabına tanımlanacak."),
     NOT_FOUND("not_found", "Bu kod bulunamadı."),

@@ -7,6 +7,7 @@ import com.enesseval.kilitkelime.core.db.query
 import com.enesseval.kilitkelime.core.garden.Garden
 import com.enesseval.kilitkelime.core.learning.CardQueries
 import com.enesseval.kilitkelime.core.learning.RandomSource
+import com.enesseval.kilitkelime.core.learning.RoundPicker
 import com.enesseval.kilitkelime.core.learning.SpacedReview
 import com.enesseval.kilitkelime.core.learning.shuffledWith
 import com.enesseval.kilitkelime.core.model.Card
@@ -92,6 +93,7 @@ object QuickReview {
 
     /** The round's cards are remembered (it survives closing the app); nothing is wrong yet. */
     fun remember(db: SqlDb, questions: List<ReviewQuestion>) {
+        Settings.set(db, SettingKey.REVIEW_PREV_ROUND, lastRound(db).joinToString(","))
         Settings.set(db, SettingKey.REVIEW_LAST_ROUND, questions.joinToString(",") { it.id })
         Settings.set(db, SettingKey.REVIEW_LAST_WRONG, "")
     }
@@ -141,9 +143,12 @@ object QuickReview {
      * words the lock screen has shown, then other new words; learned words if the source runs short.
      */
     fun makeQuestions(db: SqlDb, rng: RandomSource, deck: DeckID? = null, today: LocalDate? = null): List<ReviewQuestion> {
-        val ordered = orderedIds(db, rng, deck, today)
-        return questions(db, rng, pickRound(ordered, lastRound(db), lastWrong(db), rng))
+        val pool = RoundPicker.entries(db, orderedIds(db, rng, deck, today))
+        return questions(db, rng, RoundPicker.pick(pool, QUESTION_COUNT, recentRounds(db), rng))
     }
+
+    /** The words of the last two rounds (§10.2). */
+    fun recentRounds(db: SqlDb): Set<String> = (lastRound(db) + ids(db, SettingKey.REVIEW_PREV_ROUND)).toSet()
 
     /** "Sula": a round of the garden's thirsty words only, in the garden's order. */
     fun startWatering(db: SqlDb, rng: RandomSource, today: LocalDate): List<ReviewQuestion> {
@@ -152,7 +157,8 @@ object QuickReview {
     }
 
     /** A "Yanlışlarım" round over [ids], in their order (docs/V1_4_3_PLAN.md §6.3). */
-    fun startMistakes(db: SqlDb, rng: RandomSource, ids: List<String>): List<ReviewQuestion> = questions(db, rng, ids)
+    fun startMistakes(db: SqlDb, rng: RandomSource, ids: List<String>): List<ReviewQuestion> =
+        questions(db, rng, ids).also { if (it.isNotEmpty()) remember(db, it) }
 
     private fun questions(db: SqlDb, rng: RandomSource, ids: List<String>): List<ReviewQuestion> {
         val cards = CardQueries.cards(ids, db).associateBy { it.id }

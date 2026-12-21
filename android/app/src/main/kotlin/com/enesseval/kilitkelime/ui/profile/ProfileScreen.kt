@@ -212,7 +212,7 @@ fun ProfileScreen() {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Hesabını bağla", style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink)
                     Text(
-                        "Listelerin yedeklenir ve cihazlarında eşitlenir. Listelerini linkle paylaşabilir ya da Keşfet'te herkese açabilirsin. Pro'n da hesabına bağlanır.",
+                        "Listelerin yedeklenir ve cihazlarında eşitlenir. Listelerini linkle paylaşabilir ya da Keşfet'te herkese açabilirsin. Pro üyeliğin de hesabına bağlanır.",
                         style = KelimeType.ui(13.sp), color = c.ink2,
                     )
                     PrimaryButton("Google ile devam et", height = 48.dp) { scope.launch { app.account.signInWithGoogle(activity) } }

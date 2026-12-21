@@ -34,11 +34,12 @@ class GamesTest {
     @Test fun gameWordsFollowThePlanOrder() {
         val db = TestSupport.bundled()
         val today = clock.today
-        CardState("b1-avoid", LearningState.STRUGGLING).save(db)
-        CardState("b1-quite", LearningState.NEW, lastShownAt = clock.now.minusSeconds(3600), timesShown = 1).save(db)
-        CardState("b1-nearly", LearningState.LEARNED, 1, lastAnsweredOn = today.minusDays(5)).save(db)
+        CardState("b1-avoid", LearningState.STRUGGLING, score = 0).save(db)
+        CardState("b1-quite", LearningState.NEW, lastShownAt = clock.now.minusSeconds(3600), timesShown = 1, score = 2).save(db)
+        CardState("b1-nearly", LearningState.LEARNED, 1, lastAnsweredOn = today.minusDays(5), score = 6).save(db)
         val words = GameWords.pick(db, SeededGenerator(1u), 6, today)
-        assertEquals(listOf("b1-avoid", "b1-quite", "b1-nearly"), words.take(3).map { it.id })
+        // The lowest score comes first (§10.2).
+        assertEquals("b1-avoid", words.first().id)
         assertEquals(6, words.size)
         val meanings = words.map { Card.normalizedMeanings(it.tr) }
         assertEquals(meanings.sumOf { it.size }, meanings.flatten().toSet().size)

@@ -109,7 +109,7 @@ fun QuickReviewScreen(deck: DeckID?, watering: Boolean = false, mistakes: Boolea
         mistakeLines = emptyList()
         val pro = app.model.isPro.value || app.model.ydsPlan.value
         val questions = app.model.write("review-start") { db ->
-            if (mistakes) QuickReview.startMistakes(db, SystemRandom(), Mistakes.round(Mistakes.all(db), pro))
+            if (mistakes) QuickReview.startMistakes(db, SystemRandom(), Mistakes.round(Mistakes.all(db), pro, db))
             else if (watering) QuickReview.startWatering(db, SystemRandom(), app.model.clock.today)
             else QuickReview.start(db, SystemRandom(), deck, app.model.clock.today)
         }
