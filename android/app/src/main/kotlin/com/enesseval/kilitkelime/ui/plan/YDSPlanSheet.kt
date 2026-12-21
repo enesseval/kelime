@@ -119,7 +119,8 @@ fun YDSPlanHost() {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = ::close, containerColor = Color(0xFF080D24), sheetState = sheetState) {
         Box(Modifier.fillMaxWidth()) {
-            NightSky(Modifier.matchParentSize())
+            // The moon sits at the top, above the text.
+            NightSky(Modifier.matchParentSize(), moonTop = 8.dp)
             Column(
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -157,7 +158,7 @@ fun YDSPlanHost() {
                 }
                 // The main paywall's purchase button.
                 Box(
-                    Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(14.dp)).background(c.accent).alpha(if (plan == null) 0.6f else 1f)
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(14.dp)).background(c.accent).alpha(if (plan == null && !(BuildConfig.DEBUG && source == "preview")) 0.6f else 1f)
                         .clickable(enabled = plan != null && !working) {
                             if (plan == null) return@clickable
                             working = true

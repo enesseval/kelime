@@ -162,7 +162,7 @@ private fun Package.perMonth(): String? {
 
 /** iOS OnboardingSky at night (the paywall's background): deep blue gradient, a fixed star field, the moon. */
 @Composable
-fun NightSky(modifier: Modifier = Modifier) {
+fun NightSky(modifier: Modifier = Modifier, moonTop: androidx.compose.ui.unit.Dp? = null) {
     Canvas(modifier.fillMaxSize()) {
         drawRect(Brush.verticalGradient(listOf(Color(0xFF080D24), Color(0xFF141738), Color(0xFF241F45))))
         var state = 7uL
@@ -174,7 +174,7 @@ fun NightSky(modifier: Modifier = Modifier) {
             val alpha = 0.35f + (next() % 60uL).toFloat() / 100f
             drawCircle(Color.White.copy(alpha = alpha.coerceAtMost(1f)), r, Offset(x, y))
         }
-        val moon = Offset(size.width * 0.8f, size.height * 0.12f)
+        val moon = Offset(size.width * 0.8f, moonTop?.toPx() ?: (size.height * 0.12f))
         drawCircle(Color(0xFFF2F0DB), 17.dp.toPx(), moon)
         drawCircle(Color(0xFF080D24), 15.dp.toPx(), moon + Offset(10.dp.toPx(), -6.dp.toPx()))
         drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f)), startY = size.height / 2, endY = size.height))
