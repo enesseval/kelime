@@ -10,9 +10,8 @@ Yön (karar 21.12): uygulama genel kalır; sınav, ikinci bir giriş kapısıdı
 4. Ölçüm: paylaşım hunisi (§2.7), kaynak etiketli indirme linki (§2.6), **"Nereden duydun?"** (§5).
 5. **Yanlışlarım** (§6).
 6. **Hedef seçici** (§4).
-7. YDS Hazırlık Planı (karar 21.12, güncel): ayrı ürün, **149 TL tek sefer**, **2027 YDS/1 sınav
-   gününde (28 Mart 2027) biter**. Yalnız bu sınav dönemi satılır; sonraki YDS şimdilik yok, tutarsa
-   yeniden değerlendirilir. Ömür boyu Pro'ya dahil. Kuralları yazılacak.
+7. **YDS Hazırlık Planı** (§8): ayrı ürün, 149 TL tek sefer, 28 Mart 2027 YDS gününde biter. Yalnız bu
+   sınav dönemi; sonraki YDS tutarsa yeniden değerlendirilir. 1.4.3'te çıkar (karar 21.12: 1.4.4'e iş kalmaz).
 8. Mağaza: alt başlık, anahtar kelimeler, yeni ekran görüntüleri, 7 özel sayfa.
 
 İçerik: YDS listesi 1.036 kelime (commit 37d0a0e), 1.4.3 ile `main`'e gider.
@@ -266,8 +265,8 @@ Var olan sınav planı kartı, hedef sınavsa **herkese** görünür:
 - Satır: "Listede {toplam} kelime · öğrendiğin {n}".
 - Düğme "Çalış": sınav listesiyle Hızlı Tekrar (sınav listeleri ücretsiz, değişmez).
 - Pro'da (deneme dahil) kartın günlük hedef satırı eskisi gibi. Pro değilse günlük hedef satırının
-  yerine kilitli satır "Günlük plan ve mini sınav" → şimdilik paywall `examPlan`; YDS Hazırlık Planı
-  (madde 7) gelince onun satın alma sayfası.
+  yerine kilitli satır "Günlük plan ve mini sınav" → hedef YDS ise YDS planı sayfası (§8.3),
+  YÖKDİL/IELTS ise paywall `examPlan`.
 - Profil › SEVİYE VE SINAV'da "Sınav geri sayımı" anahtarının yerine **"Hedef"** satırı: değeri
   "Günlük İngilizce" / "YDS" / …; dokununca §4.1'deki seçenekler ve tarih. Sınav ve Sınav tarihi
   satırları hedef sınavken görünür (eskisi gibi).
@@ -435,3 +434,88 @@ Sinyaller: `campaign.banner.shown`, `campaign.banner.tapped`, `campaign.banner.d
 `newyear` (kampanya açıkken).
 Testler: metadata yok → hiçbir şey; `ends` geçti → hiçbir şey; × → 3 gün yok, 6 Ocak'ta bir kez;
 ömür boyu Pro → yok; aylık abone → var; ilk yıl teklifi metinleri; bildirim kurma/iptal.
+
+## 8. YDS Hazırlık Planı
+
+**Amaç:** Yalnız YDS'ye hazırlanan, abonelik istemeyen kişiye sınava kadar yetecek, tek seferlik ve
+ucuz bir paket. Dil kişiye özel: "senin planın".
+
+### 8.1 Ürün
+
+- iOS: tüketilemez (non-consumable) ürün `yds.plan.2027a`, 149,00 TL; ad "YDS Hazırlık Planı (Mart 2027)".
+  Android: tek seferlik ürün `yds.plan.2027a`, 149,00 TL. (Lead mağazalarda ve RevenueCat'te kurar.)
+- RevenueCat: entitlement `yds_plan` (bu ürün; ayrıca `pro.lifetime`), offering `ydsplan` (tek paket).
+- Geçerlilik: `yds_plan` aktif **ve** şimdi < **28 Mart 2027 23:59 (İstanbul)**. Sonrası plan yok sayılır.
+  Tarih uygulamada sabit (`YDSPlan.ends`); ileride RevenueCat offering metadata `ends` varsa o kullanılır.
+- Pro'su olan (aylık, yıllık, ömür boyu, deneme) planın her şeyine zaten sahiptir; ona plan satılmaz.
+
+### 8.2 Plan neleri açar (yalnız bunları)
+
+1. **Sınav planı:** YDS kartındaki günlük hedef satırı (var olan Pro sınav planı, YDS için).
+2. **Kilit ekranında geri sayım** (var olan özellik, YDS için).
+3. **Sınırsız Yanlışlarım** (§6.4 sınırı kalkar).
+4. **Haftalık mini deneme** (yeni, §8.4).
+Diğer Pro özellikleri (arşiv, sana özel bulmaca, sınırsız liste, …) açılmaz. Hedef YÖKDİL/IELTS
+olsa da plan yalnız YDS listesi ve YDS tarihi için geçerlidir.
+
+### 8.3 Satın alma sayfası (YDS planı)
+
+Açıldığı yerler: hedef YDS iken Bugün YDS kartındaki kilitli satır (metni **"Günlük plan ve mini
+deneme"**), Yanlışlarım kilitli satırı (hedef YDS ise), kilitli geri sayım anahtarı (hedef YDS ise),
+ve her paywall'ın plan listesinin altında, hedef YDS iken metin düğmesi **"Yalnız YDS'ye mi
+hazırlanıyorsun? 149 TL'lik plana bak"**. 28 Mart'tan sonra hiçbiri görünmez.
+
+Sayfa (sheet), metinler aynen:
+- Başlık: **"YDS'ye kadar senin planın"**
+- Alt metin: **"Sınava {N} gün var. Her gün ne çalışacağını senin için ayarlayalım."** (N = 28 Mart'a gün;
+  0 ise "Sınav bugün." — o gün sayfa açılmaz zaten, güvenlik için.)
+- Maddeler (onay simgeli):
+  - "Sınav tarihine göre günlük kelime planı"
+  - "Kilit ekranında YDS geri sayımı"
+  - "Her hafta 20 soruluk mini deneme"
+  - "Yanlış yaptığın kelimelerin hepsini tekrar"
+- Fiyat satırı: **"{fiyat} · tek seferlik · 28 Mart 2027'ye kadar"** (fiyat mağazadan, "149 TL" biçimi).
+- Düğme: **"Planımı başlat"**
+- Altında metin düğmesi: **"Tüm Pro özelliklerini gör"** → paywall (source `ydsplan`).
+- Yasal not: **"Tek seferlik ödemedir, abonelik değildir. Plan 28 Mart 2027 YDS gününde sona erer."**
+  + Satın alımları geri yükle, Kullanım koşulları, Gizlilik.
+- Satın alınca: sayfa kapanır, toast **"Planın hazır! YDS'ye kadar seninleyiz."**, hedef YDS değilse
+  hedef YDS yapılır (tarih 28.03.2027), geri sayım anahtarı açılır.
+
+Profil › ÜYELİK: plan sahibine satır **"YDS Hazırlık Planı · 28 Mart 2027'ye kadar"**.
+
+### 8.4 Haftalık mini deneme
+
+- Kim: plan sahibi ya da Pro, hedef YDS (Pro'da YÖKDİL/IELTS için de kendi listesinden).
+- Bugün YDS kartında satır **"Bu haftanın mini denemesi · 20 soru"** + düğme **"Başla"**; o hafta
+  çözüldüyse **"Bu hafta %{oran} · geçen hafta %{önceki}"** (önceki yoksa yalnız ilk kısım).
+- Hafta = pazartesi 00:00 - pazar 23:59. Haftada bir deneme sayılır (tekrar çözülebilir ama ilk sonuç
+  kaydedilir).
+- 20 soru: sınav listesinden; 10'u öğrenilmiş kelimelerden, 10'u henüz görülmemişlerden (yetmezse
+  diğerinden tamamlanır); biçim Hangisi oyunu (İngilizce kelime → 4 Türkçe anlam). Süre yok.
+- Sonuç ekranı: **"%{oran} doğru"**, alt satır geçen haftaya göre **"Geçen haftadan {+/-x} puan"**
+  (önceki yoksa **"İlk denemen, bundan sonrası kıyas"**), yanlışlar listesi; yanlışlar Yanlışlarım'a
+  girer (§6.1). Seriye sayılır (`streak.day` source `exam_quiz`).
+- Paylaşım anı yok (gizli kalsın).
+
+### 8.5 Sınav sonrası
+
+29 Mart 2027'den sonra ilk açılışta plan sahibine (Pro değilse) bir kez Bugün kartı: başlık
+**"Emeğine sağlık!"**, metin **"YDS bitti; öğrendiğin {n} kelime seninle. Kilit ekranında her gün
+İngilizce için Pro'ya göz at."**, düğme **"Pro'ya bak"** (paywall `afterExam`), ×. Plan özellikleri
+kapanır; öğrenilen kelimeler ve Yanlışlarım (ilk 10 sınırıyla) kalır.
+
+### 8.6 Ölçüm
+
+`ydsplan.shown` {`source`: today / mistakes / countdown / paywall}, `ydsplan.proTapped`,
+`Usage.purchase` {`kind`: `ydsplan`, `product`: `yds.plan.2027a`, `source`}, `examquiz.finished`
+{`score`, `week`}, paywall `source` `ydsplan` / `afterExam`.
+
+### 8.7 Testler
+
+1. `yds_plan` aktif, 27 Mart → plan açık; 29 Mart → kapalı.
+2. Plan sahibi: Yanlışlarım sınırsız, YDS günlük planı ve geri sayım açık; arşiv bulmacası kilitli.
+3. Pro'ya plan sayfası/düğmesi görünmez; hedef YÖKDİL iken paywall'da plan düğmesi yok.
+4. Mini deneme: aynı hafta ikinci çözüm ilk sonucu değiştirmez; pazartesi yeni deneme; 10/10 dağılım.
+5. Satın alınca hedef YDS'ye geçer, tarih 28.03.2027.
+6. Sınav sonrası kart bir kez.

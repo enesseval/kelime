@@ -61,6 +61,18 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2026-12-21 · 1.4.3 YDS Hazırlık Planı (kurallar `docs/V1_4_3_PLAN.md` §8) · iOS [ ] Android [ ]
+
+Ürün `yds.plan.2027a` (149 TL, tek seferlik), RevenueCat entitlement `yds_plan`, offering `ydsplan`.
+Mağaza ürünleri henüz yok: sahte/StoreKit yapılandırmasıyla geliştirin; lead kurunca gerçek denenir.
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 1 | Plan yetkisi: `yds_plan` + 28 Mart 2027 sınırı, plan neleri açar (§8.1, §8.2) | [ ] | [ ] |
+| 2 | YDS planı satın alma sayfası, açıldığı yerler, satın alma sonrası, Profil satırı (§8.3) | [ ] | [ ] |
+| 3 | Haftalık mini deneme (§8.4) | [ ] | [ ] |
+| 4 | Sınav sonrası kartı, sinyaller, testler (§8.5-§8.7) | [ ] | [ ] |
+
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
 Sürüm adı iki tarafta 1.4.0 olur. Her alt madde planın aynı numaralı bölümüdür; sayılar, sinyal
