@@ -61,18 +61,6 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
-### 2026-12-21 · 1.4.3 Kampanya bildirimleri (kurallar `docs/V1_4_3_PLAN.md` §7.5) · iOS [ ] Android [x]
-
-| # | Madde | iOS | Android |
-|---|---|---|---|
-| 1 | Başlangıç bildirimi "Yeni yıla İngilizceyle girelim mi?" (iOS ilk açılış +3 saat; Android arka plan işi de gönderir, saat kuralları) | [ ] | [x] |
-| 2 | Son gün bildirimi yeni metin "Yarın son gün" (önceki metnin yerine), en çok 2 bildirim, iptal kuralları | [ ] | [x] |
-| 3 | Profil › "Kampanya bildirimleri" anahtarı (varsayılan açık), sinyaller | [ ] | [x] |
-
-**Android notları (21.12, saat kuralları çekirdek testinde; cihazda denenmedi):** WorkManager işi 12
-saatte bir ve her açılışta bakar; teklif o anda okunamazsa gönderilmez. 6 Ocak 12:00 için ayrı bir iş
-kurulur (pil tasarrufu birkaç dakika-saat geciktirebilir). Kanal adı "Kampanya bildirimleri".
-
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
 Sürüm adı iki tarafta 1.4.0 olur. Her alt madde planın aynı numaralı bölümüdür; sayılar, sinyal

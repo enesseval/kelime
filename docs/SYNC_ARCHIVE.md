@@ -4,6 +4,20 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2026-12-21 · 1.4.3 Kampanya bildirimleri (kurallar `docs/V1_4_3_PLAN.md` §7.5) · iOS [x] Android [x]
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 1 | Başlangıç bildirimi "Yeni yıla İngilizceyle girelim mi?" (iOS ilk açılış +3 saat; Android arka plan işi de gönderir, saat kuralları) | [x] | [x] |
+| 2 | Son gün bildirimi yeni metin "Yarın son gün" (önceki metnin yerine), en çok 2 bildirim, iptal kuralları | [x] | [x] |
+| 3 | Profil › "Kampanya bildirimleri" anahtarı (varsayılan açık), sinyaller | [x] | [x] |
+
+**Android notları (21.12, saat kuralları çekirdek testinde; cihazda denenmedi):** WorkManager işi 12
+saatte bir ve her açılışta bakar; teklif o anda okunamazsa gönderilmez. 6 Ocak 12:00 için ayrı bir iş
+kurulur (pil tasarrufu birkaç dakika-saat geciktirebilir). Kanal adı "Kampanya bildirimleri".
+
+**iOS notları (Kampanya bildirimleri):** kurallar `NewYearCampaign.notifications(...)` (KelimeCore, testli); iOS'ta başlangıç bildirimi ilk senkronda (kampanya açık, fiyat yüklü) +3 saat, 21:00-09:00'a düşerse sonraki 12:00 (gece yarısından sonrası aynı günün 12:00'si), bir kez, paywall açılırsa bekleyen iptal; son gün 6 Ocak 12:00; başlangıç 6 Ocak'a düşerse yalnız son gün. Ayar `campaign.notifications` (varsayılan açık). Android eşitlemesi: paywall alt metinleri, "399,99 TL" biçimi (`NewYearCampaign.tl`, yalnız TRY), widget yanlışı listedeki kelimenin sayacını sıfırlar. Dosyalar: `Models/NewYearCampaign.swift`, `App/Store/CampaignManager.swift`, `App/Settings/SettingsView.swift`, `App/Notifications/Reminder.swift`.
+
 ### 2026-12-21 · 1.4.3 Hedef metinleri, Yanlışlarım, yılbaşı kampanyası (kurallar `docs/V1_4_3_PLAN.md` §4, §6, §7) · iOS [x] Android [x]
 
 Metinler, sayılar, sinyaller ve testler planın ilgili bölümünden aynen.
