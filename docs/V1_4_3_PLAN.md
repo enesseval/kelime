@@ -575,3 +575,31 @@ ayrıca `Documents/autotest-{tarih}.log` dosyasına yazar ve "Kaydı paylaş" il
   plan yetkisi tarih sınırı, mini deneme dağılımı, H YDS liste sayısı.
 - Her adım süreyle loglanır; çökmeden devam eder (bir adımın hatası diğerlerini durdurmaz).
 - Lead ve Android oturumu bu kaydı okuyup test tablosunu doldurur.
+
+## 10. Kelime puanı ve tur seçimi (karar 22.12)
+
+Sorun: turlarda hep aynı kelimeler çıkıyor. Çözüm: her kelimenin 0–10 arası bir **puanı** olur, turlar puana göre seçilir.
+Var olan durumlar (yeni / zorlanılan / öğrenildi) ve kuralları **değişmez**; puan yalnız seçimi belirler.
+
+**10.1 Puan kuralları**
+- Yeni kelime 1 puanla başlar.
+- Doğru cevap +1 (en çok 10). Aynı kelime aynı gün en çok +2 kazanır (aralıklı tekrar için).
+- Yanlış cevap ya da ipucu: puan 0–3 ise **0** olur; 4 ve üstüyse **3 düşer** (en az 1).
+- "Biliyorum" → puan en az 7. "Zorlanıyorum" → 0.
+- Mevcut kullanıcılar için ilk puan: yeni 1; zorlanılan 0 + doğru serisi; öğrenildi 5 + doğru serisi (en çok 10).
+
+**10.2 Tur seçimi** (Hızlı Tekrar, oyunlar, Zorlandıkların turu, widget sırası)
+- 10 kelimelik turda **7 kelime en düşük puanlılardan**, **3 kelime daha yüksek puanlılardan** (puanı 4+, öncelik en uzun süredir görülmeyen). Başka tur boyunda aynı oran (%70 / %30, yuvarla).
+- Eşit puanda önce en uzun süredir gösterilmeyen, sonra rastgele.
+- Son 2 turda çıkan kelimeler bir sonraki turda yer almaz (havuz yetmezse bu kural gevşer).
+- Yüksek puanlı yoksa 10'un hepsi düşüklerden; düşük yoksa hepsi yüksekten.
+- Zorlandıkların turu yalnız kendi listesinden seçer, en düşük puan önce.
+
+**10.3** Kullanıcıya puan gösterilmez (bu sürümde). Mini deneme kendi dağılımını korur (10 öğrenilmiş + 10 yeni).
+Testler: puan kuralları, ilk puan göçü, 7/3 dağılımı, son 2 tur dışlama, küçük havuz.
+
+## 11. Metin düzeltmesi (22.12)
+
+"Pro'n" hiçbir yerde geçmez:
+- Davet başarı: **"1 haftalık Pro üyeliğin tanımlandı. Arkadaşına da 1 hafta eklendi."**
+- Profil hesap açıklaması: "… Keşfet'te herkese açabilirsin. **Pro üyeliğin de hesabına bağlanır.**"

@@ -61,6 +61,14 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2026-12-22 · 1.4.3 kelime puanı ve "Pro'n" metinleri (kurallar `docs/V1_4_3_PLAN.md` §10, §11) · iOS [ ] Android [ ]
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 1 | Kelime puanı 0–10 (§10.1) ve ilk puan göçü | [ ] | [ ] |
+| 2 | Tur seçimi 7 düşük / 3 yüksek, son 2 tur dışlama (§10.2) | [ ] | [ ] |
+| 3 | "Pro'n" metinleri (§11) | [ ] | [ ] |
+
 
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
