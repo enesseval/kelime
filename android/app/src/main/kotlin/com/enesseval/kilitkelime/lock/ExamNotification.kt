@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.lock
 
+import com.enesseval.kilitkelime.core.model.YDSPlan
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -27,7 +28,9 @@ object ExamNotification {
     suspend fun sync(context: Context, model: AppModel, enabled: Boolean) {
         val plan = if (enabled) model.read { db -> ExamPlan.status(db, model.clock) } else null
         if (enabled && !ExamCountdownLine.stayEnabled(true, plan)) model.prefs.update { it.copy(examNotificationEnabled = false) }
-        val line = if (!enabled) null else ExamCountdownLine.text(model.read { db -> Preferences.load(db).isPro }, plan)
+        val line = if (!enabled) null else ExamCountdownLine.text(
+            model.read { db -> YDSPlan.opensExam(db, model.clock.now, Preferences.load(db).isPro, plan?.exam) }, plan,
+        )
         if (line == null || !WordNotification.canPost(context)) {
             cancel(context)
             return

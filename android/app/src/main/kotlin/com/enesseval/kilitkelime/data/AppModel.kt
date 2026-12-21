@@ -62,6 +62,18 @@ class AppModel(private val context: Context) {
     /** Pro for every rule: a purchase or the running free trial (docs/V1_2_PLAN.md §2). */
     val isPro: StateFlow<Boolean> = _isPro.asStateFlow()
 
+    private val _ydsPlan = MutableStateFlow(false)
+    /** The YDS plan is owned and the exam is still ahead (docs/V1_4_3_PLAN.md §8). */
+    val ydsPlan: StateFlow<Boolean> = _ydsPlan.asStateFlow()
+
+    suspend fun setYDSPlan(owned: Boolean) {
+        _ydsPlan.value = withContext(Dispatchers.IO) {
+            val db = open()
+            Settings.setBool(db, SettingKey.YDS_PLAN_OWNED, owned)
+            com.enesseval.kilitkelime.core.model.YDSPlan.active(db, clock.now)
+        }
+    }
+
     private val _purchased = MutableStateFlow(false)
     /** A store purchase only (the paywall closes on this, not on the trial). */
     val purchased: StateFlow<Boolean> = _purchased.asStateFlow()
@@ -116,6 +128,7 @@ class AppModel(private val context: Context) {
             _db = database
             com.enesseval.kilitkelime.analytics.Analytics.heardFrom = com.enesseval.kilitkelime.core.model.HeardFrom.load(database)
             _isPro.value = Settings.bool(database, SettingKey.IS_PRO)
+            _ydsPlan.value = com.enesseval.kilitkelime.core.model.YDSPlan.active(database, clock.now)
             _onboardingDone.value = Settings.bool(database, SettingKey.ONBOARDING_DONE)
             _startup.value = StartupStep.READY to 1.0
             database

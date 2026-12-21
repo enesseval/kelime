@@ -78,6 +78,11 @@ enum class SettingKey(val key: String) {
     LIFETIME_OWNER("lifetime_owner"),
     CAMPAIGN_BANNER_DISMISSED("campaign_banner_dismissed"),
     CAMPAIGN_NOTIFICATIONS("campaign_notifications"),
+    /** 1.4.3 §8: the YDS plan (owned, an `ends` from the store, the after-exam card) and the mini exam's results. */
+    YDS_PLAN_OWNED("yds_plan_owned"),
+    YDS_PLAN_ENDS("yds_plan_ends"),
+    YDS_PLAN_AFTER_SEEN("yds_plan_after_seen"),
+    EXAM_QUIZ_RESULTS("exam_quiz_results"),
 }
 
 /** Typed access to the `settings` table. Values are stored as text. */

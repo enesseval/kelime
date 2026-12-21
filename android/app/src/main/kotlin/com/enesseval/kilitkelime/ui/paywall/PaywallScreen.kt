@@ -121,7 +121,8 @@ private fun focus(trigger: PaywallTrigger) = when (trigger) {
     PaywallTrigger.PERSONAL_PUZZLE, PaywallTrigger.ARCHIVE -> "puzzle"
     PaywallTrigger.DISCOVER -> "discover"
     PaywallTrigger.BASE, PaywallTrigger.MOMENT, PaywallTrigger.TRIAL_ENDED, PaywallTrigger.GARDEN,
-    PaywallTrigger.MISTAKES, PaywallTrigger.NEWYEAR -> null
+    PaywallTrigger.MISTAKES, PaywallTrigger.NEWYEAR, PaywallTrigger.AFTER_EXAM -> null
+    PaywallTrigger.YDS_PLAN -> "exam"
 }
 
 private fun subtitle(trigger: PaywallTrigger) = when (trigger) {
@@ -137,7 +138,7 @@ private fun subtitle(trigger: PaywallTrigger) = when (trigger) {
     PaywallTrigger.TRIAL_ENDED -> "3 günlük deneme bitti. Ücretsiz olan her şey öyle kalır; Pro hepsini yeniden açar."
     PaywallTrigger.MISTAKES -> "Zayıf kelimelerinin hepsini tekrar et."
     PaywallTrigger.NEWYEAR -> "Ömür boyu Pro yılbaşına özel fiyatla."
-    PaywallTrigger.BASE -> "Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro yenilerini ekler."
+    PaywallTrigger.YDS_PLAN, PaywallTrigger.AFTER_EXAM, PaywallTrigger.BASE -> "Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro yenilerini ekler."
 }
 
 private fun PurchaseManager.State.pkg(plan: Plan): Package? = when (plan) {
@@ -198,6 +199,7 @@ fun PaywallScreen(trigger: PaywallTrigger) {
     val purchased by app.model.purchased.collectAsState()
     var plan by remember { mutableStateOf(if (trigger == PaywallTrigger.NEWYEAR) Plan.LIFETIME else Plan.ANNUAL) }
     var working by remember { mutableStateOf(false) }
+    val planOffer = com.enesseval.kilitkelime.ui.plan.rememberPlanOffer()
     var appeared by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { appeared = true; app.purchases.loadProducts() }
@@ -331,6 +333,12 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                         plan == Plan.LIFETIME, state.loading, oldPrice = campaign?.lifetimeWas,
                     ) { choose(Plan.LIFETIME) }
                 }
+                if (planOffer) {
+                    Text(
+                        com.enesseval.kilitkelime.core.model.YDSPlan.PAYWALL_LINK, style = KelimeType.ui(13.sp, FontWeight.SemiBold), color = c.accent,
+                        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { router.showPlan("paywall") }.wrapContentHeight(),
+                    )
+                }
                 if (state.packages.isEmpty() && !state.loading) {
                     Text(
                         "Fiyatlar yüklenemedi · Tekrar dene", style = KelimeType.ui(13.sp, FontWeight.SemiBold), color = c.accent, textAlign = TextAlign.Center,
@@ -372,7 +380,7 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                 }
                 Row(Modifier.heightIn(min = 30.dp), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
                     Link("Geri yükle") {
-                        scope.launch { router.toast = if (app.purchases.restore()) "Pro geri yüklendi" else (app.purchases.state.value.error ?: "Geri yüklenecek satın alma bulunamadı") }
+                        scope.launch { router.toast = if (app.purchases.restore()) "Pro geri yüklendi" else if (app.model.ydsPlan.value) "Planın geri yüklendi" else (app.purchases.state.value.error ?: "Geri yüklenecek satın alma bulunamadı") }
                     }
                     Link("Koşullar") { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TERMS_URL))) }
                     Link("Gizlilik") { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) }

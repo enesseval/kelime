@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.ui.words
 
+import com.enesseval.kilitkelime.ui.plan.planOrPaywall
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -160,7 +161,11 @@ private fun WordsList() {
     var showSort by remember { mutableStateOf(false) }
     val items by loadData(segment, search, sort, filter) { db -> WordQueries.list(segment, db, search, if (segment == WordSegment.ALL) filter else WordFilter(), sort) }
     val listState = rememberLazyListState()
-    val pro by app.model.isPro.collectAsState()
+    val isPro by app.model.isPro.collectAsState()
+    val planOwned by app.model.ydsPlan.collectAsState()
+    // The YDS plan lifts the limit of "Yanlışlarım" too (§8.2).
+    val pro = isPro || planOwned
+    val offer = com.enesseval.kilitkelime.ui.plan.rememberPlanOffer()
     // "Yanlışlarım" keeps the order the words came in; without Pro the eleventh on are locked (§6.4).
     val entryOrder by loadData(segment) { db -> com.enesseval.kilitkelime.core.learning.Mistakes.byEntry(com.enesseval.kilitkelime.core.learning.Mistakes.all(db)).map { it.cardID } }
 
@@ -233,7 +238,7 @@ private fun WordsList() {
                 items(list, key = { it.id }) { item ->
                     if (locked(item.id)) {
                         Row(
-                            Modifier.fillMaxWidth().clickable { router.showPaywall(PaywallTrigger.MISTAKES) }.padding(horizontal = 20.dp, vertical = 16.dp),
+                            Modifier.fillMaxWidth().clickable { router.planOrPaywall(offer, "mistakes", PaywallTrigger.MISTAKES) }.padding(horizontal = 20.dp, vertical = 16.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             androidx.compose.material3.Icon(Icons.Default.Lock, contentDescription = "Pro", tint = c.ink2, modifier = Modifier.size(18.dp))
@@ -249,7 +254,7 @@ private fun WordsList() {
                 if (mistakes && !pro && order.size > limit) item {
                     Text(
                         "${order.size} kelimenin hepsini tekrar etmek için Pro", style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = c.accent,
-                        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().clickable { router.showPaywall(PaywallTrigger.MISTAKES) }.padding(20.dp),
+                        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().clickable { router.planOrPaywall(offer, "mistakes", PaywallTrigger.MISTAKES) }.padding(20.dp),
                     )
                 }
             }

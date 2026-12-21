@@ -27,7 +27,7 @@ object Mistakes {
 
     /** A widget quiz answer does not put a word in, but a wrong one starts its count over. */
     private val entering = setOf(
-        ReviewSource.QUICK_REVIEW, ReviewSource.PUZZLE, ReviewSource.WORD_HUNT, ReviewSource.MATCH, ReviewSource.SENTENCE, ReviewSource.GAP_FILL,
+        ReviewSource.QUICK_REVIEW, ReviewSource.PUZZLE, ReviewSource.WORD_HUNT, ReviewSource.MATCH, ReviewSource.SENTENCE, ReviewSource.GAP_FILL, ReviewSource.EXAM_QUIZ,
     ).map { it.raw }.toSet()
 
     /** Set once: the update takes in the wrong answers of the 30 days before it. */

@@ -1,5 +1,11 @@
 package com.enesseval.kilitkelime.ui.today
 
+import com.enesseval.kilitkelime.core.games.ExamQuiz
+import com.enesseval.kilitkelime.core.model.YDSPlan
+import com.enesseval.kilitkelime.core.db.int
+import com.enesseval.kilitkelime.ui.plan.isPlanExam
+import com.enesseval.kilitkelime.ui.plan.planOrPaywall
+import com.enesseval.kilitkelime.ui.plan.rememberPlanOffer
 import com.enesseval.kilitkelime.core.learning.Mistakes
 import com.enesseval.kilitkelime.core.model.Campaign
 import com.enesseval.kilitkelime.store.campaignPrice
@@ -126,6 +132,11 @@ data class TodayData(
     val askGoal: Boolean,
     /** Words in "Yanlışlarım". */
     val mistakes: Int,
+    /** This week's and the last mini exam results, and the after-exam card. */
+    val quizWeek: Int?,
+    val quizPrevious: Int?,
+    val afterExam: Boolean,
+    val learnedWords: Int,
     val lastWeek: WeeklySummary,
     val streak: com.enesseval.kilitkelime.core.games.StreakStatus,
     val bannerDismissed: Boolean,
@@ -155,6 +166,10 @@ private fun loadToday(db: com.enesseval.kilitkelime.core.db.SqlDb, clock: com.en
         goal = Goal.today(db, clock),
         // Not on a day that already had a share suggestion (docs/V1_4_3_PLAN.md §4.2).
         mistakes = Mistakes.all(db).size,
+        quizWeek = Goal.current(db, clock.today)?.let { ExamQuiz.thisWeek(db, it.exam, clock.today) },
+        quizPrevious = Goal.current(db, clock.today)?.let { ExamQuiz.previous(db, it.exam, clock.today) },
+        afterExam = YDSPlan.afterExamDue(db, clock.now, pro),
+        learnedWords = db.int("SELECT COUNT(*) FROM card_state WHERE state = 'learned'"),
         askGoal = Goal.askOnToday(db, clock.today) && !com.enesseval.kilitkelime.core.review.ShareProgress.load(db).askedOn(clock.today),
         lastWeek = StatsQueries.lastWeek(db, clock, pro),
         streak = com.enesseval.kilitkelime.core.games.Streak.status(db, clock, pro),
@@ -233,7 +248,8 @@ fun TodayScreen() {
             Text("Değiştir", style = KelimeType.ui(13.sp, FontWeight.SemiBold), color = c.accent)
         }
         d.course?.let { CurrentUnitCard(it) }
-        d.goal?.let { ExamGoalCard(it) }
+        if (d.afterExam) AfterExamCard(d.learnedWords)
+        d.goal?.let { ExamGoalCard(it, d.quizWeek, d.quizPrevious) }
         if (d.mistakes >= Mistakes.CARD_MIN) MistakesCard(d.mistakes) { router.startMistakes(d.mistakes, "today") }
         WeekStatsRow(d.stats)
     }
@@ -405,6 +421,28 @@ private fun CampaignBanner() {
     }
 }
 
+/** Once after the exam, for a plan owner without Pro (§8.5). */
+@Composable
+private fun AfterExamCard(learned: Int) {
+    val app = LocalApp.current
+    val router = LocalRouter.current
+    val c = Palette.current
+    val scope = rememberCoroutineScope()
+    fun seen() { scope.launch { app.model.write("yds-after") { db -> YDSPlan.afterExamSeen(db) } } }
+    SurfaceCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(YDSPlan.AFTER_TITLE, style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink, modifier = Modifier.weight(1f))
+            IconButton(onClick = { seen() }) { Icon(Icons.Default.Close, contentDescription = "Kapat", tint = c.ink2) }
+        }
+        Text(YDSPlan.afterText(learned), style = KelimeType.ui(14.sp), color = c.ink2)
+        Gap(12.dp)
+        PrimaryButton(YDSPlan.AFTER_BUTTON, height = 44.dp) {
+            seen()
+            router.showPaywall(PaywallTrigger.AFTER_EXAM)
+        }
+    }
+}
+
 /** "Senin zayıf kelimelerin" (§6.2). */
 @Composable
 private fun MistakesCard(count: Int, onStart: () -> Unit) {
@@ -454,20 +492,24 @@ private fun GoalAskCard() {
 
 /** Bugün's exam card for everyone with an exam goal; the daily plan line is Pro (§4.3). */
 @Composable
-private fun ExamGoalCard(goal: Goal.Today) {
+private fun ExamGoalCard(goal: Goal.Today, quizWeek: Int?, quizPrevious: Int?) {
     val c = Palette.current
     val app = LocalApp.current
     val router = LocalRouter.current
     val pro by app.model.isPro.collectAsState()
     val scope = rememberCoroutineScope()
     val lock by app.model.prefs.flow.collectAsState(null)
+    val planOwned by app.model.ydsPlan.collectAsState()
+    // Pro opens every exam's plan, the YDS plan only YDS (§8.2).
+    val unlocked = pro || (planOwned && isPlanExam(goal.exam))
+    val offer = rememberPlanOffer()
     val setExamCountdown = com.enesseval.kilitkelime.ui.profile.rememberExamCountdownSetter()
     SurfaceCard {
         Text(goal.title, style = KelimeType.english(28.sp), color = c.ink)
         Gap(6.dp)
         Text(goal.line, style = KelimeType.ui(14.sp), color = c.ink2)
         val plan = goal.plan
-        if (pro && plan != null) {
+        if (unlocked && plan != null) {
             Gap(12.dp)
             if (plan.remaining == 0) {
                 Text("Listedeki bütün kelimeleri öğrendin 🎉", style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink)
@@ -484,16 +526,26 @@ private fun ExamGoalCard(goal: Goal.Today) {
                 ThinProgressBar(plan.fraction)
             }
         }
-        if (!pro) {
+        if (unlocked) {
+            Gap(12.dp)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    ExamQuiz.cardLine(quizWeek, quizPrevious), style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = c.ink,
+                    modifier = Modifier.weight(1f).clickable { router.openExamQuiz() }.padding(vertical = 8.dp),
+                )
+                if (quizWeek == null) OutlineButton("Başla") { router.openExamQuiz() }
+            }
+        }
+        if (!unlocked) {
             Gap(12.dp)
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(c.accentSoft)
-                    .clickable { router.showPaywall(PaywallTrigger.EXAM_PLAN) }.padding(horizontal = 14.dp),
+                    .clickable { router.planOrPaywall(offer, "today", PaywallTrigger.EXAM_PLAN) }.padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Default.Lock, contentDescription = "Pro", tint = c.accent, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))
-                Text("Günlük plan ve mini sınav", style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = c.ink)
+                Text(YDSPlan.LOCKED_LINE, style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = c.ink)
             }
         }
         Gap(12.dp)
@@ -506,7 +558,7 @@ private fun ExamGoalCard(goal: Goal.Today) {
             }
         }
         // The countdown on the lock screen is only offered while the plan has a date.
-        if (pro && plan != null && lock?.examNotificationEnabled == false) {
+        if (unlocked && plan != null && lock?.examNotificationEnabled == false) {
             Gap(10.dp)
             Text(
                 "Kilit ekranında geri sayım göster", style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = c.accent,

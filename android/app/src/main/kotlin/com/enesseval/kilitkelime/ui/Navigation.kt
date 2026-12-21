@@ -94,7 +94,7 @@ enum class Tab(val route: String, val label: String) {
 private const val WATERING = "garden"
 private const val MISTAKES = "mistakes"
 
-private val fullScreen = listOf("review", "puzzle", "paywall", "wordhunt", "match", "sentence", "gapfill", "feedback", "weekly", "whatsnew")
+private val fullScreen = listOf("review", "puzzle", "paywall", "wordhunt", "match", "sentence", "gapfill", "feedback", "weekly", "whatsnew", "examquiz")
 
 /** Full-screen rounds that can count a streak day; the reminder card waits until they close. */
 private val rounds = listOf("review", "puzzle", "wordhunt", "match", "sentence", "gapfill")
@@ -104,6 +104,15 @@ class AppRouter(val nav: NavHostController, private val onPaywall: (PaywallTrigg
     var toast by mutableStateOf<String?>(null)
     /** Kelimelerim opens on Listeler once (Bugün's "Widget'ında … Değiştir"). */
     var listsRequested by mutableStateOf(false)
+    /** The YDS plan sheet is open; who asked (today, mistakes, countdown, paywall). */
+    var planSource by mutableStateOf<String?>(null)
+
+    fun showPlan(source: String) {
+        Analytics.signal(Analytics.Signal.YDSPLAN_SHOWN, mapOf("source" to source))
+        planSource = source
+    }
+
+    fun openExamQuiz() = nav.navigate("examquiz")
 
     fun selectTab(tab: Tab) {
         nav.navigate(tab.route) {
@@ -339,12 +348,14 @@ fun MainScaffold() {
                         composable("garden") { com.enesseval.kilitkelime.ui.garden.GardenScreen() }
                         composable("weekly") { com.enesseval.kilitkelime.ui.today.WeeklyScreen() }
                         composable("match") { MatchScreen() }
+                        composable("examquiz") { com.enesseval.kilitkelime.ui.games.ExamQuizScreen() }
                         composable("sentence") { com.enesseval.kilitkelime.ui.games.SentenceScreen() }
                         composable("gapfill") { com.enesseval.kilitkelime.ui.games.GapFillScreen() }
                     }
                 }
                 if (showBar) TabBar(route, router)
             }
+            com.enesseval.kilitkelime.ui.plan.YDSPlanHost()
             Toast(router.toast) { router.toast = null }
             if (reminderAsk) com.enesseval.kilitkelime.notifications.ReminderAskSheet { reminderAsk = false; app.model.reminderAskOpen = false }
         }

@@ -13,7 +13,9 @@ enum class PaywallTrigger(val raw: String) {
     /** 1.4: a Pro garden theme. */
     GARDEN("garden"),
     /** 1.4.3: past the free ten of "Yanlışlarım", and the new year campaign. */
-    MISTAKES("mistakes"), NEWYEAR("newyear");
+    MISTAKES("mistakes"), NEWYEAR("newyear"),
+    /** 1.4.3 §8: from the plan sheet, and the card after the exam. */
+    YDS_PLAN("ydsplan"), AFTER_EXAM("afterExam");
 
     val headline: String
         get() = when (this) {
@@ -30,6 +32,7 @@ enum class PaywallTrigger(val raw: String) {
             GARDEN -> "Bahçe temaları"
             MISTAKES -> "Yanlışlarım"
             NEWYEAR -> "Yılbaşına özel"
+            YDS_PLAN, AFTER_EXAM -> "Kilit Kelime Pro"
         }
 }
 

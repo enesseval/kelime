@@ -107,7 +107,7 @@ fun QuickReviewScreen(deck: DeckID?, watering: Boolean = false, mistakes: Boolea
     suspend fun start() {
         share.start()
         mistakeLines = emptyList()
-        val pro = app.model.isPro.value
+        val pro = app.model.isPro.value || app.model.ydsPlan.value
         val questions = app.model.write("review-start") { db ->
             if (mistakes) QuickReview.startMistakes(db, SystemRandom(), Mistakes.round(Mistakes.all(db), pro))
             else if (watering) QuickReview.startWatering(db, SystemRandom(), app.model.clock.today)
@@ -154,7 +154,7 @@ fun QuickReviewScreen(deck: DeckID?, watering: Boolean = false, mistakes: Boolea
         if (s.isFinished && s.questions.isNotEmpty()) scope.launch {
             app.model.studied("review-finished", source) { db -> LearningStore.markStudied(app.model.clock.today, source, db) }
             if (mistakes) {
-                val pro = app.model.isPro.value
+                val pro = app.model.isPro.value || app.model.ydsPlan.value
                 val (left, notice) = app.model.write("mistakes") { db ->
                     val left = Mistakes.all(db).map { it.cardID }
                     left to Mistakes.takeCapNotice(left.size, pro, db)

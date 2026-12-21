@@ -99,6 +99,8 @@ enum class ReviewSource(override val raw: String) : RawValue {
     WORD_HUNT("wordHunt"), MATCH("match"),
     /** 1.2 games. */
     SENTENCE("sentence"), GAP_FILL("gapFill"),
+    /** 1.4.3: the weekly mini exam. */
+    EXAM_QUIZ("examQuiz"),
 }
 
 /** Saved state of a daily or personal crossword (and kept course grids, `…-grid`). */

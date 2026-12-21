@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.store
 
+import com.enesseval.kilitkelime.core.model.YDSPlan
 import com.enesseval.kilitkelime.core.model.Campaign
 import com.enesseval.kilitkelime.core.model.SettingKey
 import com.enesseval.kilitkelime.core.model.Settings
@@ -49,6 +50,8 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
         val error: String? = null,
         /** The offering's new year campaign, while it runs (docs/V1_4_3_PLAN.md §7.1). */
         val campaign: Campaign? = null,
+        /** The YDS plan's package; null until the store has the product. */
+        val plan: Package? = null,
     ) {
         val monthly get() = packages.firstOrNull { it.packageType == PackageType.MONTHLY }
         val annual get() = packages.firstOrNull { it.packageType == PackageType.ANNUAL }
@@ -102,11 +105,16 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
         _state.value = _state.value.copy(loading = true, error = null)
         try {
             val order = listOf(PackageType.MONTHLY, PackageType.ANNUAL, PackageType.LIFETIME)
-            val offering = Purchases.sharedInstance.awaitOfferings().current
+            val offerings = Purchases.sharedInstance.awaitOfferings()
+            val offering = offerings.current
+            val planOffering = offerings[YDSPlan.OFFERING]
+            val plan = planOffering?.availablePackages?.firstOrNull()
+            val planEnds = planOffering?.metadata?.get("ends") as? String
+            model.read { db -> Settings.set(db, SettingKey.YDS_PLAN_ENDS, planEnds) }
             val packages = offering?.availablePackages.orEmpty()
                 .sortedBy { order.indexOf(it.packageType).let { i -> if (i < 0) 9 else i } }
             val campaign = offering?.let { Campaign.parse(it.metadata, model.clock.now) }
-            _state.value = State(packages, false, if (packages.isEmpty()) "Ürünler yüklenemedi" else null, campaign)
+            _state.value = State(packages, false, if (packages.isEmpty()) "Ürünler yüklenemedi" else null, campaign, plan)
         } catch (e: PurchasesException) {
             _state.value = State(emptyList(), false, "Ürünler yüklenemedi")
         }
@@ -130,6 +138,31 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
                 e.code == PurchasesErrorCode.PaymentPendingError -> Result.PENDING
                 else -> {
                     Analytics.signal(Analytics.Signal.PURCHASE_FAILED, PaywallSignals.attempt(pkg.product.id, trigger, e.code.name))
+                    _state.value = _state.value.copy(error = "Satın alma tamamlanamadı")
+                    Result.CANCELLED
+                }
+            }
+        }
+    }
+
+    /** The one-time YDS plan (§8.3): not Pro, so it has its own signal. */
+    suspend fun purchasePlan(activity: Activity, pkg: Package, source: String): Result {
+        val attempt = mapOf("product" to YDSPlan.PRODUCT, "source" to source)
+        _state.value = _state.value.copy(error = null)
+        Analytics.signal(Analytics.Signal.PURCHASE_STARTED, attempt)
+        return try {
+            apply(Purchases.sharedInstance.awaitPurchase(PurchaseParams.Builder(activity, pkg).build()).customerInfo)
+            Analytics.send(Analytics.Event.purchase, attempt + ("kind" to "ydsplan"))
+            Result.PURCHASED
+        } catch (e: PurchasesTransactionException) {
+            when {
+                e.userCancelled -> {
+                    Analytics.signal(Analytics.Signal.PURCHASE_CANCELLED, attempt)
+                    Result.CANCELLED
+                }
+                e.code == PurchasesErrorCode.PaymentPendingError -> Result.PENDING
+                else -> {
+                    Analytics.signal(Analytics.Signal.PURCHASE_FAILED, attempt + ("error" to e.code.name))
                     _state.value = _state.value.copy(error = "Satın alma tamamlanamadı")
                     Result.CANCELLED
                 }
@@ -186,6 +219,8 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
         val lifetime = info.allPurchasedProductIds.any { it.startsWith(ProEntitlement.LIFETIME_ID) } ||
             (entitlement?.isActive == true && entitlement.expirationDate == null)
         model.read { db -> Settings.setBool(db, SettingKey.LIFETIME_OWNER, lifetime) }
+        // The YDS plan stands beside Pro (§8.1).
+        model.setYDSPlan(info.entitlements[YDSPlan.ENTITLEMENT]?.isActive == true || YDSPlan.PRODUCT in info.allPurchasedProductIds)
         model.setPurchased(active)
         if (lifetime) CampaignNotifier.cancel(context)
     }

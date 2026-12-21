@@ -125,6 +125,7 @@ fun ProfileScreen() {
     val pro by app.model.purchased.collectAsState()
     val proNow by app.model.isPro.collectAsState()
     val setExamCountdown = rememberExamCountdownSetter()
+    val planNow by app.model.ydsPlan.collectAsState()
     val trial by app.model.trial.collectAsState()
     val account by app.account.state.collectAsState()
     val lock by app.model.prefs.flow.collectAsState(initial = null)
@@ -221,8 +222,15 @@ fun ProfileScreen() {
         }
 
         // Pro: an entry that is always there (store review must find the purchases), or the membership.
+        if (!pro && planNow) {
+            SettingsSection("ÜYELİK") { SettingsRow(com.enesseval.kilitkelime.core.model.YDSPlan.PROFILE_ROW) }
+        }
         if (pro) {
             SettingsSection("ÜYELİK") {
+                if (planNow) {
+                    SettingsRow(com.enesseval.kilitkelime.core.model.YDSPlan.PROFILE_ROW)
+                    Divider()
+                }
                 SettingsRow("Kilit Kelime Pro") {
                     Icon(Icons.Filled.Verified, null, tint = c.greenInk, modifier = Modifier.size(18.dp))
                     Text(" Pro", style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = c.greenInk)
@@ -261,8 +269,8 @@ fun ProfileScreen() {
                 if (date != null) {
                     Divider()
                     SettingsToggle(
-                        "Kilit ekranında geri sayım", lock?.examNotificationEnabled == true && proNow,
-                        detail = "Kapatılabilir bildirim: sınava kaç gün kaldığı ve bugünkü hedef. Sınav günü geçince kendiliğinden kapanır." + if (proNow) "" else " Pro özelliği.",
+                        "Kilit ekranında geri sayım", lock?.examNotificationEnabled == true && (proNow || (planNow && exam == DeckID.YDS)),
+                        detail = "Kapatılabilir bildirim: sınava kaç gün kaldığı ve bugünkü hedef. Sınav günü geçince kendiliğinden kapanır." + if (proNow || (planNow && exam == DeckID.YDS)) "" else " Pro özelliği.",
                     ) { on -> setExamCountdown(on) }
                 }
                 Divider()

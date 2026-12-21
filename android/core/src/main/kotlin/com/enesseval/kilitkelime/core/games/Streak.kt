@@ -20,6 +20,7 @@ enum class StreakSource(val raw: String) {
     SENTENCE("sentence"), GAP_FILL("gapFill"),
     /** 1.4.3: a "Yanlışlarım" round. */
     MISTAKES("mistakes"),
+    EXAM_QUIZ("exam_quiz"),
 }
 
 /** The streak as Bugün and the streak page show it. */

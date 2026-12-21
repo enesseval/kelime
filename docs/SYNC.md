@@ -61,17 +61,27 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
-### 2026-12-21 · 1.4.3 YDS Hazırlık Planı (kurallar `docs/V1_4_3_PLAN.md` §8) · iOS [ ] Android [ ]
+### 2026-12-21 · 1.4.3 YDS Hazırlık Planı (kurallar `docs/V1_4_3_PLAN.md` §8) · iOS [ ] Android [x]
 
 Ürün `yds.plan.2027a` (149 TL, tek seferlik), RevenueCat entitlement `yds_plan`, offering `ydsplan`.
 Mağaza ürünleri henüz yok: sahte/StoreKit yapılandırmasıyla geliştirin; lead kurunca gerçek denenir.
 
 | # | Madde | iOS | Android |
 |---|---|---|---|
-| 1 | Plan yetkisi: `yds_plan` + 28 Mart 2027 sınırı, plan neleri açar (§8.1, §8.2) | [ ] | [ ] |
-| 2 | YDS planı satın alma sayfası, açıldığı yerler, satın alma sonrası, Profil satırı (§8.3) | [ ] | [ ] |
-| 3 | Haftalık mini deneme (§8.4) | [ ] | [ ] |
-| 4 | Sınav sonrası kartı, sinyaller, testler (§8.5-§8.7) | [ ] | [ ] |
+| 1 | Plan yetkisi: `yds_plan` + 28 Mart 2027 sınırı, plan neleri açar (§8.1, §8.2) | [ ] | [x] |
+| 2 | YDS planı satın alma sayfası, açıldığı yerler, satın alma sonrası, Profil satırı (§8.3) | [ ] | [x] |
+| 3 | Haftalık mini deneme (§8.4) | [ ] | [x] |
+| 4 | Sınav sonrası kartı, sinyaller, testler (§8.5-§8.7) | [ ] | [x] |
+
+**Android notları (21.12, derlendi, çekirdek testleri `YDSPlanTest` geçti; cihazda denenmedi):**
+- **Lead, mağaza:** ürün RevenueCat'te tüketilemez (non-consumable) olmalı; `yds_plan` entitlement'ı ve
+  `ydsplan` offering'i gelene kadar satın alma noktaları görünmez (kilitli satır paywall açar).
+- Profil'de geri yükleme sonrası toast planda yoktu: "Planın geri yüklendi".
+- Kartta "geçen hafta" ve "Geçen haftadan" en son çözülen **önceki** haftayı kullanır (arada hafta
+  atlansa da). Aynı haftada tekrar çözmek için satıra dokunulur. `examquiz.finished`: `score` yüzde,
+  `week` pazartesinin tarihi.
+- `ydsplan` / `afterExam` paywall'ları BASE alt metnini kullanır. Deneme cevaplarının kaynağı
+  `review_log`'da `examQuiz`.
 
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
