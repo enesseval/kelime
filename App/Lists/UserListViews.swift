@@ -226,7 +226,7 @@ struct UserListView: View {
             AddWordSheet(listID: listID).environment(model)
         }
         .sheet(item: $shareURL) { url in
-            ShareSheet(url: url).presentationDetents([.medium, .large])
+            ShareSheet(items: [url, ShareLinkBuilder.text(summary: "Kilit Kelime listemi sana gönderiyorum.", source: "list")]).presentationDetents([.medium, .large])
         }
         .sheet(item: $visibilityList) { list in
             VisibilitySheet(list: list).environment(model).presentationDetents([.medium, .large]).presentationBackground(Palette.background)
@@ -278,12 +278,8 @@ struct UserListView: View {
         visibilityList = list
     }
 
-    /// Sharing is Pro; the file opens in the app on any phone that has it.
+    /// Sending the file is free; it opens in the app on any phone that has it.
     private func share() async {
-        guard model.isPro else {
-            model.router.showPaywall(.share)
-            return
-        }
         shareURL = await model.exportList(listID)
     }
 }

@@ -163,6 +163,7 @@ final class AppModel {
             _ = try? await db.writer.write { db in try ProgressReset.resetIfNeeded(db: db) }
             showOnboarding = !((try? await db.reader.read { db in try Settings.bool(.onboardingDone, in: db) }) ?? false)
             phase = .ready(db)
+            ShareMoments.noteLaunch(today: clock.today)
             purchases.start(app: self)
             account.start(app: self)
             #if DEBUG
@@ -275,12 +276,16 @@ final class AppModel {
 
     /// Marks today as studied (Quick Review finished, a crossword word solved, a game finished).
     /// Sends `streak.day` once a day and `streak.freezeUsed` when today saved a missed day.
-    func recordStudy(_ source: StreakSource, accuracy: Double? = nil, atResult: Bool = true) async {
+    /// `roundWords` is the size of a finished Quick Review or game round and `puzzleTime` the
+    /// time of a daily puzzle solved without hints; both feed the share moments.
+    func recordStudy(_ source: StreakSource, accuracy: Double? = nil, atResult: Bool = true,
+                     roundWords: Int? = nil, puzzleTime: String? = nil) async {
         let clock = clock
         let before = await read { db in try Streak.status(db: db, clock: clock) }
         await write(rebuildQueue: false) { db in try Streak.record(source, on: clock.today, db: db) }
         // Only the day's first study can add the day or spend a freeze.
         var streakMoment = false
+        var streakDays: Int?
         if before?.studiedToday == false {
             // Today counts now: drop today's reminder and warn about tomorrow instead.
             await rescheduleReminder()
@@ -288,6 +293,7 @@ final class AppModel {
             let after = await read { db in try Streak.status(db: db, clock: clock) }
             if let after, after.frozenDays.count > before?.frozenDays.count ?? 0 { Analytics.signal("streak.freezeUsed") }
             streakMoment = after.map { ReviewAskRule.isStreakMoment(days: $0.current) } ?? false
+            streakDays = after?.current
         }
         // The reminder card comes first, over the result screen of the round that is still open;
         // a round that already closed asks nothing (the next round asks). Pro waits for the round to close.
@@ -295,6 +301,9 @@ final class AppModel {
             if atResult, router.roundOpen, !router.reminderAskPresented, await ReminderAsk.nextAsk(studyDays: days) != nil {
                 router.reminderAskStudyDays = days
                 presentReminderAskOverResult()
+            } else if atResult, router.roundOpen, router.shareOffer == nil,
+                      await offerShareMoment(streakDays: streakDays, roundWords: accuracy == 1 ? roundWords : nil, puzzleTime: puzzleTime) {
+                // The share card sits on the result screen; no Pro offer or rating prompt that day.
             } else if atResult, router.roundOpen, !isPro, !router.paywallMomentPending, PaywallMoment.shouldOffer(isPro: isPro, studyDays: days) {
                 router.paywallMomentPending = true
             }
@@ -302,6 +311,26 @@ final class AppModel {
         // The rating rule is tried at the end of a good round or finished puzzle (`accuracy`)
         // and on streak day 3 and 7 (no round accuracy then: the day itself is the moment).
         if let accuracy { await askForReviewIfGood(accuracy: accuracy) } else if streakMoment { await askForReviewIfGood(accuracy: 1) }
+    }
+
+    /// Asks `ShareMomentPolicy` for the result screen that just opened and shows its card.
+    /// Returns whether a card is up.
+    func offerShareMoment(streakDays: Int? = nil, roundWords: Int? = nil, puzzleTime: String? = nil,
+                          weekly: (studyDays: Int, newWords: Int)? = nil) async -> Bool {
+        let facts: ShareMomentFacts? = await read { db in
+            var facts = ShareMomentFacts(streakDays: streakDays, weekly: weekly, puzzleNoHints: puzzleTime != nil, roundWords: roundWords)
+            if weekly == nil {
+                facts.totalLearned = try ShareMomentQueries.totalLearned(db: db)
+                facts.exam = try ShareMomentQueries.exam(db: db)
+                let asked = ShareMoments.load().consumed
+                facts.list = try ShareMomentQueries.finishedOwnLists(db: db).first { !asked.contains("list.\($0.id)") }
+            }
+            return facts
+        }
+        guard let facts, var offer = ShareMoments.evaluate(facts, today: clock.today, inOnboarding: showOnboarding) else { return false }
+        offer.time = puzzleTime
+        router.shareOffer = offer
+        return true
     }
 
     /// Opens the reminder card on top of the result screen, a moment after it appeared. If the

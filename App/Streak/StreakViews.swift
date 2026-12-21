@@ -75,7 +75,8 @@ struct StreakView: View {
         }
         .sheet(isPresented: $sharing) {
             if let status {
-                ShareImageSheet(title: "Seri", name: "\(status.current) günlük seri") { style in
+                ShareImageSheet(title: "Seri", name: "\(status.current) günlük seri",
+                                summary: "\(status.current) gündür her gün İngilizce çalışıyorum.", source: "streak") { style in
                     StreakShareCard(status: status, today: model.clock.today, style: style)
                 }
             }
@@ -217,6 +218,7 @@ struct WeeklySummaryView: View {
                             }
                             .surfaceCard(padding: 16)
                         }
+                        ShareMomentCard { style in AnyView(WeeklyShareCard(summary: summary, style: style)) }
                         Button {
                             sharing = true
                             Analytics.signal("weekly.shared")
@@ -241,10 +243,16 @@ struct WeeklySummaryView: View {
                 summary = await model.read { db in try WeeklySummary.lastWeek(db: db, clock: clock) }
                 await model.write(rebuildQueue: false) { db in try WeeklySummary.markSeen(db: db, clock: clock) }
                 Analytics.signal("weekly.opened")
+                if let summary {
+                    let days = await model.read { db in try ShareMomentQueries.studyDays(weekStart: summary.weekStart, db: db) } ?? 0
+                    _ = await model.offerShareMoment(weekly: (days, summary.learned))
+                }
             }
+            .onDisappear { model.router.shareOffer = nil }
             .sheet(isPresented: $sharing) {
                 if let summary {
-                    ShareImageSheet(title: "Haftalık özet", name: "Geçen haftam") { style in
+                    ShareImageSheet(title: "Haftalık özet", name: "Geçen haftam",
+                                    summary: "Bu hafta \(summary.learned) yeni İngilizce kelime öğrendim.", source: "weekly") { style in
                         WeeklyShareCard(summary: summary, style: style)
                     }
                 }

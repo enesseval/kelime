@@ -34,6 +34,7 @@ struct SettingsView: View {
     @State private var confirmReset = false
     @State private var sendingFeedback = false
     @State private var sharingApp = false
+    @AppStorage(ShareMoments.enabledKey) private var shareMoments = true
     @State private var dayOffset = DevClock.dayOffset
 
     var body: some View {
@@ -63,7 +64,9 @@ struct SettingsView: View {
         }
         .sheet(isPresented: $showGuide) { WidgetGuideView() }
         .sheet(isPresented: $sendingFeedback) { FeedbackForm(card: nil).environment(app) }
-        .sheet(isPresented: $sharingApp) { ShareSheet(items: [ReviewAsk.shareText]).presentationDetents([.medium, .large]) }
+        .sheet(isPresented: $sharingApp) { ActivitySheet(items: [ReviewAsk.shareText]) { completed, activity in
+            if completed { ShareMoments.completed(kind: "Profil", moment: "manual", activity: activity) }
+        }.presentationDetents([.medium, .large]) }
         .toast($toast)
     }
 
@@ -188,6 +191,12 @@ struct SettingsView: View {
                     .labelsHidden()
                     .environment(\.locale, Locale(identifier: "tr_TR"))
                 }
+            }
+            Divider().overlay(Palette.line)
+            SettingsRow("Paylaşım önerileri") {
+                Toggle("", isOn: $shareMoments)
+                    .labelsHidden()
+                    .tint(Palette.green)
             }
             Divider().overlay(Palette.line)
             SettingsRow("Ses ve hız") {

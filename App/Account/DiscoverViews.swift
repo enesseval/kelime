@@ -326,7 +326,7 @@ struct VisibilitySheet: View {
                                 }
                                 Spacer()
                                 if visibility == option { Image(systemName: "checkmark").foregroundStyle(Palette.accent).fontWeight(.semibold) }
-                                else if option != .private && !app.isPro { ProBadge() }
+                                else if option == .public && !app.isPro { ProBadge() }
                             }
                         }
                     }
@@ -357,7 +357,7 @@ struct VisibilitySheet: View {
     }
 
     private func choose(_ option: ListVisibility) async {
-        if option != .private && !app.isPro {
+        if option == .public && !app.isPro {
             dismiss()
             app.router.showPaywall(.share)
             return

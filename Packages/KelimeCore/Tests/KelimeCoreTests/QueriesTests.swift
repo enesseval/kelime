@@ -151,7 +151,7 @@ struct QueriesTests {
         #expect(progress.map(\.deck) == DeckID.allCases)
         #expect(byID[.a2]?.total == 356 && byID[.b1]?.learned == 1)
         #expect(byID[.a1]?.total == 285 && byID[.a1]?.enabled == false)
-        #expect(byID[.yds]?.total == 355)
+        #expect(byID[.yds]?.total == 1055)
         #expect(byID[.b1]?.enabled == true)
 
         try db.writer.write { db in try DeckQueries.setEnabled(false, deck: .a2, db: db) }

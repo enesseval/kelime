@@ -103,6 +103,7 @@ struct MainTabView: View {
         .onChange(of: router.currentScreen, initial: true) { _, name in ScreenLog.note(name) }
         .onChange(of: router.reviewAskToken) { _, _ in requestReview() }
         .onChange(of: router.roundOpen) { _, roundOpen in
+            if !roundOpen { router.shareOffer = nil }
             if !roundOpen { Task { await model.presentTrialSummaryIfDue() } }
             // With another sheet up the ask would be refused; it waits for the next round.
             guard !roundOpen, !router.sheetShown, router.paywallMomentPending else { return }
@@ -117,7 +118,7 @@ struct MainTabView: View {
                     router.paywallMomentPending = true
                     return
                 }
-                if !model.isPro {
+                if !model.isPro, !ShareMoments.promptedToday(today: model.clock.today) {
                     router.showPaywall(.moment)
                     Analytics.send(.paywallMoment)
                 }

@@ -40,6 +40,9 @@ struct PuzzleCompletionView: View {
                     }
                 }
                 ShareGrid(game: game, cell: 14)
+                ShareMomentCard { style in
+                    AnyView(PuzzleShareCard(game: game, title: model.title, time: model.timeText, style: style))
+                }
                 Spacer()
                 if let nextGame {
                     Button("Devam et: \(nextGame.title)") { onNext(nextGame) }
@@ -70,7 +73,8 @@ struct PuzzleCompletionView: View {
             .padding(.top, 30)
             .padding(.bottom, 24)
             .sheet(isPresented: $sharing) {
-                ShareImageSheet(title: "Bulmaca sonucu", name: model.title) { style in
+                ShareImageSheet(title: "Bulmaca sonucu", name: model.title,
+                                summary: "Günün bulmacasını \(model.timeText) sürede çözdüm.", source: "puzzle") { style in
                     PuzzleShareCard(game: game, title: model.title, time: model.timeText, style: style)
                 }
             }

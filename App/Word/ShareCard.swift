@@ -51,8 +51,8 @@ struct ShareCardView: View {
             Text(card.exampleEN).font(KelimeFont.english(26, italic: true))
             Text(card.exampleTR).font(KelimeFont.ui(18)).foregroundStyle(Palette.ink2).padding(.top, 6)
             Spacer()
-            Text(AppDisplayName.value)
-                .font(KelimeFont.ui(14, weight: .semibold))
+            Text(ShareFooter.text)
+                .font(KelimeFont.ui(13, weight: .semibold))
                 .foregroundStyle(Palette.ink2)
         }
         .foregroundStyle(Palette.ink)
@@ -78,7 +78,7 @@ struct ShareCardSheet: View {
     let card: Card
 
     var body: some View {
-        ShareImageSheet(title: "Kartı paylaş", name: card.word) { style in
+        ShareImageSheet(title: "Kartı paylaş", name: card.word, summary: "\(card.word): \(card.primaryMeaning).", source: "word") { style in
             ShareCardView(card: card, style: style)
         }
     }
@@ -90,10 +90,23 @@ struct ShareImageSheet<Content: View>: View {
     let title: String
     /// Shown in the share preview.
     let name: String
+    /// The one-line summary of the share text and the link's source (`k=`), see `ShareLinkBuilder`.
+    var summary: String
+    var source: String
     @ViewBuilder let card: (ShareCardStyle) -> Content
     @Environment(\.dismiss) private var dismiss
     @State private var style: ShareCardStyle = .light
-    @State private var images: [ShareCardStyle: Image] = [:]
+    @State private var images: [ShareCardStyle: UIImage] = [:]
+    @State private var sharing = false
+
+    init(title: String, name: String, summary: String? = nil, source: String = "word",
+         @ViewBuilder card: @escaping (ShareCardStyle) -> Content) {
+        self.title = title
+        self.name = name
+        self.summary = summary ?? name
+        self.source = source
+        self.card = card
+    }
 
     var body: some View {
         NavigationStack {
@@ -118,15 +131,23 @@ struct ShareImageSheet<Content: View>: View {
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 40)
                 if let image = images[style] {
-                    ShareLink(item: image, preview: SharePreview(name, image: image)) {
+                    Button {
+                        Analytics.signal("share.card", ["kind": title, "moment": "manual"])
+                        sharing = true
+                    } label: {
                         Label("Paylaş", systemImage: "square.and.arrow.up")
                             .font(KelimeFont.ui(16, weight: .semibold, relativeTo: .headline))
                             .foregroundStyle(Palette.onAccent)
                             .frame(maxWidth: .infinity, minHeight: 52)
                             .background(Palette.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
-                    .simultaneousGesture(TapGesture().onEnded { Analytics.signal("share.card", ["kind": title]) })
                     .padding(.horizontal, 20)
+                    .sheet(isPresented: $sharing) {
+                        ActivitySheet(items: [image, ShareLinkBuilder.text(summary: summary, source: source)]) { completed, activity in
+                            if completed { ShareMoments.completed(kind: title, moment: "manual", activity: activity) }
+                        }
+                        .presentationDetents([.medium, .large])
+                    }
                 }
                 Spacer(minLength: 0)
             }
@@ -141,7 +162,7 @@ struct ShareImageSheet<Content: View>: View {
                 for style in ShareCardStyle.allCases {
                     let renderer = ImageRenderer(content: card(style))
                     renderer.scale = 3
-                    images[style] = renderer.uiImage.map { Image(uiImage: $0) }
+                    images[style] = renderer.uiImage
                 }
             }
         }
@@ -158,11 +179,9 @@ struct ShareFrame<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             content
             Spacer(minLength: 0)
-            HStack(spacing: 6) {
-                Text(AppDisplayName.value).font(KelimeFont.ui(14, weight: .semibold))
-                Text("· Kilit ekranında İngilizce").font(KelimeFont.ui(13))
-            }
-            .foregroundStyle(Palette.ink2)
+            Text(ShareFooter.text)
+                .font(KelimeFont.ui(13, weight: .semibold))
+                .foregroundStyle(Palette.ink2)
         }
         .foregroundStyle(Palette.ink)
         .padding(36)
@@ -170,6 +189,11 @@ struct ShareFrame<Content: View>: View {
         .background(style.background)
         .environment(\.colorScheme, style.scheme)
     }
+}
+
+/// The last line of every share card.
+enum ShareFooter {
+    static let text = "Kilit ekranında İngilizce · @kilitkelime"
 }
 
 /// The display name, read from the bundle so it lives only in `Config/Shared.xcconfig`.

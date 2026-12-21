@@ -16,10 +16,15 @@ enum ReviewAsk {
 
     static let writeReviewURL = URL(string: "https://apps.apple.com/app/id6823302964?action=write-review")!
     static let storeURL = URL(string: "https://apps.apple.com/tr/app/id6823302964")!
-    static let shareText = "Kilit ekranında her gün İngilizce kelime öğreniyorum: Kilit Kelime. Ücretsiz indir: \(storeURL.absoluteString)"
+    /// "Arkadaşına öner": the text stays, the link carries the source (`k=profile`).
+    static var shareText: String {
+        "Kilit ekranında her gün İngilizce kelime öğreniyorum: Kilit Kelime. Ücretsiz indir: \(ShareLinkBuilder.link(source: "profile"))"
+    }
 
     static func shouldAsk(studyDays: Int, accuracy: Double, now: Date = AppClock.system.now) -> Bool {
         let d = UserDefaults.standard
+        // A share prompt that day holds back the automatic rating request (docs/V1_4_3_PLAN.md §2.2).
+        if ShareMoments.promptedToday(today: LocalDate(now, calendar: .current)) { return false }
         return ReviewAskRule.shouldAsk(
             studyDays: studyDays, accuracy: accuracy, paywallThisSession: paywallThisSession(now: now),
             asks: d.integer(forKey: countKey), lastAsk: d.object(forKey: lastKey) as? Date,

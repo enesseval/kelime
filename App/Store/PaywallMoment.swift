@@ -12,6 +12,8 @@ enum PaywallMoment {
     /// The rule itself lives in KelimeCore (`PaywallMomentRule`): never while Pro or on the trial.
     static func shouldOffer(isPro: Bool, studyDays days: Int, now: Date = AppClock.system.now) -> Bool {
         let defaults = UserDefaults.standard
+        // A share prompt that day holds back the moment paywall (docs/V1_4_3_PLAN.md §2.2).
+        if ShareMoments.promptedToday(today: LocalDate(now, calendar: .current)) { return false }
         return PaywallMomentRule.shouldOffer(
             isPro: isPro, studyDays: days, offers: defaults.integer(forKey: countKey),
             lastOffer: defaults.object(forKey: lastKey) as? Date,

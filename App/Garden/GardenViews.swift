@@ -499,8 +499,8 @@ struct GardenShareCard: View {
             VStack(spacing: 4) {
                 Text(Garden.countLine(plants.count))
                     .font(KelimeFont.english(44))
-                Text(AppDisplayName.value)
-                    .font(KelimeFont.ui(14, weight: .semibold))
+                Text(ShareFooter.text)
+                    .font(KelimeFont.ui(13, weight: .semibold))
             }
             .foregroundStyle(p.ink)
             .padding(.top, 64)
@@ -529,7 +529,7 @@ struct GardenShareSheet: View {
                     .shadow(color: .black.opacity(0.18), radius: 14, y: 6)
                 if let image {
                     Button {
-                        Analytics.signal("share.card", ["kind": "Bahçe"])
+                        Analytics.signal("share.card", ["kind": "Bahçe", "moment": "manual"])
                         Analytics.send(.gardenShared)
                         sharing = true
                     } label: {
@@ -540,7 +540,10 @@ struct GardenShareSheet: View {
                             .background(Palette.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
                     .sheet(isPresented: $sharing) {
-                        ShareSheet(items: [image]).presentationDetents([.medium, .large])
+                        ActivitySheet(items: [image, ShareLinkBuilder.text(summary: "Bahçemde \(Garden.countLine(plants.count)) var.", source: "garden")]) { completed, activity in
+                            if completed { ShareMoments.completed(kind: "Bahçe", moment: "manual", activity: activity) }
+                        }
+                        .presentationDetents([.medium, .large])
                     }
                     .padding(.horizontal, 20)
                 }

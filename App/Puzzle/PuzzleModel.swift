@@ -277,7 +277,8 @@ final class PuzzleModel {
             let solvedMore = game.solvedCount > (announcedSolved ?? 0)
             announcedSolved = game.solvedCount
             await app.write(rebuildQueue: false, body)
-            if solvedMore { await app.recordStudy(.puzzle, accuracy: game.isComplete ? 1 : nil, atResult: game.isComplete) }
+            if solvedMore { await app.recordStudy(.puzzle, accuracy: game.isComplete ? 1 : nil, atResult: game.isComplete,
+                                      puzzleTime: game.isComplete && isDaily && game.hintsUsed == 0 ? timeText : nil) }
         } else {
             try? await database.writer.write(body)
         }

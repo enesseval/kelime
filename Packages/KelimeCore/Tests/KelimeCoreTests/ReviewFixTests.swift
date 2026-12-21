@@ -126,18 +126,18 @@ struct ReviewFixTests {
         #expect(!ReverseTrialManager(store: store).refresh(now: t0 + 90 * hour).summaryDue)
     }
 
-    // MARK: Read-only lists are not exported
+    // MARK: List export is free
 
-    @Test func readOnlyListsCannotBeExportedAndFreeLearnersCannotExportAtAll() throws {
+    @Test func everyListCanBeExportedFree() throws {
         let db = try AppDatabase.inMemory()
         try db.writer.write { db in
             let first = try UserLists.create(title: "Bir", isPro: true, now: Date(timeIntervalSince1970: 1), db: db)
             let second = try UserLists.create(title: "İki", isPro: true, now: Date(timeIntervalSince1970: 2), db: db)
             #expect(try UserLists.canExport(first.id, isPro: true, db: db))
             #expect(try UserLists.canExport(second.id, isPro: true, db: db))
-            // Free: no export, read-only or not.
-            #expect(try !UserLists.canExport(first.id, isPro: false, db: db))
-            #expect(try !UserLists.canExport(second.id, isPro: false, db: db))
+            // Free too since 1.4.3.
+            #expect(try UserLists.canExport(first.id, isPro: false, db: db))
+            #expect(try UserLists.canExport(second.id, isPro: false, db: db))
         }
     }
 

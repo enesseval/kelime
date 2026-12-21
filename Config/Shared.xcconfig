@@ -4,7 +4,7 @@
 APP_BUNDLE_ID = com.enesseval.kelime
 APP_DISPLAY_NAME = Kilit Kelime
 
-MARKETING_VERSION = 1.4.2
+MARKETING_VERSION = 1.4.3
 CURRENT_PROJECT_VERSION = 53
 
 // Apple Developer Team ID (automatic signing).

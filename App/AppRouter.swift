@@ -120,6 +120,8 @@ final class AppRouter {
     var paywallMomentPending = false
     /// Bumped when the system rating prompt should appear (`ReviewAsk`).
     var reviewAskToken = 0
+    /// The share moment offered on the result screen that is open (`ShareMomentPolicy`).
+    var shareOffer: ShareMomentOffer?
 
     /// A full-screen round (Quick Review, crossword or game) is on screen.
     var roundOpen: Bool { reviewPresented || puzzle != nil || game != nil }

@@ -250,7 +250,7 @@ struct WordSearchView: View {
         withAnimation { finished = true }
         let clock = model.clock, seconds = seconds, total = game.placements.count, score = total - hints.hintedIDs.count
         Task {
-            await model.recordStudy(.wordSearch, accuracy: Double(score) / Double(max(1, total)))
+            await model.recordStudy(.wordSearch, accuracy: Double(score) / Double(max(1, total)), roundWords: total)
             await model.write(rebuildQueue: false) { db in
                 try GamePool.recordResult(game: .wordSearch, score: score, total: total, seconds: seconds, clock: clock, db: db)
             }
@@ -534,7 +534,7 @@ struct MatchView: View {
         // Nothing matched or missed: not a played round, so no study day and no result.
         guard score + game.missed.count > 0 else { return }
         Task {
-            await model.recordStudy(.match, accuracy: Double(score) / Double(score + game.missed.count))
+            await model.recordStudy(.match, accuracy: Double(score) / Double(score + game.missed.count), roundWords: score + game.missed.count)
             await model.write(rebuildQueue: false) { db in
                 try GamePool.recordResult(game: .match, score: score, total: score + game.missed.count, seconds: Int(MatchGame.duration), clock: clock, db: db)
             }
@@ -632,6 +632,7 @@ struct GameResultView<ShareCard: View>: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
+            ShareMomentCard { style in AnyView(share(style)) }
             Spacer(minLength: 0)
             Button("Sonucu paylaş") { sharing = true }
                 .buttonStyle(PrimaryButtonStyle(height: 52))
@@ -648,7 +649,7 @@ struct GameResultView<ShareCard: View>: View {
         .padding(.top, 24)
         .padding(.bottom, 24)
         .sheet(isPresented: $sharing) {
-            ShareImageSheet(title: "Sonuç", name: headline, card: share)
+            ShareImageSheet(title: "Sonuç", name: headline, summary: "\(title): \(headline)", source: "round", card: share)
         }
     }
 }

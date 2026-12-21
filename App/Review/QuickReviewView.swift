@@ -23,7 +23,7 @@ struct QuickReviewView: View {
                     }
                     .task(id: session.id) {
                         if model.router.waterMode { Analytics.send(.gardenWatered(count: session.score)) }
-                        await model.recordStudy(.quickReview, accuracy: Double(session.score) / Double(max(1, session.questions.count)))
+                        await model.recordStudy(.quickReview, accuracy: Double(session.score) / Double(max(1, session.questions.count)), roundWords: session.questions.count)
                     }
                 } else if let question = session.current {
                     questionScreen(question, session: session)
@@ -355,6 +355,10 @@ struct ReviewSummaryView: View {
                         .font(KelimeFont.ui(13, relativeTo: .footnote))
                         .foregroundStyle(Palette.ink2)
                 }
+            }
+            ShareMomentCard { style in
+                AnyView(GameShareCard(title: "HIZLI TEKRAR", headline: "\(session.score)/\(session.questions.count)",
+                                      detail: "hepsi doğru", words: session.newlyLearned, style: style))
             }
             Spacer()
             Button("Bitti", action: onDone).buttonStyle(PrimaryButtonStyle(height: 52))

@@ -262,10 +262,10 @@ public enum UserLists {
         try removeOrphans([cardID], db: db)
     }
 
-    /// "Dosya olarak gönder" is Pro (the trial included). A Pro learner's lists are never
-    /// read-only, so there is nothing else to check.
+    /// "Dosya olarak gönder" is free since 1.4.3 (docs/V1_4_3_PLAN.md §2.8). `isPro` stays in
+    /// the signature for the callers.
     public static func canExport(_ id: String, isPro: Bool, db: Database) throws -> Bool {
-        isPro
+        true
     }
 
     /// The list as a file to share.
