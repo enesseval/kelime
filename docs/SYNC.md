@@ -61,6 +61,14 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2026-12-21 · 1.4.3 Kampanya bildirimleri (kurallar `docs/V1_4_3_PLAN.md` §7.5) · iOS [ ] Android [ ]
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 1 | Başlangıç bildirimi "Yeni yıla İngilizceyle girelim mi?" (iOS ilk açılış +3 saat; Android arka plan işi de gönderir, saat kuralları) | [ ] | [ ] |
+| 2 | Son gün bildirimi yeni metin "Yarın son gün" (önceki metnin yerine), en çok 2 bildirim, iptal kuralları | [ ] | [ ] |
+| 3 | Profil › "Kampanya bildirimleri" anahtarı (varsayılan açık), sinyaller | [ ] | [ ] |
+
 ### 2026-12-21 · 1.4.3 Hedef metinleri, Yanlışlarım, yılbaşı kampanyası (kurallar `docs/V1_4_3_PLAN.md` §4, §6, §7) · iOS [x] Android [ ]
 
 Metinler, sayılar, sinyaller ve testler planın ilgili bölümünden aynen.

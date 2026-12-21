@@ -403,9 +403,30 @@ Bitiş 7 Ocak 2027 23:59 (İstanbul).
 
 ### 7.5 Hatırlatma
 
-- 6 Ocak 12:00'de bir kez yerel bildirim, yalnız Pro'su olmayan ve bildirim izni olanlara:
-  **"Yılbaşı fırsatı yarın bitiyor: Ömür boyu Pro {fiyat}."** Dokununca paywall `newyear`.
-  Kampanya kapalıysa (metadata yok) kurulmaz; kurulduktan sonra kapanırsa iptal edilir.
+Kampanya boyunca kişi başı en çok 2 bildirim; yalnız Pro'su olmayan (ömür boyu Pro'su olmayan
+aboneler dahil), bildirim izni olan ve "Kampanya bildirimleri" açık olanlara. Dokununca paywall
+`newyear`, ömür boyu plan seçili. Kampanya kapalıysa (metadata yok ya da `ends` geçti) kurulmaz;
+kurulduktan sonra kapanırsa ya da kişi Pro alırsa iptal edilir.
+
+1. **Başlangıç bildirimi (karar 21.12):** başlık **"Yeni yıla İngilizceyle girelim mi?"**, metin
+   **"Yılbaşına özel ömür boyu Pro {eski} yerine {fiyat}. Teklif 7 Ocak'ta bitiyor."**
+   ({eski} = `lifetime_was`, {fiyat} = mağaza fiyatı.) Bir kez:
+   - iOS: kampanya açıkken uygulamanın ilk açılışında (1.4.3 ile), 3 saat sonrasına kurulur;
+     21:00-09:00 arasına düşerse ertesi gün 12:00. Kişi o arada paywall'ı açtıysa iptal.
+   - Android: kampanya açıkken widget/arka plan işi (WorkManager) ya da uygulama, hangisi önce
+     çalışırsa; saat 09:00-21:00 arasında hemen, değilse sonraki 12:00. Uygulama açılmadan da
+     çalışabilmesi için metadata'yı arka planda okur (son okunan değer önbellekte). Okunamazsa
+     gönderilmez.
+2. **Son gün hatırlatması:** 6 Ocak 12:00, başlık **"Yarın son gün"**, metin **"Ömür boyu Pro'yu
+   {fiyat}'ye almak için yarına kadar vaktin var."** (ek: "399,99 TL'ye"). Başlangıç bildirimi
+   6 Ocak'ta gidecekse yalnız bu gider.
+
+**Ayar:** Profil › HATIRLATMA VE TELAFFUZ altında **"Kampanya bildirimleri"** anahtarı, alt yazı
+"İndirim ve özel tekliflerden haberdar ol". Varsayılan açık; kapatınca kurulmuş kampanya
+bildirimleri iptal edilir. (Yerel bildirim; Apple 4.5.4 için kapatma yolu bu ayar.)
+
+Sinyal: `campaign.notification.scheduled` {`kind`: start / lastday}, `campaign.notification.opened`
+{`kind`}, `campaign.notifications.toggle` {`on`}.
 
 ### 7.6 Ölçüm ve testler
 
