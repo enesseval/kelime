@@ -17,16 +17,21 @@ enum Analytics {
     /// Sends `event` as a signal, e.g. "Usage.listCreated", with optional parameters
     /// (`paywallShown` has `source`, `purchase` has `kind` and `product`).
     static func send(_ event: UsageCounter, parameters: [String: String] = [:]) {
-        TelemetryDeck.signal("Usage.\(String(describing: event))", parameters: parameters)
+        TelemetryDeck.signal("Usage.\(String(describing: event))", parameters: tagged("Usage.\(String(describing: event))", parameters))
     }
 
     /// Sends a rule-built signal (see `UsageSignal`).
     static func send(_ signal: UsageSignal) {
-        TelemetryDeck.signal(signal.name, parameters: signal.parameters)
+        TelemetryDeck.signal(signal.name, parameters: tagged(signal.name, signal.parameters))
     }
 
     /// A named signal with parameters, e.g. `signal("game.match.finished", ["score": "12"])`.
     static func signal(_ name: String, _ parameters: [String: String] = [:]) {
-        TelemetryDeck.signal(name, parameters: parameters)
+        TelemetryDeck.signal(name, parameters: tagged(name, parameters))
+    }
+
+    /// The listed signals carry `heardFrom` (docs/V1_4_3_PLAN.md §5) once the learner answered.
+    private static func tagged(_ name: String, _ parameters: [String: String]) -> [String: String] {
+        HeardFrom.parameters(for: name, parameters, value: HeardFrom.load())
     }
 }

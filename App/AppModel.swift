@@ -316,6 +316,17 @@ final class AppModel {
         if let accuracy { await askForReviewIfGood(accuracy: accuracy) } else if streakMoment { await askForReviewIfGood(accuracy: 1) }
     }
 
+    /// Saves the learner's goal into the exam settings and tells the widgets and Bugün.
+    func setGoal(_ choice: GoalChoice, source: String) async {
+        let clock = clock
+        let before = await read { db in try ExamGoal.current(db: db, clock: clock) } ?? nil
+        await write(rebuildQueue: false) { db in try ExamGoal.apply(choice, db: db) }
+        GoalCardState.markSeen()
+        if before == nil, case .exam = choice { UsageCounter.count(.examCountdown) }
+        Analytics.signal("goal.selected", ["goal": choice.signalGoal, "date": choice.signalDate, "source": source])
+        dataVersion += 1
+    }
+
     /// Asks `ShareMomentPolicy` for the result screen that just opened and shows its card.
     /// Returns whether a card is up.
     func offerShareMoment(streakDays: Int? = nil, roundWords: Int? = nil, puzzleTime: String? = nil,

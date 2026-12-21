@@ -13,7 +13,9 @@ struct TodayData: Sendable {
     var widgetSources: String
     var bannerDismissed: Bool
     var course: CourseState?
-    var examPlan: ExamPlanStatus?
+    var examCard: ExamGoalCard?
+    /// An exam is the goal (the one-time goal card is for learners without one).
+    var examSet: Bool
     /// The lock-screen countdown (Live Activity) is switched on.
     var lockCountdownOn: Bool
     var streak: StreakStatus
@@ -43,7 +45,8 @@ struct TodayData: Sendable {
             widgetSources: sources.joined(separator: " · "),
             bannerDismissed: try Settings.bool(.widgetBannerDismissed, in: db),
             course: try Curriculum.state(db: db),
-            examPlan: try ExamPlan.status(db: db, clock: clock),
+            examCard: try ExamGoal.card(db: db, clock: clock),
+            examSet: try ExamGoal.current(db: db, clock: clock) != nil,
             lockCountdownOn: try Settings.bool(.examCountdownOn, in: db),
             streak: try Streak.status(db: db, clock: clock),
             weeklySummary: try WeeklySummary.isNew(db: db, clock: clock)
@@ -58,6 +61,14 @@ struct TodayView: View {
     @State private var data: TodayData?
     @State private var widgetInstalled = true
     @State private var showGuide = false
+    @State private var goalCardClosed = false
+
+    /// The one-time goal card: after the learner finished onboarding before 1.4.3, no exam picked.
+    private func showGoalCard(_ data: TodayData) -> Bool {
+        !goalCardClosed && GoalCardRule.shouldShow(
+            onboardingDone: !model.showOnboarding, seen: GoalCardState.seen, examSet: data.examSet,
+            sharePromptToday: ShareMoments.promptedToday(today: model.clock.today))
+    }
 
     var body: some View {
         ReadableScrollView {
@@ -65,6 +76,10 @@ struct TodayView: View {
                 header
                 InviteBanner()
                 if let data {
+                    if showGoalCard(data) {
+                        GoalCard { goalCardClosed = true }
+                            .onAppear { GoalCardState.noteShown(today: model.clock.today) }
+                    }
                     if !widgetInstalled && !data.bannerDismissed {
                         widgetBanner
                     }
@@ -94,8 +109,8 @@ struct TodayView: View {
                     if let course = data.course {
                         CurrentUnitCard(course: course)
                     }
-                    if let plan = data.examPlan {
-                        ExamPlanCard(plan: plan, lockCountdownOn: data.lockCountdownOn)
+                    if let card = data.examCard {
+                        ExamPlanCard(card: card, lockCountdownOn: data.lockCountdownOn)
                     }
                     WeekStatsRow(stats: data.stats)
                 }
@@ -216,47 +231,54 @@ struct HeroCard: View {
     }
 }
 
-/// Bugün's exam plan (Pro): today's share of the exam list until the exam day. Free users see
-/// the card with a Pro badge; tapping it explains Pro.
+/// Bugün's exam card, for everyone when the goal is an exam: title, the list line and "Çalış"
+/// (Quick Review on the exam list, free). Pro (the trial included) also gets the daily plan; free
+/// learners see it locked ("Günlük plan ve mini sınav") and tapping it opens the paywall.
 struct ExamPlanCard: View {
     @Environment(AppModel.self) private var model
-    let plan: ExamPlanStatus
+    let card: ExamGoalCard
     var lockCountdownOn = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("SINAV PLANI · \(plan.exam.rawValue)")
-                    .font(KelimeFont.ui(11, weight: .semibold, relativeTo: .caption2))
-                    .tracking(0.9)
-                    .foregroundStyle(Palette.ink2)
-                Spacer()
-                if model.isPro {
-                    Text("\(plan.daysLeft) gün").font(KelimeFont.ui(12, weight: .semibold)).foregroundStyle(Palette.accent)
+            Text(card.title).font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))
+            Text(card.listLine)
+                .font(KelimeFont.ui(14, relativeTo: .subheadline))
+                .foregroundStyle(Palette.ink2)
+            if model.isPro, let plan = card.plan {
+                if plan.remaining == 0 {
+                    Text("Listedeki bütün kelimeleri öğrendin 🎉").font(KelimeFont.ui(16, weight: .semibold, relativeTo: .body))
+                } else {
+                    (Text("Bugün ").foregroundStyle(Palette.ink2)
+                        + Text("\(min(plan.doneToday, plan.dailyTarget)) / \(plan.dailyTarget) kelime").fontWeight(.semibold)
+                        + Text(" · kalan \(plan.remaining)").foregroundStyle(Palette.ink2))
+                        .font(KelimeFont.ui(16, relativeTo: .body))
+                    ThinProgressBar(fraction: plan.fraction, color: Palette.green)
                 }
+            } else if !model.isPro {
+                Button { model.router.showPaywall(.examPlan) } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "lock.fill").font(.system(size: 12))
+                        Text("Günlük plan ve mini sınav").font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
+                    }
+                    .foregroundStyle(Palette.ink2)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
-            if plan.remaining == 0 {
-                Text("Listedeki bütün kelimeleri öğrendin 🎉").font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))
-            } else {
-                (Text("Bugün ").foregroundStyle(Palette.ink2)
-                    + Text("\(min(plan.doneToday, plan.dailyTarget)) / \(plan.dailyTarget) kelime").fontWeight(.semibold)
-                    + Text(" · kalan \(plan.remaining)").foregroundStyle(Palette.ink2))
-                    .font(KelimeFont.ui(16, relativeTo: .body))
-                ThinProgressBar(fraction: model.isPro ? plan.fraction : 0.35, color: Palette.green)
-                    .blur(radius: model.isPro ? 0 : 2)
-                HStack(spacing: 10) {
-                    Button("Sınav tekrarı") {
-                        if model.isPro { Task { model.router.startQuickReview(deck: plan.exam) } } else { model.router.showPaywall(.examPlan) }
-                    }
+            HStack(spacing: 10) {
+                Button("Çalış") { model.router.startQuickReview(deck: card.exam) }
                     .buttonStyle(PrimaryButtonStyle(height: 44))
-                    if model.isPro && !plan.listOnWidget {
-                        Button("Widget'a ekle") { Task { await model.setDeck(plan.exam, enabled: true) } }
-                            .buttonStyle(OutlineButtonStyle())
-                    }
+                if model.isPro, let plan = card.plan, !plan.listOnWidget {
+                    Button("Widget'a ekle") { Task { await model.setDeck(card.exam, enabled: true) } }
+                        .buttonStyle(OutlineButtonStyle())
                 }
             }
             // Suggested once there is an exam date (the plan exists) and the learner is Pro.
-            if model.isPro && !lockCountdownOn {
+            if model.isPro, card.plan != nil, !lockCountdownOn {
                 Button("Kilit ekranında geri sayım göster") {
                     Task { await model.write(rebuildQueue: false) { db in try Settings.set(.examCountdownOn, true, in: db) } }
                 }
@@ -265,9 +287,6 @@ struct ExamPlanCard: View {
         }
         .foregroundStyle(Palette.ink)
         .surfaceCard()
-        .proCornerTag(!model.isPro, radius: 22)
-        .contentShape(Rectangle())
-        .onTapGesture { if !model.isPro { model.router.showPaywall(.examPlan) } }
     }
 }
 

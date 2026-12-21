@@ -90,7 +90,7 @@ final class InviteManager {
     func dismissBanner() { bannerWeeks = nil }
 
     /// Uses a friend's code. `purchases` is refreshed after an accepted code.
-    func claim(_ raw: String, auto: Bool = false, purchases: PurchaseManager, today: LocalDate) async -> InviteClaimResult {
+    func claim(_ raw: String, auto: Bool = false, inOnboarding: Bool = false, purchases: PurchaseManager, today: LocalDate) async -> InviteClaimResult {
         let code = InviteCode.normalize(raw)
         guard InviteCode.isValid(code) else {
             Analytics.signal("invite.claim", ["result": "not_found", "auto": "\(auto)"])
@@ -106,7 +106,10 @@ final class InviteManager {
             claimed = true
             UserDefaults.standard.set(true, forKey: Self.claimedKey)
         }
-        if result.isOK { await purchases.refreshEntitlement() }
+        if result.isOK {
+            if inOnboarding { OnboardingSource.inviteAccepted() }
+            await purchases.refreshEntitlement()
+        }
         return result
     }
 
@@ -235,7 +238,7 @@ struct InviteCodeEntryView: View {
 
     private func use() async {
         busy = true
-        let result = await app.invite.claim(text, purchases: app.purchases, today: app.clock.today)
+        let result = await app.invite.claim(text, inOnboarding: app.showOnboarding, purchases: app.purchases, today: app.clock.today)
         message = result.message
         done = result.isOK
         busy = false

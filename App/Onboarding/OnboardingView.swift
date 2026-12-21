@@ -2,17 +2,18 @@ import KelimeCore
 import KelimeUI
 import SwiftUI
 
-/// Four onboarding steps: welcome, the garden, level and the widget. The reminder is asked later, after the
+/// Six onboarding steps: welcome, the garden, level, the goal, where the learner heard of the app and the widget. The reminder is asked later, after the
 /// first good moment (see ReminderAsk), where a yes is far more likely.
 struct OnboardingView: View {
     @Environment(AppModel.self) private var app
 
     enum Step: Int, CaseIterable {
-        case welcome, garden, level, widget
+        case welcome, garden, level, goal, source, widget
     }
 
     @State private var step: Step = .welcome
     @State private var enteringCode = false
+    @State private var goal = GoalDraft()
     @State private var choices = OnboardingChoices(level: .a1)
     /// Levels with units; the others are shown as coming soon.
     @State private var levels: [CEFRLevel] = [.a1]
@@ -38,6 +39,8 @@ struct OnboardingView: View {
                     case .welcome: welcome
                     case .garden: gardenIntro
                     case .level: level
+                    case .goal: goalPage
+                    case .source: sourcePage
                     case .widget: widgetGuide
                     }
                 }
@@ -50,7 +53,7 @@ struct OnboardingView: View {
         .sheet(isPresented: $enteringCode) { InviteCodeEntryView().environment(app).presentationDetents([.medium]) }
         .onChange(of: step, initial: true) { old, new in
             // Leaving the level step without opening the test: it was skipped before it began.
-            if old == .level, new == .widget, !placementOpened { Analytics.send(.placementSkipped(at: 0)) }
+            if old == .level, new == .goal, !placementOpened { Analytics.send(.placementSkipped(at: 0)) }
             ScreenLog.note("onboarding.\(new)")
             guard reportedSteps.insert(new).inserted else { return }
             Analytics.send(.onboardingStep(new.rawValue + 1, name: "\(new)"))
@@ -96,13 +99,71 @@ struct OnboardingView: View {
     /// The sky of each step: dusk while choosing, night for the widget.
     private var skyHour: Double {
         switch step {
-        case .welcome, .garden, .level: return 18.6
+        case .welcome, .garden, .level, .goal, .source: return 18.6
         case .widget: return 21
         }
     }
 
     private func go(_ delta: Int) {
-        if let next = Step(rawValue: step.rawValue + delta) { step = next }
+        guard var next = Step(rawValue: step.rawValue + delta) else { return }
+        // An invite code used before this page already says where the learner came from.
+        if next == .source, app.invite.claimed {
+            OnboardingSource.record(.invite)
+            next = Step(rawValue: next.rawValue + delta) ?? next
+        }
+        step = next
+    }
+
+    // MARK: - 4 Goal
+
+    private var goalPage: some View {
+        page(title: "Ne için öğreniyorsun?",
+             subtitle: "Sınava hazırlanıyorsan listesini ve geri sayımını Bugün'de görürsün.") {
+            GoalPicker(draft: $goal, glass: true, onNoDate: { saveGoal() })
+        } footer: {
+            Button("Devam") { saveGoal() }
+            .buttonStyle(PrimaryButtonStyle(height: 54))
+        }
+    }
+
+    // MARK: - 5 Source
+
+    private var sourcePage: some View {
+        page(title: "Kilit Kelime'yi nereden duydun?") {
+            VStack(spacing: 10) {
+                ForEach(HeardFrom.options, id: \.value) { option in
+                    Button { chooseSource(option.value) } label: {
+                        HStack {
+                            Text(option.label).font(KelimeFont.ui(17, weight: .semibold, relativeTo: .body))
+                            Spacer()
+                        }
+                        .foregroundStyle(Palette.ink)
+                        .padding(.horizontal, 18)
+                        .frame(minHeight: 56)
+                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Palette.line))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        } footer: {
+            Button("Geç") { chooseSource(.skipped) }
+                .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
+                .foregroundStyle(Palette.ink2)
+                .frame(minHeight: 44)
+        }
+    }
+
+    private func saveGoal() {
+        let choice = goal.choice
+        Task { await app.setGoal(choice, source: "onboarding") }
+        go(1)
+    }
+
+    private func chooseSource(_ value: HeardFrom) {
+        OnboardingSource.record(value)
+        go(1)
     }
 
     private func page<Content: View, Footer: View>(

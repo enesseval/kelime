@@ -49,7 +49,8 @@ enum ShareMoments {
         let defaults = UserDefaults.standard
         let context = ShareMomentPolicy.Context(
             today: today, installDay: installDay(today: today), inOnboarding: inOnboarding, enabled: enabled,
-            paywallShownToday: day(of: defaults.object(forKey: "paywall.lastShown") as? Date) == today,
+            // The goal card on Bugün wins over a share prompt the same day.
+            paywallShownToday: day(of: defaults.object(forKey: "paywall.lastShown") as? Date) == today || GoalCardState.shownToday(today),
             ratingShownToday: day(of: defaults.object(forKey: "reviewAsk.last") as? Date) == today)
         var state = load()
         let offer = ShareMomentPolicy.evaluate(facts, context: context, state: &state)

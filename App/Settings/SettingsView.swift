@@ -7,7 +7,7 @@ struct SettingsData: Sendable {
     /// Levels with units; the others come as they are built.
     var levels: [CEFRLevel]
     /// The optional exam countdown.
-    var exam: (exam: DeckID, date: LocalDate)?
+    var exam: (exam: DeckID, date: LocalDate?)?
     /// The lock-screen countdown (Live Activity).
     var lockCountdown: Bool
     var reminderMinutes: Int?
@@ -17,7 +17,7 @@ struct SettingsData: Sendable {
         SettingsData(
             prefs: try Preferences.load(db),
             levels: try Curriculum.levels(db: db),
-            exam: try ExamCountdown.load(db: db),
+            exam: try ExamGoal.current(db: db),
             lockCountdown: try Settings.bool(.examCountdownOn, in: db),
             reminderMinutes: try Settings.int(.reminderTime, in: db),
             speechRate: try Settings.string(.speechRate, in: db).flatMap(Float.init) ?? 0.9
@@ -34,6 +34,7 @@ struct SettingsView: View {
     @State private var confirmReset = false
     @State private var sendingFeedback = false
     @State private var inviting = false
+    @State private var pickingGoal = false
     @State private var enteringCode = false
     @AppStorage(ShareMoments.enabledKey) private var shareMoments = true
     @State private var dayOffset = DevClock.dayOffset
@@ -65,6 +66,7 @@ struct SettingsView: View {
         }
         .sheet(isPresented: $showGuide) { WidgetGuideView() }
         .sheet(isPresented: $sendingFeedback) { FeedbackForm(card: nil).environment(app) }
+        .sheet(isPresented: $pickingGoal) { GoalSheet().environment(app) }
         .sheet(isPresented: $inviting) { InviteView().environment(app) }
         .sheet(isPresented: $enteringCode) { InviteCodeEntryView().environment(app).presentationDetents([.medium]) }
         .toast($toast)
@@ -86,16 +88,9 @@ struct SettingsView: View {
                 } label: { valueLabel(data.prefs.level.rawValue) }
             }
             Divider().overlay(Palette.line)
-            SettingsRow("Sınav geri sayımı") {
-                Toggle("", isOn: Binding(
-                    get: { data.exam != nil },
-                    set: { on in
-                        let date = LocalDate(Calendar.current.date(byAdding: .month, value: 2, to: .now) ?? .now, calendar: .current)
-                        Task { await setExam(on ? (.yds, date) : nil) }
-                    }
-                ))
-                .labelsHidden()
-                .tint(Palette.green)
+            SettingsRow("Hedef") {
+                Button { pickingGoal = true } label: { valueLabel(data.exam?.exam.rawValue ?? "Günlük İngilizce") }
+                    .buttonStyle(.plain)
             }
             if let exam = data.exam {
                 Divider().overlay(Palette.line)
@@ -108,13 +103,23 @@ struct SettingsView: View {
                 }
                 Divider().overlay(Palette.line)
                 SettingsRow("Sınav tarihi") {
-                    DatePicker("", selection: Binding(
-                        get: { exam.date.startDate(in: .current) },
-                        set: { date in Task { await setExam((exam.exam, LocalDate(date, calendar: .current))) } }
-                    ), in: Date.now..., displayedComponents: .date)
-                    .labelsHidden()
-                    .environment(\.locale, Locale(identifier: "tr_TR"))
+                    if let date = exam.date {
+                        DatePicker("", selection: Binding(
+                            get: { date.startDate(in: .current) },
+                            set: { picked in Task { await setExam((exam.exam, LocalDate(picked, calendar: .current))) } }
+                        ), in: Date.now..., displayedComponents: .date)
+                        .labelsHidden()
+                        .environment(\.locale, Locale(identifier: "tr_TR"))
+                    } else {
+                        Button("Tarihi seç") {
+                            let soon = LocalDate(Calendar.current.date(byAdding: .month, value: 2, to: .now) ?? .now, calendar: .current)
+                            Task { await setExam((exam.exam, soon)) }
+                        }
+                        .foregroundStyle(Palette.accent)
+                    }
                 }
+            }
+            if let exam = data.exam, exam.date != nil {
                 Divider().overlay(Palette.line)
                 SettingsRow("Kilit ekranında geri sayım") {
                     Toggle("", isOn: Binding(
@@ -495,14 +500,9 @@ struct SettingsView: View {
         await app.changeLevel(to: level)
     }
 
-    private func setExam(_ exam: (DeckID, LocalDate)?) async {
-        if exam != nil && data?.exam == nil { UsageCounter.count(.examCountdown) }
+    private func setExam(_ exam: (DeckID, LocalDate?)?) async {
         await app.write(rebuildQueue: false) { db in
-            if let exam {
-                try ExamCountdown.set(exam.0, date: exam.1, db: db)
-            } else {
-                try ExamCountdown.clear(db: db) // also switches the lock-screen countdown off
-            }
+            try ExamGoal.apply(exam.map { .exam($0.0, date: $0.1) } ?? .daily, db: db)
         }
     }
 

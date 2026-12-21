@@ -7,10 +7,12 @@ public enum ShareMomentQueries {
         try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM card_state WHERE state = 'learned'") ?? 0
     }
 
-    /// The selected exam list (YDS until a goal is picked) and the words learned in it.
-    public static func exam(db: Database) throws -> (name: String, learned: Int) {
-        let deck = try Settings.string(.exam, in: db).flatMap(DeckID.init(rawValue:)) ?? .yds
-        guard let filter = CardQueries.deckFilter([deck]) else { return (deck.rawValue, 0) }
+    /// The exam list of the goal (YDS when the YDS list is on and no goal was picked) and the
+    /// words learned in it; nil for "Günlük İngilizce".
+    public static func exam(db: Database, clock: AppClock = .system) throws -> (name: String, learned: Int)? {
+        var deck = try ExamGoal.current(db: db, clock: clock)?.exam
+        if deck == nil, try Preferences.load(db).enabledDecks.contains(.yds) { deck = .yds }
+        guard let deck, let filter = CardQueries.deckFilter([deck]) else { return nil }
         let learned = try Int.fetchOne(db, SQLRequest<Int>("""
             SELECT COUNT(*) FROM card c JOIN card_state s ON s.card_id = c.id
             WHERE \(filter) AND s.state = 'learned'
