@@ -282,6 +282,8 @@ final class PurchaseManager {
             let lifetimeBought = info.entitlements[Self.entitlement].map { $0.isActive && $0.expirationDate == nil } ?? false
             isLifetime = lifetimeBought || !info.nonSubscriptions.isEmpty
             CampaignStore.isLifetimeOwner = isLifetime
+            // A lifetime buyer must not get the campaign reminders later the same day.
+            if isLifetime { CampaignStore.cancelAll() }
         }
         updateTrial()
         isPurchased = Self.isOnSale && active
