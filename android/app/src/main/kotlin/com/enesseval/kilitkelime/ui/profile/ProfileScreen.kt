@@ -1,5 +1,7 @@
 package com.enesseval.kilitkelime.ui.profile
 
+import com.enesseval.kilitkelime.core.model.Goal
+import com.enesseval.kilitkelime.ui.components.GoalChips
 import androidx.compose.material.icons.outlined.CardGiftcard
 import android.Manifest
 import android.app.TimePickerDialog
@@ -103,7 +105,7 @@ const val PRIVACY_URL = "https://enesseval.github.io/kelime/gizlilik.html"
 private data class SettingsData(
     val prefs: Preferences,
     val levels: List<CEFRLevel>,
-    val exam: Pair<DeckID, LocalDate>?,
+    val goal: Goal.Selected?,
     val reminder: Int?,
     val speechRate: Float,
     val shareSuggestions: Boolean,
@@ -126,7 +128,7 @@ fun ProfileScreen() {
     val lock by app.model.prefs.flow.collectAsState(initial = null)
     val data by loadData { db ->
         SettingsData(
-            Preferences.load(db), Curriculum.levels(db), ExamCountdown.load(db), Settings.int(db, SettingKey.REMINDER_TIME),
+            Preferences.load(db), Curriculum.levels(db), Goal.current(db, app.model.clock.today), Settings.int(db, SettingKey.REMINDER_TIME),
             Settings.string(db, SettingKey.SPEECH_RATE)?.toFloatOrNull() ?: 0.9f,
             com.enesseval.kilitkelime.core.review.ShareProgress.enabled(db),
         )
@@ -250,27 +252,23 @@ fun ProfileScreen() {
         SettingsSection("SEVİYE VE SINAV") {
             SettingsRow("Seviye", d.prefs.level.raw, onClick = { picker = "level" })
             Divider()
-            SettingsToggle("Sınav geri sayımı", d.exam != null) { on ->
-                if (on) Analytics.send(Analytics.Event.examCountdown)
-                scope.launch {
-                    app.model.write("exam") { db ->
-                        if (on) ExamCountdown.set(DeckID.YDS, LocalDate.now().plusMonths(2), db) else ExamCountdown.clear(db)
-                    }
-                }
-            }
-            d.exam?.let { (exam, date) ->
+            SettingsRow("Hedef", Goal.label(d.goal?.exam), onClick = { picker = "goal" })
+            d.goal?.let { (exam, date) ->
                 Divider()
                 SettingsRow("Sınav", exam.raw, onClick = { picker = "exam" })
+                if (date != null) {
+                    Divider()
+                    SettingsToggle(
+                        "Kilit ekranında geri sayım", lock?.examNotificationEnabled == true && proNow,
+                        detail = "Kapatılabilir bildirim: sınava kaç gün kaldığı ve bugünkü hedef. Sınav günü geçince kendiliğinden kapanır." + if (proNow) "" else " Pro özelliği.",
+                    ) { on -> setExamCountdown(on) }
+                }
                 Divider()
-                SettingsToggle(
-                    "Kilit ekranında geri sayım", lock?.examNotificationEnabled == true && proNow,
-                    detail = "Kapatılabilir bildirim: sınava kaç gün kaldığı ve bugünkü hedef. Sınav günü geçince kendiliğinden kapanır." + if (proNow) "" else " Pro özelliği.",
-                ) { on -> setExamCountdown(on) }
-                Divider()
-                SettingsRow("Sınav tarihi", TurkishDate.long(date), onClick = {
+                SettingsRow("Sınav tarihi", date?.let(TurkishDate::long) ?: "Tarih seç", onClick = {
+                    val from = date ?: app.model.clock.today.plusMonths(2)
                     DatePickerDialog(context, { _, y, m, day ->
-                        scope.launch { app.model.write("exam") { db -> ExamCountdown.set(exam, LocalDate.of(y, m + 1, day), db) } }
-                    }, date.year, date.monthValue - 1, date.dayOfMonth).apply { datePicker.minDate = System.currentTimeMillis() }.show()
+                        scope.launch { app.model.write("exam") { db -> Goal.save(exam, LocalDate.of(y, m + 1, day), db) } }
+                    }, from.year, from.monthValue - 1, from.dayOfMonth).apply { datePicker.minDate = System.currentTimeMillis() }.show()
                 })
             }
         }
@@ -387,10 +385,23 @@ fun ProfileScreen() {
                         picker = null
                         scope.launch { app.model.writeAndRequeue("level", keepCurrent = false) { db -> Curriculum.switchLevel(level, db) } }
                     }
-                    "exam" -> Choice("Sınav", ExamCountdown.exams, d.exam?.first ?: DeckID.YDS, { it.raw }, { null }) { exam ->
+                    "exam" -> Choice("Sınav", ExamCountdown.exams, d.goal?.exam ?: DeckID.YDS, { it.raw }, { null }) { exam ->
                         picker = null
-                        val date = d.exam?.second ?: LocalDate.now().plusMonths(2)
-                        scope.launch { app.model.write("exam") { db -> ExamCountdown.set(exam, date, db) } }
+                        scope.launch { app.model.write("exam") { db -> Goal.save(exam, d.goal?.date, db) } }
+                    }
+                    "goal" -> {
+                        Text("Hedef", style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink)
+                        GoalChips(d.goal, app.model.clock.today) { exam, date ->
+                            picker = null
+                            if (exam != null && d.goal == null) Analytics.send(Analytics.Event.examCountdown)
+                            Analytics.signal(Analytics.Signal.GOAL_SELECTED, Goal.signal(exam, date, "profile"))
+                            scope.launch {
+                                app.model.write("exam") { db ->
+                                    Goal.save(exam, date, db)
+                                    Goal.asked(db)
+                                }
+                            }
+                        }
                     }
                     "speech" -> Choice("Ses ve hız", listOf(0.8f, 0.9f, 1.0f), d.speechRate, { "%.1f×".format(it) }, { null }) { rate ->
                         picker = null

@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.analytics
 
+import com.enesseval.kilitkelime.core.model.HeardFrom
 import android.app.Application
 import com.enesseval.kilitkelime.BuildConfig
 import com.telemetrydeck.sdk.TelemetryDeck
@@ -35,6 +36,8 @@ object Analytics {
         const val INVITE_CODE_COPIED = "invite.codeCopied"
         const val INVITE_CLAIM = "invite.claim"
         const val INVITE_REWARD_SEEN = "invite.rewardSeen"
+        const val GOAL_SELECTED = "goal.selected"
+        const val ONBOARDING_SOURCE = "onboarding.source"
         const val TILE_QUICK_REVIEW = "tile.quickReview"
         const val WALLPAPER_ENABLED = "wallpaper.enabled"
         const val REMINDER_ASK = "reminder.ask"
@@ -70,8 +73,11 @@ object Analytics {
         TelemetryDeck.start(app, builder)
     }
 
+    /** "Nereden duydun?" ([HeardFrom.tag] puts it on the signals split by source). */
+    @Volatile var heardFrom: String? = null
+
     fun send(event: Event, parameters: Map<String, String> = emptyMap()) {
-        runCatching { TelemetryDeck.signal("Usage.${event.name}", parameters) }
+        signal("Usage.${event.name}", parameters)
     }
 
     /** `Usage.notificationOn`, once per install: from the toggle or from a fresh permission grant. */
@@ -83,7 +89,7 @@ object Analytics {
     }
 
     fun signal(name: String, parameters: Map<String, String> = emptyMap()) {
-        runCatching { TelemetryDeck.signal(name, parameters) }
+        runCatching { TelemetryDeck.signal(name, HeardFrom.tag(name, parameters, heardFrom)) }
     }
 }
 

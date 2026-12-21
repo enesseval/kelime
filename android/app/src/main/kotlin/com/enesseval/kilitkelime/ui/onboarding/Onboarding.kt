@@ -1,5 +1,10 @@
 package com.enesseval.kilitkelime.ui.onboarding
 
+import com.enesseval.kilitkelime.core.model.DeckID
+import com.enesseval.kilitkelime.core.model.Goal
+import com.enesseval.kilitkelime.core.model.HeardFrom
+import com.enesseval.kilitkelime.ui.components.GoalDateRow
+import java.time.LocalDate
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.material.icons.Icons
@@ -91,10 +96,11 @@ import com.enesseval.kilitkelime.ui.theme.Palette
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private enum class Step { INTRO, GARDEN, LEVEL, PLACEMENT, LOCK }
+private enum class Step { INTRO, GARDEN, LEVEL, PLACEMENT, GOAL, SOURCE, LOCK }
 
 /**
- * First launch: intro, the garden, level (or the placement test), the lock-screen choices. The daily reminder
+ * First launch: intro, the garden, level (or the placement test), the goal, where the app was heard of, the
+ * lock-screen choices. The daily reminder
  * is asked after the first good moment instead (`ReminderAsk`).
  */
 @Composable
@@ -108,6 +114,9 @@ fun OnboardingFlow() {
     var tested by remember { mutableStateOf(false) }
     var enteringCode by remember { mutableStateOf(false) }
     if (enteringCode) com.enesseval.kilitkelime.ui.profile.InviteCodeSheet { enteringCode = false }
+    var goal by remember { mutableStateOf<DeckID?>(null) }
+    var examDate by remember { mutableStateOf<LocalDate?>(null) }
+    var sourceSent by remember { mutableStateOf(false) }
     val seen = remember { mutableSetOf<Step>() }
     LaunchedEffect(step) {
         val name = step.name.lowercase(java.util.Locale.ROOT)
@@ -120,9 +129,31 @@ fun OnboardingFlow() {
             Step.GARDEN -> Step.INTRO
             Step.LEVEL -> Step.GARDEN
             Step.PLACEMENT -> Step.LEVEL
-            Step.LOCK -> Step.LEVEL
+            Step.GOAL -> Step.LEVEL
+            Step.SOURCE -> Step.GOAL
+            Step.LOCK -> if (Analytics.heardFrom == HeardFrom.INVITE.raw) Step.GOAL else Step.SOURCE
             Step.INTRO -> Step.INTRO
         }
+    }
+
+    fun sendSource() {
+        if (!sourceSent) Analytics.signal(Analytics.Signal.ONBOARDING_SOURCE)
+        sourceSent = true
+    }
+
+    fun leaveGoal() {
+        Analytics.signal(Analytics.Signal.GOAL_SELECTED, Goal.signal(goal, examDate, "onboarding"))
+        step = if (Analytics.heardFrom == HeardFrom.INVITE.raw) {
+            sendSource()
+            Step.LOCK
+        } else Step.SOURCE
+    }
+
+    fun heard(value: HeardFrom) {
+        Analytics.heardFrom = value.raw
+        app.model.scope.launch { app.model.read { db -> HeardFrom.save(value, db) } }
+        sendSource()
+        step = Step.LOCK
     }
 
     fun finish() {
@@ -135,7 +166,7 @@ fun OnboardingFlow() {
         app.model.scope.launch {
             app.model.prefs.update { it.copy(onboardingLockAsked = true) }
             app.model.write("onboarding") { db ->
-                OnboardingChoices(level, null).save(db)
+                OnboardingChoices(level, null, goal, examDate).save(db)
                 Curriculum.switchLevel(level, db)
                 WidgetQueue.clearCurrentAndFuture(db, app.model.clock)
                 WidgetQueue.refill(db, app.model.clock, SystemRandom())
@@ -150,11 +181,20 @@ fun OnboardingFlow() {
                 Step.GARDEN -> GardenPage { step = Step.LEVEL }
                 Step.LEVEL -> LevelStep(level, onPick = { level = it }, onTest = { tested = true; step = Step.PLACEMENT }) {
                     if (!tested) Analytics.signal(Analytics.Signal.PLACEMENT_SKIPPED, mapOf("at" to "0"))
-                    step = Step.LOCK
+                    step = Step.GOAL
                 }
-                Step.PLACEMENT -> PlacementStep(onDone = { level = it; step = Step.LOCK }, onCancel = { step = Step.LEVEL })
+                Step.PLACEMENT -> PlacementStep(onDone = { level = it; step = Step.GOAL }, onCancel = { step = Step.LEVEL })
+                Step.GOAL -> GoalStep(
+                    goal, examDate, app.model.clock.today,
+                    onGoal = { picked ->
+                        if (picked != goal) examDate = picked?.let { Goal.defaultDate(it, app.model.clock.today) }
+                        goal = picked
+                    },
+                    onDate = { examDate = it }, onNext = ::leaveGoal,
+                )
+                Step.SOURCE -> SourceStep(::heard)
                 Step.LOCK -> StepFrame(
-                    3, "Kilit ekranı", "En önemli adım bu: kelimeler kilit ekranında görünsün. 30 saniye sürer.", if (finishing) "…" else "Başla",
+                    5, "Kilit ekranı", "En önemli adım bu: kelimeler kilit ekranında görünsün. 30 saniye sürer.", if (finishing) "…" else "Başla",
                     onNext = ::finish, nextEnabled = !finishing,
                     // A friend's invite code (docs/V1_4_3_PLAN.md §3.2).
                     secondary = if (app.invites.canEnter()) ({
@@ -258,7 +298,7 @@ private fun StepFrame(number: Int, title: String, subtitle: String, next: String
     val c = Palette.current
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp)) {
-            Text("Adım $number / 3", style = KelimeType.ui(13.sp, FontWeight.Medium), color = c.ink2)
+            Text("Adım $number / 5", style = KelimeType.ui(13.sp, FontWeight.Medium), color = c.ink2)
             Gap(6.dp)
             Text(title, style = KelimeType.ui(30.sp, FontWeight.Bold), color = c.ink)
             Gap(6.dp)
@@ -296,6 +336,51 @@ private fun LevelStep(level: CEFRLevel, onPick: (CEFRLevel) -> Unit, onTest: () 
                 }
             }
         }
+    }
+}
+
+/** "Ne için öğreniyorsun?" (docs/V1_4_3_PLAN.md §4.1). */
+@Composable
+private fun GoalStep(goal: DeckID?, date: LocalDate?, today: LocalDate, onGoal: (DeckID?) -> Unit, onDate: (LocalDate?) -> Unit, onNext: () -> Unit) {
+    StepFrame(3, Goal.QUESTION, "Sınava hazırlanıyorsan listesini ve geri sayımını Bugün'de görürsün.", "Devam", onNext) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            for (option in Goal.options) {
+                ChoiceRow(Goal.label(option), Goal.detail(option), option == goal) { onGoal(option) }
+                if (option != null && option == goal) GoalDateRow(option, date, today, onDate, onNext)
+            }
+        }
+    }
+}
+
+/** "Kilit Kelime'yi nereden duydun?" (§5): one tap answers and moves on. */
+@Composable
+private fun SourceStep(onPick: (HeardFrom) -> Unit) {
+    val c = Palette.current
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Adım 4 / 5", style = KelimeType.ui(13.sp, FontWeight.Medium), color = c.ink2, modifier = Modifier.weight(1f))
+            Text("Geç", style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = c.ink2, modifier = Modifier.clickable { onPick(HeardFrom.SKIPPED) }.padding(8.dp))
+        }
+        Gap(6.dp)
+        Text(HeardFrom.QUESTION, style = KelimeType.ui(30.sp, FontWeight.Bold), color = c.ink)
+        Gap(18.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            for (value in HeardFrom.entries) value.label?.let { ChoiceRow(it, null, false) { onPick(value) } }
+        }
+    }
+}
+
+@Composable
+private fun ChoiceRow(title: String, detail: String?, selected: Boolean, onClick: () -> Unit) {
+    val c = Palette.current
+    Column(
+        Modifier.fillMaxWidth().heightIn(min = 54.dp).clip(RoundedCornerShape(16.dp)).background(if (selected) c.accentSoft else c.surface)
+            .border(if (selected) 2.dp else 1.dp, if (selected) c.accent else c.line, RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(title, style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink)
+        detail?.let { Text(it, style = KelimeType.ui(13.sp), color = c.ink2) }
     }
 }
 

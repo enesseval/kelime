@@ -7,7 +7,7 @@ import com.enesseval.kilitkelime.core.db.int
 import com.enesseval.kilitkelime.core.games.Streak
 import com.enesseval.kilitkelime.core.learning.UserLists
 import com.enesseval.kilitkelime.core.model.DeckID
-import com.enesseval.kilitkelime.core.model.ExamCountdown
+import com.enesseval.kilitkelime.core.model.Goal
 import com.enesseval.kilitkelime.core.model.Preferences
 import com.enesseval.kilitkelime.core.model.SettingKey
 import com.enesseval.kilitkelime.core.model.Settings
@@ -32,8 +32,8 @@ data class ShareSnapshot(
 object ShareProgress {
     fun snapshot(db: SqlDb, clock: AppClock, isPro: Boolean): ShareSnapshot {
         val streak = Streak.status(db, clock, isPro)
-        // The exam with a countdown; without one, YDS when its list is on.
-        val exam = ExamCountdown.load(db)?.first ?: DeckID.YDS.takeIf { it in Preferences.load(db).enabledDecks }
+        // The exam goal; without one, YDS when its list is on.
+        val exam = Goal.current(db, clock.today)?.exam ?: DeckID.YDS.takeIf { it in Preferences.load(db).enabledDecks }
         return ShareSnapshot(
             streak = streak.current,
             studiedToday = streak.studiedToday,
@@ -93,6 +93,8 @@ object ShareProgress {
         candidates: List<ShareCandidate>, db: SqlDb, today: LocalDate, installDay: LocalDate, paywallShownToday: Boolean,
     ): ShareCandidate? {
         if (candidates.isEmpty()) return null
+        // Never on the day of the goal card (§4.2).
+        if (Settings.string(db, SettingKey.GOAL_CARD_DAY) == today.toString()) return null
         val decision = ShareMomentPolicy.decide(
             candidates, load(db),
             ShareMomentPolicy.Context(

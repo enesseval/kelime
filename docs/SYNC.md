@@ -61,17 +61,29 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
-### 2026-12-21 · 1.4.3 Hedef seçici ve "Nereden duydun?" (kurallar `docs/V1_4_3_PLAN.md` §4, §5) · iOS [ ] Android [ ]
+### 2026-12-21 · 1.4.3 Hedef seçici ve "Nereden duydun?" (kurallar `docs/V1_4_3_PLAN.md` §4, §5) · iOS [ ] Android [x]
 
 Metinler, sıra, değerler, sinyaller ve testler planın §4 ve §5'inden aynen.
 
 | # | Madde | iOS | Android |
 |---|---|---|---|
-| 1 | Tanıtımda `goal` sayfası (seviyeden sonra), sınav tarihi kuralları (§4.1) | [ ] | [ ] |
-| 2 | Var olan kullanıcıya Bugün'de bir kez hedef kartı (§4.2) | [ ] | [ ] |
-| 3 | Sınav hedefinde Bugün kartı herkese, Pro olmayana kilitli günlük plan satırı; Profil › "Hedef" satırı (§4.3) | [ ] | [ ] |
-| 4 | Tanıtımda `source` sayfası (§5), `heard_from` saklama ve `heardFrom` parametresi | [ ] | [ ] |
-| 5 | Sinyaller `goal.selected`, `onboarding.source` ve testler (§4.5, §5) | [ ] | [ ] |
+| 1 | Tanıtımda `goal` sayfası (seviyeden sonra), sınav tarihi kuralları (§4.1) | [ ] | [x] |
+| 2 | Var olan kullanıcıya Bugün'de bir kez hedef kartı (§4.2) | [ ] | [x] |
+| 3 | Sınav hedefinde Bugün kartı herkese, Pro olmayana kilitli günlük plan satırı; Profil › "Hedef" satırı (§4.3) | [ ] | [x] |
+| 4 | Tanıtımda `source` sayfası (§5), `heard_from` saklama ve `heardFrom` parametresi | [ ] | [x] |
+| 5 | Sinyaller `goal.selected`, `onboarding.source` ve testler (§4.5, §5) | [ ] | [x] |
+
+**Android notları (iOS için; 21.12, derlendi ve çekirdek testleri (`GoalTest`) geçti; cihazda denenmedi):**
+- Yeni ayar yok: tarihsiz sınav = `exam` dolu, `exam_date` boş. Sınav günü geçince hedef okurken
+  "Günlük İngilizce" sayılır (ayar silinmez). Yeni anahtarlar: `goal_asked`, `goal_card_day`, `heard_from`.
+- `goal` sayfasının alt metni (planda yok): "Sınava hazırlanıyorsan listesini ve geri sayımını Bugün'de görürsün."
+- Adım sayacı "/ 5": seviye 2, hedef 3, kaynak 4, kilit ekranı 5. `onboarding.step` 5 `goal`, 6 `source`, 7 `lock`.
+- "Tarih belli değil" dokununca tarihsiz devam eder / kaydeder; "Devam" tarih seçilmeden de açık.
+- Eski kullanıcı kartında "Günlük İngilizce"ye dokunmak hemen kaydeder. O gün paylaşım kartı çıkmaz;
+  o gün paylaşım kartı önce çıktıysa hedef kartı ertesi güne kalır.
+- Sınav günü Bugün kartının başlığı "{sınav} bugün".
+- Davet referrer'ı kabul edilirse ve tanıtım bitmemişse `heard_from = invite`; `onboarding.source`
+  yine bir kez gönderilir.
 
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 

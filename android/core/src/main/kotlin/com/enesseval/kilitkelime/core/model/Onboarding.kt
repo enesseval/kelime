@@ -14,6 +14,9 @@ data class OnboardingChoices(
     val level: CEFRLevel = CEFRLevel.B1,
     /** Minutes after midnight, or null when the reminder was skipped. */
     val reminderMinutes: Int? = null,
+    /** 1.4.3: the exam studied for (null is "Günlük İngilizce") and its date, if known. */
+    val goal: DeckID? = null,
+    val examDate: LocalDate? = null,
 ) {
     /** Decks to start with: the level deck, plus the basic word decks below B2. */
     val decks: List<DeckID>
@@ -30,6 +33,8 @@ data class OnboardingChoices(
         val enabled = if (level in Curriculum.levels(db)) decks.filter { it.level == level } else decks
         prefs.copy(level = level, enabledDecks = enabled).save(db)
         Settings.setInt(db, SettingKey.REMINDER_TIME, reminderMinutes)
+        Goal.save(goal, examDate, db)
+        Goal.asked(db)
         Settings.setBool(db, SettingKey.ONBOARDING_DONE, true)
         // A new install has nothing new to be told about.
         WhatsNew.markSeen(db)

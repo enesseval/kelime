@@ -66,6 +66,10 @@ enum class SettingKey(val key: String) {
     /** 1.4.3: the "Paylaşım önerileri" switch ("0" = off) and what the share rules remember (JSON). */
     SHARE_SUGGESTIONS("share_suggestions"),
     SHARE_STATE("share_state"),
+    /** 1.4.3 §4–5: the goal question was answered or closed, the day its card was last shown, and `heard_from`. */
+    GOAL_ASKED("goal_asked"),
+    GOAL_CARD_DAY("goal_card_day"),
+    HEARD_FROM("heard_from"),
 }
 
 /** Typed access to the `settings` table. Values are stored as text. */

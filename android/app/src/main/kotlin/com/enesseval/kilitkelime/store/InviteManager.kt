@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.store
 
+import com.enesseval.kilitkelime.core.model.HeardFrom
 import android.annotation.SuppressLint
 import android.content.Context
 import android.provider.Settings
@@ -95,6 +96,11 @@ class InviteManager(private val app: KilitKelimeApp) {
     }
 
     private suspend fun finish(result: ClaimResult, auto: Boolean) {
+        // An invite link brought them: "Nereden duydun?" is not asked (§5).
+        if (auto && result.accepted && Analytics.heardFrom == null && app.model.onboardingDone.value != true) {
+            Analytics.heardFrom = HeardFrom.INVITE.raw
+            app.model.read { db -> HeardFrom.save(HeardFrom.INVITE, db) }
+        }
         Analytics.signal(Analytics.Signal.INVITE_CLAIM, mapOf("result" to result.raw, "auto" to "$auto"))
         if (result.accepted) app.purchases.reloadEntitlement()
     }

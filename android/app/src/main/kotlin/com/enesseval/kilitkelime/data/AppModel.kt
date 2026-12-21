@@ -112,6 +112,7 @@ class AppModel(private val context: Context) {
                 com.enesseval.kilitkelime.analytics.Analytics.signal(com.enesseval.kilitkelime.analytics.Analytics.Signal.TRIAL_STARTED)
             }
             _db = database
+            com.enesseval.kilitkelime.analytics.Analytics.heardFrom = com.enesseval.kilitkelime.core.model.HeardFrom.load(database)
             _isPro.value = Settings.bool(database, SettingKey.IS_PRO)
             _onboardingDone.value = Settings.bool(database, SettingKey.ONBOARDING_DONE)
             _startup.value = StartupStep.READY to 1.0

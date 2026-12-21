@@ -1,5 +1,11 @@
 package com.enesseval.kilitkelime.ui.today
 
+import com.enesseval.kilitkelime.analytics.Analytics
+import com.enesseval.kilitkelime.core.model.Goal
+import com.enesseval.kilitkelime.core.model.SettingKey
+import com.enesseval.kilitkelime.core.model.Settings
+import com.enesseval.kilitkelime.ui.components.GoalChips
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -62,8 +68,6 @@ import com.enesseval.kilitkelime.core.model.CEFRLevel
 import com.enesseval.kilitkelime.core.model.Card
 import com.enesseval.kilitkelime.core.model.DeckID
 import com.enesseval.kilitkelime.core.model.ExamCountdown
-import com.enesseval.kilitkelime.core.model.ExamPlan
-import com.enesseval.kilitkelime.core.model.ExamPlanStatus
 import com.enesseval.kilitkelime.core.model.PaywallTrigger
 import com.enesseval.kilitkelime.core.model.Preferences
 import com.enesseval.kilitkelime.core.model.WidgetMode
@@ -80,7 +84,6 @@ import com.enesseval.kilitkelime.ui.components.Kicker
 import com.enesseval.kilitkelime.ui.components.LevelChip
 import com.enesseval.kilitkelime.ui.components.OutlineButton
 import com.enesseval.kilitkelime.ui.components.PrimaryButton
-import com.enesseval.kilitkelime.ui.components.ProCorner
 import com.enesseval.kilitkelime.ui.components.ScreenTitle
 import com.enesseval.kilitkelime.ui.components.StateDot
 import com.enesseval.kilitkelime.ui.components.SurfaceCard
@@ -115,7 +118,9 @@ data class TodayData(
     val level: CEFRLevel,
     val puzzle: DailyPuzzleInfo?,
     val course: CourseState?,
-    val examPlan: ExamPlanStatus?,
+    val goal: Goal.Today?,
+    /** The one-time "Ne için öğreniyorsun?" card. */
+    val askGoal: Boolean,
     val lastWeek: WeeklySummary,
     val streak: com.enesseval.kilitkelime.core.games.StreakStatus,
     val bannerDismissed: Boolean,
@@ -142,7 +147,9 @@ private fun loadToday(db: com.enesseval.kilitkelime.core.db.SqlDb, clock: com.en
         level = prefs.level,
         puzzle = dailyPuzzleInfo(db, clock),
         course = Curriculum.state(db),
-        examPlan = ExamPlan.status(db, clock),
+        goal = Goal.today(db, clock),
+        // Not on a day that already had a share suggestion (docs/V1_4_3_PLAN.md §4.2).
+        askGoal = Goal.askOnToday(db, clock.today) && !com.enesseval.kilitkelime.core.review.ShareProgress.load(db).askedOn(clock.today),
         lastWeek = StatsQueries.lastWeek(db, clock, pro),
         streak = com.enesseval.kilitkelime.core.games.Streak.status(db, clock, pro),
         bannerDismissed = com.enesseval.kilitkelime.core.model.Settings.bool(db, com.enesseval.kilitkelime.core.model.SettingKey.WIDGET_BANNER_DISMISSED),
@@ -200,6 +207,7 @@ fun TodayScreen() {
                 }
             }
         }
+        if (d.askGoal) GoalAskCard()
         if (monday && d.lastWeek.hasContent) WeeklySummaryCard(d.lastWeek) { router.openWeekly() }
         d.hero?.let { hero -> HeroCard(hero, d.previous.takeIf { d.mode == WidgetMode.SELF_TEST }) { router.openWord(hero.id) } }
         garden?.let { com.enesseval.kilitkelime.ui.garden.GardenCard(it, router::openGarden) }
@@ -218,7 +226,7 @@ fun TodayScreen() {
             Text("Değiştir", style = KelimeType.ui(13.sp, FontWeight.SemiBold), color = c.accent)
         }
         d.course?.let { CurrentUnitCard(it) }
-        d.examPlan?.let { ExamPlanCard(it) }
+        d.goal?.let { ExamGoalCard(it) }
         WeekStatsRow(d.stats)
     }
 }
@@ -355,9 +363,40 @@ private fun CurrentUnitCard(course: CourseState) {
     }
 }
 
-/** Bugün's exam plan (Pro). Free users see it with a Pro tag; tapping explains Pro. */
+/** "Ne için öğreniyorsun?" once, for who never saw the question (docs/V1_4_3_PLAN.md §4.2). */
 @Composable
-private fun ExamPlanCard(plan: ExamPlanStatus) {
+private fun GoalAskCard() {
+    val app = LocalApp.current
+    val c = Palette.current
+    val scope = rememberCoroutineScope()
+    val today = app.model.clock.today
+    // Share suggestions stay away for the day.
+    LaunchedEffect(today) {
+        app.model.read { db -> Settings.set(db, SettingKey.GOAL_CARD_DAY, today.toString()) }
+    }
+    SurfaceCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(Goal.QUESTION, style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink, modifier = Modifier.weight(1f))
+            IconButton(onClick = { scope.launch { app.model.write("goal") { db -> Goal.asked(db) } } }) {
+                Icon(Icons.Default.Close, contentDescription = "Kapat", tint = c.ink2)
+            }
+        }
+        Gap(8.dp)
+        GoalChips(null, today) { exam, date ->
+            Analytics.signal(Analytics.Signal.GOAL_SELECTED, Goal.signal(exam, date, "today"))
+            scope.launch {
+                app.model.write("goal") { db ->
+                    Goal.save(exam, date, db)
+                    Goal.asked(db)
+                }
+            }
+        }
+    }
+}
+
+/** Bugün's exam card for everyone with an exam goal; the daily plan line is Pro (§4.3). */
+@Composable
+private fun ExamGoalCard(goal: Goal.Today) {
     val c = Palette.current
     val app = LocalApp.current
     val router = LocalRouter.current
@@ -365,12 +404,12 @@ private fun ExamPlanCard(plan: ExamPlanStatus) {
     val scope = rememberCoroutineScope()
     val lock by app.model.prefs.flow.collectAsState(null)
     val setExamCountdown = com.enesseval.kilitkelime.ui.profile.rememberExamCountdownSetter()
-    ProCorner(!pro) {
-        SurfaceCard(onClick = if (!pro) ({ router.showPaywall(PaywallTrigger.EXAM_PLAN) }) else null) {
-            Row {
-                Box(Modifier.weight(1f)) { Kicker("SINAV PLANI · ${plan.exam.raw}") }
-                if (pro) Text("${plan.daysLeft} gün", style = KelimeType.ui(12.sp, FontWeight.SemiBold), color = c.accent)
-            }
+    SurfaceCard {
+        Text(goal.title, style = KelimeType.english(28.sp), color = c.ink)
+        Gap(6.dp)
+        Text(goal.line, style = KelimeType.ui(14.sp), color = c.ink2)
+        val plan = goal.plan
+        if (pro && plan != null) {
             Gap(12.dp)
             if (plan.remaining == 0) {
                 Text("Listedeki bütün kelimeleri öğrendin 🎉", style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink)
@@ -384,27 +423,37 @@ private fun ExamPlanCard(plan: ExamPlanStatus) {
                     style = KelimeType.ui(16.sp), color = c.ink,
                 )
                 Gap(12.dp)
-                ThinProgressBar(if (pro) plan.fraction else 0.35)
-                Gap(12.dp)
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    PrimaryButton("Sınav tekrarı", Modifier.weight(1f), height = 44.dp) {
-                        if (pro) router.startQuickReview(plan.exam) else router.showPaywall(PaywallTrigger.EXAM_PLAN)
-                    }
-                    if (pro && !plan.listOnWidget) {
-                        OutlineButton("Widget'a ekle") {
-                            scope.launch { app.model.writeAndRequeue("exam-deck", keepCurrent = false) { db -> DeckQueries.setEnabled(true, plan.exam, db) } }
-                        }
-                    }
-                }
-                // The countdown on the lock screen is only offered while the plan has a date (this card exists only then).
-                if (pro && lock?.examNotificationEnabled == false) {
-                    Gap(10.dp)
-                    Text(
-                        "Kilit ekranında geri sayım göster", style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = c.accent,
-                        modifier = Modifier.clickable { setExamCountdown(true) }.padding(vertical = 8.dp),
-                    )
+                ThinProgressBar(plan.fraction)
+            }
+        }
+        if (!pro) {
+            Gap(12.dp)
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(c.accentSoft)
+                    .clickable { router.showPaywall(PaywallTrigger.EXAM_PLAN) }.padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Default.Lock, contentDescription = "Pro", tint = c.accent, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(10.dp))
+                Text("Günlük plan ve mini sınav", style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = c.ink)
+            }
+        }
+        Gap(12.dp)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            PrimaryButton("Çalış", Modifier.weight(1f), height = 44.dp) { router.startQuickReview(goal.exam) }
+            if (pro && plan != null && !plan.listOnWidget) {
+                OutlineButton("Widget'a ekle") {
+                    scope.launch { app.model.writeAndRequeue("exam-deck", keepCurrent = false) { db -> DeckQueries.setEnabled(true, goal.exam, db) } }
                 }
             }
+        }
+        // The countdown on the lock screen is only offered while the plan has a date.
+        if (pro && plan != null && lock?.examNotificationEnabled == false) {
+            Gap(10.dp)
+            Text(
+                "Kilit ekranında geri sayım göster", style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = c.accent,
+                modifier = Modifier.clickable { setExamCountdown(true) }.padding(vertical = 8.dp),
+            )
         }
     }
 }
