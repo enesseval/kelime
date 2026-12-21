@@ -90,9 +90,17 @@ struct TodayView: View {
                 header
                 // `-devscreen mistakes` (DevTools only): the card at the top, to look at it in a simulator.
                 if DevScreen.requested == "mistakes", let data { MistakesCard(count: data.mistakes) }
+                // `-devscreen shots-*` (DevTools only): the YDS and Zorlandığın kelimeler cards right under
+                // the header, so one store screenshot shows both (the real order puts them lower).
+                if DevScreen.isShots, let data {
+                    if let card = data.examCard {
+                        ExamPlanCard(card: card, lockCountdownOn: data.lockCountdownOn, quizThisWeek: data.quizThisWeek, quizLastWeek: data.quizLastWeek)
+                    }
+                    if Mistakes.showsCard(count: data.mistakes) { MistakesCard(count: data.mistakes) }
+                }
                 InviteBanner()
                 if let data {
-                    if let campaign = model.purchases.campaign, (model.purchases.price(.lifetime) != nil || model.purchases.devCampaignPreview),
+                    if !DevScreen.isShots, let campaign = model.purchases.campaign, (model.purchases.price(.lifetime) != nil || model.purchases.devCampaignPreview),
                        campaign.bannerVisible(isLifetime: model.purchases.isLifetime, state: bannerState, today: model.clock.today) {
                         CampaignBanner(campaign: campaign) { bannerState = CampaignStore.bannerState() }
                     }
@@ -135,11 +143,13 @@ struct TodayView: View {
                     if let course = data.course {
                         CurrentUnitCard(course: course)
                     }
-                    if let card = data.examCard {
-                        ExamPlanCard(card: card, lockCountdownOn: data.lockCountdownOn, quizThisWeek: data.quizThisWeek, quizLastWeek: data.quizLastWeek)
-                    }
-                    if Mistakes.showsCard(count: data.mistakes) {
-                        MistakesCard(count: data.mistakes)
+                    if !DevScreen.isShots {
+                        if let card = data.examCard {
+                            ExamPlanCard(card: card, lockCountdownOn: data.lockCountdownOn, quizThisWeek: data.quizThisWeek, quizLastWeek: data.quizLastWeek)
+                        }
+                        if Mistakes.showsCard(count: data.mistakes) {
+                            MistakesCard(count: data.mistakes)
+                        }
                     }
                     WeekStatsRow(stats: data.stats)
                 }

@@ -120,6 +120,8 @@ final class AppRouter {
     var reminderAskPresented = false
     /// Geliştirici: the reminder card shown from Ayarlar for a look; it counts nothing.
     var devReminderAsk = false
+    /// `-devscreen shots-invite` (DevTools only): opens the invite sheet.
+    var devInvite = false
     /// Geliştirici: a paywall opened for a look; sends no `paywall.*` signal of its own.
     var devPaywall: PaywallRequest?
     /// Study days at the moment the pending reminder ask came up (for `ReminderAsk.noteAsked`).

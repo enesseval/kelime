@@ -81,7 +81,15 @@ struct QuickReviewView: View {
         } ?? []
         if questions.isEmpty { dismiss(); return }
         mistakeIDs = mistakes ? questions.map(\.id) : []
-        session = ReviewSession(questions: questions)
+        var started = ReviewSession(questions: questions)
+        // `-devreviewindex N` (DevTools only): opens mid-round for screenshots.
+        if DevTools.isAvailable, UserDefaults.standard.object(forKey: "devreviewindex") != nil {
+            for _ in 0..<min(UserDefaults.standard.integer(forKey: "devreviewindex"), questions.count - 1) {
+                started.record(correct: true, before: .struggling, after: .struggling)
+                started.advance()
+            }
+        }
+        session = started
         await model.rememberReviewRound(ids: questions.map(\.id), wrong: [])
     }
 

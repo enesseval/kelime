@@ -8,6 +8,7 @@ struct MainTabView: View {
     @Environment(AppModel.self) private var model
     @State private var importMessage: String?
     @Environment(\.requestReview) private var requestReview
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     init() {
         Self.configureTabBarAppearance()
@@ -70,9 +71,11 @@ struct MainTabView: View {
         }
         .sheet(item: $router.ydsPlan) { request in
             YDSPlanView(source: request.source).environment(model)
-                .presentationDetents([.medium, .large])
+                // On iPad the form sheet is small already: the plan opens at full height there.
+                .presentationDetents(sizeClass == .regular ? [.large] : [.medium, .large])
                 .presentationDragIndicator(.visible)
         }
+        .sheet(isPresented: $router.devInvite) { InviteView().environment(model) }
         .fullScreenCover(isPresented: $router.examQuizPresented) {
             ExamQuizView().environment(model)
         }

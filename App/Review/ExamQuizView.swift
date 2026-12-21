@@ -131,6 +131,15 @@ struct ExamQuizView: View {
         let today = model.clock.today
         previous = await model.read { db in try ExamQuiz.lastWeek(today: today, db: db) } ?? nil
         questions = made
+        // `-devquizindex N` (DevTools only): opens mid-round for screenshots.
+        if DevTools.isAvailable, UserDefaults.standard.object(forKey: "devquizindex") != nil {
+            index = min(max(UserDefaults.standard.integer(forKey: "devquizindex"), 0), max(made.count - 1, 0))
+        }
+        // `-devquizpick 1` (DevTools only): the question is already answered (the right one), for screenshots.
+        if DevTools.isAvailable, UserDefaults.standard.bool(forKey: "devquizpick"), questions.indices.contains(index) {
+            picked = questions[index].correctIndex
+            correct = index
+        }
         loaded = true
     }
 

@@ -57,7 +57,11 @@ final class PurchaseManager {
     var ydsPlanActive: Bool { YDSPlan.isActive(entitled: ydsPlanOwned, now: AppClock.system.now, ends: ydsPlanEnds) }
     /// The purchase points show only when the product exists in the store.
     var ydsPlanAvailable: Bool { Self.isOnSale && ydsPlanPackage != nil }
-    var ydsPlanPrice: String? { ydsPlanPackage.map { YDSPlan.priceText($0.storeProduct.priceDecimalNumber.decimalValue) } }
+    var ydsPlanPrice: String? {
+        // `-devscreen shots-*` (DevTools only): the store price planned for release, for screenshots.
+        if DevScreen.isShots { return YDSPlan.priceText(Decimal(string: "149.99")!) }
+        return ydsPlanPackage.map { YDSPlan.priceText($0.storeProduct.priceDecimalNumber.decimalValue) }
+    }
     /// A lifetime buyer: no banner, no campaign reminder.
     private(set) var isLifetime = CampaignStore.isLifetimeOwner
 
