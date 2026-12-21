@@ -38,6 +38,13 @@ RevenueCat'te test metadata'sını açar (testten sonra kapatır).
 21. "Kampanya bildirimleri" kapatınca bildirim gelmiyor. `iOS [ ] Android [ ]`
 22. Metadata kapatılınca şerit ve paywall öğeleri kayboluyor. `iOS [ ] Android [ ]`
 
-## G. Genel
-23. YDS listesi 1.000+ kelime (Kelimeler › YDS). `iOS [ ] Android [ ]`
-24. Widget'lar, hatırlatma, satın alma ekranı eskisi gibi çalışıyor; çökme yok. `iOS [ ] Android [ ]`
+## G. YDS Hazırlık Planı (sandbox; ürün Apple onayından önce yalnız TestFlight sandbox'ta)
+23. Pro değilken hedef YDS: Bugün'de "Günlük plan ve mini deneme" kilitli → "YDS'ye kadar senin planın" sayfası, fiyat "149,99 TL · tek seferlik · 28 Mart 2027'ye kadar". `iOS [ ] Android [ ]`
+24. Paywall altında "Yalnız YDS'ye mi hazırlanıyorsun? 149,99 TL'lik plana bak"; Pro ve ömür boyu sahibinde görünmüyor. `iOS [ ] Android [ ]`
+25. Sandbox satın alma → "Planın hazır!…", günlük plan ve geri sayım açık, Yanlışlarım sınırsız, arşiv bulmacası hâlâ kilitli. `iOS [ ] Android [ ]`
+26. Mini deneme: 20 soru, sonuç "%… doğru", yanlışlar Yanlışlarım'a giriyor. `iOS [ ] Android [ ]`
+27. Uygulamayı silip kur → Satın alımları geri yükle → "Planın geri yüklendi". `iOS [ ] Android [ ]`
+
+## H. Genel
+28. YDS listesi 1.000+ kelime (Kelimeler › YDS). `iOS [ ] Android [ ]`
+29. Widget'lar, hatırlatma, satın alma ekranı eskisi gibi çalışıyor; çökme yok. `iOS [ ] Android [ ]`
