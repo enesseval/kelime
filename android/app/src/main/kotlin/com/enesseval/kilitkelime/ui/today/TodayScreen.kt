@@ -405,20 +405,25 @@ private fun CampaignBanner() {
     val today = app.model.clock.today
     if (!campaign.bannerVisible(today, dismissed, lifetime)) return
     LaunchedEffect(Unit) { Analytics.signal(Analytics.Signal.CAMPAIGN_BANNER_SHOWN) }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.accentSoft).padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = 4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(Campaign.TITLE, style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink, modifier = Modifier.weight(1f))
-            IconButton(onClick = {
+    // × sits in the card's top right corner, 8 dp from the edge; the button spans the card and the text wraps.
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.accentSoft)) {
+        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = 16.dp)) {
+            Text(Campaign.TITLE, style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink, modifier = Modifier.padding(end = 36.dp))
+            Gap(6.dp)
+            Text(campaign.bannerLine(price, campaign.was(product.amountMicros, product.currencyCode), today), style = KelimeType.ui(14.sp), color = c.ink)
+            Gap(12.dp)
+            PrimaryButton("İncele", Modifier.fillMaxWidth(), height = 44.dp) {
+                Analytics.signal(Analytics.Signal.CAMPAIGN_BANNER_TAPPED)
+                router.showPaywall(PaywallTrigger.NEWYEAR)
+            }
+        }
+        IconButton(
+            onClick = {
                 Analytics.signal(Analytics.Signal.CAMPAIGN_BANNER_DISMISSED)
                 scope.launch { app.model.write("campaign-banner") { db -> Settings.setDate(db, SettingKey.CAMPAIGN_BANNER_DISMISSED, today) } }
-            }) { Icon(Icons.Default.Close, contentDescription = "Kapat", tint = c.ink2) }
-        }
-        Text(campaign.bannerLine(price, campaign.was(product.amountMicros, product.currencyCode), today), style = KelimeType.ui(14.sp), color = c.ink)
-        Gap(12.dp)
-        PrimaryButton("İncele", height = 44.dp) {
-            Analytics.signal(Analytics.Signal.CAMPAIGN_BANNER_TAPPED)
-            router.showPaywall(PaywallTrigger.NEWYEAR)
-        }
+            },
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp).size(32.dp),
+        ) { Icon(Icons.Default.Close, contentDescription = "Kapat", tint = c.ink2) }
     }
 }
 
@@ -444,12 +449,12 @@ private fun AfterExamCard(learned: Int) {
     }
 }
 
-/** "Senin zayıf kelimelerin" (§6.2). */
+/** "Zorlandığın kelimeler" (§6.2). */
 @Composable
 private fun MistakesCard(count: Int, onStart: () -> Unit) {
     val c = Palette.current
     SurfaceCard {
-        Text("Senin zayıf kelimelerin", style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink)
+        Text("Zorlandığın kelimeler", style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink)
         Gap(6.dp)
         Text("$count kelime seni bekliyor", style = KelimeType.ui(14.sp), color = c.ink2)
         Gap(12.dp)

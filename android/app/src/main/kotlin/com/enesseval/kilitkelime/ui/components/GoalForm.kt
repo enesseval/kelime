@@ -47,7 +47,21 @@ fun pickExamDate(context: android.content.Context, date: LocalDate?, today: Loca
 fun GoalDateRow(exam: DeckID, date: LocalDate?, today: LocalDate, onDate: (LocalDate?) -> Unit, onNoDate: () -> Unit) {
     val c = Palette.current
     val context = LocalContext.current
+    var custom by remember { mutableStateOf(false) }
+    val ydsOwn = exam == DeckID.YDS && date == Goal.YDS_DATE && Goal.YDS_DATE.isAfter(today) && !custom
     Column {
+        if (ydsOwn) {
+            // YDS has one exam day ready: no question, only the line and a way out.
+            Text(
+                Goal.ydsInfo(today), style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = c.ink,
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).border(1.dp, c.line, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 14.dp),
+            )
+            Text(
+                Goal.OTHER_DATE, style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = c.accent,
+                modifier = Modifier.clickable { custom = true; pickExamDate(context, date, today, onDate) }.padding(vertical = 10.dp, horizontal = 4.dp),
+            )
+            return@Column
+        }
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).border(1.dp, c.line, RoundedCornerShape(12.dp))
                 .clickable { pickExamDate(context, date, today, onDate) }.padding(horizontal = 14.dp),

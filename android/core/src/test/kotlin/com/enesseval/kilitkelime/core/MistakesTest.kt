@@ -26,7 +26,7 @@ class MistakesTest {
         LearningStore.record(LearningEvent.Answered(correct), card, source, clock(day, minute), db)
     }
 
-    private fun list() = Mistakes.all(db).map { it.cardID }
+    private fun list() = Mistakes.byRule(db).map { it.cardID }
 
     @Test fun twoDaysTakeItOut() {
         answer(ids[0], false, 0)
@@ -60,7 +60,7 @@ class MistakesTest {
         assertEquals(ids.take(10).reversed(), Mistakes.round(all, false))
         assertEquals(ids.take(18).reversed().take(15), Mistakes.round(all, true))
         assertNull(Mistakes.takeCapNotice(18, true, db))
-        assertEquals("18 zayıf kelimen var, ilk 10'unu çalışıyorsun.", Mistakes.takeCapNotice(18, false, db))
+        assertEquals("18 zorlandığın kelime var, ilk 10'unu çalışıyorsun.", Mistakes.takeCapNotice(18, false, db))
         assertNull(Mistakes.takeCapNotice(18, false, db))
         assertEquals("7/10 doğru", Mistakes.summary(7, 10, 0))
         assertEquals("7/10 doğru · 2 kelime listeden çıktı", Mistakes.summary(7, 10, 2))
@@ -72,6 +72,13 @@ class MistakesTest {
         Mistakes.ensureSince(db, clock(45).today)
         Mistakes.ensureSince(db, clock(90).today)
         assertEquals(listOf(ids[1]), list())
+    }
+
+    @Test fun struggling_words_join_the_list() {
+        // A widget answer does not enter by the rule, but the word is struggling: one list.
+        answer(ids[2], false, 0, source = ReviewSource.WIDGET)
+        assertTrue(list().isEmpty())
+        assertEquals(listOf(ids[2]), Mistakes.all(db).map { it.cardID })
     }
 
     @Test fun cardNeedsThree() {

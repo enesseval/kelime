@@ -10,7 +10,8 @@ import com.enesseval.kilitkelime.core.model.Settings
 import java.time.LocalDate
 
 /**
- * "Yanlışlarım" (docs/V1_4_3_PLAN.md §6), worked out from `review_log` (and the crossword hints, which
+ * "Zorlandığın kelimeler" (docs/V1_4_3_PLAN.md §6, merged on 22.12 with the struggling state): the words
+ * marked struggling plus those a wrong answer put in, worked out from `review_log` (and the crossword hints, which
  * have no row there): a wrong answer puts a word in; correct answers on two different days after the last
  * wrong one take it out.
  */
@@ -48,8 +49,18 @@ object Mistakes {
         if (parts.size != 3 || at == null) null else Answer(parts[0], at, parts[2], false, ReviewSource.PUZZLE.raw)
     }
 
-    /** Every word in the list, the last wrong one first. */
+    /** Every word in the list (struggling state ∪ the §6.1 rule), the last wrong one first. */
     fun all(db: SqlDb): List<Item> {
+        val rule = byRule(db)
+        val known = rule.mapTo(HashSet()) { it.cardID }
+        val marked = db.query(
+            "SELECT s.card_id AS card, COALESCE(s.last_shown_at, 0) AS at FROM card_state s JOIN card c ON c.id = s.card_id WHERE s.state = 'struggling'",
+        ) { it.requireString("card") to (it.long("at") ?: 0L) }.filter { it.first !in known }.map { Item(it.first, it.second, it.second) }
+        return (rule + marked).sortedByDescending { it.lastWrong }
+    }
+
+    /** Only the §6.1 rule, without the words marked struggling. */
+    fun byRule(db: SqlDb): List<Item> {
         val since = Settings.date(db, SettingKey.MISTAKES_SINCE)?.toString() ?: ""
         val answers = db.query(
             """SELECT r.card_id AS card, r.answered_at AS at, r.answered_on AS day, r.correct AS correct, r.source AS source
@@ -93,6 +104,6 @@ object Mistakes {
     fun takeCapNotice(count: Int, isPro: Boolean, db: SqlDb): String? {
         if (isPro || count <= FREE_LIMIT || Settings.bool(db, SettingKey.MISTAKES_CAP_SHOWN)) return null
         Settings.setBool(db, SettingKey.MISTAKES_CAP_SHOWN, true)
-        return "$count zayıf kelimen var, ilk 10'unu çalışıyorsun."
+        return "$count zorlandığın kelime var, ilk 10'unu çalışıyorsun."
     }
 }

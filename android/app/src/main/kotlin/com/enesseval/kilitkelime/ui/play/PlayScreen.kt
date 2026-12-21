@@ -118,14 +118,14 @@ fun PlayScreen() {
                 icon = { PuzzleIcon(d?.puzzle?.thumbnail ?: SAMPLE_GRID) },
             ) { router.openPuzzle() }
         }
-        // "Yanlışlarım", under Hızlı Tekrar (docs/V1_4_3_PLAN.md §6.2).
+        // "Zorlandıkların", under Hızlı Tekrar (docs/V1_4_3_PLAN.md §6.2).
         val mistakes = d?.mistakes ?: 0
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface)
                 .clickable(enabled = mistakes > 0) { router.startMistakes(mistakes, "play") }.padding(horizontal = 16.dp, vertical = 14.dp),
         ) {
-            Text("Yanlışlarım · $mistakes", style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = if (mistakes > 0) c.ink else c.ink2)
-            if (mistakes == 0) Text("Yanlış yaptığın kelimeler burada toplanır", style = KelimeType.ui(13.sp), color = c.ink2)
+            Text("Zorlandıkların · $mistakes", style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = if (mistakes > 0) c.ink else c.ink2)
+            if (mistakes == 0) Text("Zorlandığın kelimeler burada toplanır", style = KelimeType.ui(13.sp), color = c.ink2)
         }
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             GameCard("Kelime Avı", "Anlamından bul", modifier = Modifier.weight(1f), icon = { IconBox(Icons.Filled.Search) }, unlimited = true) { router.openWordHunt() }

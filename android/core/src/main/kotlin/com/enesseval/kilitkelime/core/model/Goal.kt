@@ -18,7 +18,12 @@ object Goal {
 
     fun ready(exam: DeckID?): String = "Hazır! Bugün ekranın ${exam?.raw ?: "günlük İngilizce"} için ayarlandı."
     val options: List<DeckID?> = listOf<DeckID?>(null) + ExamCountdown.exams
-    private val YDS_DATE: LocalDate = LocalDate.of(2027, 3, 28)
+    val YDS_DATE: LocalDate = LocalDate.of(2027, 3, 28)
+
+    /** The line that replaces the date question while YDS sits on its own exam day (22.12). */
+    fun ydsInfo(today: LocalDate): String =
+        "YDS 2027/1 · 28 Mart 2027 · ${java.time.temporal.ChronoUnit.DAYS.between(today, YDS_DATE)} gün kaldı"
+    const val OTHER_DATE = "Farklı bir tarihe gireceğim"
 
     data class Selected(val exam: DeckID, val date: LocalDate?)
 

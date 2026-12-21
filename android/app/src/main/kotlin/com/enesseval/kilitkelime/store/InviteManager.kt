@@ -9,6 +9,7 @@ import com.enesseval.kilitkelime.account.AccountManager
 import com.enesseval.kilitkelime.analytics.Analytics
 import com.enesseval.kilitkelime.core.review.ClaimResult
 import com.enesseval.kilitkelime.core.review.InviteStatus
+import com.enesseval.kilitkelime.core.review.InviteRules
 import com.enesseval.kilitkelime.core.review.Invites
 import com.enesseval.kilitkelime.core.review.ShareTexts
 import com.revenuecat.purchases.Purchases
@@ -102,7 +103,31 @@ class InviteManager(private val app: KilitKelimeApp) {
             app.model.read { db -> HeardFrom.save(HeardFrom.INVITE, db) }
         }
         Analytics.signal(Analytics.Signal.INVITE_CLAIM, mapOf("result" to result.raw, "auto" to "$auto"))
-        if (result.accepted) app.purchases.reloadEntitlement()
+        if (result.accepted) {
+            val wasPro = app.model.isPro.value
+            app.purchases.reloadEntitlement()
+            if (!wasPro) watchForPro()
+        }
+    }
+
+    /** The week is granted on the server a little later: read the entitlement at 10 s, 60 s and 5 min. */
+    private fun watchForPro() {
+        app.model.scope.launch {
+            var waited = 0L
+            if (!app.model.isPro.value) {
+                for (at in InviteRules.PRO_CHECKS_SECONDS) {
+                    kotlinx.coroutines.delay((at - waited) * 1000)
+                    waited = at
+                    app.purchases.reloadEntitlement()
+                    if (app.model.isPro.value) break
+                }
+            }
+            if (app.model.isPro.value) {
+                withContext(Dispatchers.Main) {
+                    android.widget.Toast.makeText(app, InviteRules.PRO_ARRIVED, android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
+        }
     }
 
     fun rewardSeen(count: Int) {

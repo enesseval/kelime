@@ -100,7 +100,7 @@ fun QuickReviewScreen(deck: DeckID?, watering: Boolean = false, mistakes: Boolea
     var lastAnswer by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
     val share = rememberShareSlot()
-    /** The result and the once-only limit line of a "Yanlışlarım" round. */
+    /** The result and the once-only limit line of a "Zorlandıkların" round. */
     var mistakeLines by remember { mutableStateOf(listOf<String>()) }
     val source = if (mistakes) com.enesseval.kilitkelime.core.games.StreakSource.MISTAKES else com.enesseval.kilitkelime.core.games.StreakSource.QUICK_REVIEW
 

@@ -25,7 +25,7 @@ object YDSPlan {
     const val TITLE = "YDS'ye kadar senin planın"
     val ITEMS = listOf(
         "Sınav tarihine göre günlük kelime planı", "Kilit ekranında YDS geri sayımı",
-        "Her hafta 20 soruluk mini deneme", "Yanlış yaptığın kelimelerin hepsini tekrar",
+        "Her hafta 20 soruluk mini deneme", "Zorlandığın kelimelerin hepsini tekrar",
     )
     const val BUTTON = "Planımı başlat"
     const val ALL_PRO = "Tüm Pro özelliklerini gör"
@@ -37,6 +37,12 @@ object YDSPlan {
 
     fun afterText(learned: Int) = "YDS bitti; öğrendiğin $learned kelime seninle. Kilit ekranında her gün İngilizce için Pro'ya göz at."
     fun priceLine(price: String) = "$price · tek seferlik · 28 Mart 2027'ye kadar"
+    /** The sheet's big line: "YDS'ye 96 gün". */
+    fun headline(today: LocalDate): String {
+        val days = EXAM_DAY.daysSince(today)
+        return if (days <= 0) "YDS bugün" else "YDS'ye $days gün"
+    }
+
     fun subtitle(today: LocalDate): String {
         val days = EXAM_DAY.daysSince(today)
         return if (days <= 0) "Sınav bugün." else "Sınava $days gün var. Her gün ne çalışacağını senin için ayarlayalım."

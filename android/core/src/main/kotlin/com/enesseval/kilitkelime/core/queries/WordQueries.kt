@@ -48,7 +48,6 @@ enum class WordSegment(val label: String, val emptyText: String) {
     LEARNED("Öğrenildi", "Henüz öğrendiğin kelime yok. Bir Hızlı Tekrar ile başla."),
     FAVORITES("Favoriler", "Favori kelimen yok. Kelime detayında yıldıza dokun."),
     ALL("Tümü", "Aramana ya da filtrelerine uyan kelime yok."),
-    MISTAKES("Yanlışlarım", "Yanlış yaptığın kelimeler burada toplanır"),
 }
 
 enum class WordSort(val label: String, internal val orderBy: String) {
@@ -56,7 +55,7 @@ enum class WordSort(val label: String, internal val orderBy: String) {
     REVERSE_ALPHABETICAL("Z–A", "c.word COLLATE NOCASE DESC"),
     LEVEL("Seviye", "c.level, c.word COLLATE NOCASE"),
     RECENTLY_STUDIED("Son çalışılan", "last_studied IS NULL, last_studied DESC, c.word COLLATE NOCASE"),
-    MOST_MISSED("En çok yanlış", "missed DESC, c.word COLLATE NOCASE"),
+    MOST_MISSED("En çok zorlanılan", "missed DESC, c.word COLLATE NOCASE"),
 }
 
 enum class WordKind(val label: String, val partsOfSpeech: List<PartOfSpeech>) {
@@ -98,13 +97,13 @@ object WordQueries {
     ): List<WordItem> {
         val conditions = mutableListOf<Sql>()
         when (segment) {
-            WordSegment.STRUGGLING -> conditions += Sql("s.state = 'struggling'")
-            WordSegment.LEARNED -> conditions += Sql("s.state = 'learned'")
-            WordSegment.FAVORITES -> conditions += Sql("s.favorite = 1")
-            WordSegment.MISTAKES -> {
+            WordSegment.STRUGGLING -> {
+                // One list since 22.12: words marked struggling plus those a wrong answer put in.
                 val ids = com.enesseval.kilitkelime.core.learning.Mistakes.all(db).map { it.cardID }
                 conditions += if (ids.isEmpty()) Sql("1 = 0") else Sql("c.id IN ") + Sql.list(ids)
             }
+            WordSegment.LEARNED -> conditions += Sql("s.state = 'learned'")
+            WordSegment.FAVORITES -> conditions += Sql("s.favorite = 1")
             WordSegment.ALL -> {
                 val level = Preferences.load(db).level
                 val saved = (Settings.string(db, SettingKey.UNITS_STARTED) ?: "").split(",").filter { it.isNotEmpty() }

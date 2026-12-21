@@ -15,7 +15,11 @@ object InviteRules {
     const val ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
     const val LENGTH = 6
     const val WINDOW_MS = 7L * 24 * 3600 * 1000
-    const val STATUS_EVERY_MS = 6L * 3600 * 1000
+    /** The inviter's counts: every time the app comes forward, at most this often. */
+    const val STATUS_EVERY_MS = 10L * 60 * 1000
+    /** After a claim: when the entitlement is read again (seconds). */
+    val PRO_CHECKS_SECONDS = listOf(10L, 60L, 300L)
+    const val PRO_ARRIVED = "Pro üyeliğin tanımlandı!"
 
     const val TITLE = "Arkadaşını davet et"
     const val SUBTITLE = "Arkadaşın uygulamayı kurup kodunu girince ikinize de 1 hafta Pro."
@@ -49,7 +53,7 @@ object InviteRules {
 enum class ClaimResult(val raw: String, val message: String) {
     OK("ok", "1 hafta Pro'n açıldı. Arkadaşına da 1 hafta eklendi."),
     /** Accepted, the week not granted yet (the server retries). */
-    OK_LATER("ok", "Kodun kaydedildi, Pro'n birazdan açılacak."),
+    OK_LATER("ok", "Kodun kaydedildi. Pro üyeliğin birkaç dakika içinde hesabına tanımlanacak."),
     NOT_FOUND("not_found", "Bu kod bulunamadı."),
     SELF("self", "Kendi kodunu kullanamazsın."),
     USED("used", "Bu cihazda bir davet kodu zaten kullanıldı."),

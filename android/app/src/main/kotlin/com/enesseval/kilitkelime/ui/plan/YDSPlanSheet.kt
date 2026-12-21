@@ -2,7 +2,16 @@ package com.enesseval.kilitkelime.ui.plan
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import com.enesseval.kilitkelime.ui.paywall.NightSky
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,7 +24,10 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.outlined.EventNote
+import androidx.compose.material.icons.outlined.Extension
+import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -103,71 +115,99 @@ fun YDSPlanHost() {
         setCountdown(true)
     }
 
-    ModalBottomSheet(onDismissRequest = ::close, containerColor = c.surface, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text(YDSPlan.TITLE, style = KelimeType.english(30.sp), color = c.ink)
-            Text(YDSPlan.subtitle(app.model.clock.today), style = KelimeType.ui(15.sp), color = c.ink2)
-            Gap(4.dp)
-            for (item in YDSPlan.ITEMS) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Icon(Icons.Filled.CheckCircle, null, tint = c.greenInk, modifier = Modifier.size(20.dp))
-                    Text(item, style = KelimeType.ui(15.sp), color = c.ink)
+    val white = Color.White
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest = ::close, containerColor = Color(0xFF080D24), sheetState = sheetState) {
+        Box(Modifier.fillMaxWidth()) {
+            NightSky(Modifier.matchParentSize())
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                // The main paywall's hero: kicker, big serif headline, the reason.
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("YDS HAZIRLIK PLANI", style = KelimeType.ui(12.sp, FontWeight.Bold).copy(letterSpacing = 1.4.sp), color = c.accent)
+                    Text(
+                        YDSPlan.headline(app.model.clock.today), style = KelimeType.english(40.sp).copy(letterSpacing = (-0.8).sp),
+                        color = white, textAlign = TextAlign.Center,
+                    )
+                    Text(YDSPlan.subtitle(app.model.clock.today), style = KelimeType.ui(15.sp), color = white.copy(alpha = 0.75f), textAlign = TextAlign.Center)
                 }
-            }
-            Gap(4.dp)
-            val plan = store.plan
-            val price = plan?.let { planPrice(it.product.price) } ?: "149,99 TL".takeIf { BuildConfig.DEBUG && source == "preview" }
-            price?.let {
-                Text(
-                    YDSPlan.priceLine(it), style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = c.ink,
-                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            PrimaryButton(YDSPlan.BUTTON, height = 52.dp) {
-                if (working || plan == null) return@PrimaryButton
-                working = true
-                scope.launch {
-                    when (app.purchases.purchasePlan(activity, plan, source)) {
-                        PurchaseManager.Result.PURCHASED -> started(YDSPlan.BOUGHT_TOAST)
-                        PurchaseManager.Result.PENDING -> router.toast = "Satın alma onay bekliyor"
-                        PurchaseManager.Result.CANCELLED -> app.purchases.state.value.error?.let { router.toast = it }
-                    }
-                    working = false
-                }
-            }
-            Text(
-                YDSPlan.ALL_PRO, style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = c.accent, textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable {
-                    Analytics.signal(Analytics.Signal.YDSPLAN_PRO_TAPPED)
-                    close()
-                    router.showPaywall(PaywallTrigger.YDS_PLAN)
-                }.wrapContentHeight(),
-            )
-            Text(YDSPlan.LEGAL, style = KelimeType.ui(11.sp), color = c.ink2, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally)) {
-                SheetLink("Satın alımları geri yükle") {
-                    scope.launch {
-                        val pro = app.purchases.restore()
-                        when {
-                            app.model.ydsPlan.value -> started("Planın geri yüklendi")
-                            pro -> { router.toast = "Pro geri yüklendi"; close() }
-                            else -> router.toast = app.purchases.state.value.error ?: "Geri yüklenecek satın alma bulunamadı"
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for ((index, item) in YDSPlan.ITEMS.withIndex()) {
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 54.dp).clip(RoundedCornerShape(14.dp)).background(white.copy(alpha = 0.08f))
+                                .border(1.dp, white.copy(alpha = 0.08f), RoundedCornerShape(14.dp)).padding(10.dp),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Box(Modifier.size(30.dp).clip(RoundedCornerShape(9.dp)).background(c.accent.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
+                                Icon(PLAN_ICONS[index % PLAN_ICONS.size], null, tint = c.accent, modifier = Modifier.size(16.dp))
+                            }
+                            Text(item, style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = white)
                         }
                     }
                 }
-                SheetLink("Kullanım koşulları") { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TERMS_URL))) }
-                SheetLink("Gizlilik") { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) }
+                val plan = store.plan
+                val price = plan?.let { planPrice(it.product.price) } ?: "149,99 TL".takeIf { BuildConfig.DEBUG && source == "preview" }
+                price?.let {
+                    Text(
+                        YDSPlan.priceLine(it), style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = white,
+                        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                // The main paywall's purchase button.
+                Box(
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(14.dp)).background(c.accent).alpha(if (plan == null) 0.6f else 1f)
+                        .clickable(enabled = plan != null && !working) {
+                            if (plan == null) return@clickable
+                            working = true
+                            scope.launch {
+                                when (app.purchases.purchasePlan(activity, plan, source)) {
+                                    PurchaseManager.Result.PURCHASED -> started(YDSPlan.BOUGHT_TOAST)
+                                    PurchaseManager.Result.PENDING -> router.toast = "Satın alma onay bekliyor"
+                                    PurchaseManager.Result.CANCELLED -> app.purchases.state.value.error?.let { router.toast = it }
+                                }
+                                working = false
+                            }
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (working) CircularProgressIndicator(color = c.onAccent, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
+                    else Text(YDSPlan.BUTTON, style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = c.onAccent)
+                }
+                Text(
+                    YDSPlan.ALL_PRO, style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = white, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable {
+                        Analytics.signal(Analytics.Signal.YDSPLAN_PRO_TAPPED)
+                        close()
+                        router.showPaywall(PaywallTrigger.YDS_PLAN)
+                    }.wrapContentHeight(),
+                )
+                Text(YDSPlan.LEGAL, style = KelimeType.ui(11.sp), color = white.copy(alpha = 0.6f), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally)) {
+                    SheetLink("Satın alımları geri yükle") {
+                        scope.launch {
+                            val pro = app.purchases.restore()
+                            when {
+                                app.model.ydsPlan.value -> started("Planın geri yüklendi")
+                                pro -> { router.toast = "Pro geri yüklendi"; close() }
+                                else -> router.toast = app.purchases.state.value.error ?: "Geri yüklenecek satın alma bulunamadı"
+                            }
+                        }
+                    }
+                    SheetLink("Kullanım koşulları") { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TERMS_URL))) }
+                    SheetLink("Gizlilik") { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) }
+                }
             }
         }
     }
 }
 
+private val PLAN_ICONS = listOf(Icons.Outlined.EventNote, Icons.Filled.Bolt, Icons.Outlined.Extension, Icons.Outlined.Replay)
+
 @Composable
 private fun SheetLink(title: String, onClick: () -> Unit) {
-    Text(title, style = KelimeType.ui(12.sp, FontWeight.SemiBold), color = Palette.current.ink2, modifier = Modifier.clickable(onClick = onClick).padding(vertical = 8.dp))
+    Text(title, style = KelimeType.ui(12.sp, FontWeight.SemiBold), color = Color.White.copy(alpha = 0.6f), modifier = Modifier.clickable(onClick = onClick).padding(vertical = 8.dp))
 }
 
 /** A locked YDS feature: the plan when it can be bought, else the usual paywall. */

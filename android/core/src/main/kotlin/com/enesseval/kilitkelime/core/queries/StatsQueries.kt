@@ -56,7 +56,7 @@ object StatsQueries {
             "SELECT COUNT(*) FROM card_state WHERE state = 'learned' AND last_answered_on BETWEEN ? AND ?",
             listOf(start, end),
         )
-        val struggling = db.int("SELECT COUNT(*) FROM card_state WHERE state = 'struggling'")
+        val struggling = com.enesseval.kilitkelime.core.learning.Mistakes.all(db).size
         val reviewed = Streak.studiedDays(db, start, end)
         val days = (0 until 7).map { i ->
             val d = start.addingDays(i)

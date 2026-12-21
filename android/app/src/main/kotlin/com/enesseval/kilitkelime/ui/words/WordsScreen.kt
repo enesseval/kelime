@@ -171,10 +171,10 @@ private fun WordsList() {
     }
     val isPro by app.model.isPro.collectAsState()
     val planOwned by app.model.ydsPlan.collectAsState()
-    // The YDS plan lifts the limit of "Yanlışlarım" too (§8.2).
+    // The YDS plan lifts the limit of the struggling list too (§8.2).
     val pro = isPro || planOwned
     val offer = com.enesseval.kilitkelime.ui.plan.rememberPlanOffer()
-    // "Yanlışlarım" keeps the order the words came in; without Pro the eleventh on are locked (§6.4).
+    // The struggling list keeps the order the words came in; without Pro the eleventh on are locked (§6.4).
     val entryOrder by loadData(segment) { db -> com.enesseval.kilitkelime.core.learning.Mistakes.byEntry(com.enesseval.kilitkelime.core.learning.Mistakes.all(db)).map { it.cardID } }
 
     val stats by loadData { db -> com.enesseval.kilitkelime.core.queries.StatsQueries.week(db, app.model.clock) }
@@ -212,7 +212,7 @@ private fun WordsList() {
             }
         }
         SegmentedPicker(WordSegment.entries, segment, { it.label }, Modifier.fillMaxWidth()) {
-            if (it == WordSegment.MISTAKES && segment != it) Analytics.signal(
+            if (it == WordSegment.STRUGGLING && segment != it) Analytics.signal(
                 Analytics.Signal.MISTAKES_OPENED, mapOf("count" to "${entryOrder?.size ?: 0}", "source" to "words"),
             )
             segment = it
@@ -221,7 +221,7 @@ private fun WordsList() {
     Gap(8.dp)
     val found = items ?: return
     val order = entryOrder.orEmpty().withIndex().associate { it.value to it.index }
-    val mistakes = segment == WordSegment.MISTAKES
+    val mistakes = segment == WordSegment.STRUGGLING
     val list = if (mistakes) found.sortedBy { order[it.id] ?: Int.MAX_VALUE } else found
     val limit = com.enesseval.kilitkelime.core.learning.Mistakes.FREE_LIMIT
     fun locked(id: String) = mistakes && !pro && (order[id] ?: 0) >= limit

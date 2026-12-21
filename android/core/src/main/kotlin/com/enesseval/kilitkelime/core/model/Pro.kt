@@ -30,7 +30,7 @@ enum class PaywallTrigger(val raw: String) {
             MOMENT -> "Güzel gidiyorsun"
             TRIAL_ENDED -> "Deneme bitti"
             GARDEN -> "Bahçe temaları"
-            MISTAKES -> "Yanlışlarım"
+            MISTAKES -> "Zorlandığın kelimeler"
             NEWYEAR -> "Yılbaşına özel"
             YDS_PLAN, AFTER_EXAM -> "Kilit Kelime Pro"
         }

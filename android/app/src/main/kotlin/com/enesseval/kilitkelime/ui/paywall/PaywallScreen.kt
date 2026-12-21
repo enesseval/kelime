@@ -136,7 +136,7 @@ private fun subtitle(trigger: PaywallTrigger) = when (trigger) {
     PaywallTrigger.MOMENT -> "Birkaç gündür buradasın. Ücretsiz olan her şey öyle kalır; Pro daha fazlasını açar."
     PaywallTrigger.GARDEN -> "Gece ve Sonbahar temaları Pro ile açılır; bahçen ve Gündüz teması ücretsiz."
     PaywallTrigger.TRIAL_ENDED -> "3 günlük deneme bitti. Ücretsiz olan her şey öyle kalır; Pro hepsini yeniden açar."
-    PaywallTrigger.MISTAKES -> "Zayıf kelimelerinin hepsini tekrar et."
+    PaywallTrigger.MISTAKES -> "Zorlandığın kelimelerin hepsini tekrar et."
     PaywallTrigger.NEWYEAR -> "Ömür boyu Pro yılbaşına özel fiyatla."
     PaywallTrigger.YDS_PLAN, PaywallTrigger.AFTER_EXAM, PaywallTrigger.BASE -> "Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro yenilerini ekler."
 }

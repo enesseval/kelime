@@ -30,8 +30,8 @@ class CampaignTest {
     @Test fun banner() {
         val closed = day("2026-12-21")
         assertTrue(campaign.bannerVisible(closed, null, false))
-        assertFalse(campaign.bannerVisible(day("2026-12-23"), closed, false))
-        assertTrue(campaign.bannerVisible(day("2026-12-24"), closed, false))
+        assertFalse(campaign.bannerVisible(day("2026-12-24"), closed, false))
+        assertTrue(campaign.bannerVisible(day("2026-12-25"), closed, false))
         assertTrue(campaign.bannerVisible(day("2027-01-06"), day("2027-01-05"), false))
         assertFalse(campaign.bannerVisible(day("2027-01-07"), day("2027-01-06"), false))
         // A monthly subscriber sees it, a lifetime owner does not.

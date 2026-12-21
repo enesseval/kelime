@@ -39,12 +39,12 @@ data class Campaign(val ends: OffsetDateTime, val lifetimeWas: String?, val year
         else -> "Ömür boyu Pro $price · $until"
     }
 
-    /** After ×: three days without, then once more from 6 January even if closed. */
+    /** After ×: that day and the next three without, back on the fourth; then once more from 6 January even if closed. */
     fun bannerVisible(today: LocalDate, dismissed: LocalDate?, lifetimeOwner: Boolean): Boolean = when {
         lifetimeOwner -> false
         dismissed == null -> true
         today >= reminderDay -> dismissed < reminderDay
-        else -> today >= dismissed.plusDays(3)
+        else -> today >= dismissed.plusDays(4)
     }
 
     /** "%33 indirim": the old price from the metadata against the store's, rounded down. */
