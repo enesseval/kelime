@@ -92,23 +92,30 @@ gerçek sunucuda denenmedi):**
   sayfası açılınca her zaman. Kod böylece ilk açılışta üretilir ve paylaşım linklerine `r` girer.
 - "Arkadaşına öner" ile `share.app` sinyali ve `k=profile` kalktı.
 
-### 2026-12-21 · 1.4.3 Paylaşım anları (kurallar `docs/V1_4_3_PLAN.md` §2) · iOS [ ] Android [x]
+### 2026-12-21 · 1.4.3 Paylaşım anları (kurallar `docs/V1_4_3_PLAN.md` §2) · iOS [x] Android [x]
 
 Sürüm adı iki tarafta 1.4.3 olur (build'i kullanıcı isteyince). Anlar, sınırlar, metinler, link,
 sinyal adları ve testler planın §2'sinden aynen alınır. Paylaşıma ödül yok.
 
 | # | Madde | iOS | Android |
 |---|---|---|---|
-| 1 | `ShareMomentPolicy` (§2.1, §2.2) + 8 test senaryosu (§2.9) | [ ] | [x] |
-| 2 | Sonuç ekranlarında satır içi paylaşım kartı (§2.3, §2.4) | [ ] | [x] |
-| 3 | Kilometre taşı kartı + bütün kartlarda "@kilitkelime" alt satırı (§2.5) | [ ] | [x] |
-| 4 | Kaynak etiketli link, elle paylaşımlar dahil (§2.6) | [ ] | [x] |
-| 5 | Sinyaller `share.prompt.*`, `share.completed`, `share.card.moment`; Android `install.referrer` (§2.7) | [ ] | [x] |
-| 6 | Liste paylaşımı ücretsiz (§2.8); Ayarlar › "Paylaşım önerileri" anahtarı (§2.2) | [ ] | [x] |
+| 1 | `ShareMomentPolicy` (§2.1, §2.2) + 8 test senaryosu (§2.9) | [x] | [x] |
+| 2 | Sonuç ekranlarında satır içi paylaşım kartı (§2.3, §2.4) | [x] | [x] |
+| 3 | Kilometre taşı kartı + bütün kartlarda "@kilitkelime" alt satırı (§2.5) | [x] | [x] |
+| 4 | Kaynak etiketli link, elle paylaşımlar dahil (§2.6) | [x] | [x] |
+| 5 | Sinyaller `share.prompt.*`, `share.completed`, `share.card.moment`; Android `install.referrer` (§2.7) | [x] | [x] |
+| 6 | Liste paylaşımı ücretsiz (§2.8); Ayarlar › "Paylaşım önerileri" anahtarı (§2.2) | [x] | [x] |
 
 Ortak (lead, yapıldı): `site/indir.html` `?k=` okur, `web.download` sinyali, App Store `ct=share_{k}`
 (`pt=128410144`), Play `utm_campaign={k}`; `site/gizlilik.html` notu.
 `main`'e 1.4.3 ile gider.
+
+**iOS notları (21.12, çekirdek testleri 351 geçti, simülatör derlemesi başarılı, cihazda denenmedi):**
+- Kurallar `KelimeCore/Share/ShareMomentPolicy.swift`; testler `ShareMomentPolicyTests.swift` (8 senaryo + ek). Durum UserDefaults'ta JSON.
+- Eşik, ekran açılırken "ulaşılan en yüksek eşik" olarak bulunur; sorulan ya da sınır/öncelik yüzünden geçilen eşik tüketilir. Kurulum günü, ertesi gün, onboarding ve ayar kapalıyken hiçbir şey tüketilmez. Kurulum günü = bu sürümle ilk açılış (güncelleyene de ilk 2 gün sorulmaz).
+- Sessizlik: 3. "Şimdi değil"den 14 gün sonraki gün (D+14) tekrar sorulabilir; 7 günlük tür sınırı ve haftada 3 sınırı da "7 gün önce" serbest.
+- İptal `share.prompt.dismissed` göndermez, yalnız sayaca eklenir. Ayar anahtarı "HATIRLATMA VE TELAFFUZ" bölümünde (ayrı Bildirimler bölümü yok).
+- Liste: dosya ve link ücretsiz, Keşfet'te herkese açmak Pro; `share` paywall kaynağı duruyor.
 
 **Android notları (iOS için; 21.12, derlendi ve çekirdek testleri geçti, cihazda denenmedi):**
 - Eşik "o turda geçildi" ile bulunur: tur açılırken ve sonuçta sayılar karşılaştırılır
