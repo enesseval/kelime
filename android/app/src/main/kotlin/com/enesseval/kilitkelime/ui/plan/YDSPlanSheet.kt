@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.enesseval.kilitkelime.BuildConfig
 import com.enesseval.kilitkelime.analytics.Analytics
 import com.enesseval.kilitkelime.core.model.DeckID
 import com.enesseval.kilitkelime.core.model.Goal
@@ -118,9 +119,10 @@ fun YDSPlanHost() {
             }
             Gap(4.dp)
             val plan = store.plan
-            plan?.let {
+            val price = plan?.let { planPrice(it.product.price) } ?: "149,99 TL".takeIf { BuildConfig.DEBUG && source == "preview" }
+            price?.let {
                 Text(
-                    YDSPlan.priceLine(planPrice(it.product.price)), style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = c.ink,
+                    YDSPlan.priceLine(it), style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = c.ink,
                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
                 )
             }

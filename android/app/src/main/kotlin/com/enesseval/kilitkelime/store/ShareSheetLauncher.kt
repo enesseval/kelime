@@ -1,6 +1,7 @@
 package com.enesseval.kilitkelime.store
 
 import android.app.PendingIntent
+import android.content.ClipData
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -33,6 +34,8 @@ object ShareSheetLauncher {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
         val send = Intent(Intent.ACTION_SEND).setType("image/png")
             .putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_TEXT, text).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        // The sheet itself reads the picture for its preview; the grant reaches it through the clip data.
+        send.clipData = ClipData.newRawUri(null, uri)
         waiting = fromPrompt
         context.startActivity(Intent.createChooser(send, "Paylaş", callback(context, kind, moment).intentSender).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }

@@ -5,28 +5,28 @@ Yeni kurulum gereken maddeler için uygulamayı silip yeniden kur. Kampanya madd
 RevenueCat'te test metadata'sını açar (testten sonra kapatır).
 
 ## A. Tanıtım (yeni kurulum)
-1. Seviyeden sonra "İlerlemeni sana göre ayarlayalım" geliyor; düğme "Benim için hazırla". `iOS [ ] Android [ ]`
-2. YDS seçince tarih 28 Mart 2027 hazır; YÖKDİL/IELTS seçince tarih seçici kendiliğinden açılıyor; "Tarih belli değil" çalışıyor. `iOS [ ] Android [ ]`
-3. "Son bir soru: bizi nereden duydun?" çıkıyor; bir seçeneğe dokununca geçiyor; "Geç" çalışıyor. `iOS [ ] Android [ ]`
-4. YDS seçtiysen Bugün'de "YDS'ye N gün" kartı, "Çalış" sınav listesini açıyor; Pro değilken "Günlük plan ve mini sınav" kilitli. `iOS [ ] Android [ ]`
+1. Seviyeden sonra "İlerlemeni sana göre ayarlayalım" geliyor; düğme "Benim için hazırla". `iOS [ ] Android [x]`
+2. YDS seçince tarih 28 Mart 2027 hazır; YÖKDİL/IELTS seçince tarih seçici kendiliğinden açılıyor; "Tarih belli değil" çalışıyor. `iOS [ ] Android [x]`
+3. "Son bir soru: bizi nereden duydun?" çıkıyor; bir seçeneğe dokununca geçiyor; "Geç" çalışıyor. `iOS [ ] Android [x]`
+4. YDS seçtiysen Bugün'de "YDS'ye N gün" kartı, "Çalış" sınav listesini açıyor; Pro değilken "Günlük plan ve mini sınav" kilitli. `iOS [ ] Android [x]`
 
 ## B. Güncelleyen kullanıcı (1.4.2 üstüne kur)
-5. Bugün'de bir kez "Seni daha iyi tanıyalım" kartı; kaydedince "Hazır! …" bildirimi; bir daha çıkmıyor. `iOS [ ] Android [ ]`
-6. Son 30 günde yanlış yaptığın kelimeler Yanlışlarım'da (en az 3 ise Bugün'de "Senin zayıf kelimelerin"). `iOS [ ] Android [ ]`
-7. Profil'de "Hedef" satırı, "Arkadaşını davet et", "Kampanya bildirimleri" anahtarı var. `iOS [ ] Android [ ]`
+5. Bugün'de bir kez "Seni daha iyi tanıyalım" kartı; kaydedince "Hazır! …" bildirimi; bir daha çıkmıyor. `iOS [ ] Android [x]`
+6. Son 30 günde yanlış yaptığın kelimeler Yanlışlarım'da (en az 3 ise Bugün'de "Senin zayıf kelimelerin"). `iOS [ ] Android [x]`
+7. Profil'de "Hedef" satırı, "Arkadaşını davet et", "Kampanya bildirimleri" anahtarı var. `iOS [ ] Android [x]`
 
 ## C. Yanlışlarım
-8. Hızlı Tekrar'da bir kelimeyi bilerek yanlış cevapla → listeye giriyor. `iOS [ ] Android [ ]`
-9. Oyna'da "Yanlışlarım · N" satırı; Kelimeler'de "Yanlışlarım" filtresi. `iOS [ ] Android [ ]`
-10. Tur sonu "d/N doğru"; Pro değilken 10'dan fazlası varsa 11. ve sonrası kilitli, "… Pro" satırı paywall açıyor. `iOS [ ] Android [ ]`
+8. Hızlı Tekrar'da bir kelimeyi bilerek yanlış cevapla → listeye giriyor. `iOS [ ] Android [x]`
+9. Oyna'da "Yanlışlarım · N" satırı; Kelimeler'de "Yanlışlarım" filtresi. `iOS [ ] Android [x]`
+10. Tur sonu "d/N doğru"; Pro değilken 10'dan fazlası varsa 11. ve sonrası kilitli, "… Pro" satırı paywall açıyor. `iOS [ ] Android [x]`
 
 ## D. Paylaşım anları
-11. Kurulumdan 2 gün sonra, ≥10 kelimelik bir turu hepsi doğru bitirince sonuçta "Bir arkadaşına göster…" kartı. `iOS [ ] Android [ ]`
-12. "Paylaş" → kart görseli ve link (kilitkelime…/indir.html?k=…&r=KOD) paylaşım ekranında. `iOS [ ] Android [ ]`
-13. "Şimdi değil" → o gün bir daha çıkmıyor; Profil'de "Paylaşım önerileri" kapatınca hiç çıkmıyor. `iOS [ ] Android [ ]`
+11. Kurulumdan 2 gün sonra, ≥10 kelimelik bir turu hepsi doğru bitirince sonuçta "Bir arkadaşına göster…" kartı. `iOS [ ] Android [x]`
+12. "Paylaş" → kart görseli ve link (kilitkelime…/indir.html?k=…&r=KOD) paylaşım ekranında. `iOS [ ] Android [x]`
+13. "Şimdi değil" → o gün bir daha çıkmıyor; Profil'de "Paylaşım önerileri" kapatınca hiç çıkmıyor. `iOS [ ] Android [x]`
 
 ## E. Arkadaşını davet et (Supabase kurulduktan sonra)
-14. Profil › "Arkadaşını davet et": 6 harfli kod görünüyor, kopyala/paylaş çalışıyor. `iOS [ ] Android [ ]`
+14. Profil › "Arkadaşını davet et": 6 harfli kod görünüyor, kopyala/paylaş çalışıyor. `iOS [ ] Android [x]`
 15. İkinci telefonda: Android'de davet linkinden Play'e gidip kur → kod kendiliğinden kullanılıyor; iPhone'da "Davet kodun var mı?" ile kodu gir → "1 hafta Pro" açılıyor. `iOS [ ] Android [ ]`
 16. Davet eden telefonda (6 saat içinde ya da uygulamayı yeniden açınca) Bugün'de "1 arkadaşın katıldı" şeridi, Pro süresi 1 hafta uzamış. `iOS [ ] Android [ ]`
 17. Aynı kodu üçüncü kez/aynı cihazda kullanmak "kullanılmış" hatası veriyor. `iOS [ ] Android [ ]`
@@ -36,15 +36,30 @@ RevenueCat'te test metadata'sını açar (testten sonra kapatır).
 19. "İncele" → paywall, ömür boyu seçili, eski fiyat üstü çizili, "%33 indirim", üstte "Yılbaşına özel · 7 Ocak'a kadar". `iOS [ ] Android [ ]`
 20. Uygulamayı açtıktan ~3 saat sonra "Yeni yıla İngilizceyle girelim mi?" bildirimi; dokununca paywall. `iOS [ ] Android [ ]`
 21. "Kampanya bildirimleri" kapatınca bildirim gelmiyor. `iOS [ ] Android [ ]`
-22. Metadata kapatılınca şerit ve paywall öğeleri kayboluyor. `iOS [ ] Android [ ]`
+22. Metadata kapatılınca şerit ve paywall öğeleri kayboluyor. `iOS [ ] Android [x]`
 
 ## G. YDS Hazırlık Planı (sandbox; ürün Apple onayından önce yalnız TestFlight sandbox'ta)
 23. Pro değilken hedef YDS: Bugün'de "Günlük plan ve mini deneme" kilitli → "YDS'ye kadar senin planın" sayfası, fiyat "149,99 TL · tek seferlik · 28 Mart 2027'ye kadar". `iOS [ ] Android [ ]`
 24. Paywall altında "Yalnız YDS'ye mi hazırlanıyorsun? 149,99 TL'lik plana bak"; Pro ve ömür boyu sahibinde görünmüyor. `iOS [ ] Android [ ]`
 25. Sandbox satın alma → "Planın hazır!…", günlük plan ve geri sayım açık, Yanlışlarım sınırsız, arşiv bulmacası hâlâ kilitli. `iOS [ ] Android [ ]`
-26. Mini deneme: 20 soru, sonuç "%… doğru", yanlışlar Yanlışlarım'a giriyor. `iOS [ ] Android [ ]`
+26. Mini deneme: 20 soru, sonuç "%… doğru", yanlışlar Yanlışlarım'a giriyor. `iOS [ ] Android [x]`
 27. Uygulamayı silip kur → Satın alımları geri yükle → "Planın geri yüklendi". `iOS [ ] Android [ ]`
 
 ## H. Genel
-28. YDS listesi 1.000+ kelime (Kelimeler › YDS). `iOS [ ] Android [ ]`
+28. YDS listesi 1.000+ kelime (Kelimeler › YDS). `iOS [ ] Android [x]`
 29. Widget'lar, hatırlatma, satın alma ekranı eskisi gibi çalışıyor; çökme yok. `iOS [ ] Android [ ]`
+
+## Android cihaz testi (2026-12-21, Samsung A70, debug 1.4.3)
+
+| Madde | Sonuç | Not |
+|---|---|---|
+| 1-9, 11, 14, 26, 28 | geçti | 26: 20 soru, "%80 doğru", yanlışlar listede. 28: "Listede 1055 kelime". |
+| 10 | geçti (düzeltildi) | Kelimeler'de "Yanlışlarım" filtresi ortadan açılıyordu, yalnız kilitli satırlar görünüyordu; artık baştan açılıyor. |
+| 12 | geçti (düzeltildi) | Paylaşım ekranında görsel önizlemesi çıkmıyordu (`FileProvider` Permission Denial). Link metni Samsung sayfasında görünmüyor. |
+| 13 | geçti | "Şimdi değil" ve anahtar; anahtarın engellemesi ayrıca birim testinde. |
+| 22 | geçti (kısmen) | Yalnız "metadata yokken şerit ve paywall öğesi yok" bakıldı. |
+| 15, 16, 17 | denenemedi | İkinci cihaz yok; Android'de elle kod girişi yok. |
+| 18-21 | denenemedi | Kampanya metadata'sı kapalı. |
+| 23 | denenemedi (sayfa doğru) | Debug paketinde Play ürünü yok, kilitli satır paywall açıyor. Sayfa geliştirici önizlemesiyle kontrol edildi (149,99 TL satırı önizlemeye özel). |
+| 24, 25, 27 | denenemedi | Ürün yüklenmiyor; satın alma yapılmadı. |
+| 29 | kısmen | Satın alma ekranı ve bildirim çalışıyor, çökme yok; widget eklenmedi (ana ekran değiştirilmedi). |

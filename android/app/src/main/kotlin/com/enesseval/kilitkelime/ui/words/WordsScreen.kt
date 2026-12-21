@@ -161,6 +161,14 @@ private fun WordsList() {
     var showSort by remember { mutableStateOf(false) }
     val items by loadData(segment, search, sort, filter) { db -> WordQueries.list(segment, db, search, if (segment == WordSegment.ALL) filter else WordFilter(), sort) }
     val listState = rememberLazyListState()
+    // Another filter starts at its top: the list would otherwise follow the word that was first before.
+    var scrolledFor by rememberSaveable { mutableStateOf(segment) }
+    LaunchedEffect(items) {
+        if (items != null && scrolledFor != segment) {
+            listState.scrollToItem(0)
+            scrolledFor = segment
+        }
+    }
     val isPro by app.model.isPro.collectAsState()
     val planOwned by app.model.ydsPlan.collectAsState()
     // The YDS plan lifts the limit of "Yanlışlarım" too (§8.2).

@@ -61,6 +61,13 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2026-12-21 · Cihaz testi düzeltmeleri (1.4.3)
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 1 | Kelimeler'de başka filtreye geçince liste baştan açılır. Android'de "Yanlışlarım" eski ilk kelimenin yerinde açılıyor, Pro olmayana yalnız kilitli satırlar görünüyordu; iOS'ta aynı durum kontrol edilsin. | [ ] | [x] |
+| 2 | Paylaşım ekranında kart görselinin önizlemesi (`ClipData` izni). | — | [x] |
+
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
 Sürüm adı iki tarafta 1.4.0 olur. Her alt madde planın aynı numaralı bölümüdür; sayılar, sinyal
