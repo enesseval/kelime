@@ -1,7 +1,7 @@
 # 1.4.3 planı
 
 Yön (karar 21.12): uygulama genel kalır; sınav, ikinci bir giriş kapısıdır. 1.4.3 büyüme sürümüdür:
-1. Yılbaşı kampanyası (karar 21.12): ömür boyu 599,99 → **399,99 TL**, yıllık ilk yıl 249,99 →
+1. Yılbaşı kampanyası (karar 21.12): ömür boyu 699,99 → **399,99 TL** (mağazadaki normal fiyat 699,99; düzeltme 22.12), yıllık ilk yıl 249,99 →
    **179,99 TL**, aylık aynı. 1.4.3 mağazada yayına girdiği gün başlar, **7 Ocak** sonunda biter.
    Build "onaydan sonra elle yayınla" ile gönderilir; onay gelince indirim ve sürüm aynı anda açılır.
    Uygulama içi şerit ve paywall: §7.
@@ -360,14 +360,14 @@ zayıf kelimelerin"). Ücretsizde ilk 10 kelime; Pro'da (deneme dahil) ve YDS Ha
 
 ## 7. Yılbaşı kampanyası (uygulama içi)
 
-Fiyatlar (§1 madde 1): ömür boyu 399,99 TL (599,99 yerine), yıllık ilk yıl 179,99 TL (sonra 249,99).
+Fiyatlar (§1 madde 1): ömür boyu 399,99 TL (699,99 yerine, %42 indirim), yıllık ilk yıl 179,99 TL (sonra 249,99).
 Bitiş 7 Ocak 2027 23:59 (İstanbul).
 
 ### 7.1 Açma-kapama
 
 - Kampanya **RevenueCat offering metadata** ile açılır (uygulama güncellemesi gerekmez); lead,
   mağaza fiyatları devreye girince `default` offering'e şunu yazar:
-  `{"campaign":"newyear","ends":"2027-01-07T23:59:00+03:00","lifetime_was":"599,99 TL","yearly_after":"249,99 TL"}`
+  `{"campaign":"newyear","ends":"2027-01-07T23:59:00+03:00","lifetime_was":"699,99 TL","yearly_after":"249,99 TL"}`
 - Uygulama kampanyayı yalnız `campaign == "newyear"` ve şimdi < `ends` iken gösterir. Metadata yoksa
   ya da süre geçtiyse hiçbir kampanya öğesi görünmez.
 - Fiyatlar her zaman mağazadan okunur; eski fiyat metni metadata'dan.
