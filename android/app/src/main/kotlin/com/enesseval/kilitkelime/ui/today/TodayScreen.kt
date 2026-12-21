@@ -399,7 +399,8 @@ private fun CampaignBanner() {
         Settings.bool(db, SettingKey.LIFETIME_OWNER) to Settings.date(db, SettingKey.CAMPAIGN_BANNER_DISMISSED)
     }
     val campaign = store.campaign ?: return
-    val price = store.lifetime?.product?.price?.let(::campaignPrice) ?: return
+    val product = store.lifetime?.product?.price ?: return
+    val price = campaignPrice(product)
     val (lifetime, dismissed) = seen ?: return
     val today = app.model.clock.today
     if (!campaign.bannerVisible(today, dismissed, lifetime)) return
@@ -412,7 +413,7 @@ private fun CampaignBanner() {
                 scope.launch { app.model.write("campaign-banner") { db -> Settings.setDate(db, SettingKey.CAMPAIGN_BANNER_DISMISSED, today) } }
             }) { Icon(Icons.Default.Close, contentDescription = "Kapat", tint = c.ink2) }
         }
-        Text(campaign.bannerLine(price, today), style = KelimeType.ui(14.sp), color = c.ink)
+        Text(campaign.bannerLine(price, campaign.was(product.amountMicros, product.currencyCode), today), style = KelimeType.ui(14.sp), color = c.ink)
         Gap(12.dp)
         PrimaryButton("İncele", height = 44.dp) {
             Analytics.signal(Analytics.Signal.CAMPAIGN_BANNER_TAPPED)

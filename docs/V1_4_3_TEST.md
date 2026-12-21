@@ -32,10 +32,10 @@ RevenueCat'te test metadata'sını açar (testten sonra kapatır).
 17. Aynı kodu üçüncü kez/aynı cihazda kullanmak "kullanılmış" hatası veriyor. `iOS [ ] Android [ ]`
 
 ## F. Yılbaşı kampanyası (lead test metadata'sını açınca)
-18. Bugün'ün en üstünde "Yılbaşına özel" şeridi; × → 3 gün çıkmıyor. `iOS [ ] Android [ ]`
-19. "İncele" → paywall, ömür boyu seçili, eski fiyat üstü çizili, "%33 indirim", üstte "Yılbaşına özel · 7 Ocak'a kadar". `iOS [ ] Android [ ]`
-20. Uygulamayı açtıktan ~3 saat sonra "Yeni yıla İngilizceyle girelim mi?" bildirimi; dokununca paywall. `iOS [ ] Android [ ]`
-21. "Kampanya bildirimleri" kapatınca bildirim gelmiyor. `iOS [ ] Android [ ]`
+18. Bugün'ün en üstünde "Yılbaşına özel" şeridi; × → 3 gün çıkmıyor. `iOS [ ] Android [x]`
+19. "İncele" → paywall, ömür boyu seçili, eski fiyat üstü çizili, "%33 indirim", üstte "Yılbaşına özel · 7 Ocak'a kadar". `iOS [ ] Android [x]`
+20. Uygulamayı açtıktan ~3 saat sonra "Yeni yıla İngilizceyle girelim mi?" bildirimi; dokununca paywall. `iOS [ ] Android [x]`
+21. "Kampanya bildirimleri" kapatınca bildirim gelmiyor. `iOS [ ] Android [x]`
 22. Metadata kapatılınca şerit ve paywall öğeleri kayboluyor. `iOS [ ] Android [x]`
 
 ## G. YDS Hazırlık Planı (sandbox; ürün Apple onayından önce yalnız TestFlight sandbox'ta)
@@ -59,7 +59,7 @@ RevenueCat'te test metadata'sını açar (testten sonra kapatır).
 | 13 | geçti | "Şimdi değil" ve anahtar; anahtarın engellemesi ayrıca birim testinde. |
 | 22 | geçti (kısmen) | Yalnız "metadata yokken şerit ve paywall öğesi yok" bakıldı. |
 | 15, 16, 17 | denenemedi | İkinci cihaz yok; Android'de elle kod girişi yok. |
-| 18-21 | denenemedi | Kampanya metadata'sı kapalı. |
+| 18-21 | geçti (önizlemeyle) | Debug paketi ürünleri, dolayısıyla metadata'yı okuyamıyor: geliştirici bölümündeki kampanya önizlemesiyle denendi. Bildirim saatleri (09-21, 6 Ocak) birim testinde. İndirimsiz fiyatta (599,99) eski fiyat ve yüzde gizli (düzeltildi). |
 | 23 | denenemedi (sayfa doğru) | Debug paketinde Play ürünü yok, kilitli satır paywall açıyor. Sayfa geliştirici önizlemesiyle kontrol edildi (149,99 TL satırı önizlemeye özel). |
 | 24, 25, 27 | denenemedi | Ürün yüklenmiyor; satın alma yapılmadı. |
 | 29 | kısmen | Satın alma ekranı ve bildirim çalışıyor, çökme yok; widget eklenmedi (ana ekran değiştirilmedi). |

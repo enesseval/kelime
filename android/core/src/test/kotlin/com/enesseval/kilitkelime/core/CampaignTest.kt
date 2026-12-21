@@ -36,10 +36,21 @@ class CampaignTest {
         assertFalse(campaign.bannerVisible(day("2027-01-07"), day("2027-01-06"), false))
         // A monthly subscriber sees it, a lifetime owner does not.
         assertFalse(campaign.bannerVisible(closed, null, true))
-        assertEquals("Ömür boyu Pro 399,99 TL (599,99 TL yerine) · 7 Ocak'a kadar", campaign.bannerLine("399,99 TL", closed))
-        assertEquals("Ömür boyu Pro 399,99 TL · bugün son gün", campaign.bannerLine("399,99 TL", day("2027-01-07")))
+        assertEquals("Ömür boyu Pro 399,99 TL (599,99 TL yerine) · 7 Ocak'a kadar", campaign.bannerLine("399,99 TL", campaign.was(399_990_000), closed))
+        assertEquals("Ömür boyu Pro 399,99 TL · bugün son gün", campaign.bannerLine("399,99 TL", "599,99 TL", day("2027-01-07")))
         assertEquals("Yılbaşına özel · 7 Ocak'a kadar", campaign.paywallStrip)
         assertEquals(33, campaign.discount(399_990_000))
+    }
+
+    @Test fun noOldPriceWithoutARealDiscount() {
+        for (micros in listOf(599_990_000L, 699_990_000L)) {
+            assertNull(campaign.was(micros))
+            assertNull(campaign.discount(micros))
+        }
+        assertNull(campaign.was(14_990_000, "USD"))
+        assertNull(campaign.discount(14_990_000, "USD"))
+        assertEquals("Ömür boyu Pro 599,99 TL · 7 Ocak'a kadar", campaign.bannerLine("599,99 TL", null, day("2026-12-21")))
+        assertEquals("Yılbaşına özel ömür boyu Pro 599,99 TL. Teklif 7 Ocak'ta bitiyor.", campaign.body(Kind.START, "599,99 TL", null))
     }
 
     @Test fun firstYearTexts() {
@@ -56,7 +67,7 @@ class CampaignTest {
         assertEquals(Campaign.Plan(next = at("2027-01-06T12:00"), skipStart = true), campaign.notifications(at("2027-01-06T10:00"), false, false))
         assertEquals(Campaign.Plan(Kind.LAST_DAY, skipStart = true), campaign.notifications(at("2027-01-06T13:00"), false, false))
         assertEquals(Campaign.Plan(), campaign.notifications(at("2027-01-06T13:00"), true, true))
-        assertEquals("Ömür boyu Pro'yu 399,99 TL'ye almak için yarına kadar vaktin var.", campaign.body(Kind.LAST_DAY, "399,99 TL"))
-        assertEquals("Yılbaşına özel ömür boyu Pro 599,99 TL yerine 399,99 TL. Teklif 7 Ocak'ta bitiyor.", campaign.body(Kind.START, "399,99 TL"))
+        assertEquals("Ömür boyu Pro'yu 399,99 TL'ye almak için yarına kadar vaktin var.", campaign.body(Kind.LAST_DAY, "399,99 TL", "599,99 TL"))
+        assertEquals("Yılbaşına özel ömür boyu Pro 599,99 TL yerine 399,99 TL. Teklif 7 Ocak'ta bitiyor.", campaign.body(Kind.START, "399,99 TL", "599,99 TL"))
     }
 }

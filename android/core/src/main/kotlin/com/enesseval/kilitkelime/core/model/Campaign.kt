@@ -21,9 +21,21 @@ data class Campaign(val ends: OffsetDateTime, val lifetimeWas: String?, val year
 
     val paywallStrip: String get() = "$TITLE · $until"
 
-    fun bannerLine(price: String, today: LocalDate): String = when {
+    /**
+     * The old price to show next to the store's, only while the store is really cheaper. It is written
+     * in lira, so another currency is never compared with it.
+     */
+    fun was(priceMicros: Long, currency: String = "TRY"): String? {
+        val old = oldPrice() ?: return null
+        return lifetimeWas.takeIf { currency == "TRY" && priceMicros > 0 && Math.round(old * 100) > priceMicros / 10_000 }
+    }
+
+    private fun oldPrice(): Double? = lifetimeWas?.filter { it.isDigit() || it == ',' }?.replace(',', '.')?.toDoubleOrNull()
+
+    /** [was] is what [was] the function gave for this price. */
+    fun bannerLine(price: String, was: String?, today: LocalDate): String = when {
         today >= endDay -> "Ömür boyu Pro $price · bugün son gün"
-        lifetimeWas != null -> "Ömür boyu Pro $price ($lifetimeWas yerine) · $until"
+        was != null -> "Ömür boyu Pro $price ($was yerine) · $until"
         else -> "Ömür boyu Pro $price · $until"
     }
 
@@ -36,9 +48,9 @@ data class Campaign(val ends: OffsetDateTime, val lifetimeWas: String?, val year
     }
 
     /** "%33 indirim": the old price from the metadata against the store's, rounded down. */
-    fun discount(priceMicros: Long): Int? {
-        val old = lifetimeWas?.filter { it.isDigit() || it == ',' }?.replace(',', '.')?.toDoubleOrNull() ?: return null
-        if (old <= 0 || priceMicros <= 0) return null
+    fun discount(priceMicros: Long, currency: String = "TRY"): Int? {
+        if (was(priceMicros, currency) == null) return null
+        val old = oldPrice() ?: return null
         return ((1 - priceMicros / 1_000_000.0 / old) * 100).toInt().takeIf { it > 0 }
     }
 
@@ -71,8 +83,8 @@ data class Campaign(val ends: OffsetDateTime, val lifetimeWas: String?, val year
 
     fun title(kind: Kind): String = if (kind == Kind.START) "Yeni yıla İngilizceyle girelim mi?" else "Yarın son gün"
 
-    fun body(kind: Kind, price: String): String = if (kind == Kind.START) {
-        "Yılbaşına özel ömür boyu Pro ${lifetimeWas?.let { "$it yerine " } ?: ""}$price. Teklif 7 Ocak'ta bitiyor."
+    fun body(kind: Kind, price: String, was: String?): String = if (kind == Kind.START) {
+        "Yılbaşına özel ömür boyu Pro ${was?.let { "$it yerine " } ?: ""}$price. Teklif 7 Ocak'ta bitiyor."
     } else "Ömür boyu Pro'yu $price'ye almak için yarına kadar vaktin var."
 
     companion object {

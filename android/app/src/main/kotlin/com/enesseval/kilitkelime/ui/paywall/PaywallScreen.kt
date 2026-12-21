@@ -269,7 +269,8 @@ fun PaywallScreen(trigger: PaywallTrigger) {
     val annualNote = if (intro != null && normal != null) FirstYear.note(intro, normal)
     else listOfNotNull(if (trial) "7 gün deneme, sonra yıllık" else "Yıllık yenilenir", state.annual?.perMonth()?.let { "ayda $it" }).joinToString(" · ")
     val campaign = state.campaign
-    val lifetimeDiscount = state.lifetime?.let { campaign?.discount(it.product.price.amountMicros) }
+    val lifetimeDiscount = state.lifetime?.let { campaign?.discount(it.product.price.amountMicros, it.product.price.currencyCode) }
+    val lifetimeWas = state.lifetime?.let { campaign?.was(it.product.price.amountMicros, it.product.price.currencyCode) }
     val cta = when (plan) {
         Plan.ANNUAL -> if (trial) "7 gün denemeyi başlat" else if (intro != null) FirstYear.BUTTON else state.annual?.let { "Abone ol · ${it.price()}/yıl" } ?: "Abone ol"
         Plan.MONTHLY -> state.monthly?.let { "Abone ol · ${it.price()}/ay" } ?: "Abone ol"
@@ -330,7 +331,7 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                     PlanRow("Yıllık", state.annual?.price(), annualNote, state.annualSaving?.let { "%$it tasarruf" } ?: "En avantajlı", plan == Plan.ANNUAL, state.loading) { choose(Plan.ANNUAL) }
                     PlanRow(
                         "Ömür boyu", state.lifetime?.price(), "Tek seferlik ödeme, abonelik yok", lifetimeDiscount?.let { "%$it indirim" },
-                        plan == Plan.LIFETIME, state.loading, oldPrice = campaign?.lifetimeWas,
+                        plan == Plan.LIFETIME, state.loading, oldPrice = lifetimeWas,
                     ) { choose(Plan.LIFETIME) }
                 }
                 if (planOffer) {

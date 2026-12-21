@@ -100,6 +100,11 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
         }
     }
 
+    /** Debug builds only (dev/CampaignPreview.kt): a campaign and a lifetime plan that cannot be bought. */
+    fun preview(campaign: Campaign, packages: List<Package>) {
+        if (BuildConfig.DEBUG) _state.value = State(packages, false, null, campaign)
+    }
+
     suspend fun loadProducts() {
         if (!configured || _state.value.packages.isNotEmpty() || _state.value.loading) return
         _state.value = _state.value.copy(loading = true, error = null)

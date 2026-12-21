@@ -111,6 +111,9 @@ fun DevSection() {
         Divider()
         SettingsRow("Ödeme ekranı (Bahçe temaları)", onClick = { preview(PaywallTrigger.GARDEN) })
         Divider()
+        SettingsRow("Kampanya: indirimli (399,99)", "Önizleme; satın alınamaz", onClick = { CampaignPreview.show(app, "399,99 TL", 399_990_000) })
+        SettingsRow("Kampanya: indirimsiz (599,99)", "Önizleme; satın alınamaz", onClick = { CampaignPreview.show(app, "599,99 TL", 599_990_000) })
+        SettingsRow("Kampanya bildirimini gönder", "Önce bir kampanya önizlemesi aç", onClick = { CampaignPreview.notify(app) })
         // The debug package has no store products: the sheet is looked at with the Turkish price written in.
         SettingsRow("YDS planı sayfası", "Önizleme; satın alınamaz", onClick = { router.selectTab(com.enesseval.kilitkelime.ui.Tab.TODAY); router.planSource = "preview" })
         Divider()
