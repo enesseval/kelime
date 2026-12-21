@@ -168,7 +168,8 @@ struct CurriculumTests {
             #expect(try Curriculum.state(db: db)?.currentID == "b1-core")
             let current = try #require(try WidgetQueue.current(db: db, clock: clock))
             let card = try #require(try Card.fetchOne(db, key: current.cardID))
-            #expect(card.level == .b1 || card.id.hasPrefix("b") || card.id.hasPrefix("c"))
+            // Not a word of the old course (an exam-only YDS word may come up, whatever its level).
+            #expect(!card.id.hasPrefix("a1-"), "\(card.id) \(card.level)")
             let levelCards = try CardQueries.candidates(in: [.b1], db: db).map(\.cardID)
             #expect(levelCards.allSatisfy { $0.hasPrefix("b1-") })
         }

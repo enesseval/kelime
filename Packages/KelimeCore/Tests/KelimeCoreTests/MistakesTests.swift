@@ -96,10 +96,10 @@ struct MistakesTests {
         let free = try db.reader.read { db in try Mistakes.roundCardIDs(db: db, isPro: false) }
         #expect(free.count == 10)
         #expect(Set(free) == Set(cards.prefix(10)))
-        #expect(free.first == cards[9])   // newest wrong first among them
+        #expect(free.first == cards[0])   // equal scores: the longest unseen first
         let pro = try db.reader.read { db in try Mistakes.roundCardIDs(db: db, isPro: true) }
         #expect(pro.count == 15)
-        #expect(pro.first == cards[19])
+        #expect(pro.first == cards[0] && Set(pro) == Set(cards.prefix(15)))
         let locked = try db.reader.read { db in try Mistakes.lockedIDs(db: db, isPro: false) }
         #expect(locked == Set(cards.suffix(10)))
         #expect(try db.reader.read { db in try Mistakes.lockedIDs(db: db, isPro: true) }.isEmpty)

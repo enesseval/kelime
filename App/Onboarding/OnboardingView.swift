@@ -50,6 +50,10 @@ struct OnboardingView: View {
         .background(Color.black)
         .preferredColorScheme(.dark)
         .animation(.snappy, value: step)
+        .onAppear {
+            // `-devscreen goal` (DevTools only): opens the goal page with YDS picked.
+            if DevScreen.requested == "goal" { step = .goal; goal.select(.yds) }
+        }
         .sheet(isPresented: $enteringCode) { InviteCodeEntryView().environment(app).presentationDetents([.medium]) }
         .onChange(of: step, initial: true) { old, new in
             // Leaving the level step without opening the test: it was skipped before it began.

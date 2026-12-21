@@ -19,6 +19,8 @@ struct KelimeWidgetApp: App {
                 .environment(model)
                 .task {
                     await model.start()
+                    try? await Task.sleep(for: .seconds(2))
+                    await model.devOpenRequestedScreen()
                     // `-autotest 1` (Debug or TestFlight developer builds): runs the self test with no taps
                     // and writes Documents/autotest-latest.log (docs/V1_4_3_TEST.md).
                     if let code = InviteClaimProbe.requestedCode {

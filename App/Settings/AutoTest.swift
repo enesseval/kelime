@@ -103,7 +103,7 @@ final class AutoTestRunner {
         results = []
         let started = Date()
         await groupA(); await groupB(); await groupC(); await groupD()
-        await groupE(); await groupF(); await groupG(); await groupH()
+        await groupE(); await groupF(); await groupG(); await groupH(); await groupI()
         current = ""
         running = false
         finished = true
@@ -319,7 +319,7 @@ final class AutoTestRunner {
             return campaign.map { "kampanya açık, bitiş \($0.endsDay.string), eski fiyat \($0.lifetimeWas)" } ?? "kampanya kapalı (metadata: \(metadata.keys.sorted().joined(separator: ", ")))"
         }
         await step("Şerit görünürlüğü ve × kuralı (kapatılan gün + 3 gün, 4. gün döner)") {
-            guard let campaign = NewYearCampaign.parse(["campaign": "newyear", "ends": "2027-01-07T23:59:00+03:00", "lifetime_was": "599,99 TL"],
+            guard let campaign = NewYearCampaign.parse(["campaign": "newyear", "ends": "2027-01-07T23:59:00+03:00", "lifetime_was": "699,99 TL"],
                                                       now: clock(day: -10).now) else { throw Fail(reason: "sahte kampanya okunamadı") }
             let day = { (n: Int) in campaign.endsDay.adding(days: n - 8) }   // day(1) = 31 Dec - 0 ... earlier days
             var state = NewYearCampaign.BannerState()
@@ -342,7 +342,7 @@ final class AutoTestRunner {
             let center = UNUserNotificationCenter.current()
             let ids = ["autotest-start", "autotest-lastday"]
             let now = AppClock.system.now
-            let sample = NewYearCampaign.parse(["campaign": "newyear", "ends": "2999-01-07T23:59:00+03:00", "lifetime_was": "599,99 TL"], now: now)
+            let sample = NewYearCampaign.parse(["campaign": "newyear", "ends": "2999-01-07T23:59:00+03:00", "lifetime_was": "699,99 TL"], now: now)
             guard let sample else { throw Fail(reason: "örnek kampanya oluşmadı") }
             let items = sample.notifications(price: "399,99 TL", isLifetime: false, allowed: true, enabled: true,
                                              startAlreadyPlanned: false, now: now, calendar: .current)
@@ -409,6 +409,92 @@ final class AutoTestRunner {
     }
 
     // H. YDS list count.
+    // I. Word score and the 7/3 round (docs/V1_4_3_PLAN.md section 10).
+    private func groupI() async {
+        group = "I Kelime puanı"
+        func score(_ db: AppDatabase, _ id: String) async throws -> Int {
+            try await db.reader.read { db in try LearningStore.state(of: id, db: db).score }
+        }
+        func expectScore(_ db: AppDatabase, _ id: String, _ want: Int, _ label: String) async throws {
+            let got = try await score(db, id)
+            try expect(got == want, "\(label): \(got) != \(want)")
+        }
+        await step("Puan kuralları: yeni 1, doğru +1 (günde en çok +2), yanlış 0 ya da -3, biliyorum 7, zorlanıyorum 0") {
+            let db = try await isolatedDatabase()
+            let ids = try await db.reader.read { db in try String.fetchAll(db, sql: "SELECT id FROM card ORDER BY id LIMIT 3") }
+            let a = ids[0]
+            try await expectScore(db, a, 1, "yeni kelime")
+            try await answer(db, a, true, day: 0)
+            try await answer(db, a, true, day: 0, minute: 1)
+            try await answer(db, a, true, day: 0, minute: 2)
+            try await expectScore(db, a, 3, "aynı gün +2 sınırı:")
+            try await answer(db, a, true, day: 1)
+            try await answer(db, a, true, day: 2)
+            try await answer(db, a, true, day: 3)
+            try await expectScore(db, a, 6, "3 gün:")
+            try await answer(db, a, false, day: 4)
+            try await expectScore(db, a, 3, "6 -> 3:")
+            try await answer(db, a, false, day: 4, minute: 1)
+            try await expectScore(db, a, 0, "3 -> 0:")
+            let c = clock(day: 5)
+            try await db.writer.write { db in
+                _ = try LearningStore.record(.markedKnown, cardID: ids[1], source: .widget, clock: c, db: db)
+                _ = try LearningStore.record(.markedStruggling, cardID: a, source: .widget, clock: c, db: db)
+            }
+            try await expectScore(db, ids[1], 7, "biliyorum")
+            try await expectScore(db, a, 0, "zorlanıyorum")
+            let state = try await db.reader.read { db in try LearningStore.state(of: a, db: db).state }
+            try expect(state == .struggling, "durum değişti: \(state)")
+            return "1, 3, 6, 3, 0, 7, 0"
+        }
+        await step("İlk puan: yeni 1, zorlanılan 0 + seri, öğrenildi 5 + seri (en çok 10)") {
+            let rows: [(LearningState, Int, Int)] = [(.new, 0, 1), (.struggling, 0, 0), (.struggling, 1, 1), (.learned, 0, 5), (.learned, 3, 8), (.learned, 9, 10)]
+            for (state, streak, want) in rows {
+                let got = WordScore.initial(state: state, streak: streak)
+                try expect(got == want, "\(state) seri \(streak): \(got) != \(want)")
+            }
+            return "6 örnek"
+        }
+        await step("Hızlı Tekrar: 3 tur, 7 düşük / 3 yüksek, aynı kelime art arda turlarda yok") {
+            let db = try await isolatedDatabase()
+            let ids = try await db.reader.read { db -> [String] in
+                let decks = try Preferences.load(db).entitledDecks
+                return try CardQueries.candidates(in: decks, db: db).map(\.cardID).sorted()
+            }
+            try expect(ids.count >= 60, "havuz \(ids.count)")
+            let picked = Array(ids.prefix(60))
+            try await db.writer.write { db in
+                for (i, id) in picked.enumerated() {
+                    try CardState(cardID: id, state: i < 30 ? .struggling : .learned, score: i < 30 ? 0 : 6).save(db)
+                }
+            }
+            let high = Set(picked.suffix(30))
+            var rounds: [[String]] = []
+            for n in 1...3 {
+                let round = try await db.reader.read { db -> [String] in
+                    var rng = SystemRandomNumberGenerator()
+                    return try QuickReview.makeQuestions(db: db, using: &rng).map(\.id)
+                }
+                try await db.writer.write { db in try QuickReview.rememberRound(db: db, ids: round) }
+                let h = round.filter { high.contains($0) }.count
+                try expect(round.count == 10 && h == 3, "\(n). tur: \(round.count) kelime, \(h) yüksek")
+                for earlier in rounds { try expect(Set(round).isDisjoint(with: earlier), "\(n). turda önceki turdan kelime var") }
+                rounds.append(round)
+            }
+            return "3 tur: 10 kelime, 3 yüksek, kesişim yok"
+        }
+        await step("Zorlandıkların turu en düşük puandan başlar") {
+            let db = try await isolatedDatabase()
+            let ids = try await db.reader.read { db in try String.fetchAll(db, sql: "SELECT id FROM card ORDER BY id LIMIT 4") }
+            for id in ids { try await answer(db, id, false, day: 0, source: .game) }
+            // One of them gets a correct answer: its score rises above the others.
+            try await answer(db, ids[2], true, day: 1)
+            let round = try await db.reader.read { db in try Mistakes.roundCardIDs(db: db, isPro: true) }
+            try expect(round.last == ids[2], "en yüksek puanlı sonda değil")
+            return "\(round.count) kelime"
+        }
+    }
+
     private func groupH() async {
         group = "H Genel"
         await step("YDS listesi 1.000+ kelime") {

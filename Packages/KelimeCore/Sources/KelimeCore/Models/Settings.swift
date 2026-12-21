@@ -60,8 +60,10 @@ public enum SettingKey: String, CaseIterable, Sendable {
     case lastEffectivePro = "last_effective_pro"
     /// Card ids of the last Quick Review round, comma separated (next round avoids them).
     case lastReviewRound = "last_review_round"
-    /// The ones of those answered wrong; only these may come back, at most 3.
+    /// Unused since 1.4.3 (the wrong ones of the last round); kept so old rows stay valid.
     case lastReviewWrong = "last_review_wrong"
+    /// Card ids of the round before the last one, comma separated (1.4.3: the last 2 rounds stay out).
+    case previousReviewRound = "previous_review_round"
     /// Card ids of the last 3 Kelime Avı rounds, rounds separated by `;`, oldest first (24 ids at most).
     case wordSearchRecent = "wordsearch_recent"
     /// Cards shown in the last 3 rounds of Eşleştir, Cümle Kur and Boşluğu Doldur, same format (`GameRecent`).

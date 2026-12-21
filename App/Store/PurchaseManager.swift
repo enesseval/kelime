@@ -39,12 +39,15 @@ final class PurchaseManager {
     private(set) var campaignMetadata: NewYearCampaign?
     /// The campaign while it runs (the end date is checked on every read).
     var campaign: NewYearCampaign? {
+        if devCampaignPreview { return NewYearCampaign.parse(["campaign": "newyear", "ends": "2999-01-07T23:59:00+03:00", "lifetime_was": "699,99 TL"], now: AppClock.system.now) }
         guard let campaignMetadata, AppClock.system.now < campaignMetadata.ends else { return nil }
         return campaignMetadata
     }
     /// The old price (struck through, "… yerine", "%N indirim") shows only while the store's lifetime
     /// price really is below `lifetime_was`, in Turkish lira.
-    var campaignDiscounted: Bool { campaignDiscount != nil }
+    var campaignDiscounted: Bool { devCampaignPreview || campaignDiscount != nil }
+    /// `-devscreen campaign` (DevTools only): shows the banner with sample metadata and a sample price.
+    var devCampaignPreview = false
     /// The YDS Hazırlık Planı: its package (offering `ydsplan`; nil while the product does not exist),
     /// whether the `yds_plan` entitlement is held, and when the plan ends.
     private(set) var ydsPlanPackage: Package?
@@ -70,10 +73,11 @@ final class PurchaseManager {
     }
     /// The lifetime price as campaign texts write it ("399,99 TL"); the store's text outside Turkey.
     var lifetimeCampaignPrice: String? {
+        if devCampaignPreview { return "399,99 TL" }
         guard let product = lifetime?.storeProduct else { return nil }
         return product.currencyCode == "TRY" ? NewYearCampaign.tl(product.priceDecimalNumber.decimalValue) : product.localizedPriceString
     }
-    /// The campaign's old price in the store's own money format ("₺599,99", next to "₺399,99").
+    /// The campaign's old price in the store's own money format ("₺699,99", next to "₺399,99").
     var lifetimeWasStoreText: String? {
         guard let campaign, let product = lifetime?.storeProduct, let was = NewYearCampaign.amount(campaign.lifetimeWas),
               let text = product.priceFormatter?.string(from: NSDecimalNumber(decimal: was)) else { return campaign?.lifetimeWas }

@@ -35,7 +35,7 @@ struct InviteTests {
         func claim(_ answer: String?) async -> InviteClaimResult {
             await InviteClient(transport: Mock(answer: answer)).claim(code: "abcd23", rcID: "r", device: "d", installedAt: "t")
         }
-        #expect(await claim(#"{"ok":true,"granted":true}"#).message == "1 hafta Pro'n açıldı. Arkadaşına da 1 hafta eklendi.")
+        #expect(await claim(#"{"ok":true,"granted":true}"#).message == "1 haftalık Pro üyeliğin tanımlandı. Arkadaşına da 1 hafta eklendi.")
         #expect(await claim(#"{"ok":true,"granted":false}"#).message == "Kodun kaydedildi. Pro üyeliğin birkaç dakika içinde hesabına tanımlanacak.")
         #expect(await claim(#"{"ok":false,"reason":"not_found"}"#).message == "Bu kod bulunamadı.")
         #expect(await claim(#"{"ok":false,"reason":"self"}"#).message == "Kendi kodunu kullanamazsın.")

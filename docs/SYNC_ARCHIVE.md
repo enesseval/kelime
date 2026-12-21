@@ -4,6 +4,18 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2026-12-22 · 1.4.3 kelime puanı ve "Pro'n" metinleri (kurallar `docs/V1_4_3_PLAN.md` §10, §11) · iOS [x] Android [x]
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 1 | Kelime puanı 0–10 (§10.1) ve ilk puan göçü | [x] | [x] |
+| 2 | Tur seçimi 7 düşük / 3 yüksek, son 2 tur dışlama (§10.2) | [x] | [x] |
+| 3 | "Pro'n" metinleri (§11) | [x] | [x] |
+
+**Android notları:** Puan `card_state.score` (+ `score_day`, `score_gain`; göç v8). Tur: `RoundPicker` (7/3 sırası, en düşük puan + en uzun süredir görülmeyen, son 2 tur sona); Hızlı Tekrar `REVIEW_LAST_ROUND` + `REVIEW_PREV_ROUND`, oyunlar kendi son 2 turu, Zorlandıkların turu en düşük puan önce (15), widget her yuvada %70 düşük / %30 yüksek grup. Zorlanıyorum/yanlış/ipucu kuralları aynı. DevTools indirimsiz önizleme 699,99.
+
+**iOS notları:** Puan `card_state.score` (+ `gain_day`, `gain_count`; göç v9: yeni 1, zorlanılan min(10, seri), öğrenildi min(10, 5+seri)). Kurallar `WordScore`/`LearningRules` (KelimeCore), seçim `RoundSelection` (7/3 blokları, eşitlikte en uzun süredir görülmeyen, sonra rastgele). Hızlı Tekrar `QuickReview.pickRound` (son 2 tur dışarıda, havuz yetmezse önce eski tur geri gelir; `last_review_round` + `previous_review_round`); oyunlar `GamePool` aynı sırayı kullanır, kendi son 3 tur belleği (`GameRecent`) durur; Zorlandıkların turu en düşük puan önce (15, `Mistakes.roundCardIDs`); widget `WidgetScheduler.pick` her yuvada %70 en düşük / %30 yüksek (4+, en uzun süredir gösterilmeyen), 14 gün dinlenme filtresi durur, eski 3/2/1 ağırlıkları kalktı. "Pro'n" metinleri `Invite.swift` ve Profil açıklaması. Testler: `WordScoreTests`, `QuickReviewTests`, `WidgetSchedulerTests`, `MistakesTests`; DEV_TOOLS Otomatik test grup "I Kelime puanı". YDS planı yarım sayfada fiyat satırı düğmenin üstüne, yasal satırlar kaydırmanın sonuna alındı.
+
 ### 2026-12-22 · 1.4.3 cihaz testi sonrası (kurallar `docs/V1_4_3_PLAN.md` "Cihaz testi sonrası değişiklikler") · iOS [x] Android [x]
 
 | # | Madde | iOS | Android |

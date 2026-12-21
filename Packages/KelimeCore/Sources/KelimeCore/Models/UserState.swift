@@ -19,6 +19,11 @@ public struct CardState: Codable, Sendable, Hashable, FetchableRecord, Persistab
     public var lastAnsweredOn: LocalDate?
     public var timesShown: Int
     public var favorite: Bool
+    /// Word score 0–10 (docs/V1_4_3_PLAN.md §10). It only steers which words a round picks.
+    public var score: Int
+    /// The day this word last gained score, and how much it gained that day (at most 2).
+    public var gainDay: LocalDate?
+    public var gainCount: Int
 
     public init(
         cardID: String,
@@ -27,7 +32,10 @@ public struct CardState: Codable, Sendable, Hashable, FetchableRecord, Persistab
         lastShownAt: Date? = nil,
         lastAnsweredOn: LocalDate? = nil,
         timesShown: Int = 0,
-        favorite: Bool = false
+        favorite: Bool = false,
+        score: Int? = nil,
+        gainDay: LocalDate? = nil,
+        gainCount: Int = 0
     ) {
         self.cardID = cardID
         self.state = state
@@ -36,6 +44,9 @@ public struct CardState: Codable, Sendable, Hashable, FetchableRecord, Persistab
         self.lastAnsweredOn = lastAnsweredOn
         self.timesShown = timesShown
         self.favorite = favorite
+        self.score = score ?? WordScore.initial(state: state, streak: correctStreak)
+        self.gainDay = gainDay
+        self.gainCount = gainCount
     }
 
     enum CodingKeys: String, CodingKey {
@@ -46,6 +57,9 @@ public struct CardState: Codable, Sendable, Hashable, FetchableRecord, Persistab
         case lastAnsweredOn = "last_answered_on"
         case timesShown = "times_shown"
         case favorite
+        case score
+        case gainDay = "gain_day"
+        case gainCount = "gain_count"
     }
 
     public enum Columns {

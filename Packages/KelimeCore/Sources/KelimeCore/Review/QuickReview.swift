@@ -73,15 +73,8 @@ public enum QuickReview {
     /// Longest word asked as a write question; longer words would not fit the letter boxes.
     public static let maxWriteLength = 9
 
-    /// Card ids in study order: struggling (least recently answered first), learned words due
-    /// for review, new words the widget has shown, other new words, then other learned words.
-    /// Quick Review and the games draw from this.
-    public static func orderedCardIDs(
-        db: Database,
-        deck: DeckID? = nil,
-        today: LocalDate? = nil,
-        using rng: inout some RandomNumberGenerator
-    ) throws -> [String] {
+    /// Every word of the source with its score and when it was last seen.
+    static func scoredWords(db: Database, deck: DeckID? = nil) throws -> [ScoredWord] {
         let prefs = try Preferences.load(db)
         let source: SQL?
         if let deck {
@@ -90,129 +83,76 @@ public enum QuickReview {
             source = try CardQueries.sourceFilter(prefs.entitledDecks, db: db)
         }
         guard let filter = source else { return [] }
-        let rows = try Row.fetchAll(db, SQLRequest<Row>("""
-            SELECT c.id, COALESCE(s.state, 'new') AS state, COALESCE(s.times_shown, 0) AS shown,
-                   s.last_answered_on AS answered, COALESCE(s.correct_streak, 0) AS streak
+        return try Row.fetchAll(db, SQLRequest<Row>("""
+            SELECT c.id, COALESCE(s.score, 1) AS score,
+                   MAX(COALESCE(s.last_answered_on, ''), COALESCE(substr(s.last_shown_at, 1, 10), '')) AS seen
             FROM card c LEFT JOIN card_state s ON s.card_id = c.id
             WHERE \(filter)
-            """))
-
-        var struggling: [(String, String)] = [], due: [(String, String)] = [], shownNew: [String] = [], otherNew: [String] = [], learned: [(String, String)] = []
-        for row in rows {
-            let id: String = row["id"]
-            let answered: String = row["answered"] ?? ""
-            switch LearningState(rawValue: row["state"]) ?? .new {
-            case .struggling: struggling.append((id, answered))
-            case .new: if (row["shown"] as Int) > 0 { shownNew.append(id) } else { otherNew.append(id) }
-            case .learned:
-                if let today, let last = LocalDate(string: answered),
-                   SpacedReview.isDue(CardState(cardID: id, state: .learned, correctStreak: row["streak"], lastAnsweredOn: last), on: today) {
-                    due.append((id, answered))
-                } else {
-                    learned.append((id, answered))
-                }
-            }
-        }
-        // Least recently answered first within the ordered groups; shuffle within the new groups.
-        // `last_answered_on` is a day, so words answered on the same day tie: shuffle first, then
-        // sort by day (the sort keeps the shuffled order of ties).
-        func byDay(_ items: [(String, String)]) -> [String] {
-            let shuffled = items.shuffled(using: &rng)
-            return shuffled.enumerated().sorted { ($0.element.1, $0.offset) < ($1.element.1, $1.offset) }.map(\.element.0)
-        }
-        let ordered: [String] = byDay(struggling)
-            + byDay(due)
-            + shownNew.shuffled(using: &rng)
-            + otherNew.shuffled(using: &rng)
-            + byDay(learned)
-        return ordered
+            """)).map { ScoredWord(id: $0["id"], score: $0["score"], lastSeen: $0["seen"] ?? "") }
     }
 
-    /// The previous round: its card ids, and which of them were answered wrong.
+    /// Card ids in study order by word score (docs/V1_4_3_PLAN.md section 10.2): 7 of every 10
+    /// from the lowest scores, 3 from the higher ones. The games draw from this; Quick Review
+    /// uses `makeQuestions`, which also keeps the last two rounds out. `today` is kept for
+    /// callers; the score already carries what was due.
+    public static func orderedCardIDs(
+        db: Database,
+        deck: DeckID? = nil,
+        today: LocalDate? = nil,
+        excluding: Set<String> = [],
+        using rng: inout some RandomNumberGenerator
+    ) throws -> [String] {
+        let words = try scoredWords(db: db, deck: deck).filter { !excluding.contains($0.id) }
+        return RoundSelection.order(words, using: &rng)
+    }
+
+    /// The last two rounds: their card ids. Both stay out of the next round.
     public struct RoundMemory: Sendable, Equatable {
         public var ids: [String]
-        public var wrong: Set<String>
-        public init(ids: [String] = [], wrong: Set<String> = []) {
+        public var previous: [String]
+        public init(ids: [String] = [], previous: [String] = []) {
             self.ids = ids
-            self.wrong = wrong
+            self.previous = previous
         }
     }
-
-    /// Most cards of the last round that may come back, and positions at the start of a round
-    /// they may not take.
-    public static let maxRepeats = 3
-    public static let protectedStart = 4
 
     public static func lastRound(db: Database) throws -> RoundMemory {
         func split(_ raw: String?) -> [String] { (raw ?? "").split(separator: ",").map(String.init) }
         return RoundMemory(ids: split(try Settings.string(.lastReviewRound, in: db)),
-                           wrong: Set(split(try Settings.string(.lastReviewWrong, in: db))))
+                           previous: split(try Settings.string(.previousReviewRound, in: db)))
     }
 
-    /// Stores the round just built (and which of its cards were answered wrong so far), so the
-    /// next round can avoid it. Survives relaunch.
-    public static func rememberRound(db: Database, ids: [String], wrong: Set<String>) throws {
+    /// Stores the round just built so the next two rounds avoid it. Survives relaunch. The same
+    /// round stored again (at its end) changes nothing. `wrong` is kept for callers; since 1.4.3
+    /// no word of the last two rounds comes back.
+    public static func rememberRound(db: Database, ids: [String], wrong: Set<String> = []) throws {
+        let memory = try lastRound(db: db)
+        guard memory.ids != ids else { return }
+        try Settings.set(.previousReviewRound, memory.ids.joined(separator: ","), in: db)
         try Settings.set(.lastReviewRound, ids.joined(separator: ","), in: db)
-        try Settings.set(.lastReviewWrong, ids.filter { wrong.contains($0) }.joined(separator: ","), in: db)
     }
 
-    /// Chooses and orders one round from the study order: at most 3 cards of the last round
-    /// (only ones answered wrong), none in the first 4 positions, the rest shuffled. A pool too
-    /// small for that fills up with last-round cards anyway.
-    static func pickRound(from ordered: [String], memory: RoundMemory, using rng: inout some RandomNumberGenerator) -> [String] {
-        let last = Set(memory.ids)
-        var fresh: [String] = [], carried: [String] = [], skippedWrong: [String] = [], skippedOther: [String] = []
-        for id in ordered {
-            guard fresh.count + carried.count < questionCount else { break }
-            if !last.contains(id) {
-                fresh.append(id)
-            } else if memory.wrong.contains(id) {
-                if carried.count < maxRepeats { carried.append(id) } else { skippedWrong.append(id) }
-            } else {
-                skippedOther.append(id)
-            }
-        }
-        // Small pool: the loop ended without 10; let last-round cards fill the gap.
-        for id in skippedWrong + skippedOther where fresh.count + carried.count < questionCount {
-            carried.append(id)
-        }
-        // Fresh cards fill the front; carried ones go into random later slots.
-        var result = fresh.shuffled(using: &rng)
-        let total = result.count + carried.count
-        let slots = Array(min(protectedStart, total)..<max(total, min(protectedStart, total)))
-        var chosen = Set(slots.shuffled(using: &rng).prefix(carried.count))
-        // Too few late slots (tiny pool): the rest take the earliest free ones.
-        var early = 0
-        while chosen.count < carried.count {
-            if !chosen.contains(early) { chosen.insert(early) }
-            early += 1
-        }
-        var carriedLeft = carried.shuffled(using: &rng)[...]
-        var merged: [String] = []
-        for position in 0..<total {
-            if chosen.contains(position), let next = carriedLeft.popFirst() {
-                merged.append(next)
-            } else {
-                merged.append(result.removeFirst())
-            }
-        }
-        return merged
+    /// Chooses and orders one round: 7 of 10 from the lowest scores, 3 from the higher ones,
+    /// none from the last two rounds (a pool too small for a full round takes them back, the
+    /// older round first). The round is shuffled so low and high words mix.
+    static func pickRound(from words: [ScoredWord], memory: RoundMemory, using rng: inout some RandomNumberGenerator) -> [String] {
+        let last = Set(memory.ids), earlier = Set(memory.previous).subtracting(last)
+        var pool = words.filter { !last.contains($0.id) && !earlier.contains($0.id) }
+        if pool.count < questionCount { pool += words.filter { earlier.contains($0.id) } }
+        if pool.count < questionCount { pool += words.filter { last.contains($0.id) } }
+        return RoundSelection.pick(pool, count: questionCount, using: &rng).shuffled(using: &rng)
     }
 
-    /// Picks up to 10 cards: struggling first, then new words the widget has already shown,
-    /// then other new words; learned words only if the deck runs short.
+    /// Picks up to 10 cards by score (see `pickRound`).
     /// `deck` limits the round to one deck (the exam plan's review); nil uses the widget's sources.
-    /// With `today`, learned words due for review (see `SpacedReview`) come right after the
-    /// struggling ones.
     public static func makeQuestions(
         db: Database,
         deck: DeckID? = nil,
         today: LocalDate? = nil,
         using rng: inout some RandomNumberGenerator
     ) throws -> [ReviewQuestion] {
-        let ordered = try orderedCardIDs(db: db, deck: deck, today: today, using: &rng)
-        let memory = try lastRound(db: db)
-        let ids = pickRound(from: ordered, memory: memory, using: &rng)
+        let words = try scoredWords(db: db, deck: deck)
+        let ids = pickRound(from: words, memory: try lastRound(db: db), using: &rng)
         return try questions(for: ids, db: db, using: &rng)
     }
 

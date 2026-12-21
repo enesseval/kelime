@@ -14,15 +14,6 @@ struct WidgetSchedulerTests {
 
     func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
 
-    @Test func weights() {
-        let day: TimeInterval = 24 * 3600
-        #expect(WidgetScheduler.weight(.init(cardID: "a", state: .struggling), now: now) == 3)
-        #expect(WidgetScheduler.weight(.init(cardID: "a", state: .new), now: now) == 1)
-        #expect(WidgetScheduler.weight(.init(cardID: "a", state: .learned, lastShownAt: now - 15 * day), now: now) == 0.2)
-        #expect(WidgetScheduler.weight(.init(cardID: "a", state: .learned, lastShownAt: now - 13 * day), now: now) == 0)
-        #expect(WidgetScheduler.weight(.init(cardID: "a", state: .learned), now: now) == 0.2)
-    }
-
     @Test func neverRepeatsWithinTwentySlots() {
         var rng = SeededGenerator(seed: 1)
         let pool = (0..<25).map { SchedulerCandidate(cardID: "c\($0)", state: $0 < 5 ? .struggling : .new) }
@@ -34,25 +25,54 @@ struct WidgetSchedulerTests {
         }
     }
 
-    @Test func strugglingIsPickedAboutThreeTimesAsOften() {
+    @Test func sevenOfTenSlotsTakeTheLowestScoreAndThreeAHigherOne() {
         var rng = SeededGenerator(seed: 42)
-        let pool = [SchedulerCandidate(cardID: "s", state: .struggling), SchedulerCandidate(cardID: "n", state: .new)]
-        var counts: [String: Int] = [:]
-        for _ in 0..<20_000 {
-            counts[WidgetScheduler.pick(from: pool, recent: [], now: now, using: &rng)!, default: 0] += 1
+        let pool = (0..<200).map { SchedulerCandidate(cardID: "c\($0)", state: .new, lastShownAt: now - Double($0) * 3600, score: $0 < 100 ? 0 : 8) }
+        var low = 0, high = 0
+        var history: [String] = []
+        for _ in 0..<5000 {
+            let id = WidgetScheduler.pick(from: pool, recent: history.reversed(), now: now, using: &rng)!
+            if pool.first(where: { $0.cardID == id })!.score >= 4 { high += 1 } else { low += 1 }
+            history.append(id)
         }
-        let ratio = Double(counts["s"]!) / Double(counts["n"]!)
-        #expect((2.8...3.2).contains(ratio))
+        let share = Double(high) / Double(low + high)
+        #expect((0.27...0.33).contains(share))
     }
 
-    @Test func recentlyShownLearnedCardsAreSkipped() {
+    @Test func lowestScoreComesFirstThenLongestUnseen() {
+        var rng = SeededGenerator(seed: 7)
+        let pool = [
+            SchedulerCandidate(cardID: "five", state: .learned, lastShownAt: now - 20 * 24 * 3600, score: 5),
+            SchedulerCandidate(cardID: "zeroNew", state: .struggling, lastShownAt: now - 3600, score: 0),
+            SchedulerCandidate(cardID: "zeroOld", state: .struggling, lastShownAt: now - 50 * 3600, score: 0),
+            SchedulerCandidate(cardID: "one", state: .new, score: 1),
+        ]
+        var picks: [String] = []
+        for _ in 0..<400 { picks.append(WidgetScheduler.pick(from: pool, recent: [], now: now, using: &rng)!) }
+        #expect(!picks.contains("zeroNew") && !picks.contains("one"))
+        #expect(picks.filter { $0 == "zeroOld" }.count > 240)
+        // A higher pick is the longest unseen word with score 4+.
+        #expect(Set(picks).isSubset(of: ["zeroOld", "five"]))
+    }
+
+    @Test func recentlyShownLearnedWordsRestFourteenDays() {
         var rng = SeededGenerator(seed: 3)
         let pool = [
-            SchedulerCandidate(cardID: "fresh", state: .learned, lastShownAt: now - 3600),
-            SchedulerCandidate(cardID: "old", state: .learned, lastShownAt: now - 30 * 24 * 3600),
+            SchedulerCandidate(cardID: "fresh", state: .learned, lastShownAt: now - 3600, score: 6),
+            SchedulerCandidate(cardID: "old", state: .learned, lastShownAt: now - 30 * 24 * 3600, score: 6),
+            SchedulerCandidate(cardID: "due", state: .learned, lastShownAt: now - 3600, due: true, score: 6),
         ]
         for _ in 0..<200 {
-            #expect(WidgetScheduler.pick(from: pool, recent: [], now: now, using: &rng) == "old")
+            #expect(WidgetScheduler.pick(from: pool, recent: [], now: now, using: &rng) != "fresh")
+        }
+    }
+
+    @Test func noHigherWordMeansAllSlotsAreLow() {
+        var rng = SeededGenerator(seed: 8)
+        let pool = (0..<10).map { SchedulerCandidate(cardID: "c\($0)", state: .new, score: $0 % 4) }
+        for _ in 0..<200 {
+            let id = WidgetScheduler.pick(from: pool, recent: [], now: now, using: &rng)!
+            #expect(pool.first { $0.cardID == id }!.score == 0)
         }
     }
 
@@ -63,10 +83,8 @@ struct WidgetSchedulerTests {
         #expect(WidgetScheduler.pick(from: pool, recent: ["a", "c", "b"], now: now, using: &rng) == "b")
     }
 
-    @Test func nothingWeightedReturnsNil() {
+    @Test func nothingToPickReturnsNil() {
         var rng = SeededGenerator(seed: 5)
-        let pool = [SchedulerCandidate(cardID: "a", state: .learned, lastShownAt: now)]
-        #expect(WidgetScheduler.pick(from: pool, recent: [], now: now, using: &rng) == nil)
         #expect(WidgetScheduler.pick(from: [], recent: [], now: now, using: &rng) == nil)
     }
 

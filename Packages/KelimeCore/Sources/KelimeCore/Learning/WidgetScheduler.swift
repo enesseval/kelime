@@ -7,41 +7,40 @@ public struct SchedulerCandidate: Sendable, Equatable {
     public var lastShownAt: Date?
     /// A learned word whose review day has come (see `SpacedReview`).
     public var due: Bool
+    /// The word score 0–10 (`WordScore`); the widget order follows it.
+    public var score: Int
 
-    public init(cardID: String, state: LearningState, lastShownAt: Date? = nil, due: Bool = false) {
+    public init(cardID: String, state: LearningState, lastShownAt: Date? = nil, due: Bool = false, score: Int? = nil) {
         self.cardID = cardID
         self.state = state
         self.lastShownAt = lastShownAt
         self.due = due
+        self.score = score ?? WordScore.initial(state: state, streak: 0)
     }
 }
 
-/// Pure selection logic for the widget rotation.
+/// Pure selection logic for the widget rotation (docs/V1_4_3_PLAN.md section 10.2).
 ///
-/// Weights: struggling 3, a learned word due for review 2, new 1, other learned words 0.2 but
-/// only when last shown more than 14 days ago.
-/// A card never repeats within the last 20 slots.
+/// 7 of every 10 slots take the lowest word score (equal scores: the longest unseen, then
+/// random); 3 of 10 take a higher one (score 4 and up, the longest unseen first). With no
+/// higher word the lowest is taken, and the other way round. A learned word rests 14 days
+/// after it was shown (unless due). A card never repeats within the last 20 slots.
 public enum WidgetScheduler {
     public static let recentWindow = 20
+    /// A learned word that is not due rests this long after the widget showed it.
     public static let learnedCooldown: TimeInterval = 14 * 24 * 3600
 
-    public static func weight(_ candidate: SchedulerCandidate, now: Date) -> Double {
-        switch candidate.state {
-        case .struggling:
-            return 3
-        case .new:
-            return 1
-        case .learned:
-            if candidate.due { return 2 }
-            guard let shown = candidate.lastShownAt else { return 0.2 }
-            return now.timeIntervalSince(shown) > learnedCooldown ? 0.2 : 0
-        }
+    /// Whether the widget may show the card at all: struggling and new words always, a learned
+    /// word when it is due or last shown more than 14 days ago.
+    public static func isEligible(_ candidate: SchedulerCandidate, now: Date) -> Bool {
+        guard candidate.state == .learned, !candidate.due, let shown = candidate.lastShownAt else { return true }
+        return now.timeIntervalSince(shown) > learnedCooldown
     }
 
-    /// Picks one card by weight, skipping `recent` (the most recent slots, newest first).
+    /// Picks one card, skipping `recent` (the most recent slots, newest first).
     ///
-    /// If every weighted card is recent (a tiny pool), the least recently shown one is reused
-    /// rather than leaving the slot empty. Returns nil only when nothing has weight.
+    /// If every card is recent (a tiny pool), the least recently shown one is reused rather
+    /// than leaving the slot empty. Returns nil only when there are no cards.
     public static func pick(
         from candidates: [SchedulerCandidate],
         recent: [String],
@@ -50,28 +49,21 @@ public enum WidgetScheduler {
     ) -> String? {
         let window = Array(recent.prefix(recentWindow))
         let excluded = Set(window)
-        let weighted = candidates.compactMap { c -> (String, Double)? in
-            let w = weight(c, now: now)
-            return w > 0 ? (c.cardID, w) : nil
+        let eligible = candidates.filter { isEligible($0, now: now) }
+        let fresh = eligible.filter { !excluded.contains($0.cardID) }.shuffled(using: &rng)
+        if !fresh.isEmpty {
+            func unseen(_ c: SchedulerCandidate) -> Date { c.lastShownAt ?? .distantPast }
+            let wantsHigh = Double.random(in: 0..<1, using: &rng) < RoundSelection.highShare
+            if wantsHigh,
+               let high = fresh.filter({ $0.score >= WordScore.highFrom }).min(by: { unseen($0) < unseen($1) }) {
+                return high.cardID
+            }
+            let low = fresh.min { ($0.score, unseen($0)) < ($1.score, unseen($1)) }
+            return low?.cardID
         }
-        let fresh = weighted.filter { !excluded.contains($0.0) }
-        if let choice = weightedChoice(fresh, using: &rng) {
-            return choice
-        }
-        // Everything with weight was shown recently: reuse the one shown longest ago.
-        let available = Set(weighted.map(\.0))
+        // Everything was shown recently: reuse the one shown longest ago.
+        let available = Set(eligible.map(\.cardID))
         return window.reversed().first { available.contains($0) }
-    }
-
-    static func weightedChoice(_ items: [(String, Double)], using rng: inout some RandomNumberGenerator) -> String? {
-        let total = items.reduce(0) { $0 + $1.1 }
-        guard total > 0 else { return nil }
-        var target = Double.random(in: 0..<total, using: &rng)
-        for (id, w) in items {
-            if target < w { return id }
-            target -= w
-        }
-        return items.last?.0
     }
 
     /// Start of the rotation slot containing `date`. Slots are aligned to the local day start,

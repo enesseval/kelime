@@ -108,11 +108,31 @@ public enum Mistakes {
         isPro ? entries : Array(entries.prefix(freeLimit))
     }
 
-    /// Card ids of a round: at most 15, the newest wrong answers first.
+    /// Card ids of a round: at most 15, from the learner's own list only, the lowest word score
+    /// first (docs/V1_4_3_PLAN.md section 10.2); equal scores go to the longest unseen, then random.
     public static func roundCardIDs(db: Database, isPro: Bool) throws -> [String] {
-        available(try entries(db: db), isPro: isPro)
-            .sorted { $0.lastWrongAt > $1.lastWrongAt }
-            .prefix(roundMax).map(\.cardID)
+        var rng = SystemRandomNumberGenerator()
+        return try roundCardIDs(db: db, isPro: isPro, using: &rng)
+    }
+
+    public static func roundCardIDs(db: Database, isPro: Bool, using rng: inout some RandomNumberGenerator) throws -> [String] {
+        let ids = available(try entries(db: db), isPro: isPro).map(\.cardID)
+        guard !ids.isEmpty else { return [] }
+        let marks = Array(repeating: "?", count: ids.count).joined(separator: ",")
+        let rows = try Row.fetchAll(db, sql: """
+            SELECT card_id, score, MAX(COALESCE(last_answered_on, ''), COALESCE(substr(last_shown_at, 1, 10), '')) AS seen
+            FROM card_state WHERE card_id IN (\(marks))
+            """, arguments: StatementArguments(ids))
+        var known: [String: ScoredWord] = [:]
+        for row in rows {
+            let id: String = row["card_id"]
+            known[id] = ScoredWord(id: id, score: row["score"], lastSeen: row["seen"] ?? "")
+        }
+        // A listed word without a state row has never been answered: it counts as new.
+        let words = ids.map { known[$0] ?? ScoredWord(id: $0, score: WordScore.newWord) }
+        let shuffled = words.shuffled(using: &rng).enumerated()
+        return shuffled.sorted { ($0.element.score, $0.element.lastSeen, $0.offset) < ($1.element.score, $1.element.lastSeen, $1.offset) }
+            .prefix(roundMax).map(\.element.id)
     }
 
     /// Words a free learner sees locked (the 11th onward).

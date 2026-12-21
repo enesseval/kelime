@@ -14,8 +14,7 @@ public enum GamePool {
         today: LocalDate,
         using rng: inout some RandomNumberGenerator
     ) throws -> [Card] {
-        // A window from the front of the study order, shuffled, so rounds vary but still lean
-        // on struggling and freshly shown words.
+        // The score order (7 of 10 lowest, 3 higher); ties are shuffled each time, so rounds vary.
         let ids = try QuickReview.orderedCardIDs(db: db, today: today, using: &rng).filter { !excluding.contains($0) }
         var picked: [Card] = []
         var seenWords = Set<String>()
@@ -26,7 +25,7 @@ public enum GamePool {
             offset += batch
             let cards = try Card.fetchAll(db, keys: window)
             let byID = Dictionary(uniqueKeysWithValues: cards.map { ($0.id, $0) })
-            for id in window.shuffled(using: &rng) {
+            for id in window {
                 guard picked.count < count, let card = byID[id] else { continue }
                 if !isEligible(card) { continue }
                 if singleWords && !(card.isSingleWord && lengths.contains(card.word.count)) { continue }

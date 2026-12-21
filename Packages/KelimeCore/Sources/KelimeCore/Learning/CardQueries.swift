@@ -15,7 +15,7 @@ public enum CardQueries {
         if let condition = content.condition { filter = "\(filter) AND \(condition)" }
         let request: SQLRequest<Row> = """
             SELECT c.id, COALESCE(s.state, 'new') AS state, s.last_shown_at,
-                   COALESCE(s.correct_streak, 0) AS streak, s.last_answered_on
+                   COALESCE(s.correct_streak, 0) AS streak, s.last_answered_on, COALESCE(s.score, 1) AS score
             FROM card c
             LEFT JOIN card_state s ON s.card_id = c.id
             WHERE \(filter)
@@ -30,7 +30,8 @@ public enum CardQueries {
                 cardID: row["id"],
                 state: state,
                 lastShownAt: row["last_shown_at"],
-                due: due
+                due: due,
+                score: row["score"]
             )
         }
     }

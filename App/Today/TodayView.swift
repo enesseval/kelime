@@ -88,9 +88,11 @@ struct TodayView: View {
         ReadableScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 header
+                // `-devscreen mistakes` (DevTools only): the card at the top, to look at it in a simulator.
+                if DevScreen.requested == "mistakes", let data { MistakesCard(count: data.mistakes) }
                 InviteBanner()
                 if let data {
-                    if let campaign = model.purchases.campaign, model.purchases.price(.lifetime) != nil,
+                    if let campaign = model.purchases.campaign, (model.purchases.price(.lifetime) != nil || model.purchases.devCampaignPreview),
                        campaign.bannerVisible(isLifetime: model.purchases.isLifetime, state: bannerState, today: model.clock.today) {
                         CampaignBanner(campaign: campaign) { bannerState = CampaignStore.bannerState() }
                     }

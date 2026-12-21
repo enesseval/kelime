@@ -6,7 +6,7 @@ public struct NewYearCampaign: Equatable, Sendable {
     public var ends: Date
     /// The last campaign day, as written in `ends` (its own offset).
     public var endsDay: LocalDate
-    /// Old lifetime price text, e.g. "599,99 TL".
+    /// Old lifetime price text, e.g. "699,99 TL".
     public var lifetimeWas: String
     /// Normal yearly price text after the first year, e.g. "249,99 TL".
     public var yearlyAfter: String?
@@ -17,7 +17,7 @@ public struct NewYearCampaign: Equatable, Sendable {
     public static let bannerButton = "İncele"
 
     /// `metadata` of the `default` offering: `{"campaign":"newyear","ends":"2027-01-07T23:59:00+03:00",
-    /// "lifetime_was":"599,99 TL","yearly_after":"249,99 TL"}`.
+    /// "lifetime_was":"699,99 TL","yearly_after":"249,99 TL"}`.
     public static func parse(_ metadata: [String: Any]?, now: Date) -> NewYearCampaign? {
         guard let metadata, metadata["campaign"] as? String == "newyear",
               let raw = metadata["ends"] as? String, let was = metadata["lifetime_was"] as? String, !was.isEmpty,
@@ -76,7 +76,7 @@ public struct NewYearCampaign: Equatable, Sendable {
         return String(grouped.reversed()) + "," + cents2 + " TL"
     }
 
-    /// The number in a price text such as "599,99 TL" or "1.299,99 TL".
+    /// The number in a price text such as "699,99 TL" or "1.299,99 TL".
     public static func amount(_ text: String) -> Decimal? {
         var s = text.filter { $0.isNumber || $0 == "," || $0 == "." }
         if s.contains(",") { s = s.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".") }

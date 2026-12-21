@@ -56,6 +56,7 @@ public enum LearningRules {
             }
         }
 
+        WordScore.apply(event, to: &next, on: day)
         if event != .hintUsed {
             next.lastAnsweredOn = day
         }

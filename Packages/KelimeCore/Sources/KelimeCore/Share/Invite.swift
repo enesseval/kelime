@@ -32,7 +32,7 @@ public enum InviteClaimResult: Equatable, Sendable {
 
     public var message: String {
         switch self {
-        case .ok(true): "1 hafta Pro'n açıldı. Arkadaşına da 1 hafta eklendi."
+        case .ok(true): "1 haftalık Pro üyeliğin tanımlandı. Arkadaşına da 1 hafta eklendi."
         case .ok(false): "Kodun kaydedildi. Pro üyeliğin birkaç dakika içinde hesabına tanımlanacak."
         case .notFound: "Bu kod bulunamadı."
         case .selfCode: "Kendi kodunu kullanamazsın."

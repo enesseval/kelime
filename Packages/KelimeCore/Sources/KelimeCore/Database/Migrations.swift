@@ -190,6 +190,22 @@ enum Migrations {
             try Mistakes.importHistory(db: db, today: LocalDate(Date(), calendar: .current))
         }
 
+        migrator.registerMigration("v9") { db in
+            // 1.4.3: word score 0-10 (docs/V1_4_3_PLAN.md section 10). First score from the state:
+            // new 1; struggling 0 + streak; learned 5 + streak (at most 10).
+            try db.alter(table: "card_state") { t in
+                t.add(column: "score", .integer).notNull().defaults(to: 1)
+                t.add(column: "gain_day", .text)
+                t.add(column: "gain_count", .integer).notNull().defaults(to: 0)
+            }
+            try db.execute(sql: """
+                UPDATE card_state SET score = CASE state
+                    WHEN 'struggling' THEN MIN(10, correct_streak)
+                    WHEN 'learned' THEN MIN(10, 5 + correct_streak)
+                    ELSE 1 END
+                """)
+        }
+
         return migrator
     }
 }

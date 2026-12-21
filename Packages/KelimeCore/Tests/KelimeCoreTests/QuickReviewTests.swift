@@ -25,7 +25,7 @@ struct QuickReviewTests {
         #expect(qs.allSatisfy { [CEFRLevel.a2, .b1].contains($0.card.level) })
     }
 
-    @Test func orderIsStrugglingThenShownNewThenNew() throws {
+    @Test func orderFollowsTheScore() throws {
         let db = try makeDatabase()
         try db.writer.write { db in
             try CardState(cardID: "b1-avoid", state: .struggling, lastAnsweredOn: LocalDate(year: 2026, month: 10, day: 12)).insert(db)
@@ -35,11 +35,10 @@ struct QuickReviewTests {
         }
         var rng = SeededGenerator(seed: 1)
         let order = try db.reader.read { db in try QuickReview.orderedCardIDs(db: db, using: &rng) }
-        #expect(Array(order.prefix(3)) == ["b1-quite", "b1-avoid", "b1-nearly"])
-        // The round itself is shuffled, but holds the same first picks.
+        // Score 0 first (the longest unseen of them first), then the new words at 1.
+        #expect(Array(order.prefix(2)) == ["b1-quite", "b1-avoid"])
         let ids = try questions(db).map(\.id)
-        #expect(Set(ids).isSuperset(of: order.prefix(3)))
-        #expect(!ids.contains("b1-proud"))
+        #expect(Set(ids).isSuperset(of: order.prefix(2)))
     }
 
     @Test func learnedWordsFillShortDecks() throws {
@@ -129,29 +128,61 @@ struct QuickReviewRotationTests {
         return ids
     }
 
-    @Test func fiveRoundsKeepTheRepeatRules() throws {
+    @Test func fiveRoundsKeepOutTheLastTwoRounds() throws {
         let db = try makeDatabase()
         _ = try strugglingSameDay(db, count: 40)
         var rng = SeededGenerator(seed: 11)
-        var previous = try playRound(db, rng: &rng)
-        for _ in 0..<4 {
+        var history: [[String]] = []
+        for _ in 0..<5 {
             let round = try playRound(db, rng: &rng)
             #expect(round.count == 10)
-            #expect(Set(round.prefix(4)).isDisjoint(with: previous))
-            #expect(Set(round).intersection(previous).count <= 3)
-            previous = round
+            for earlier in history.suffix(2) { #expect(Set(round).isDisjoint(with: earlier)) }
+            history.append(round)
         }
     }
 
-    @Test func onlyWrongAnswersComeBack() throws {
+    @Test func threeRoundsNeverRepeatAndSplitSevenThree() throws {
         let db = try makeDatabase()
-        _ = try strugglingSameDay(db, count: 40)
-        var rng = SeededGenerator(seed: 5)
-        let first = try db.reader.read { db in try QuickReview.makeQuestions(db: db, using: &rng) }.map(\.id)
-        let wrong = Set(first.prefix(2))
-        try db.writer.write { db in try QuickReview.rememberRound(db: db, ids: first, wrong: wrong) }
-        let second = try db.reader.read { db in try QuickReview.makeQuestions(db: db, using: &rng) }.map(\.id)
-        #expect(Set(second).intersection(first).isSubset(of: wrong))
+        // 30 words at score 0 and 30 learned at score 6, so both sides are always available.
+        let ids = Array(try db.reader.read { db in try QuickReview.scoredWords(db: db).map(\.id).sorted() }.prefix(60))
+        #expect(ids.count == 60)
+        try db.writer.write { db in
+            for (i, id) in ids.enumerated() {
+                try CardState(cardID: id, state: i < 30 ? .struggling : .learned, score: i < 30 ? 0 : 6).insert(db)
+            }
+        }
+        var rng = SeededGenerator(seed: 21)
+        var history: [[String]] = []
+        for _ in 0..<3 {
+            let round = try playRound(db, rng: &rng)
+            let high = try db.reader.read { db in
+                try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM card_state WHERE score >= 4 AND card_id IN (\(round.map { _ in "?" }.joined(separator: ",")))", arguments: StatementArguments(round))!
+            }
+            #expect(high == 3 && round.count - high == 7)
+            for earlier in history { #expect(Set(round).isDisjoint(with: earlier)) }
+            history.append(round)
+        }
+    }
+
+    @Test func theRoundTakesTheLowestScoresAndTheLongestUnseenHighOnes() throws {
+        let db = try makeDatabase()
+        let ids = try db.reader.read { db in try QuickReview.scoredWords(db: db).map(\.id).sorted() }
+        #expect(ids.count > 60)
+        try db.writer.write { db in
+            for (i, id) in ids.enumerated() {
+                // The first 20 are at score 0 or 1; the rest at score 5, answered on rising days.
+                if i < 20 { try CardState(cardID: id, state: .struggling, lastAnsweredOn: LocalDate(year: 2026, month: 10, day: 1), score: i < 5 ? 0 : 1).insert(db) }
+                else { try CardState(cardID: id, state: .learned, lastAnsweredOn: LocalDate(year: 2026, month: 1 + (i - 20) / 28, day: 1 + (i - 20) % 28), score: 5).insert(db) }
+            }
+        }
+        var rng = SeededGenerator(seed: 3)
+        let round = try db.reader.read { db in try QuickReview.makeQuestions(db: db, using: &rng) }.map(\.id)
+        let low = round.filter { ids.firstIndex(of: $0)! < 20 }
+        #expect(low.count == 7)
+        // All five words at score 0, and two of the fifteen at score 1.
+        #expect(low.filter { ids.firstIndex(of: $0)! < 5 }.count == 5)
+        // The three score-5 words answered longest ago.
+        #expect(Set(round.filter { ids.firstIndex(of: $0)! >= 20 }) == Set(ids[20...22]))
     }
 
     @Test func sameDayTiesAreShuffledAcrossRounds() throws {
@@ -163,14 +194,33 @@ struct QuickReviewRotationTests {
         #expect(Array(a.prefix(20)) != Array(b.prefix(20)))
     }
 
-    @Test func smallPoolStillGivesAFullRound() throws {
-        // A pool of six words: the picker is tested directly.
-        let ordered = ["a", "b", "c", "d", "e", "f"]
+    @Test func aSmallPoolStillGivesAFullRound() throws {
+        // 15 words, 5 in the last round and 5 in the one before: the 5 free words plus the older
+        // round fill the round, and the last round stays out.
+        let words = (0..<15).map { ScoredWord(id: "w\($0)", score: 0) }
         var rng = SeededGenerator(seed: 4)
-        let round = QuickReview.pickRound(from: ordered, memory: .init(ids: ordered, wrong: Set(ordered)), using: &rng)
-        #expect(round.count == 6 && Set(round) == Set(ordered))
-        let none = QuickReview.pickRound(from: ordered, memory: .init(ids: ordered, wrong: []), using: &rng)
-        #expect(none.count == 6)
+        let memory = QuickReview.RoundMemory(ids: (0..<5).map { "w\($0)" }, previous: (5..<10).map { "w\($0)" })
+        let round = QuickReview.pickRound(from: words, memory: memory, using: &rng)
+        #expect(round.count == 10 && Set(round).count == 10)
+        #expect(Set(round).isDisjoint(with: memory.ids))
+        // Plenty of free words: neither round comes back.
+        let plenty = QuickReview.pickRound(from: words + (15..<30).map { ScoredWord(id: "w\($0)", score: 0) }, memory: memory, using: &rng)
+        #expect(Set(plenty).isDisjoint(with: memory.ids + memory.previous))
+        let tiny = (0..<6).map { ScoredWord(id: "t\($0)", score: 1) }
+        let all = QuickReview.pickRound(from: tiny, memory: .init(ids: tiny.map(\.id), previous: tiny.map(\.id)), using: &rng)
+        #expect(all.count == 6 && Set(all) == Set(tiny.map(\.id)))
+    }
+
+    @Test func rememberRoundKeepsTwoRoundsAndIgnoresTheSameRoundTwice() throws {
+        let db = try makeDatabase()
+        try db.writer.write { db in
+            try QuickReview.rememberRound(db: db, ids: ["a"], wrong: [])
+            try QuickReview.rememberRound(db: db, ids: ["a"], wrong: ["a"])
+            try QuickReview.rememberRound(db: db, ids: ["b"], wrong: [])
+            try QuickReview.rememberRound(db: db, ids: ["c"], wrong: [])
+        }
+        let memory = try db.reader.read { db in try QuickReview.lastRound(db: db) }
+        #expect(memory == .init(ids: ["c"], previous: ["b"]))
     }
 }
 

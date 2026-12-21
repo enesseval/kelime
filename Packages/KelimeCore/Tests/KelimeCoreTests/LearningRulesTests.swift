@@ -53,12 +53,6 @@ struct LearningRulesTests {
         #expect(SpacedReview.dueDate(apply([(.markedKnown, day1)])) == day1.adding(days: 3))
     }
 
-    @Test func dueWordsWeighMoreThanOtherLearnedWords() {
-        let now = Date()
-        #expect(WidgetScheduler.weight(SchedulerCandidate(cardID: "a", state: .learned, lastShownAt: now, due: true), now: now) == 2)
-        #expect(WidgetScheduler.weight(SchedulerCandidate(cardID: "b", state: .learned, lastShownAt: now), now: now) == 0)
-    }
-
     @Test func twoCorrectSameDayIsNotEnough() {
         let s = apply([(.answered(correct: false), day1), (.answered(correct: true), day1), (.answered(correct: true), day1)])
         #expect(s.state == .struggling)

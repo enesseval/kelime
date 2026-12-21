@@ -61,16 +61,6 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
-### 2026-12-22 · 1.4.3 kelime puanı ve "Pro'n" metinleri (kurallar `docs/V1_4_3_PLAN.md` §10, §11) · iOS [ ] Android [x]
-
-| # | Madde | iOS | Android |
-|---|---|---|---|
-| 1 | Kelime puanı 0–10 (§10.1) ve ilk puan göçü | [ ] | [x] |
-| 2 | Tur seçimi 7 düşük / 3 yüksek, son 2 tur dışlama (§10.2) | [ ] | [x] |
-| 3 | "Pro'n" metinleri (§11) | [ ] | [x] |
-
-**Android notları:** Puan `card_state.score` (+ `score_day`, `score_gain`; göç v8). Tur: `RoundPicker` (7/3 sırası, en düşük puan + en uzun süredir görülmeyen, son 2 tur sona); Hızlı Tekrar `REVIEW_LAST_ROUND` + `REVIEW_PREV_ROUND`, oyunlar kendi son 2 turu, Zorlandıkların turu en düşük puan önce (15), widget her yuvada %70 düşük / %30 yüksek grup. Zorlanıyorum/yanlış/ipucu kuralları aynı. DevTools indirimsiz önizleme 699,99.
-
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
 Sürüm adı iki tarafta 1.4.0 olur. Her alt madde planın aynı numaralı bölümüdür; sayılar, sinyal

@@ -50,10 +50,7 @@ struct YDSPlanView: View {
                         .accessibilityElement(children: .combine)
                     }
                 }
-                if let price = purchases.ydsPlanPrice {
-                    Text(YDSPlan.priceLine(price))
-                        .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
-                }
+                legalBlock
             }
             .foregroundStyle(Palette.ink)
             .padding(.horizontal, 20)
@@ -71,21 +68,9 @@ struct YDSPlanView: View {
         }
     }
 
-    private var footer: some View {
+    /// The small print sits at the end of the scroll, so the half sheet keeps room for the content.
+    private var legalBlock: some View {
         VStack(spacing: 8) {
-            Button { Task { await buy() } } label: {
-                if working { ProgressView().tint(Palette.onAccent) } else { Text(YDSPlan.buyButton) }
-            }
-            .buttonStyle(PrimaryButtonStyle(height: 54))
-            .disabled(working || purchases.ydsPlanPackage == nil)
-            Button(YDSPlan.proLink) {
-                Analytics.signal("ydsplan.proTapped", [:])
-                dismiss()
-                app.router.showPaywall(.ydsplan)
-            }
-            .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
-            .foregroundStyle(Palette.accent)
-            .frame(minHeight: 44)
             Text(YDSPlan.legal)
                 .font(KelimeFont.ui(11, relativeTo: .caption2))
                 .foregroundStyle(Palette.ink2)
@@ -99,11 +84,35 @@ struct YDSPlanView: View {
             .foregroundStyle(Palette.ink2)
             .frame(minHeight: 28)
         }
+        .padding(.top, 6)
+    }
+
+    private var footer: some View {
+        VStack(spacing: 8) {
+            if let price = purchases.ydsPlanPrice {
+                Text(YDSPlan.priceLine(price))
+                    .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
+                    .foregroundStyle(Palette.ink)
+            }
+            Button { Task { await buy() } } label: {
+                if working { ProgressView().tint(Palette.onAccent) } else { Text(YDSPlan.buyButton) }
+            }
+            .buttonStyle(PrimaryButtonStyle(height: 54))
+            .disabled(working || purchases.ydsPlanPackage == nil)
+            Button(YDSPlan.proLink) {
+                Analytics.signal("ydsplan.proTapped", [:])
+                dismiss()
+                app.router.showPaywall(.ydsplan)
+            }
+            .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
+            .foregroundStyle(Palette.accent)
+            .frame(minHeight: 44)
+        }
         .padding(.horizontal, 20)
         .padding(.top, 12)
         .padding(.bottom, 6)
         .readableWidth(700)
-        .background(Palette.background.opacity(0.97).ignoresSafeArea())
+        .background(Palette.background.ignoresSafeArea())
         .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
     }
 

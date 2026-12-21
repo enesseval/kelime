@@ -129,7 +129,7 @@ struct AccountSection: View {
                     Text("Hesabını bağla")
                         .font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))
                         .foregroundStyle(Palette.ink)
-                    Text("Listelerin yedeklenir ve cihazlarında eşitlenir. Listelerini linkle paylaşabilir ya da Keşfet'te herkese açabilirsin. Pro'n da hesabına bağlanır.")
+                    Text("Listelerin yedeklenir ve cihazlarında eşitlenir. Listelerini linkle paylaşabilir ya da Keşfet'te herkese açabilirsin. Pro üyeliğin de hesabına bağlanır.")
                         .font(KelimeFont.ui(13, relativeTo: .footnote))
                         .foregroundStyle(Palette.ink2)
                         .fixedSize(horizontal: false, vertical: true)
