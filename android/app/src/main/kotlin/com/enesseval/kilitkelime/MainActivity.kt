@@ -21,6 +21,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         links.value = intent
+        debugInviteClaim(intent)
         setContent {
             KelimeTheme { Root(this, app) }
         }
@@ -29,6 +30,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         links.value = intent
+        debugInviteClaim(intent)
     }
 
     override fun onStart() {
@@ -57,5 +59,13 @@ class MainActivity : ComponentActivity() {
             app.account.sync()
             app.invites.sync()
         }
+    }
+
+    /** Debug builds only: `adb shell am start -n <pkg>/com.enesseval.kilitkelime.MainActivity --es inviteclaim CODE` takes the install-referrer path. */
+    private fun debugInviteClaim(intent: Intent?) {
+        if (!com.enesseval.kilitkelime.BuildConfig.DEBUG) return
+        val code = intent?.getStringExtra("inviteclaim") ?: return
+        android.util.Log.i("InviteDebug", "hook: offering $code as the referrer code")
+        (application as com.enesseval.kilitkelime.KilitKelimeApp).invites.offerReferrer(code)
     }
 }

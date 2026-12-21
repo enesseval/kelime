@@ -3,6 +3,8 @@ package com.enesseval.kilitkelime.store
 import com.enesseval.kilitkelime.core.model.HeardFrom
 import android.annotation.SuppressLint
 import android.content.Context
+import android.util.Log
+import com.enesseval.kilitkelime.BuildConfig
 import android.provider.Settings
 import com.enesseval.kilitkelime.KilitKelimeApp
 import com.enesseval.kilitkelime.account.AccountManager
@@ -93,6 +95,7 @@ class InviteManager(private val app: KilitKelimeApp) {
     private suspend fun autoClaim() = lock.withLock {
         val user = userID ?: return
         val result = withContext(Dispatchers.IO) { invites.autoClaim(user, device(), installedAt) } ?: return
+        if (BuildConfig.DEBUG) Log.i("InviteDebug", "autoClaim result=${result.raw}/${result.name} message=${result.message}")
         finish(result, auto = true)
     }
 
@@ -105,6 +108,7 @@ class InviteManager(private val app: KilitKelimeApp) {
         Analytics.signal(Analytics.Signal.INVITE_CLAIM, mapOf("result" to result.raw, "auto" to "$auto"))
         if (result.accepted) {
             val wasPro = app.model.isPro.value
+            if (BuildConfig.DEBUG) Log.i("InviteDebug", "claim accepted (${result.name}), isPro before=$wasPro")
             app.purchases.reloadEntitlement()
             if (!wasPro) watchForPro()
         }
@@ -119,6 +123,7 @@ class InviteManager(private val app: KilitKelimeApp) {
                     kotlinx.coroutines.delay((at - waited) * 1000)
                     waited = at
                     app.purchases.reloadEntitlement()
+                    if (BuildConfig.DEBUG) Log.i("InviteDebug", "after ${at}s isPro=${app.model.isPro.value}")
                     if (app.model.isPro.value) break
                 }
             }
@@ -160,7 +165,9 @@ class InviteManager(private val app: KilitKelimeApp) {
             connection.setRequestProperty("apikey", AccountManager.KEY)
             connection.setRequestProperty("Authorization", "Bearer ${AccountManager.KEY}")
             connection.outputStream.use { it.write(body.toByteArray()) }
-            if (connection.responseCode != 200) null else connection.inputStream.use { it.readBytes().decodeToString() }
+            val reply = if (connection.responseCode != 200) null else connection.inputStream.use { it.readBytes().decodeToString() }
+            if (BuildConfig.DEBUG) Log.i("InviteDebug", "server ${connection.responseCode}: ${reply?.take(200)}")
+            reply
         } finally {
             connection.disconnect()
         }
