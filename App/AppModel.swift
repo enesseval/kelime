@@ -28,6 +28,7 @@ final class AppModel {
 
     let router = AppRouter()
     let purchases = PurchaseManager()
+    let invite = InviteManager()
     let account = AccountManager()
     let clock = AppClock.system
 
@@ -39,6 +40,7 @@ final class AppModel {
     func becameActive() async {
         guard let database else { return }
         await purchases.refreshEntitlement()
+        await invite.refreshIfDue()
         await WidgetRefresher.refresh(database)
         dataVersion += 1
         await account.sync()
@@ -163,7 +165,8 @@ final class AppModel {
             _ = try? await db.writer.write { db in try ProgressReset.resetIfNeeded(db: db) }
             showOnboarding = !((try? await db.reader.read { db in try Settings.bool(.onboardingDone, in: db) }) ?? false)
             phase = .ready(db)
-            ShareMoments.noteLaunch(today: clock.today)
+            let earliest = try? await db.reader.read { db in try ShareMomentQueries.earliestDay(db: db) }
+            ShareMoments.noteLaunch(today: clock.today, earliest: earliest ?? nil)
             purchases.start(app: self)
             account.start(app: self)
             #if DEBUG

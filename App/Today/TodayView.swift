@@ -63,6 +63,7 @@ struct TodayView: View {
         ReadableScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 header
+                InviteBanner()
                 if let data {
                     if !widgetInstalled && !data.bannerDismissed {
                         widgetBanner

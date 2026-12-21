@@ -61,18 +61,18 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
-### 2026-12-21 · 1.4.3 Arkadaşını davet et (kurallar `docs/V1_4_3_PLAN.md` §3) · iOS [ ] Android [x]
+### 2026-12-21 · 1.4.3 Arkadaşını davet et (kurallar `docs/V1_4_3_PLAN.md` §3) · iOS [x] Android [x]
 
 Arkadaş kodu kullanınca ikisine 1 hafta Pro (RevenueCat promosyon, sunucu verir). Metinler, kod
 biçimi, sınırlar, sinyaller ve testler planın §3'ünden aynen.
 
 | # | Madde | iOS | Android |
 |---|---|---|---|
-| 1 | Profil › "Arkadaşını davet et" sayfası (kod, kopyala, paylaş, durum); "Arkadaşına öner" kalkar (§3.2) | [ ] | [x] |
-| 2 | "Davet kodun var mı?" (onboarding son adım) + Profil › "Davet kodum var" (7 gün), sonuç metinleri (§3.2) | [ ] | [x] |
+| 1 | Profil › "Arkadaşını davet et" sayfası (kod, kopyala, paylaş, durum); "Arkadaşına öner" kalkar (§3.2) | [x] | [x] |
+| 2 | "Davet kodun var mı?" (onboarding son adım) + Profil › "Davet kodum var" (7 gün), sonuç metinleri (§3.2) | [x] | [x] |
 | 3 | Android: Install Referrer `utm_content` ile otomatik claim (§3.2) | — | [x] |
-| 4 | Davet edene şerit, 6 saatte bir durum (§3.2); paylaşım linklerine `r` (§2.6) | [ ] | [x] |
-| 5 | Sinyaller `invite.*` (§3.5) ve 6 test (§3.6) | [ ] | [x] |
+| 4 | Davet edene şerit, 6 saatte bir durum (§3.2); paylaşım linklerine `r` (§2.6) | [x] | [x] |
+| 5 | Sinyaller `invite.*` (§3.5) ve 6 test (§3.6) | [x] | [x] |
 
 Sunucu (lead): `supabase/functions/referral/index.ts`, `supabase/migrations/20261221000000_referrals.sql`,
 uç `https://elqtyiuvalanlsxuawar.supabase.co/functions/v1/referral` (publishable key ile, `apikey` ve
@@ -91,6 +91,13 @@ gerçek sunucuda denenmedi):**
 - Durum, açılışta ve öne gelince sorulur (6 saatte bir; RevenueCat kimliği değişince hemen), davet
   sayfası açılınca her zaman. Kod böylece ilk açılışta üretilir ve paylaşım linklerine `r` girer.
 - "Arkadaşına öner" ile `share.app` sinyali ve `k=profile` kalktı.
+
+**iOS notları (21.12, çekirdek testleri geçti, simülatör derlemesi başarılı; sunucu yayında olmadığı için yalnız sahte aktarımla denendi, cihazda denenmedi):**
+- İstemci mantığı `KelimeCore/Share/Invite.swift` (`InviteCode`, `InviteClient` + `InviteTransport`, `InviteRules`), testler `InviteTests`; uygulama tarafı `App/Share/Invite.swift` (`InviteManager`, `InviteView`, `InviteCodeEntryView`, `InviteBanner`).
+- Şerit N = son bakıştan beri verilen hafta farkı; RevenueCat kimliği değişince eski haftalar şerit olmaz. Durum açılışta/öne gelince en çok 6 saatte bir, davet sayfası açılınca her zaman; kod UserDefaults'ta önbellekte, paylaşım linklerine `r` oradan girer.
+- `device` = `identifierForVendor`'ın SHA-256 hex'i; `installed_at` = kurulum gününün başlangıcı (ISO 8601). "Davet kodum var" kurulum gününden 7 takvim günü görünür (gün 0-6); `used` cevabı da satırı gizler. Kod kabul edilince RevenueCat bilgisi yenilenir.
+- Onboarding'de son adımda "Davet kodun var mı?" metin düğmesi; Ayarlar'da "Arkadaşına öner" ve `share.app` kalktı, yerine "Arkadaşını davet et".
+
 
 ### 2026-12-21 · 1.4.3 Paylaşım anları (kurallar `docs/V1_4_3_PLAN.md` §2) · iOS [x] Android [x]
 
@@ -112,8 +119,8 @@ Ortak (lead, yapıldı): `site/indir.html` `?k=` okur, `web.download` sinyali, A
 
 **iOS notları (21.12, çekirdek testleri 351 geçti, simülatör derlemesi başarılı, cihazda denenmedi):**
 - Kurallar `KelimeCore/Share/ShareMomentPolicy.swift`; testler `ShareMomentPolicyTests.swift` (8 senaryo + ek). Durum UserDefaults'ta JSON.
-- Eşik, ekran açılırken "ulaşılan en yüksek eşik" olarak bulunur; sorulan ya da sınır/öncelik yüzünden geçilen eşik tüketilir. Kurulum günü, ertesi gün, onboarding ve ayar kapalıyken hiçbir şey tüketilmez. Kurulum günü = bu sürümle ilk açılış (güncelleyene de ilk 2 gün sorulmaz).
-- Sessizlik: 3. "Şimdi değil"den 14 gün sonraki gün (D+14) tekrar sorulabilir; 7 günlük tür sınırı ve haftada 3 sınırı da "7 gün önce" serbest.
+- Eşik, ekran açılırken "ulaşılan en yüksek eşik" olarak bulunur; sorulan ya da sınır/öncelik yüzünden geçilen eşik tüketilir. Kurulum günü, ertesi gün, onboarding ve ayar kapalıyken hiçbir şey tüketilmez. Kurulum günü = ilk açılış günü ile veritabanındaki en eski çalışma/cevap gününün küçüğü; 1.4.2'den güncelleyen, çalışmışsa 2 gün beklemez.
+- Sessizlik: `quietThrough = üçüncü ret günü + 14`, ancak bugün > quietThrough olunca sorulur (ilk soru D+15), Android ile aynı. 7 günlük tür sınırı ve haftada 3 sınırı "7 gün önce" serbest.
 - İptal `share.prompt.dismissed` göndermez, yalnız sayaca eklenir. Ayar anahtarı "HATIRLATMA VE TELAFFUZ" bölümünde (ayrı Bildirimler bölümü yok).
 - Liste: dosya ve link ücretsiz, Keşfet'te herkese açmak Pro; `share` paywall kaynağı duruyor.
 

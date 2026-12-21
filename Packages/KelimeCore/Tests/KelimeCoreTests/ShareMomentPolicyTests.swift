@@ -54,7 +54,7 @@ struct ShareMomentPolicyTests {
     }
 
     // 4
-    @Test func threeDismissalsSilenceForFourteenDays() {
+    @Test func threeDismissalsSilenceThroughDeclineDayPlusFourteen() {
         var state = ShareMomentState()
         for n in 3...5 {
             #expect(ShareMomentPolicy.evaluate(ShareMomentFacts(streakDays: [3, 7, 14][n - 3]), context: ctx(n), state: &state) != nil)
@@ -62,8 +62,8 @@ struct ShareMomentPolicyTests {
         }
         #expect(state.dismissals == 3)
         #expect(ShareMomentPolicy.evaluate(ShareMomentFacts(streakDays: 30), context: ctx(6), state: &state) == nil)
-        #expect(ShareMomentPolicy.evaluate(round(), context: ctx(18), state: &state) == nil)
-        #expect(ShareMomentPolicy.evaluate(round(), context: ctx(19), state: &state)?.moment == .round)
+        #expect(ShareMomentPolicy.evaluate(round(), context: ctx(19), state: &state) == nil)
+        #expect(ShareMomentPolicy.evaluate(round(), context: ctx(20), state: &state)?.moment == .round)
         ShareMomentPolicy.noteCompleted(&state)
         #expect(state.dismissals == 0)
     }

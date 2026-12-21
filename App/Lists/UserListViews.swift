@@ -226,7 +226,7 @@ struct UserListView: View {
             AddWordSheet(listID: listID).environment(model)
         }
         .sheet(item: $shareURL) { url in
-            ShareSheet(items: [url, ShareLinkBuilder.text(summary: "Kilit Kelime listemi sana gönderiyorum.", source: "list")]).presentationDetents([.medium, .large])
+            ShareSheet(items: [url, shareText(summary: "Kilit Kelime listemi sana gönderiyorum.", source: "list")]).presentationDetents([.medium, .large])
         }
         .sheet(item: $visibilityList) { list in
             VisibilitySheet(list: list).environment(model).presentationDetents([.medium, .large]).presentationBackground(Palette.background)

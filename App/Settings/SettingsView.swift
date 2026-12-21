@@ -33,7 +33,8 @@ struct SettingsView: View {
     @State private var toast: String?
     @State private var confirmReset = false
     @State private var sendingFeedback = false
-    @State private var sharingApp = false
+    @State private var inviting = false
+    @State private var enteringCode = false
     @AppStorage(ShareMoments.enabledKey) private var shareMoments = true
     @State private var dayOffset = DevClock.dayOffset
 
@@ -64,9 +65,8 @@ struct SettingsView: View {
         }
         .sheet(isPresented: $showGuide) { WidgetGuideView() }
         .sheet(isPresented: $sendingFeedback) { FeedbackForm(card: nil).environment(app) }
-        .sheet(isPresented: $sharingApp) { ActivitySheet(items: [ReviewAsk.shareText]) { completed, activity in
-            if completed { ShareMoments.completed(kind: "Profil", moment: "manual", activity: activity) }
-        }.presentationDetents([.medium, .large]) }
+        .sheet(isPresented: $inviting) { InviteView().environment(app) }
+        .sheet(isPresented: $enteringCode) { InviteCodeEntryView().environment(app).presentationDetents([.medium]) }
         .toast($toast)
     }
 
@@ -274,9 +274,10 @@ struct SettingsView: View {
                 openURL(ReviewAsk.writeReviewURL)
             }
             Divider().overlay(Palette.line)
-            linkRow("Arkadaşına öner", systemImage: "square.and.arrow.up") {
-                Analytics.signal("share.app")
-                sharingApp = true
+            linkRow(InviteRules.title, systemImage: "gift") { inviting = true }
+            if InviteRules.showsCodeRow(installDay: ShareMoments.installDay(today: app.clock.today), today: app.clock.today, claimed: app.invite.claimed) {
+                Divider().overlay(Palette.line)
+                linkRow("Davet kodum var", systemImage: "ticket") { enteringCode = true }
             }
             Divider().overlay(Palette.line)
             linkRow("Öneri gönder", systemImage: "bubble.left") { sendingFeedback = true }

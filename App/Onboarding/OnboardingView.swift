@@ -12,6 +12,7 @@ struct OnboardingView: View {
     }
 
     @State private var step: Step = .welcome
+    @State private var enteringCode = false
     @State private var choices = OnboardingChoices(level: .a1)
     /// Levels with units; the others are shown as coming soon.
     @State private var levels: [CEFRLevel] = [.a1]
@@ -46,6 +47,7 @@ struct OnboardingView: View {
         .background(Color.black)
         .preferredColorScheme(.dark)
         .animation(.snappy, value: step)
+        .sheet(isPresented: $enteringCode) { InviteCodeEntryView().environment(app).presentationDetents([.medium]) }
         .onChange(of: step, initial: true) { old, new in
             // Leaving the level step without opening the test: it was skipped before it began.
             if old == .level, new == .widget, !placementOpened { Analytics.send(.placementSkipped(at: 0)) }
@@ -263,6 +265,10 @@ struct OnboardingView: View {
                     .frame(minHeight: 44)
             }
         } footer: {
+            Button("Davet kodun var mı?") { enteringCode = true }
+                .font(KelimeFont.ui(14, relativeTo: .footnote))
+                .foregroundStyle(Palette.ink2)
+                .frame(minHeight: 36)
             Button("Sonra") { finish() }.buttonStyle(GlassButtonStyle()).disabled(finishing)
             Button("Ekledim") { finish() }.buttonStyle(PrimaryButtonStyle(height: 54)).disabled(finishing)
         }

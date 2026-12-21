@@ -30,4 +30,11 @@ public enum ShareMomentQueries {
         try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM streak_day WHERE day BETWEEN ? AND ?",
                          arguments: [weekStart, weekStart.adding(days: 6)]) ?? 0
     }
+
+    /// The oldest day the database knows the learner was here: first study day or first answer.
+    public static func earliestDay(db: Database) throws -> LocalDate? {
+        let a = try LocalDate.fetchOne(db, sql: "SELECT MIN(day) FROM streak_day")
+        let b = try LocalDate.fetchOne(db, sql: "SELECT MIN(answered_on) FROM review_log")
+        return [a, b].compactMap { $0 }.min()
+    }
 }

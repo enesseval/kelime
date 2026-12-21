@@ -33,8 +33,12 @@ enum ShareMoments {
         return today
     }
 
-    /// Call once at launch so the install day is the first launch day.
-    static func noteLaunch(today: LocalDate) { _ = installDay(today: today) }
+    /// Call once at launch. An update from an older version moves the install day back to the
+    /// oldest day the database knows (first study or answer), so it is not counted as new.
+    static func noteLaunch(today: LocalDate, earliest: LocalDate? = nil) {
+        let first = installDay(today: today)
+        if let earliest, earliest < first { UserDefaults.standard.set(earliest.string, forKey: installKey) }
+    }
 
     static func promptedToday(today: LocalDate) -> Bool { load().promptedToday(today) }
 
@@ -116,7 +120,9 @@ struct ActivitySheet: UIViewControllerRepresentable {
 }
 
 /// Share text of a manual share: summary, pitch and the link with its source.
-func shareText(summary: String, source: String) -> String { ShareLinkBuilder.text(summary: summary, source: source) }
+func shareText(summary: String, source: String) -> String {
+    ShareLinkBuilder.text(summary: summary, source: source, code: InviteManager.cachedCode)
+}
 
 /// A 9:16 milestone card in the look of the streak card: small label, big number, one line.
 struct MilestoneShareCard: View {
@@ -215,7 +221,7 @@ struct ShareMomentCard: View {
         let content: AnyView = card?(style) ?? AnyView(MilestoneShareCard(offer: offer, style: style))
         let renderer = ImageRenderer(content: content)
         renderer.scale = 3
-        let text = ShareLinkBuilder.text(summary: offer.summary, source: offer.moment.rawValue)
+        let text = shareText(summary: offer.summary, source: offer.moment.rawValue)
         var shared: [Any] = []
         if let image = renderer.uiImage { shared.append(image) }
         shared.append(text)

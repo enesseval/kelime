@@ -143,7 +143,7 @@ struct ShareImageSheet<Content: View>: View {
                     }
                     .padding(.horizontal, 20)
                     .sheet(isPresented: $sharing) {
-                        ActivitySheet(items: [image, ShareLinkBuilder.text(summary: summary, source: source)]) { completed, activity in
+                        ActivitySheet(items: [image, shareText(summary: summary, source: source)]) { completed, activity in
                             if completed { ShareMoments.completed(kind: title, moment: "manual", activity: activity) }
                         }
                         .presentationDetents([.medium, .large])

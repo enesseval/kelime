@@ -540,7 +540,7 @@ struct GardenShareSheet: View {
                             .background(Palette.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
                     .sheet(isPresented: $sharing) {
-                        ActivitySheet(items: [image, ShareLinkBuilder.text(summary: "Bahçemde \(Garden.countLine(plants.count)) var.", source: "garden")]) { completed, activity in
+                        ActivitySheet(items: [image, shareText(summary: "Bahçemde \(Garden.countLine(plants.count)) var.", source: "garden")]) { completed, activity in
                             if completed { ShareMoments.completed(kind: "Bahçe", moment: "manual", activity: activity) }
                         }
                         .presentationDetents([.medium, .large])

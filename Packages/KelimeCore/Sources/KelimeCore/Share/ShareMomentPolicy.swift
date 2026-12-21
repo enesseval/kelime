@@ -101,7 +101,7 @@ public struct ShareMomentState: Codable, Equatable, Sendable {
     public var promptDays: [LocalDate] = []
     /// "Şimdi değil" or cancelled share sheets in a row; a completed share resets it.
     public var dismissals = 0
-    /// First day prompts may come again after 3 dismissals in a row.
+    /// Last quiet day after 3 dismissals in a row (decline day + 14); asks resume the day after.
     public var silentUntil: LocalDate?
     /// Thresholds and lists already asked or passed.
     public var consumed: Set<String> = []
@@ -192,7 +192,7 @@ public enum ShareMomentPolicy {
         state.promptDays = state.promptDays.filter { today.days(since: $0) < windowDays }
         if state.promptedToday(today) || state.promptDays.count >= maxPerWeek
             || context.paywallShownToday || context.ratingShownToday { return nil }
-        if let until = state.silentUntil, today < until { return nil }
+        if let until = state.silentUntil, today <= until { return nil }
         state.promptDays.append(today)
         if first.moment.isRepeating { state.lastShown[first.moment.rawValue] = today }
         return first
@@ -218,13 +218,15 @@ public enum ShareLinkBuilder {
 
     /// `source` is a moment name or a manual source (word, profile, list, weekly, puzzle, round);
     /// only `[a-z]`, 16 characters at most.
-    public static func link(source: String, platform: String = platform) -> String {
+    /// `code` is the user's invite code; `r` is added only when there is one.
+    public static func link(source: String, code: String? = nil, platform: String = platform) -> String {
         let clean = String(source.lowercased().filter { $0 >= "a" && $0 <= "z" }.prefix(16))
-        return "\(base)?k=\(clean)&p=\(platform)"
+        let r = code.map(InviteCode.normalize).flatMap { InviteCode.isValid($0) ? "&r=\($0)" : nil } ?? ""
+        return "\(base)?k=\(clean)\(r)&p=\(platform)"
     }
 
     /// Summary, a space, the pitch and the link.
-    public static func text(summary: String, source: String) -> String {
-        "\(summary) \(pitch) \(link(source: source))"
+    public static func text(summary: String, source: String, code: String? = nil) -> String {
+        "\(summary) \(pitch) \(link(source: source, code: code))"
     }
 }
