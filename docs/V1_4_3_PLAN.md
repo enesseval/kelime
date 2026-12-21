@@ -4,11 +4,11 @@ Yön (karar 21.12): uygulama genel kalır; sınav, ikinci bir giriş kapısıdı
 1. Yılbaşı kampanyası (karar 21.12): ömür boyu 599,99 → **399,99 TL**, yıllık ilk yıl 249,99 →
    **179,99 TL**, aylık aynı. 1.4.3 mağazada yayına girdiği gün başlar, **7 Ocak** sonunda biter.
    Build "onaydan sonra elle yayınla" ile gönderilir; onay gelince indirim ve sürüm aynı anda açılır.
-   Uygulama içi şerit kuralları yazılacak.
+   Uygulama içi şerit ve paywall: §7.
 2. **Paylaşım anları** (bu belgede, §2).
 3. **Arkadaşını davet et** (1 hafta Pro ikinize, §3).
 4. Ölçüm: paylaşım hunisi (§2.7), kaynak etiketli indirme linki (§2.6), **"Nereden duydun?"** (§5).
-5. Yanlışlarım (ilk 10 kelime ücretsiz).
+5. **Yanlışlarım** (§6).
 6. **Hedef seçici** (§4).
 7. YDS Hazırlık Planı (karar 21.12, güncel): ayrı ürün, **149 TL tek sefer**, **2027 YDS/1 sınav
    gününde (28 Mart 2027) biter**. Yalnız bu sınav dönemi satılır; sonraki YDS şimdilik yok, tutarsa
@@ -231,23 +231,30 @@ Sınav geri sayımı anahtarı, Sınav, Sınav tarihi) yazar; yeni bir ayar depo
 
 Seviye sayfasından hemen sonra yeni sayfa; `onboarding.step` adı `goal`, sonraki sayfaların `step`
 numarası kayar.
-- Başlık: **"Ne için öğreniyorsun?"**
+**Ton (karar 21.12):** soru sormuyoruz, kişiye özel hazırlık yapıyoruz. Kullanıcı önemli
+olduğunu hissetmeli: "senin için", "sana göre" dili; sınav sorgusu gibi durmamalı.
+- Başlık: **"İlerlemeni sana göre ayarlayalım"**
+- Alt metin: **"Hedefini seç; kelime listeni, Bugün ekranını ve geri sayımını buna göre hazırlayalım."**
+  (Android'in önceki alt metninin yerine.)
 - Seçenekler (tek seçim, varsayılan seçili "Günlük İngilizce"):
-  - "Günlük İngilizce", alt satır "Her gün yeni kelimeler"
-  - "YDS", "YÖKDİL", "IELTS"; ortak alt satır "Sınav listesi ve geri sayım"
-- Sınav seçilince altında "Sınav tarihi" satırı açılır:
+  - "Günlük İngilizce", alt satır "Kendi hızında, her gün biraz"
+  - "YDS", "YÖKDİL", "IELTS"; ortak alt satır "Sınavına özel liste ve geri sayım"
+- Sınav seçilince altında **"Sınavın ne zaman?"** satırı açılır:
   - YDS: 28 Mart 2027 hazır seçili (değiştirilebilir).
-  - YÖKDİL ve IELTS: boş, "Tarihi seç" (tarih seçici, bugünden sonraki günler). Altında metin
-    düğmesi "Tarih belli değil" (tarihsiz devam).
-- Düğme: mevcut "Devam".
+  - YÖKDİL ve IELTS: seçilir seçilmez tarih seçici kendiliğinden açılır (bugünden sonraki günler);
+    kullanıcıdan tarih istenir. Altında küçük metin düğmesi "Tarih belli değil" kalır (tarihsiz devam).
+- Düğme: **"Benim için hazırla"** (bu sayfada "Devam" yerine).
 - Yazdığı ayar: Günlük → geri sayım kapalı, sınav yok. Sınav → sınav = seçilen, tarih = seçilen
   (ya da yok), geri sayım anahtarı açık. Geri sayımın kilit ekranında görünmesi eskisi gibi Pro'dur.
 
 ### 4.2 Var olan kullanıcı
 
 1.4.3'ten önce tanıtımı bitirmiş ve sınavı seçili olmayan kullanıcıya Bugün ekranının üstünde
-**bir kez** kart: başlık "Ne için öğreniyorsun?", aynı 4 seçenek yan yana küçük düğmeler; sınav
-seçilince tarih satırı (§4.1 kuralları) kartın içinde açılır, "Kaydet". Sağ üstte kapat (×).
+**bir kez** kart: başlık **"Seni daha iyi tanıyalım"**, alt metin **"Hedefini seç, Bugün ekranını
+sana göre hazırlayalım."**, aynı 4 seçenek yan yana küçük düğmeler; sınav seçilince "Sınavın ne
+zaman?" satırı (§4.1 kuralları) kartın içinde açılır, "Kaydet". Kaydedince kısa bildirim (toast):
+**"Hazır! Bugün ekranın {hedef} için ayarlandı."** ({hedef}: "günlük İngilizce", "YDS", "YÖKDİL",
+"IELTS"). Sağ üstte kapat (×).
 Seçim ya da kapatma sonrası bir daha çıkmaz. Paylaşım kartı (§2) ile aynı gün çıkmaz; ikisi
 tutarsa bu kart önce.
 
@@ -281,7 +288,8 @@ today / profile}. Paylaşım anlarındaki `exam` anı (§2.1) seçili hedef sın
 ## 5. Nereden duydun?
 
 Tanıtımda hedef sayfasından hemen sonra, tek dokunuşluk sayfa; `onboarding.step` adı `source`.
-- Başlık: **"Kilit Kelime'yi nereden duydun?"**
+- Başlık: **"Son bir soru: bizi nereden duydun?"**
+- Alt metin: **"Seni buraya getiren yolu bilmek, senin gibi daha çok kişiye ulaşmamızı sağlar."**
 - Seçenekler (bu sırayla, tek dokunuş seçip sonraki sayfaya geçer): "Instagram", "TikTok",
   iOS "App Store'da arama" / Android "Google Play'de arama", "Arkadaşım önerdi",
   "Öğretmen ya da kurs", "YouTube", "Diğer".
@@ -297,3 +305,112 @@ Değerler: `instagram`, `tiktok`, `store`, `friend`, `teacher`, `youtube`, `othe
 
 Testler: seçim saklanır ve `Usage.purchase` parametresine eklenir; "Geç" → `skipped`; otomatik davet
 → sayfa yok, `invite`.
+
+## 6. Yanlışlarım
+
+**Amaç:** Kişinin zorlandığı kelimeleri kendiliğinden toplayıp ona özel bir tekrar sunmak ("senin
+zayıf kelimelerin"). Ücretsizde ilk 10 kelime; Pro'da (deneme dahil) ve YDS Hazırlık Planı'nda sınırsız.
+
+### 6.1 Listeye giriş ve çıkış
+
+- **Girer:** Hızlı Tekrar'da ya da bir oyunda (Kelime Avı, Eşleştir, Hangisi, Cümle Kur, sınav listesi
+  turu) kelimeye yanlış cevap verilince; Günün Bulmacası'nda kelime ipucuyla açılınca. Aynı kelime
+  bir kez bulunur; her yeni yanlışta "son yanlış" tarihi güncellenir.
+- **Çıkar:** Son yanlıştan sonra, **iki farklı günde** doğru cevaplanınca (herhangi bir modda). Araya
+  yeni bir yanlış girerse sayaç sıfırlanır.
+- Seviye testi (tanıtım) ve kelime kartına bakmak listeyi etkilemez.
+- Var olan cevap kayıtlarından kurulur: 1.4.3'e güncelleyen kullanıcının son 30 gündeki yanlışları
+  ilk açılışta listeye girer (aynı çıkış kuralıyla süzülmüş).
+
+### 6.2 Nerede
+
+- **Bugün:** listede en az 3 kelime varsa kart: başlık **"Senin zayıf kelimelerin"**, satır
+  **"{N} kelime seni bekliyor"**, düğme **"Tekrar et"**. Hedef kartı (§4.2) ve paylaşım kartıyla
+  (§2) aynı gün çıkabilir; sıra: hedef kartı, sınav kartı, Yanlışlarım, paylaşım.
+- **Oyna:** Hızlı Tekrar'ın altında satır **"Yanlışlarım · {N}"** (N=0 iken soluk, alt yazı
+  "Yanlış yaptığın kelimeler burada toplanır").
+- **Kelimeler:** filtrelere **"Yanlışlarım"** eklenir.
+
+### 6.3 Tur
+
+- Yanlışlarım turu = Hızlı Tekrar biçimi, yalnız bu listeden; en çok 15 kelime, en son yanlış önce.
+- Tur sonunda: **"{d}/{N} doğru · {k} kelime listeden çıktı"** ({k}=0 ise ikinci kısım yazılmaz).
+- Seriye ve günlük hedefe sayılır (`streak.day` `source` = `mistakes`).
+
+### 6.4 Ücretsiz sınır
+
+- Pro değilse turlara yalnız listenin **en eski 10 kelimesi** girer (giriş tarihine göre); liste
+  ekranı hepsini gösterir, 11. ve sonrası kilitli satır. Listenin altında: **"{N} kelimenin
+  hepsini tekrar etmek için Pro"** → paywall `mistakes`.
+- Liste 10'u geçtiği gün tur sonunda bir kez satır: **"{N} zayıf kelimen var, ilk 10'unu
+  çalışıyorsun."** (paywall `moment` kuralına sayılmaz, düğme yok).
+
+### 6.5 Ölçüm
+
+`mistakes.opened` {`count`, `source`: today / play / words}, `mistakes.round.finished` {`words`,
+`correct`, `removed`}, paywall `source` = `mistakes`.
+
+### 6.6 Testler
+
+1. Yanlış cevap → listeye girer; aynı gün doğru → çıkmaz; ertesi gün ikinci doğru → çıkar.
+2. İki doğru arasında yanlış → sayaç sıfır.
+3. Bulmacada ipucuyla açılan kelime girer.
+4. Ücretsizde turda en çok 10 kelime (en eskiler); Pro'da 15'e kadar hepsi.
+5. Güncelleme: son 30 günün yanlışları ilk açılışta bir kez içe alınır.
+6. Bugün kartı 3 kelimenin altında görünmez.
+
+## 7. Yılbaşı kampanyası (uygulama içi)
+
+Fiyatlar (§1 madde 1): ömür boyu 399,99 TL (599,99 yerine), yıllık ilk yıl 179,99 TL (sonra 249,99).
+Bitiş 7 Ocak 2027 23:59 (İstanbul).
+
+### 7.1 Açma-kapama
+
+- Kampanya **RevenueCat offering metadata** ile açılır (uygulama güncellemesi gerekmez); lead,
+  mağaza fiyatları devreye girince `default` offering'e şunu yazar:
+  `{"campaign":"newyear","ends":"2027-01-07T23:59:00+03:00","lifetime_was":"599,99 TL","yearly_after":"249,99 TL"}`
+- Uygulama kampanyayı yalnız `campaign == "newyear"` ve şimdi < `ends` iken gösterir. Metadata yoksa
+  ya da süre geçtiyse hiçbir kampanya öğesi görünmez.
+- Fiyatlar her zaman mağazadan okunur; eski fiyat metni metadata'dan.
+
+### 7.2 Yıllık ilk yıl
+
+- iOS: yıllık abonelikte tek giriş teklifi olur; kampanya süresince giriş teklifi "1 yıl, peşin
+  179,99 TL" (ASC'de tarihli), 8 Ocak'tan sonra yine "7 gün deneme". Android: aynı dönemde Play
+  teklifi "ilk yıl 179,99". (Lead mağazada kurar.)
+- Paywall yıllık plan metinleri teklifin türüne göre (mağazadan gelen giriş teklifi):
+  - Deneme → mevcut metinler ("7 gün deneme, sonra yıllık · ayda …").
+  - İlk yıl indirimli → plan notu **"İlk yıl {fiyat}, sonra yılda {normal}"**, düğme **"Yıllık Pro'yu
+    al"**, yasal not **"İlk yıl {fiyat} tek seferde alınır; sonra her yıl {normal} olarak yenilenir.
+    İstediğin zaman iptal edebilirsin."** ({normal} mağazadaki normal yıllık fiyat).
+  - Kişi giriş teklifine uygun değilse (daha önce kullanmış) normal fiyat metinleri.
+
+### 7.3 Şerit (Bugün)
+
+- Kim görür: Pro'su olmayanlar ve deneme sürümündekiler. Ömür boyu Pro'su olan görmez. Aylık ya da
+  yıllık aboneler de görür (ömür boyuna geçiş için).
+- Yer: Bugün ekranının en üstü (hedef kartından önce).
+- Metin: başlık **"Yılbaşına özel"**, satır **"Ömür boyu Pro {fiyat} ({eski} yerine) · 7 Ocak'a
+  kadar"**, düğme **"İncele"** → paywall `newyear`, ömür boyu plan seçili açılır. Sağ üstte ×.
+- × sonrası 3 gün görünmez; 6 Ocak'tan itibaren (son 2 gün) kapatılmış olsa da bir kez daha görünür.
+- Son gün (7 Ocak) satır: **"Ömür boyu Pro {fiyat} · bugün son gün"**.
+
+### 7.4 Paywall
+
+- Kampanya açıkken her paywall'ın üstünde ince şerit: **"Yılbaşına özel · 7 Ocak'a kadar"**.
+- Ömür boyu kartında eski fiyat üstü çizili ({eski}), yanında yeni fiyat; etiket **"%33 indirim"**
+  (oran mağaza fiyatıyla eski fiyattan hesaplanır, aşağı yuvarlanır).
+
+### 7.5 Hatırlatma
+
+- 6 Ocak 12:00'de bir kez yerel bildirim, yalnız Pro'su olmayan ve bildirim izni olanlara:
+  **"Yılbaşı fırsatı yarın bitiyor: Ömür boyu Pro {fiyat}."** Dokununca paywall `newyear`.
+  Kampanya kapalıysa (metadata yok) kurulmaz; kurulduktan sonra kapanırsa iptal edilir.
+
+### 7.6 Ölçüm ve testler
+
+Sinyaller: `campaign.banner.shown`, `campaign.banner.tapped`, `campaign.banner.dismissed`,
+`campaign.notification.opened`; paywall `source` = `newyear`; `Usage.purchase` + `campaign` =
+`newyear` (kampanya açıkken).
+Testler: metadata yok → hiçbir şey; `ends` geçti → hiçbir şey; × → 3 gün yok, 6 Ocak'ta bir kez;
+ömür boyu Pro → yok; aylık abone → var; ilk yıl teklifi metinleri; bildirim kurma/iptal.

@@ -61,6 +61,18 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2026-12-21 · 1.4.3 Hedef metinleri, Yanlışlarım, yılbaşı kampanyası (kurallar `docs/V1_4_3_PLAN.md` §4, §6, §7) · iOS [ ] Android [ ]
+
+Metinler, sayılar, sinyaller ve testler planın ilgili bölümünden aynen.
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 1 | Hedef sayfası ve eski kullanıcı kartı yeni metinler, "Benim için hazırla", YÖKDİL/IELTS'te tarih seçici kendiliğinden açılır, toast; kaynak sayfası yeni başlık ve alt metin (§4.1, §4.2, §5) | [ ] | [ ] |
+| 2 | Yanlışlarım: giriş/çıkış, eski yanlışları içe alma, Bugün kartı, Oyna satırı, Kelimeler filtresi (§6.1, §6.2) | [ ] | [ ] |
+| 3 | Yanlışlarım turu, ücretsiz sınır 10, paywall `mistakes`, sinyaller, 6 test (§6.3-§6.6) | [ ] | [ ] |
+| 4 | Kampanya: RevenueCat offering metadata ile açma, yıllık ilk yıl paywall metinleri (§7.1, §7.2) | [ ] | [ ] |
+| 5 | Kampanya: Bugün şeridi, paywall şeridi ve üstü çizili fiyat, 6 Ocak bildirimi, sinyaller ve testler (§7.3-§7.6) | [ ] | [ ] |
+
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
 Sürüm adı iki tarafta 1.4.0 olur. Her alt madde planın aynı numaralı bölümüdür; sayılar, sinyal
