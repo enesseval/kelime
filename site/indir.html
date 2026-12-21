@@ -6,12 +6,51 @@
 <title>Kilit Kelime · İndir</title>
 <link rel="stylesheet" href="style.css">
 <script>
+// Store redirect with a source tag (docs/V1_4_3_PLAN.md §2.6).
+// ?k=<source> (a-z, max 16) tags the App Store link (ct=share_<k>) and the Play link (utm_campaign=<k>)
+// and sends one anonymous TelemetryDeck signal "web.download" {source, device}. No cookies, no IP kept.
 (function () {
+  var PT = ""; // App Store Connect provider token; campaign links (ct) only count when it is set.
+  var APP = "6823302964";
+  var PKG = "com.enesseval.kilitkelime";
   var ua = navigator.userAgent || "";
-  var ios = "https://apps.apple.com/app/id6823302964";
-  var play = "https://play.google.com/store/apps/details?id=com.enesseval.kilitkelime";
-  if (/android/i.test(ua)) location.replace(play);
-  else if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document)) location.replace(ios);
+  var device = /android/i.test(ua) ? "android"
+    : (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document)) ? "ios" : "other";
+  var k = (new URLSearchParams(location.search).get("k") || "").toLowerCase();
+  if (!/^[a-z]{1,16}$/.test(k)) k = "";
+
+  var ios = "https://apps.apple.com/app/id" + APP;
+  if (k && PT) ios = "https://apps.apple.com/app/apple-store/id" + APP + "?pt=" + PT + "&ct=share_" + k + "&mt=8";
+  var play = "https://play.google.com/store/apps/details?id=" + PKG;
+  if (k) play += "&referrer=" + encodeURIComponent("utm_source=kilitkelime&utm_medium=share&utm_campaign=" + k);
+
+  window.addEventListener("DOMContentLoaded", function () {
+    document.getElementById("ios").href = ios;
+    document.getElementById("play").href = play;
+  });
+
+  var target = device === "android" ? play : device === "ios" ? ios : null;
+  var went = false;
+  function go() { if (target && !went) { went = true; location.replace(target); } }
+
+  if (!k) { go(); return; }
+  setTimeout(go, 800);
+  try {
+    var id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
+    var send = function (user) {
+      fetch("https://nom.telemetrydeck.com/v2/namespace/com.kelimewidget/", {
+        method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
+        body: JSON.stringify([{ appID: "E70DAA36-B891-49C0-9F68-3DBD35E8643C", clientUser: user,
+          sessionID: id, type: "web.download", isTestMode: "false",
+          payload: { source: k, device: device } }])
+      }).catch(function () {}).then(go);
+    };
+    if (crypto.subtle) {
+      crypto.subtle.digest("SHA-256", new TextEncoder().encode(id)).then(function (b) {
+        send(Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, "0"); }).join(""));
+      }, function () { go(); });
+    } else { go(); }
+  } catch (e) { go(); }
 })();
 </script>
 </head>
@@ -20,8 +59,8 @@
 <h1>Kilit Kelime</h1>
 <p class="muted">Kilit ekranında, gün boyu bir İngilizce kelime.</p>
 <div class="card">
-<p><a href="https://apps.apple.com/app/id6823302964">App Store'dan indir (iPhone)</a></p>
-<p><a href="https://play.google.com/store/apps/details?id=com.enesseval.kilitkelime">Google Play'den indir (Android)</a></p>
+<p><a id="ios" href="https://apps.apple.com/app/id6823302964">App Store'dan indir (iPhone)</a></p>
+<p><a id="play" href="https://play.google.com/store/apps/details?id=com.enesseval.kilitkelime">Google Play'den indir (Android)</a></p>
 </div>
 </main>
 </body>

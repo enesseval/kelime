@@ -61,6 +61,24 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2026-12-21 · 1.4.3 Paylaşım anları (kurallar `docs/V1_4_3_PLAN.md` §2) · iOS [ ] Android [ ]
+
+Sürüm adı iki tarafta 1.4.3 olur (build'i kullanıcı isteyince). Anlar, sınırlar, metinler, link,
+sinyal adları ve testler planın §2'sinden aynen alınır. Paylaşıma ödül yok.
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 1 | `ShareMomentPolicy` (§2.1, §2.2) + 8 test senaryosu (§2.9) | [ ] | [ ] |
+| 2 | Sonuç ekranlarında satır içi paylaşım kartı (§2.3, §2.4) | [ ] | [ ] |
+| 3 | Kilometre taşı kartı + bütün kartlarda "@kilitkelime" alt satırı (§2.5) | [ ] | [ ] |
+| 4 | Kaynak etiketli link, elle paylaşımlar dahil (§2.6) | [ ] | [ ] |
+| 5 | Sinyaller `share.prompt.*`, `share.completed`, `share.card.moment`; Android `install.referrer` (§2.7) | [ ] | [ ] |
+| 6 | Liste paylaşımı ücretsiz (§2.8); Ayarlar › "Paylaşım önerileri" anahtarı (§2.2) | [ ] | [ ] |
+
+Ortak (lead, yapıldı): `site/indir.html` `?k=` okur, `web.download` sinyali, App Store `ct=share_{k}`
+(sağlayıcı kodu `PT` boş, ASC'den girilecek), Play `utm_campaign={k}`; `site/gizlilik.html` notu.
+`main`'e 1.4.3 ile gider.
+
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
 Sürüm adı iki tarafta 1.4.0 olur. Her alt madde planın aynı numaralı bölümüdür; sayılar, sinyal
