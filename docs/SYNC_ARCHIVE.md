@@ -4,6 +4,16 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2026-12-21 · Cihaz testi düzeltmeleri (1.4.3)
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 1 | Kelimeler'de başka filtreye geçince liste baştan açılır. Android'de "Yanlışlarım" eski ilk kelimenin yerinde açılıyor, Pro olmayana yalnız kilitli satırlar görünüyordu; iOS'ta aynı durum kontrol edilsin. | [x] | [x] |
+| 2 | Paylaşım ekranında kart görselinin önizlemesi (`ClipData` izni). | — | [x] |
+| 3 | Kampanya: eski fiyat (üstü çizili, "… yerine", "%N indirim") yalnız mağaza fiyatı `lifetime_was`'tan düşükse ve para birimi TL ise yazılır; şerit, paywall ve başlangıç bildirimi. İndirim yokken: "Ömür boyu Pro 599,99 TL · 7 Ocak'a kadar", "Yılbaşına özel ömür boyu Pro 599,99 TL. Teklif 7 Ocak'ta bitiyor." Testler: `CampaignTest.noOldPriceWithoutARealDiscount`. | [x] | [x] |
+
+**iOS notları:** 1 `WordsView`: filtre, segment ya da sıralama değişince `ScrollViewReader` ile başa kayar. 3 İndirim yokken (mağaza fiyatı `lifetime_was`'tan düşük değil ya da para birimi TL değil) üstü çizili eski fiyat, "%N indirim", Bugün şeridi ve bildirimde "yerine" yazılmaz; testler `NewYearCampaignTests.noOldPriceWithoutADiscount`, `discountIsComputedAndRoundedDown`.
+
 ### 2026-12-21 · 1.4.3 YDS Hazırlık Planı (kurallar `docs/V1_4_3_PLAN.md` §8) · iOS [x] Android [x]
 
 Ürün `yds.plan.2027a` (149 TL, tek seferlik), RevenueCat entitlement `yds_plan`, offering `ydsplan`.
