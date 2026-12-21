@@ -47,6 +47,36 @@ Anahtar kelime yalnızca uygulamanın kendi kelime alanından seçilebilir; bir 
 | Sınav listeleri | yok (bağlantı ve reklam için) | 27ced1e8-17be-4fd2-9dec-499465a5a09b |
 | Instagram | yok (profil bağlantısı, ölçüm için) | 35ea1225-410a-412d-9cbd-a9423d584c54 |
 
+## 1.4.3 taslak (kullanıcı onayı bekliyor, 22.12)
+
+### Yenilikler (tr; App Store ve Play aynı)
+• Hedefini seç: Günlük İngilizce, YDS, YÖKDİL ya da IELTS. Bugün ekranın ve kelime listen hedefine göre hazırlanır.
+• Sınav geri sayımı: sınavına kaç gün kaldığını Bugün ekranında gör.
+• Akıllı tekrar: zorlandığın kelimeler daha sık, iyi bildiklerin arada gelir. Aynı kelimeler üst üste çıkmaz.
+• Zorlandığın kelimeler tek yerde: Bugün ekranından tek dokunuşla tekrar et.
+• YDS Hazırlık Planı: sınav gününe kadar günlük plan, kilit ekranında YDS geri sayımı ve her hafta 20 soruluk mini deneme.
+• Arkadaşını davet et: kodunla katılan arkadaşına da sana da 1 hafta Pro.
+• Turu hatasız bitirince sonucunu arkadaşlarınla paylaş.
+
+### What's New (en-US, en-AU)
+• Pick your goal: everyday English, YDS, YÖKDİL or IELTS. Your Today screen and word list are set up for it.
+• Exam countdown: see how many days are left until your exam on the Today screen.
+• Smarter review: words you struggle with come back more often, words you know well show up now and then. The same words no longer repeat round after round.
+• Your tricky words in one place: review them from the Today screen with one tap.
+• YDS Study Plan: a daily plan until exam day, a YDS countdown on your Lock Screen and a 20-question mini exam every week.
+• Invite a friend: when they join with your code, you both get 1 week of Pro.
+• Finish a round without mistakes and share your result with friends.
+
+### Tanıtım metni
+- Kampanya dışı (tr): YDS'ye hazırlanıyorsan sınav gününe kadar günlük plan ve haftalık mini deneme seni bekliyor. Zorlandığın kelimeler daha sık, bildiklerin arada gelir.
+- Kampanya süresince, fiyatlar düşünce (tr, 7 Ocak'a kadar): Yılbaşına özel: ömür boyu Pro 7 Ocak'a kadar 699,99 TL yerine 499,99 TL. YDS'ye hazırlanıyorsan sınav gününe kadar günlük plan ve haftalık mini deneme.
+- en-US / en-AU: Preparing for YDS? Get a daily plan until exam day and a mini exam every week. Words you struggle with come back more often.
+
+### Görseller
+- iPhone tr/en: 5. sıradaki Hızlı Tekrar yerine "Akıllı tekrar" (zorlandıklar), 3. sıraya YDS (Bugün'de geri sayım + plan). Yılbaşı şeridi görsele girmez (geçici).
+- "Sınav listeleri" özel ürün sayfası: YDS planı ve mini deneme görselleriyle yenilenir (iPad dahil).
+- Play: aynı iki yeni görsel.
+
 ## Her sürümde yayın öncesi liste (kullanıcı kararı, 14.12.2026)
 Bunlar bitmeden güncelleme gönderilmez:
 - [ ] Yeni özelliği gösteren görseller: iPhone 6.3" (tr, en-US), iPad 13" (tr, en-US), Play (tr)
