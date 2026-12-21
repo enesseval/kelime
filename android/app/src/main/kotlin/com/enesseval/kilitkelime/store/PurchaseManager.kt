@@ -220,7 +220,8 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
             (entitlement?.isActive == true && entitlement.expirationDate == null)
         model.read { db -> Settings.setBool(db, SettingKey.LIFETIME_OWNER, lifetime) }
         // The YDS plan stands beside Pro (§8.1).
-        model.setYDSPlan(info.entitlements[YDSPlan.ENTITLEMENT]?.isActive == true || YDSPlan.PRODUCT in info.allPurchasedProductIds)
+        // `pro.lifetime` carries `yds_plan` too; a lifetime owner is Pro, not a plan owner.
+        model.setYDSPlan(YDSPlan.PRODUCT in info.allPurchasedProductIds || (!lifetime && info.entitlements[YDSPlan.ENTITLEMENT]?.isActive == true))
         model.setPurchased(active)
         if (lifetime) CampaignNotifier.cancel(context)
     }
