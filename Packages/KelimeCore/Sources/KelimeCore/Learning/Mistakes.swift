@@ -12,7 +12,7 @@ public enum Mistakes {
     public static let daysToClear = 2
 
     /// Sources whose wrong answers count (placement test, the widget and word pages do not).
-    static let entrySources: Set<ReviewSource> = [.quickReview, .game, .sentence, .gapFill]
+    static let entrySources: Set<ReviewSource> = [.quickReview, .game, .sentence, .gapFill, .examQuiz]
 
     public struct Entry: Equatable, Sendable {
         public var cardID: String

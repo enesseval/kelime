@@ -46,7 +46,7 @@ struct QuickReviewView: View {
     /// The Yanlışlarım summary: "d/N doğru · k kelime listeden çıktı", and once the list passed 10
     /// for a free learner the line about the first 10.
     private func finishMistakesRound(_ session: ReviewSession) async {
-        let ids = mistakeIDs, pro = model.isPro
+        let ids = mistakeIDs, pro = model.mistakesUnlimited
         let (left, total) = await model.read { db in (try Mistakes.remaining(of: ids, db: db), try Mistakes.count(db: db)) } ?? (ids.count, 0)
         let removed = max(0, ids.count - left)
         var lines = [Mistakes.roundSummary(correct: session.score, words: session.questions.count, removed: removed)]
@@ -65,7 +65,7 @@ struct QuickReviewView: View {
         guard session == nil else { return }
         let deck = model.router.reviewDeck, today = model.clock.today
         let watering = model.router.waterMode
-        let mistakes = model.router.mistakesMode, pro = model.isPro
+        let mistakes = model.router.mistakesMode, pro = model.mistakesUnlimited
         let questions: [ReviewQuestion] = await model.read { db -> [ReviewQuestion] in
             var rng = SystemRandomNumberGenerator()
             if mistakes {

@@ -11,6 +11,8 @@ public enum StreakSource: String, Sendable, CaseIterable {
     case gapFill
     /// A Yanlışlarım round.
     case mistakes
+    /// The weekly 20-question mini exam of the YDS plan.
+    case examQuiz = "exam_quiz"
 }
 
 /// The study streak: local days in a row on which the learner finished a Quick Review, solved

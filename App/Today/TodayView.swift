@@ -20,6 +20,11 @@ struct TodayData: Sendable {
     var mistakes: Int
     /// The lock-screen countdown (Live Activity) is switched on.
     var lockCountdownOn: Bool
+    /// The mini exam of this week and of the latest earlier solved week, in percent.
+    var quizThisWeek: Int?
+    var quizLastWeek: Int?
+    /// Words learned in the YDS list (the after-exam card).
+    var ydsLearned: Int
     var streak: StreakStatus
     /// Last week's summary, when it's a new week and the learner hasn't opened it yet.
     var weeklySummary: WeeklySummary?
@@ -51,6 +56,9 @@ struct TodayData: Sendable {
             examSet: try ExamGoal.current(db: db, clock: clock) != nil,
             mistakes: try Mistakes.count(db: db),
             lockCountdownOn: try Settings.bool(.examCountdownOn, in: db),
+            quizThisWeek: try ExamQuiz.thisWeek(today: clock.today, db: db),
+            quizLastWeek: try ExamQuiz.lastWeek(today: clock.today, db: db),
+            ydsLearned: try YDSPlan.learnedCount(db: db),
             streak: try Streak.status(db: db, clock: clock),
             weeklySummary: try WeeklySummary.isNew(db: db, clock: clock)
                 ? try WeeklySummary.lastWeek(db: db, clock: clock).nonEmpty : nil,
@@ -66,6 +74,7 @@ struct TodayView: View {
     @State private var showGuide = false
     @State private var goalCardClosed = false
     @State private var toast: String?
+    @State private var afterExamVisible = false
     @State private var bannerState = CampaignStore.bannerState()
 
     /// The one-time goal card: after the learner finished onboarding before 1.4.3, no exam picked.
@@ -84,6 +93,9 @@ struct TodayView: View {
                     if let campaign = model.purchases.campaign, model.purchases.price(.lifetime) != nil,
                        campaign.bannerVisible(isLifetime: model.purchases.isLifetime, state: bannerState, today: model.clock.today) {
                         CampaignBanner(campaign: campaign) { bannerState = CampaignStore.bannerState() }
+                    }
+                    if afterExamVisible {
+                        AfterExamCard(learned: data.ydsLearned) { afterExamVisible = false }
                     }
                     if showGoalCard(data) {
                         GoalCard { choice in
@@ -122,7 +134,7 @@ struct TodayView: View {
                         CurrentUnitCard(course: course)
                     }
                     if let card = data.examCard {
-                        ExamPlanCard(card: card, lockCountdownOn: data.lockCountdownOn)
+                        ExamPlanCard(card: card, lockCountdownOn: data.lockCountdownOn, quizThisWeek: data.quizThisWeek, quizLastWeek: data.quizLastWeek)
                     }
                     if Mistakes.showsCard(count: data.mistakes) {
                         MistakesCard(count: data.mistakes)
@@ -139,6 +151,12 @@ struct TodayView: View {
         .task(id: model.dataVersion) {
             let clock = model.clock
             data = await model.read { db in try TodayData.load(db: db, clock: clock) }
+            let shownKey = "ydsplan.afterExamShown"
+            if !afterExamVisible, YDSPlan.afterExamCardDue(owned: model.purchases.ydsPlanOwned, isPro: model.isPro, now: AppClock.system.now,
+                                                          shown: UserDefaults.standard.bool(forKey: shownKey), ends: model.purchases.ydsPlanEnds) {
+                UserDefaults.standard.set(true, forKey: shownKey)
+                afterExamVisible = true
+            }
             let family = await Self.installedWidgetFamily()
             widgetInstalled = family != nil
             if let family, !UserDefaults.standard.bool(forKey: "usage.widgetSeen") {
@@ -254,6 +272,8 @@ struct ExamPlanCard: View {
     @Environment(AppModel.self) private var model
     let card: ExamGoalCard
     var lockCountdownOn = false
+    var quizThisWeek: Int?
+    var quizLastWeek: Int?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -261,7 +281,7 @@ struct ExamPlanCard: View {
             Text(card.listLine)
                 .font(KelimeFont.ui(14, relativeTo: .subheadline))
                 .foregroundStyle(Palette.ink2)
-            if model.isPro, let plan = card.plan {
+            if unlocked, let plan = card.plan {
                 if plan.remaining == 0 {
                     Text("Listedeki bütün kelimeleri öğrendin 🎉").font(KelimeFont.ui(16, weight: .semibold, relativeTo: .body))
                 } else {
@@ -271,11 +291,13 @@ struct ExamPlanCard: View {
                         .font(KelimeFont.ui(16, relativeTo: .body))
                     ThinProgressBar(fraction: plan.fraction, color: Palette.green)
                 }
-            } else if !model.isPro {
-                Button { model.router.showPaywall(.examPlan) } label: {
+            } else if !unlocked {
+                Button {
+                    if card.exam == .yds { model.offerYDSPlan(source: "today", fallback: .examPlan) } else { model.router.showPaywall(.examPlan) }
+                } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "lock.fill").font(.system(size: 12))
-                        Text("Günlük plan ve mini sınav").font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
+                        Text(YDSPlan.lockedLine).font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
                         Spacer()
                         Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
                     }
@@ -288,18 +310,79 @@ struct ExamPlanCard: View {
             HStack(spacing: 10) {
                 Button("Çalış") { model.router.startQuickReview(deck: card.exam) }
                     .buttonStyle(PrimaryButtonStyle(height: 44))
-                if model.isPro, let plan = card.plan, !plan.listOnWidget {
+                if unlocked, let plan = card.plan, !plan.listOnWidget {
                     Button("Widget'a ekle") { Task { await model.setDeck(card.exam, enabled: true) } }
                         .buttonStyle(OutlineButtonStyle())
                 }
             }
             // Suggested once there is an exam date (the plan exists) and the learner is Pro.
-            if model.isPro, card.plan != nil, !lockCountdownOn {
+            if ExamQuiz.available(isPro: model.isPro, planActive: model.purchases.ydsPlanActive, goal: card.exam) {
+                quizRow
+            }
+            if unlocked, card.plan != nil, !lockCountdownOn {
                 Button("Kilit ekranında geri sayım göster") {
                     Task { await model.write(rebuildQueue: false) { db in try Settings.set(.examCountdownOn, true, in: db) } }
                 }
                 .buttonStyle(OutlineButtonStyle())
             }
+        }
+        .foregroundStyle(Palette.ink)
+        .surfaceCard()
+    }
+
+    /// The exam plan line and the countdown are open: Pro, or the YDS plan on the YDS card.
+    private var unlocked: Bool { model.unlocksExamPlan(for: card.exam) }
+
+    /// The weekly mini exam: "Bu haftanın mini denemesi · 20 soru" + Başla, or this week's result.
+    @ViewBuilder private var quizRow: some View {
+        if let rate = quizThisWeek {
+            Button { model.router.examQuizPresented = true } label: {
+                HStack {
+                    Text(ExamQuiz.doneLine(rate: rate, previous: quizLastWeek))
+                        .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
+                }
+                .foregroundStyle(Palette.ink)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        } else {
+            HStack {
+                Text(ExamQuiz.rowTitle).font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
+                Spacer(minLength: 8)
+                Button(ExamQuiz.startButton) { model.router.examQuizPresented = true }
+                    .buttonStyle(OutlineButtonStyle())
+            }
+        }
+    }
+}
+
+/// After the exam, once, for a plan owner without Pro (§8.5).
+struct AfterExamCard: View {
+    @Environment(AppModel.self) private var model
+    let learned: Int
+    let onClose: () -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(YDSPlan.afterExamTitle).font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))
+                Text(YDSPlan.afterExamText(learned: learned))
+                    .font(KelimeFont.ui(14, relativeTo: .subheadline))
+                    .foregroundStyle(Palette.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(YDSPlan.afterExamButton) {
+                    onClose()
+                    model.router.showPaywall(.afterExam)
+                }
+                .buttonStyle(PrimaryButtonStyle(height: 44))
+            }
+            Button(action: onClose) {
+                Image(systemName: "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.ink2).frame(width: 44, height: 44)
+            }
+            .accessibilityLabel("Kapat")
         }
         .foregroundStyle(Palette.ink)
         .surfaceCard()

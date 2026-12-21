@@ -61,9 +61,12 @@ public enum ExamCountdownLine {
     /// Pro (a trial that ended without a purchase included), no exam date, or the exam day is over.
     public static func current(db: Database, clock: AppClock, now: Date = AppClock.system.now) throws -> ExamPlanStatus? {
         let enabled = try Settings.bool(.examCountdownOn, in: db)
-        guard enabled, try ProEntitlement.isPro(db: db, now: now) else { return nil }
+        guard enabled else { return nil }
         let plan = try ExamPlan.status(db: db, clock: clock)
-        return shouldRun(enabled: enabled, isPro: true, plan: plan) ? plan : nil
+        // Pro, or the YDS plan for the YDS countdown.
+        let allowed = try ProEntitlement.isPro(db: db, now: now)
+            || (plan?.exam == .yds && (try YDSPlan.isActive(db: db, now: now)))
+        return shouldRun(enabled: enabled, isPro: allowed, plan: plan) ? plan : nil
     }
 }
 

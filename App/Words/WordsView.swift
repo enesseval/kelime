@@ -143,7 +143,7 @@ struct WordsView: View {
             LazyVStack(spacing: 0) {
                 ForEach(items) { item in
                     if lockedIDs.contains(item.id) {
-                        Button { model.router.showPaywall(.mistakes) } label: {
+                        Button { model.offerYDSPlan(source: "mistakes", fallback: .mistakes) } label: {
                             WordRow(item: item).opacity(0.45).overlay(alignment: .trailing) {
                                 Image(systemName: "lock.fill").foregroundStyle(Palette.ink2).padding(.trailing, 20)
                             }
@@ -161,7 +161,7 @@ struct WordsView: View {
                     Rectangle().fill(Palette.line).frame(height: 1).padding(.leading, 20)
                 }
                 if !lockedIDs.isEmpty {
-                    Button { model.router.showPaywall(.mistakes) } label: {
+                    Button { model.offerYDSPlan(source: "mistakes", fallback: .mistakes) } label: {
                         Text(Mistakes.proLine(Mistakes.freeLimit + lockedIDs.count))
                             .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
                             .foregroundStyle(Palette.accent)
@@ -210,7 +210,7 @@ struct WordsView: View {
             let segment = segment, search = search, sort = sort
             let filter = segment == .all ? filter : WordFilter()
             items = await model.read { db in try WordQueries.list(segment: segment, search: search, filter: filter, sort: sort, db: db) } ?? []
-            let pro = model.isPro, only = filter.mistakesOnly
+            let pro = model.mistakesUnlimited, only = filter.mistakesOnly
             lockedIDs = only ? (await model.read { db in try Mistakes.lockedIDs(db: db, isPro: pro) } ?? []) : []
             stats = await model.read { db in try StatsQueries.week(db: db, clock: clock) }
         }

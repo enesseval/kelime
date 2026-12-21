@@ -16,6 +16,21 @@
       "productID": "pro.lifetime",
       "referenceName": "Pro Lifetime",
       "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "149.99",
+      "familyShareable": false,
+      "internalID": "6700000010",
+      "localizations": [
+        {
+          "description": "YDS'ye kadar günlük plan, geri sayım, mini deneme ve sınırsız Yanlışlarım. Tek seferlik.",
+          "displayName": "YDS Hazırlık Planı (Mart 2027)",
+          "locale": "tr"
+        }
+      ],
+      "productID": "yds.plan.2027a",
+      "referenceName": "YDS Plan 2027a",
+      "type": "NonConsumable"
     }
   ],
   "settings": {

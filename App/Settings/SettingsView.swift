@@ -136,10 +136,10 @@ struct SettingsView: View {
                 Divider().overlay(Palette.line)
                 SettingsRow("Kilit ekranında geri sayım") {
                     Toggle("", isOn: Binding(
-                        get: { data.lockCountdown && app.isPro },
+                        get: { data.lockCountdown && app.unlocksExamPlan(for: data.exam?.exam) },
                         set: { on in
-                            if on && !app.isPro {
-                                app.router.showPaywall(.examPlan)
+                            if on && !app.unlocksExamPlan(for: data.exam?.exam) {
+                                if data.exam?.exam == .yds { app.offerYDSPlan(source: "countdown", fallback: .examPlan) } else { app.router.showPaywall(.examPlan) }
                             } else {
                                 Task { await app.write(rebuildQueue: false) { db in try Settings.set(.examCountdownOn, on, in: db) } }
                             }
@@ -285,6 +285,13 @@ struct SettingsView: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint("Pro planlarını gösterir")
+            if app.purchases.ydsPlanActive {
+                SettingsSection("ÜYELİK") {
+                    SettingsRow(YDSPlan.settingsRow) {
+                        Image(systemName: "checkmark.seal.fill").foregroundStyle(Palette.greenInk)
+                    }
+                }
+            }
         }
     }
 
@@ -314,7 +321,7 @@ struct SettingsView: View {
                 linkRow("Satın alımları geri yükle", systemImage: "arrow.clockwise") {
                     Task {
                         let restored = await app.purchases.restore()
-                        toast = restored ? "Pro geri yüklendi" : (app.purchases.lastError ?? "Geri yüklenecek satın alma bulunamadı")
+                        toast = app.purchases.restoreMessage(restored: restored)
                     }
                 }
             }

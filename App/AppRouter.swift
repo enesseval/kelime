@@ -90,6 +90,10 @@ final class AppRouter {
     var discoverPath: [Route] = []
     var settingsPath: [Route] = []
     var paywall: PaywallRequest?
+    /// The YDS Hazırlık Planı page.
+    var ydsPlan: YDSPlanRequest?
+    /// The weekly mini exam.
+    var examQuizPresented = false
     /// Debug screenshots of a paywall design (`-paywallDesign wordCard`).
     var designPreview: PaywallDesign?
     /// Presents a Quick Review session full screen.
@@ -126,10 +130,10 @@ final class AppRouter {
     var shareOffer: ShareMomentOffer?
 
     /// A full-screen round (Quick Review, crossword or game) is on screen.
-    var roundOpen: Bool { reviewPresented || puzzle != nil || game != nil }
+    var roundOpen: Bool { reviewPresented || examQuizPresented || puzzle != nil || game != nil }
 
     /// Another sheet is up; a new one would be refused.
-    var sheetShown: Bool { paywall != nil || devPaywall != nil || trialSummary != nil || whatsNew != nil || weeklySummaryPresented || reminderAskPresented || devReminderAsk }
+    var sheetShown: Bool { paywall != nil || ydsPlan != nil || devPaywall != nil || trialSummary != nil || whatsNew != nil || weeklySummaryPresented || reminderAskPresented || devReminderAsk }
     /// The screen on top, as a short name (crash report's `screen`).
     var currentScreen: String {
         if let paywall { return "paywall." + paywall.trigger.rawValue }
@@ -152,6 +156,12 @@ final class AppRouter {
 
     /// Set by `openLists`; Kelimelerim shows Listeler and clears it.
     var listsRequested = false
+
+    struct YDSPlanRequest: Identifiable {
+        /// today / mistakes / countdown / paywall
+        let source: String
+        var id: String { source }
+    }
 
     struct PaywallRequest: Identifiable {
         let trigger: PaywallTrigger

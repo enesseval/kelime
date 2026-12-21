@@ -17,7 +17,11 @@ final class AppModel {
     private(set) var phase: Phase = .launching(step: .openDatabase, progress: 0)
 
     /// Bumped after every write, so screens reload what they show.
-    var dataVersion = 0
+    var dataVersion = 0 {
+        didSet { Task { await refreshGoal() } }
+    }
+    /// The exam of the current goal (nil: daily), for the YDS plan's entry points.
+    private(set) var goalExam: DeckID?
     /// A message for the main screen's toast, set by sheets that close right after an action.
     var pendingToast: String?
     /// True until the user finishes onboarding.
@@ -407,6 +411,27 @@ final class AppModel {
 
     /// Pro, as the purchase manager knows it (false while Pro is not on sale).
     var isPro: Bool { purchases.isPro }
+
+    func refreshGoal() async {
+        let clock = clock
+        goalExam = (await read { db in try ExamGoal.current(db: db, clock: clock)?.exam }) ?? nil
+    }
+
+    /// Yanlışlarım without the 10-word limit: Pro or the YDS plan.
+    var mistakesUnlimited: Bool { YDSPlan.unlocksMistakes(isPro: isPro, planActive: purchases.ydsPlanActive) }
+    /// The exam plan line and the lock-screen countdown are open for `exam`.
+    func unlocksExamPlan(for exam: DeckID?) -> Bool {
+        YDSPlan.unlocksExamPlan(isPro: isPro, planActive: purchases.ydsPlanActive, exam: exam)
+    }
+    /// The plan is offered here: the goal is YDS, no Pro, not owned, before the exam, product exists.
+    var ydsOfferVisible: Bool {
+        purchases.ydsPlanAvailable
+            && YDSPlan.offerVisible(isPro: isPro, owned: purchases.ydsPlanOwned, goal: goalExam, now: AppClock.system.now, ends: purchases.ydsPlanEnds)
+    }
+    /// Opens the YDS plan page when it is offered, else the normal paywall.
+    func offerYDSPlan(source: String, fallback: PaywallTrigger) {
+        if ydsOfferVisible { router.ydsPlan = AppRouter.YDSPlanRequest(source: source) } else { router.showPaywall(fallback) }
+    }
 
     /// Creates a list; free users with a list of their own get the paywall instead.
     func createList(title: String) async -> UserList? {

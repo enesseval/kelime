@@ -42,6 +42,16 @@ final class PurchaseManager {
         guard let campaignMetadata, AppClock.system.now < campaignMetadata.ends else { return nil }
         return campaignMetadata
     }
+    /// The YDS Hazırlık Planı: its package (offering `ydsplan`; nil while the product does not exist),
+    /// whether the `yds_plan` entitlement is held, and when the plan ends.
+    private(set) var ydsPlanPackage: Package?
+    private(set) var ydsPlanOwned = false
+    private(set) var ydsPlanEnds = YDSPlan.defaultEnds
+    /// The plan is on: held and before the exam's end.
+    var ydsPlanActive: Bool { YDSPlan.isActive(entitled: ydsPlanOwned, now: AppClock.system.now, ends: ydsPlanEnds) }
+    /// The purchase points show only when the product exists in the store.
+    var ydsPlanAvailable: Bool { Self.isOnSale && ydsPlanPackage != nil }
+    var ydsPlanPrice: String? { ydsPlanPackage.map { YDSPlan.priceText($0.storeProduct.priceDecimalNumber.decimalValue) } }
     /// A lifetime buyer: no banner, no campaign reminder.
     private(set) var isLifetime = CampaignStore.isLifetimeOwner
 
@@ -148,6 +158,9 @@ final class PurchaseManager {
             isPurchased = Self.isOnSale
             isPro = Self.isOnSale
         }
+        if let database = app.database, (try? database.reader.read { db in try Settings.bool(.ydsPlan, in: db) }) == true {
+            ydsPlanOwned = Self.isOnSale
+        }
         guard Self.isOnSale else {
             Task { await apply(nil) }
             return
@@ -162,7 +175,35 @@ final class PurchaseManager {
                 await self?.apply(info)
             }
         }
-        Task { await loadProducts() }
+        Task { await loadProducts(); await loadYDSPlan() }
+    }
+
+    /// Reads the `ydsplan` offering; a missing offering leaves the plan hidden.
+    func loadYDSPlan() async {
+        guard Self.isOnSale else { return }
+        let offering = try? await Purchases.shared.offerings().offering(identifier: YDSPlan.offeringID)
+        ydsPlanPackage = offering?.availablePackages.first
+        if let ends = YDSPlan.ends(fromMetadata: offering?.metadata) { ydsPlanEnds = ends }
+    }
+
+    /// Buys the YDS plan. `source` is today / mistakes / countdown / paywall.
+    func purchaseYDSPlan(source: String) async -> PurchaseResult {
+        guard let package = ydsPlanPackage else { return .failed }
+        lastError = nil
+        do {
+            let result = try await Purchases.shared.purchase(package: package)
+            if result.userCancelled { return .cancelled }
+            await apply(result.customerInfo)
+            let product = package.storeProduct.productIdentifier
+            UsageCounter.count(.purchase, signal: UsageSignal("Usage.purchase", ["kind": "ydsplan", "product": product, "source": source]))
+            return .purchased(kind: .paid, product: product)
+        } catch {
+            let code = (error as NSError).code
+            if code == ErrorCode.paymentPendingError.rawValue { return .pending }
+            if code == ErrorCode.purchaseCancelledError.rawValue { return .cancelled }
+            lastError = "Satın alma tamamlanamadı"
+            return .failed
+        }
     }
 
     /// Re-reads the offering's metadata (the campaign switch) and plans or removes the reminder.
@@ -170,6 +211,7 @@ final class PurchaseManager {
         if let offering = try? await Purchases.shared.offerings().current {
             campaignMetadata = NewYearCampaign.parse(offering.metadata, now: AppClock.system.now)
         }
+        if ydsPlanPackage == nil { await loadYDSPlan() }
         await CampaignStore.syncNotifications(campaign: campaign, lifetimePrice: lifetimeCampaignPrice, isLifetime: isLifetime)
     }
 
@@ -254,7 +296,13 @@ final class PurchaseManager {
         } catch {
             lastError = "Geri yükleme tamamlanamadı"
         }
-        return isPro
+        return isPro || ydsPlanActive
+    }
+
+    /// The toast after a restore: Pro, the YDS plan, or nothing found.
+    func restoreMessage(restored: Bool) -> String {
+        guard restored else { return lastError ?? "Geri yüklenecek satın alma bulunamadı" }
+        return !isPro && ydsPlanActive ? "Planın geri yüklendi" : "Pro geri yüklendi"
     }
 
     /// Reads the entitlement again (e.g. after the developer Pro switch).
@@ -280,7 +328,10 @@ final class PurchaseManager {
         }
         if let info {
             let lifetimeBought = info.entitlements[Self.entitlement].map { $0.isActive && $0.expirationDate == nil } ?? false
-            isLifetime = lifetimeBought || !info.nonSubscriptions.isEmpty
+            // The YDS plan is a non-consumable too, but it is not a lifetime Pro.
+            isLifetime = lifetimeBought || info.nonSubscriptions.contains { $0.productIdentifier != YDSPlan.productID }
+            ydsPlanOwned = (info.entitlements[YDSPlan.entitlementID]?.isActive ?? false)
+                || info.nonSubscriptions.contains { $0.productIdentifier == YDSPlan.productID }
             CampaignStore.isLifetimeOwner = isLifetime
             // A lifetime buyer must not get the campaign reminders later the same day.
             if isLifetime { CampaignStore.cancelAll() }
@@ -294,6 +345,7 @@ final class PurchaseManager {
         guard let app, let database = app.database else { return }
         let onSale = Self.isOnSale
         let purchased = isPurchased, trialEnd = onSale ? trial.trial?.endsAt : nil
+        let planOwned = ydsPlanOwned, planEnds = Int(ydsPlanEnds.timeIntervalSince1970), hasInfo = info != nil
         let canWriteTrial = trial.trial != nil || !onSale
         // Compared with the state last acted on (kept in the database), not with the state the
         // database implies: a trial that ran out while the app was closed changed nothing there.
@@ -301,6 +353,8 @@ final class PurchaseManager {
             try ProEntitlement.cache(grant, db: db)
             if info != nil || !onSale { try ProEntitlement.cachePurchased(purchased, db: db) }
             if canWriteTrial { try ProEntitlement.cacheTrialEnd(trialEnd, db: db) }
+            if hasInfo { try Settings.set(.ydsPlan, planOwned, in: db) }
+            try Settings.set(.ydsPlanEnds, planEnds == Int(YDSPlan.defaultEnds.timeIntervalSince1970) ? nil : planEnds, in: db)
             return try ProEntitlement.noteEffective(try ProEntitlement.isPro(db: db), db: db)
         }) ?? false
         if changed {

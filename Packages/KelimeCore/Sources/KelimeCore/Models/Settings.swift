@@ -52,6 +52,10 @@ public enum SettingKey: String, CaseIterable, Sendable {
     case trialEnd = "trial_end"
     /// The exam countdown Live Activity is switched on (default off, `ExamCountdownLine`).
     case examCountdownOn = "exam_countdown_on"
+    /// The `yds_plan` entitlement is active (cached for the Live Activity and gates), `"1"`/`"0"`.
+    case ydsPlan = "yds_plan"
+    /// When the plan ends if the offering metadata moved it, seconds since 1970.
+    case ydsPlanEnds = "yds_plan_ends"
     /// The effective Pro state (bought or trial) the app last acted on, `"1"` or `"0"`.
     case lastEffectivePro = "last_effective_pro"
     /// Card ids of the last Quick Review round, comma separated (next round avoids them).

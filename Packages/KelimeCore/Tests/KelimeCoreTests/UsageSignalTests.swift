@@ -4,7 +4,7 @@ import Testing
 
 struct UsageSignalTests {
     @Test func everyPaywallTriggerSendsItsOwnNameAsSource() {
-        let expected = ["moment", "archive", "personalPuzzle", "examPlan", "lists", "share", "discover", "rotation", "base", "trialEnded", "garden", "mistakes", "newyear"]
+        let expected = ["moment", "archive", "personalPuzzle", "examPlan", "lists", "share", "discover", "rotation", "base", "trialEnded", "garden", "mistakes", "newyear", "ydsplan", "afterExam"]
         #expect(Set(PaywallTrigger.allCases.map(\.rawValue)) == Set(expected))
         for trigger in PaywallTrigger.allCases {
             let signal = UsageSignal.paywallShown(trigger)

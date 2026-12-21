@@ -100,6 +100,8 @@ public enum ReviewSource: String, Codable, Sendable, DatabaseValueConvertible {
     case game
     case sentence
     case gapFill
+    /// The YDS plan's weekly mini exam.
+    case examQuiz
 }
 
 /// One answered question. Feeds "this week" stats and the free daily limit.

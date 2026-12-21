@@ -1,0 +1,133 @@
+import KelimeCore
+import KelimeUI
+import SwiftUI
+
+/// "YDS'ye kadar senin planın": the one-time YDS Hazırlık Planı (docs/V1_4_3_PLAN.md §8.3).
+struct YDSPlanView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    let source: String
+    @State private var working = false
+    @State private var toast: String?
+
+    private var purchases: PurchaseManager { app.purchases }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                Text(YDSPlan.title).font(KelimeFont.english(30, relativeTo: .largeTitle)).tracking(-0.6)
+                Text(YDSPlan.subtitle(daysLeft: YDSPlan.daysLeft(today: app.clock.today) ?? 0))
+                    .font(KelimeFont.ui(16, relativeTo: .body))
+                    .foregroundStyle(Palette.ink2)
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(YDSPlan.bullets, id: \.self) { line in
+                        HStack(alignment: .top, spacing: 10) {
+                            Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.green)
+                            Text(line).font(KelimeFont.ui(16, relativeTo: .body))
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .surfaceCard()
+                if let price = purchases.ydsPlanPrice {
+                    Text(YDSPlan.priceLine(price))
+                        .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
+                }
+            }
+            .foregroundStyle(Palette.ink)
+            .padding(.horizontal, 20)
+            .padding(.top, 28)
+            .padding(.bottom, 12)
+            .readableWidth(700)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) { footer }
+        .screenBackground()
+        .toast($toast)
+        .task {
+            await purchases.loadYDSPlan()
+            Analytics.signal("ydsplan.shown", ["source": source])
+        }
+    }
+
+    private var footer: some View {
+        VStack(spacing: 8) {
+            Button { Task { await buy() } } label: {
+                if working { ProgressView().tint(Palette.onAccent) } else { Text(YDSPlan.buyButton) }
+            }
+            .buttonStyle(PrimaryButtonStyle(height: 54))
+            .disabled(working || purchases.ydsPlanPackage == nil)
+            Button(YDSPlan.proLink) {
+                Analytics.signal("ydsplan.proTapped", [:])
+                dismiss()
+                app.router.showPaywall(.ydsplan)
+            }
+            .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
+            .foregroundStyle(Palette.accent)
+            .frame(minHeight: 44)
+            Text(YDSPlan.legal)
+                .font(KelimeFont.ui(11, relativeTo: .caption2))
+                .foregroundStyle(Palette.ink2)
+                .multilineTextAlignment(.center)
+            HStack(spacing: 18) {
+                Button("Satın alımları geri yükle") { Task { await restore() } }
+                Button("Kullanım koşulları") { openURL(Legal.termsURL) }
+                Button("Gizlilik") { openURL(Legal.privacyURL) }
+            }
+            .font(KelimeFont.ui(12, weight: .semibold, relativeTo: .caption))
+            .foregroundStyle(Palette.ink2)
+            .frame(minHeight: 28)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
+        .padding(.bottom, 6)
+        .readableWidth(700)
+        .background(Palette.background.opacity(0.97).ignoresSafeArea())
+        .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+    }
+
+    private func buy() async {
+        working = true
+        defer { working = false }
+        switch await purchases.purchaseYDSPlan(source: source) {
+        case .purchased:
+            // The goal becomes YDS with its date, and the lock-screen countdown starts.
+            await app.setGoal(YDSPlan.purchaseGoal, source: "ydsplan")
+            await app.write(rebuildQueue: false) { db in try Settings.set(.examCountdownOn, true, in: db) }
+            app.pendingToast = YDSPlan.purchasedToast
+            dismiss()
+        case .pending: toast = "Satın alma onay bekliyor"
+        case .failed: toast = purchases.lastError
+        case .cancelled: break
+        }
+    }
+
+    private func restore() async {
+        working = true
+        defer { working = false }
+        let restored = await purchases.restore()
+        toast = purchases.restoreMessage(restored: restored)
+    }
+}
+
+/// "Yalnız YDS'ye mi hazırlanıyorsun? 149 TL'lik plana bak": under the plans of every paywall
+/// while the goal is YDS (§8.3).
+struct YDSPlanLink: View {
+    @Environment(AppModel.self) private var app
+    let trigger: PaywallTrigger
+
+    var body: some View {
+        if app.ydsOfferVisible, trigger != .ydsplan, trigger != .afterExam, let price = app.purchases.ydsPlanPrice {
+            Button(YDSPlan.paywallLink(price: price)) {
+                app.router.paywall = nil
+                Task {
+                    try? await Task.sleep(for: .milliseconds(500))
+                    app.router.ydsPlan = AppRouter.YDSPlanRequest(source: "paywall")
+                }
+            }
+            .font(KelimeFont.ui(13, weight: .semibold, relativeTo: .footnote))
+            .foregroundStyle(Palette.accent)
+            .frame(minHeight: 32)
+        }
+    }
+}

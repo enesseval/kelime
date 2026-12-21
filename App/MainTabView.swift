@@ -68,6 +68,12 @@ struct MainTabView: View {
         .paywallPresentation(item: $router.paywall) { request in
             WidgetPaywall(request: request).trackPaywall(request.trigger).environment(model)
         }
+        .sheet(item: $router.ydsPlan) { request in
+            YDSPlanView(source: request.source).environment(model)
+        }
+        .fullScreenCover(isPresented: $router.examQuizPresented) {
+            ExamQuizView().environment(model)
+        }
         .paywallPresentation(item: $router.devPaywall) { request in
             WidgetPaywall(request: request).environment(\.paywallSource, request.trigger).environment(model)
         }

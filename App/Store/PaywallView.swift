@@ -45,7 +45,7 @@ struct PaywallView: View {
         case .rotation: "rotation"
         case .personalPuzzle, .archive: "puzzle"
         case .discover: "discover"
-        case .base, .moment, .trialEnded, .garden, .newyear: nil
+        case .base, .moment, .trialEnded, .garden, .newyear, .ydsplan, .afterExam: nil
         case .mistakes: "puzzle"
         }
     }
@@ -193,6 +193,7 @@ struct PaywallView: View {
                 .multilineTextAlignment(.center)
                 .lineLimit(2, reservesSpace: true)
                 .minimumScaleFactor(0.9)
+            YDSPlanLink(trigger: request.trigger)
             HStack(spacing: 18) {
                 Button("Geri yükle") { Task { await restore() } }
                 Button("Koşullar") { openURL(Legal.termsURL) }
@@ -217,7 +218,7 @@ struct PaywallView: View {
         case .archive: "Haftada 2 bulmaca ücretsiz. Pro ile kaçırdığın günlerin hepsini çöz."
         case .examPlan: "Sınav gününe kadar her gün kaç kelime çalışman gerektiğini görelim."
         case .discover: "Diğer öğrencilerin hazırladığı listeleri ekle; widget'ında ve Hızlı Tekrar'da dönsün."
-        case .base: "Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro yenilerini ekler."
+        case .base, .ydsplan, .afterExam: "Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro yenilerini ekler."
         case .moment: "Birkaç gündür buradasın. Ücretsiz olan her şey öyle kalır; Pro daha fazlasını açar."
         case .trialEnded: "Ücretsiz olan her şey öyle kalır; Pro denemede kullandıklarını geri açar."
         case .garden: "Gece ve Sonbahar temaları Pro ile açılır; bahçen ve Gündüz teması ücretsiz."
@@ -309,7 +310,7 @@ struct PaywallView: View {
         working = true
         defer { working = false }
         let restored = await purchases.restore()
-        toast = restored ? "Pro geri yüklendi" : (purchases.lastError ?? "Geri yüklenecek satın alma bulunamadı")
+        toast = purchases.restoreMessage(restored: restored)
     }
 }
 

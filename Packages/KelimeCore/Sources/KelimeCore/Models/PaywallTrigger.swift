@@ -20,6 +20,10 @@ public enum PaywallTrigger: String, Sendable, CaseIterable, Identifiable {
     case mistakes
     /// The year-end campaign (banner, notification).
     case newyear
+    /// "Tüm Pro özelliklerini gör" on the YDS plan page.
+    case ydsplan
+    /// The card after the exam, for a plan owner without Pro.
+    case afterExam
 
     public var id: String { rawValue }
 
@@ -38,6 +42,7 @@ public enum PaywallTrigger: String, Sendable, CaseIterable, Identifiable {
         case .garden: "Bahçe temaları"
         case .mistakes: "Zayıf kelimelerinin hepsi"
         case .newyear: "Yılbaşına özel"
+        case .ydsplan, .afterExam: Self.base.headline(deck: deck)
         }
     }
 }
