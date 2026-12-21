@@ -521,3 +521,57 @@ kapanır; öğrenilen kelimeler ve Yanlışlarım (ilk 10 sınırıyla) kalır.
 4. Mini deneme: aynı hafta ikinci çözüm ilk sonucu değiştirmez; pazartesi yeni deneme; 10/10 dağılım.
 5. Satın alınca hedef YDS'ye geçer, tarih 28.03.2027.
 6. Sınav sonrası kart bir kez.
+
+## Cihaz testi sonrası değişiklikler (22.12)
+
+Bu bölüm önceki bölümlerle çelişirse bu bölüm geçerlidir.
+
+**§4.1 YDS tarihi:** YDS seçilince "Sınavın ne zaman?" satırı ve tarih seçici gösterilmez. Yerine bilgi
+satırı: **"YDS 2027/1 · 28 Mart 2027 · {N} gün kaldı"**, altında küçük metin düğmesi **"Farklı bir
+tarihe gireceğim"** (dokununca tarih seçici). YÖKDİL/IELTS değişmez. Eski kullanıcı kartında ve
+Profil › Hedef'te de aynı.
+
+**§6 Yanlışlarım → Zorlandığın kelimeler (birleştirme):** Ayrı "Yanlışlarım" adı ve listesi kalkar;
+mekanizma var olan "zorlanılan" kelimelerle birleşir.
+- Tek liste: var olan zorlanılan kelimeler ∪ §6.1 kuralıyla giren kelimeler (yanlış cevap, ipuçlu
+  bulmaca). Çıkış §6.1 kuralı (son yanlıştan sonra iki farklı günde doğru). Var olan "zorlanılan"
+  sayacı (Bugün istatistiği "8 zorlanılan") bu listenin sayısıdır.
+- Adlar: Bugün kartı **"Zorlandığın kelimeler"** / **"{N} kelime seni bekliyor"** / **"Tekrar et"**;
+  Oyna satırı **"Zorlandıkların · {N}"** (boşken alt yazı "Zorlandığın kelimeler burada toplanır");
+  Kelimeler filtresi var olan "Zorlanılan" filtresi (ayrı "Yanlışlarım" filtresi kalkar); tur sonu
+  "{d}/{N} doğru · {k} kelime listeden çıktı"; sınır satırları "{N} kelimenin hepsini tekrar etmek
+  için Pro" ve "{N} zorlandığın kelime var, ilk 10'unu çalışıyorsun.".
+- YDS planı maddesi: **"Zorlandığın kelimelerin hepsini tekrar"** (§8.3). Android/Play ürün açıklaması lead'de.
+- "yanlış" sözcüğü kullanıcıya görünen hiçbir metinde geçmez. Sinyal ve kod adları (`mistakes`) değişmez.
+
+**§3 davet bekleme metni:** `granted:false` sonucu **"Kodun kaydedildi. Pro üyeliğin birkaç dakika
+içinde hesabına tanımlanacak."** Kabulden sonra uygulama 10 sn, 60 sn ve 5 dk sonra
+entitlement'ı yeniden çeker; Pro gelince toast **"Pro üyeliğin tanımlandı!"**. Davet eden tarafta
+durum yenilemesi uygulama her öne geldiğinde (6 saat kuralı yerine en çok 10 dakikada bir).
+
+**§7.3 şerit:** × kapatıldığı gün ve sonraki 3 gün görünmez, 4. gün döner (6 Ocak kuralı aynı).
+Yerleşim: × kartın sağ üst köşesinde (kenardan 8 pt), "İncele" düğmesi kartın tam genişliğinde, metin
+kesilmez (gerekirse satır kırılır).
+
+**§8.3 YDS planı sayfası:** Alttan açılan yarım sayfa (iOS `.medium` + `.large` detent, Android
+bottom sheet). Üstte büyük **"YDS'ye {N} gün"** (serif, ana paywall başlık stili), altında alt metin;
+maddeler ana Pro paywall'ının özellik kartı stilinde; fiyat satırı ve "Planımı başlat" ana paywall
+satın alma düğmesi stilinde. Metinler §8.3'teki gibi (madde 4 yukarıdaki yeni metin).
+
+## 9. iOS otomatik test (yalnız DEV_TOOLS)
+
+Profil › GELİŞTİRİCİ › **"Otomatik test"**: düğmeye basınca uygulama kendi kendine aşağıdaki
+senaryoları çalıştırır ve sonuçları ekranda listeler (geçti / kaldı / atlandı + kısa açıklama),
+ayrıca `Documents/autotest-{tarih}.log` dosyasına yazar ve "Kaydı paylaş" ile paylaşılır.
+
+- Senaryolar gerçek kullanıcının verisini bozmaz: ayrı geçici veritabanı ve ayarlarla çalışır,
+  sanal saatle gün ilerletir; sonunda temizler. Gerçek ağ/mağaza gereken adımlar canlı okur, satın alma yapmaz.
+- Kapsam (test listesindeki maddeler): A tanıtım ayar yazımı (YDS/YÖKDİL/tarihsiz), B güncelleme
+  içe alma, C zorlandıklar giriş/çıkış ve 10 sınırı, D paylaşım anları (kurulum günü, 3 an/7 gün,
+  ret sessizliği, ayar), E davet: sunucudan kod çekme (gerçek), sonuç metinleri, kabul sonrası
+  yenileme zamanlaması (sahte aktarım), F kampanya: canlı offering metadata okuma, şerit görünürlüğü
+  ve × kuralı, fiyat biçimi (canlı mağaza fiyatıyla), bildirim kurma/iptal (gerçek bekleyen
+  bildirim listesiyle, test kimlikleriyle), G YDS: canlı `ydsplan` offering ve ürün fiyatı okuma,
+  plan yetkisi tarih sınırı, mini deneme dağılımı, H YDS liste sayısı.
+- Her adım süreyle loglanır; çökmeden devam eder (bir adımın hatası diğerlerini durdurmaz).
+- Lead ve Android oturumu bu kaydı okuyup test tablosunu doldurur.

@@ -61,6 +61,17 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2026-12-22 · 1.4.3 cihaz testi sonrası (kurallar `docs/V1_4_3_PLAN.md` "Cihaz testi sonrası değişiklikler") · iOS [ ] Android [ ]
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 1 | YDS seçilince bilgi satırı "YDS 2027/1 · 28 Mart 2027 · N gün kaldı" + "Farklı bir tarihe gireceğim" | [ ] | [ ] |
+| 2 | Yanlışlarım → "Zorlandığın kelimeler" birleştirmesi, tüm metinler, ayrı filtre kalkar | [ ] | [ ] |
+| 3 | Davet bekleme metni, kabul sonrası 10 sn/60 sn/5 dk yenileme, "Pro üyeliğin tanımlandı!", davet eden 10 dk | [ ] | [ ] |
+| 4 | Yılbaşı şeridi: × sağ üst, "İncele" tam genişlik; × sonrası 3 gün + dönüş 4. gün | [ ] | [ ] |
+| 5 | YDS planı sayfası alttan yarım sayfa, ana paywall stili | [ ] | [ ] |
+| 6 | iOS otomatik test (§9) | [ ] | — |
+
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
 Sürüm adı iki tarafta 1.4.0 olur. Her alt madde planın aynı numaralı bölümüdür; sayılar, sinyal
