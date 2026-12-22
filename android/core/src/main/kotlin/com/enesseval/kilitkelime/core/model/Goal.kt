@@ -22,7 +22,9 @@ object Goal {
 
     /** The line that replaces the date question while YDS sits on its own exam day (22.12). */
     fun ydsInfo(today: LocalDate): String =
-        "YDS 2027/1 · 28 Mart 2027 · ${java.time.temporal.ChronoUnit.DAYS.between(today, YDS_DATE)} gün kaldı"
+        java.time.temporal.ChronoUnit.DAYS.between(today, YDS_DATE).let { days ->
+            "YDS 2027/1 · 28 Mart 2027 · " + if (days <= 0) "sınav bugün" else "$days gün kaldı"
+        }
     const val OTHER_DATE = "Farklı bir tarihe gireceğim"
 
     data class Selected(val exam: DeckID, val date: LocalDate?)

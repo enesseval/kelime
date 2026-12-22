@@ -21,7 +21,7 @@ object YDSPlan {
     private val DEFAULT_END: Instant = LocalDateTime.of(2027, 3, 28, 23, 59).atZone(ISTANBUL).toInstant()
 
     const val LOCKED_LINE = "Günlük plan ve mini deneme"
-    fun paywallLink(price: String) = "Yalnız YDS'ye mi hazırlanıyorsun? $price'lik plana bak"
+    fun paywallLink(price: String) = "Yalnız YDS'ye mi hazırlanıyorsun? YDS planına bak · $price"
     const val TITLE = "YDS'ye kadar senin planın"
     val ITEMS = listOf(
         "Sınav tarihine göre günlük kelime planı", "Kilit ekranında YDS geri sayımı",

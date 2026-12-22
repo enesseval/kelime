@@ -93,6 +93,6 @@ object ExamQuiz {
     }
 
     fun change(percent: Int, previous: Int?): String =
-        if (previous == null) "İlk denemen, bundan sonrası kıyas"
+        if (previous == null) "İlk denemen. Sonraki haftalar bununla karşılaştırılır."
         else "Geçen haftadan ${if (percent >= previous) "+" else ""}${percent - previous} puan"
 }

@@ -138,7 +138,7 @@ private fun subtitle(trigger: PaywallTrigger) = when (trigger) {
     PaywallTrigger.TRIAL_ENDED -> "3 günlük deneme bitti. Ücretsiz olan her şey öyle kalır; Pro hepsini yeniden açar."
     PaywallTrigger.MISTAKES -> "Zorlandığın kelimelerin hepsini tekrar et."
     PaywallTrigger.NEWYEAR -> "Ömür boyu Pro yılbaşına özel fiyatla."
-    PaywallTrigger.YDS_PLAN, PaywallTrigger.AFTER_EXAM, PaywallTrigger.BASE -> "Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro yenilerini ekler."
+    PaywallTrigger.YDS_PLAN, PaywallTrigger.AFTER_EXAM, PaywallTrigger.BASE -> "Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro bunlara ek özellikler açar."
 }
 
 private fun PurchaseManager.State.pkg(plan: Plan): Package? = when (plan) {

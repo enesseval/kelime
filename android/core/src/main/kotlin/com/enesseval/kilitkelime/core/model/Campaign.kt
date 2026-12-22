@@ -85,7 +85,7 @@ data class Campaign(val ends: OffsetDateTime, val lifetimeWas: String?, val year
 
     fun body(kind: Kind, price: String, was: String?): String = if (kind == Kind.START) {
         "Yılbaşına özel ömür boyu Pro ${was?.let { "$it yerine " } ?: ""}$price. Teklif 7 Ocak'ta bitiyor."
-    } else "Ömür boyu Pro'yu $price'ye almak için yarına kadar vaktin var."
+    } else "Ömür boyu Pro'da yılbaşı fiyatı yarın bitiyor: $price."
 
     companion object {
         const val NAME = "newyear"

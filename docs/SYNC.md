@@ -61,7 +61,7 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
-### 2026-12-22 · 1.4.3 metin denetimi · iOS [ ] Android [ ]
+### 2026-12-22 · 1.4.3 metin denetimi · iOS [ ] Android [x]
 Fiyata Türkçe ek getirilmez (mağaza fiyatı "₺499,99" biçiminde gelince "₺499,99'ye" yanlış okunur).
 
 | # | Eski | Yeni |
