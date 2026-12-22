@@ -39,7 +39,7 @@ Kaynaklar: developer.android.com (widget discovery-promotion, discoverability), 
    - Bugün ekranında sarı "!" kart: "Widget ekli değil. Kelimeler kilit ekranına gelmiyor, tam verim için ekle (30 sn)." Düğme "Ekle" (rehber / Android pin), ve "Ekledim" + kapat.
    - Gösterim: 1. ve 3. gün, en fazla 2 kez; kapatılınca o gün çıkmaz. Ayarlar'daki "Widget" satırında widget yokken küçük sarı nokta kalır.
    - iOS'ta tespit dolaylı (heartbeat), yanlış uyarı olabilir: "Ekledim" kartı kalıcı kapatır. Özellik kilitlenmez (App Review 5.1.2(i)).
-4. **Kurunca ödül (kullanıcı kararı 22.12: evet).** Öneri: bahçeye özel bir bitki ("Kilit çiçeği"), ilk widget tespitinde bir kez, kısa kutlama ekranıyla. Seri dondurma hakkı alternatif. Kesin ödül kullanıcıya sorulacak.
+4. **Kurunca ödül: "Kilit çiçeği" (karar 22.12).** İlk widget tespitinde bir kez bahçeye özel bir bitki eklenir; kısa kutlama ekranı ("Kilit ekranın artık bahçene bağlı"). Bitki kalıcıdır, solmaz, bahçede ayrı bir yerde durur, bahçe paylaşım görselinde görünür. Görseli `design/bahce/` kurallarıyla çizilir. Neden: kullanıcı kendi bahçesinde gördüğü bir şeyi daha çok sahiplenir; seri dondurma görünmez kalırdı.
 5. **Ayarlar/Profil'de "Widget kurulu / değil" satırı.** Değilse rehberi açar.
 
 ## Ölçüm (yeni olaylar, iki platform aynı ad)
@@ -55,4 +55,3 @@ Analiz: kurma oranı kaynağa göre; kuran/kurmayan 7. ve 14. gün kalma (Teleme
 ## Açık sorular (kullanıcıya)
 
 - Widget adımı onboarding'de kaçıncı sırada olsun, seviye testinden önce mi sonra mı?
-- Ödül: Kilit çiçeği mi, seri dondurma mı?
