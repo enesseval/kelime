@@ -525,7 +525,7 @@ struct WeekStatsRow: View {
 
     var body: some View {
         ProportionalHStack(weights: [1, 1, 1.4], spacing: 1) {
-            stat("\(stats.learnedThisWeek)", "öğrenildi", color: Palette.ink)
+            stat("\(stats.learnedThisWeek)", "bu hafta öğrenildi", color: Palette.ink)
             stat("\(stats.strugglingNow)", "zorlanılan", color: Palette.amberInk)
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 5) {
@@ -561,6 +561,7 @@ struct WeekStatsRow: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value).font(KelimeFont.ui(24, weight: .semibold, relativeTo: .title2)).foregroundStyle(color)
             Text(label).font(KelimeFont.ui(12, relativeTo: .caption)).foregroundStyle(Palette.ink2)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
         .padding(14)

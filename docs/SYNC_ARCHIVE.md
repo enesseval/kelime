@@ -4,6 +4,11 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2026-12-22 · 1.4.3 istatistik kartı etiketi · iOS [x] Android [x]
+Bugün'deki istatistik kartında haftalık sayının etiketi "öğrenildi" yerine **"bu hafta öğrenildi"** (sayı aynı: son 7 günde öğrenilen). Toplamla karışmasın diye. Dar ekranda iki satıra kırılabilir, kesilmez.
+
+**iOS notu:** `WeekStatsRow` etiketi "bu hafta öğrenildi", `fixedSize(vertical)` ile iki satıra kırılır. Etiket koddan düz metin olduğu için `Localizable.xcstrings`'te karşılığı yok.
+
 ### 2026-12-22 · 1.4.3 kelime puanı ve "Pro'n" metinleri (kurallar `docs/V1_4_3_PLAN.md` §10, §11) · iOS [x] Android [x]
 
 | # | Madde | iOS | Android |
