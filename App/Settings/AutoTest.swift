@@ -338,7 +338,10 @@ final class AutoTestRunner {
             return "\(lifetime.localizedPriceString) · kampanya biçimi \(text)\(amount == nil ? " (çözülemedi)" : "")"
         }
         await step("Bildirim planı ve iptali (gerçek bekleyen liste, test kimlikli)") {
-            guard await Reminder.isAuthorized() else { throw Skip(reason: "Bildirim izni yok") }
+            // On a test device the run asks once; the system dialog has to be answered on screen.
+            var allowed = await Reminder.isAuthorized()
+            if !allowed { allowed = await Reminder.requestAuthorization() }
+            guard allowed else { throw Skip(reason: "Bildirim izni yok") }
             let center = UNUserNotificationCenter.current()
             let ids = ["autotest-start", "autotest-lastday"]
             let now = AppClock.system.now
