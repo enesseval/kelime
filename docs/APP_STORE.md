@@ -77,6 +77,16 @@ Anahtar kelime yalnızca uygulamanın kendi kelime alanından seçilebilir; bir 
 - "Sınav listeleri" özel ürün sayfası: YDS planı ve mini deneme görselleriyle yenilenir (iPad dahil).
 - Play: aynı iki yeni görsel.
 
+### Play sürüm notu (1.4.3, en çok 500 karakter; AAB sürümü oluşturulurken girilir)
+
+<tr-TR>
+• Hedefini seç: Günlük İngilizce, YDS, YÖKDİL ya da IELTS. Bugün ekranın ve kelime listen buna göre hazırlanır.
+• Sınavına kaç gün kaldığını Bugün ekranında gör.
+• Akıllı tekrar: zorlandığın kelimeler daha sık gelir, aynı kelimeler üst üste çıkmaz.
+• YDS Hazırlık Planı: günlük plan, kilit ekranında geri sayım, her hafta 20 soruluk mini deneme.
+• Arkadaşını davet et: davetinle katılan arkadaşına da sana da 1 hafta Pro.
+</tr-TR>
+
 ## Her sürümde yayın öncesi liste (kullanıcı kararı, 14.12.2026)
 Bunlar bitmeden güncelleme gönderilmez:
 - [ ] Yeni özelliği gösteren görseller: iPhone 6.3" (tr, en-US), iPad 13" (tr, en-US), Play (tr)
