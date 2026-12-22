@@ -1,5 +1,5 @@
 {
- "contentVersion": 14,
+ "contentVersion": 15,
  "cards": [
   {
    "id": "a2-think",
@@ -6774,8 +6774,8 @@
    "tr": [
     "Kardeşin var mı?"
    ],
-   "example_en": "Any brothers or sisters? Yes, one brother.",
-   "example_tr": "Kardeşin var mı? Evet, bir erkek kardeşim var.",
+   "example_en": "Do you have any brothers or sisters? Yes, one brother.",
+   "example_tr": "Hiç kardeşin var mı? Evet, bir erkek kardeşim var.",
    "decks": [
     "general"
    ]
@@ -7147,7 +7147,7 @@
   },
   {
    "id": "a1-p-there-is",
-   "word": "There is a…",
+   "word": "There is a",
    "pos": "phrase",
    "level": "A1",
    "tr": [
@@ -9965,8 +9965,8 @@
    "pos": "conj",
    "level": "B1",
    "tr": [
-    "-medikçe",
-    "-mezse"
+    "eğer … değilse",
+    "-medikçe"
    ],
    "example_en": "I won't go unless you come with me.",
    "example_tr": "Sen benimle gelmedikçe ben gitmem.",
@@ -10257,7 +10257,8 @@
    "pos": "v",
    "level": "B1",
    "tr": [
-    "izin vermek"
+    "izin vermek",
+    "müsaade etmek"
    ],
    "example_en": "They don't allow children to play here.",
    "example_tr": "Çocukların burada oynamasına izin vermiyorlar.",
@@ -20262,10 +20263,11 @@
    "pos": "n",
    "level": "C1",
    "tr": [
-    "paradigma"
+    "paradigma",
+    "model"
    ],
-   "example_en": "This breakthrough will change the academic paradigm.",
-   "example_tr": "Bu buluş akademik paradigmayı değiştirecek.",
+   "example_en": "The internet created a new paradigm in working life.",
+   "example_tr": "İnternet, çalışma hayatında yeni bir paradigma yarattı.",
    "decks": [
     "general",
     "ielts",
