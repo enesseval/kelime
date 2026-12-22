@@ -4,6 +4,11 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2026-12-22 · Deneme bitti ekranı: sınav kutucuğu · iOS [x] Android [x]
+Deneme bitti ekranındaki "%{N} · Sınav planı" kutucuğu ne anlattığını söylemiyordu. Etiket **"Sınav listesi tamamlandı"** olur (değer aynı: "%{N}").
+iOS: `TrialSummary.swift`, test `ReverseTrialTests`.
+Android: `FreeTrial.kt` kutucuğu, test `FreeTrialTest`; debug "Kampanya: indirimli" önizlemesi 499,99.
+
 ### 2026-12-22 · 1.4.3 metin denetimi · iOS [x] Android [x]
 Android: tamam (788cf54, a5336f1). Kampanya bildirimi: teklif ya da fiyat okunamazsa `CampaignNotifier.tick` bekleyenleri silmeden döner; yalnız teklif okunup kampanya kapalıysa ya da sahip/ayar kapalıysa iptal eder. YDS planı sayfasında geri yükleme plan ya da Pro bulunca sayfayı kapatır ve "Planın geri yüklendi" / "Pro geri yüklendi" der.
 

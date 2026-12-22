@@ -128,7 +128,7 @@ object FreeTrial {
             if (archivePuzzles > 0) add(Tile("$archivePuzzles", "Arşivden bulmaca"))
             if (personalPuzzles > 0) add(Tile("$personalPuzzles", "Sana Özel Bulmaca"))
             if (ownLists > 0) add(Tile("$ownLists", "Kendi listen"))
-            if ((examPercent ?: 0) > 0) add(Tile("%$examPercent", "Sınav planı"))
+            if ((examPercent ?: 0) > 0) add(Tile("%$examPercent", "Sınav listesi tamamlandı"))
         }
     }
 

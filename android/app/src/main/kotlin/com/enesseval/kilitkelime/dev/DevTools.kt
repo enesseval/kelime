@@ -111,7 +111,7 @@ fun DevSection() {
         Divider()
         SettingsRow("Ödeme ekranı (Bahçe temaları)", onClick = { preview(PaywallTrigger.GARDEN) })
         Divider()
-        SettingsRow("Kampanya: indirimli (399,99)", "Önizleme; satın alınamaz", onClick = { CampaignPreview.show(app, "399,99 TL", 399_990_000) })
+        SettingsRow("Kampanya: indirimli (499,99)", "Önizleme; satın alınamaz", onClick = { CampaignPreview.show(app, "499,99 TL", 499_990_000) })
         SettingsRow("Kampanya: indirimsiz (699,99)", "Önizleme; satın alınamaz", onClick = { CampaignPreview.show(app, "699,99 TL", 699_990_000) })
         SettingsRow("Kampanya bildirimini gönder", "Önce bir kampanya önizlemesi aç", onClick = { CampaignPreview.notify(app) })
         // The debug package has no store products: the sheet is looked at with the Turkish price written in.

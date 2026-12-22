@@ -134,7 +134,7 @@ class FreeTrialTest {
         assertEquals(listOf("0", "0"), empty.tiles().map { it.value })
         val full = FreeTrial.Summary(2, 1, 3, 40, studiedWords = 57, streak = 3)
         assertEquals(
-            listOf("Çalışılan kelime", "Gün seri", "Arşivden bulmaca", "Sana Özel Bulmaca", "Kendi listen", "Sınav planı"),
+            listOf("Çalışılan kelime", "Gün seri", "Arşivden bulmaca", "Sana Özel Bulmaca", "Kendi listen", "Sınav listesi tamamlandı"),
             full.tiles().map { it.label },
         )
         assertEquals(listOf("57", "3", "2", "1", "3", "%40"), full.tiles().map { it.value })
