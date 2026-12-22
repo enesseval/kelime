@@ -367,16 +367,19 @@ Bitiş 7 Ocak 2027 23:59 (İstanbul).
 
 - Kampanya **RevenueCat offering metadata** ile açılır (uygulama güncellemesi gerekmez); lead,
   mağaza fiyatları devreye girince `default` offering'e şunu yazar:
-  `{"campaign":"newyear","ends":"2027-01-07T23:59:00+03:00","lifetime_was":"699,99 TL","yearly_after":"249,99 TL"}`
+  `{"campaign":"newyear","ends":"2027-01-07T23:59:00+03:00","lifetime_was":"699,99 TL"}` (yearly_after yok, §7.2)
 - Uygulama kampanyayı yalnız `campaign == "newyear"` ve şimdi < `ends` iken gösterir. Metadata yoksa
   ya da süre geçtiyse hiçbir kampanya öğesi görünmez.
 - Fiyatlar her zaman mağazadan okunur; eski fiyat metni metadata'dan.
 
 ### 7.2 Yıllık ilk yıl
 
-- iOS: yıllık abonelikte tek giriş teklifi olur; kampanya süresince giriş teklifi "1 yıl, peşin
-  179,99 TL" (ASC'de tarihli), 8 Ocak'tan sonra yine "7 gün deneme". Android: aynı dönemde Play
-  teklifi "ilk yıl 179,99". (Lead mağazada kurar.)
+- Karar 22.12 (kullanıcı): giriş teklifi yerine **yıllık temel fiyat** kampanya süresince 249,99 → 179,99 TL
+  olur, 7 gün deneme aynen kalır; kampanya bitince fiyat kullanıcı kararıyla yeniden yükseltilir. İki
+  mağazada da aynı (ASC fiyat değişikliği, Play temel plan fiyatı). RevenueCat metadata'ya `yearly_after`
+  yazılmaz; uygulama yıllık fiyatı mağazadan okur. Neden: deneme bitti ekranı giriş teklifi türünü
+  bilmiyor; peşin ilk yıl teklifi orada yanlış metin gösterirdi (1.4.3 inceleme denetimi).
+- (Eski plan, uygulanmadı: iOS giriş teklifi "1 yıl, peşin 179,99 TL", Play teklifi "ilk yıl 179,99".)
 - Paywall yıllık plan metinleri teklifin türüne göre (mağazadan gelen giriş teklifi):
   - Deneme → mevcut metinler ("7 gün deneme, sonra yıllık · ayda …").
   - İlk yıl indirimli → plan notu **"İlk yıl {fiyat}, sonra yılda {normal}"**, düğme **"Yıllık Pro'yu
