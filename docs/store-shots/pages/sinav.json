@@ -12,10 +12,22 @@
     ]
   },
   {
-    "image": "docs/store-shots/raw/tekrar.png",
-    "title": "2 dakikada\nHızlı Tekrar",
-    "subtitle": "Zorlandığın kelimeler daha sık gelir",
+    "image": "docs/store-shots/raw/bugun-yds.png",
+    "title": "Sınavına kaç\ngün kaldı?",
+    "subtitle": "Bugün ekranında geri sayım ve sınav listesi",
     "theme": "ink"
+  },
+  {
+    "image": "docs/store-shots/raw/yds-plani.png",
+    "title": "YDS Hazırlık\nPlanı",
+    "subtitle": "Sınav gününe kadar günlük plan, tek seferlik",
+    "theme": "cream"
+  },
+  {
+    "image": "docs/store-shots/raw/mini-deneme.png",
+    "title": "Her hafta\nmini deneme",
+    "subtitle": "20 soruda nerede olduğunu gör",
+    "theme": "orange"
   },
   {
     "image": "docs/store-shots/raw/listeler.png",
@@ -34,11 +46,5 @@
     "title": "Her gün yeni\nbir bulmaca",
     "subtitle": "Öğrendiğin kelimelerle, Türkçe ipuçlu",
     "theme": "orange"
-  },
-  {
-    "image": "docs/store-shots/raw/bahce.png",
-    "title": "Her kelime\nbahçende bir bitki",
-    "subtitle": "Tekrar ettikçe tohumdan meyveli ağaca büyür",
-    "theme": "green"
   }
 ]

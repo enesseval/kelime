@@ -18,6 +18,12 @@
     "theme": "green"
   },
   {
+    "image": "docs/store-shots/raw/bugun-yds.png",
+    "theme": "ink",
+    "title": "Prepare for\nyour exam",
+    "subtitle": "Word lists and a countdown for YDS, YÖKDİL and IELTS"
+  },
+  {
     "image": "docs/store-shots/raw/kelimeavi.png",
     "title": "Learn it\nby playing",
     "subtitle": "Word Search, Match, Build a Sentence and more",
@@ -30,9 +36,9 @@
     "theme": "cream"
   },
   {
-    "image": "docs/store-shots/raw/tekrar.png",
-    "title": "Quick Review\nin 2 minutes",
-    "subtitle": "Words you struggle with come back more often",
+    "image": "docs/store-shots/raw/zorlandiklar.png",
+    "title": "Smarter\nreview",
+    "subtitle": "Tricky words come back more often, known ones now and then",
     "theme": "ink"
   },
   {
@@ -64,11 +70,5 @@
     "title": "Your tricky words\non the Home Screen",
     "subtitle": "The daily crossword is one tap away",
     "theme": "blue"
-  },
-  {
-    "image": "docs/store-shots/raw/kelime.png",
-    "title": "Meaning, example,\npronunciation",
-    "subtitle": "Every word explained in Turkish",
-    "theme": "cream"
   }
 ]

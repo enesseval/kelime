@@ -18,6 +18,12 @@
     "theme": "green"
   },
   {
+    "image": "docs/store-shots/raw/bugun-yds.png",
+    "theme": "ink",
+    "title": "Sınavına göre\nhazırlan",
+    "subtitle": "YDS, YÖKDİL ve IELTS için liste ve geri sayım"
+  },
+  {
     "image": "docs/store-shots/raw/kelimeavi.png",
     "title": "Oynayarak\npekiştir",
     "subtitle": "Kelime Avı, Eşleştir, Cümle Kur ve fazlası",
@@ -30,9 +36,9 @@
     "theme": "cream"
   },
   {
-    "image": "docs/store-shots/raw/tekrar.png",
-    "title": "2 dakikada\nHızlı Tekrar",
-    "subtitle": "Zorlandığın kelimeler daha sık gelir",
+    "image": "docs/store-shots/raw/zorlandiklar.png",
+    "title": "Akıllı\ntekrar",
+    "subtitle": "Zorlandığın kelimeler daha sık, bildiklerin arada gelir",
     "theme": "ink"
   },
   {
@@ -64,11 +70,5 @@
     "title": "Ana ekranda\nzorlandıkların",
     "subtitle": "Günün bulmacası da bir dokunuş uzakta",
     "theme": "blue"
-  },
-  {
-    "image": "docs/store-shots/raw/kelime.png",
-    "title": "Anlamı, örneği,\ntelaffuzu",
-    "subtitle": "Her kelime Türkçe açıklamasıyla",
-    "theme": "cream"
   }
 ]

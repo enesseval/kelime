@@ -18,6 +18,12 @@
     "theme": "green"
   },
   {
+    "image": "docs/store-shots/raw-android/bugun-yds.png",
+    "title": "Sınavına göre\nhazırlan",
+    "subtitle": "YDS, YÖKDİL ve IELTS için liste ve geri sayım",
+    "theme": "ink"
+  },
+  {
     "image": "android/store-raw/kelimeavi.png",
     "title": "Oynayarak\npekiştir",
     "subtitle": "Kelime Avı, Eşleştir, Cümle Kur ve fazlası",
@@ -30,9 +36,9 @@
     "theme": "cream"
   },
   {
-    "image": "android/store-raw/tekrar.png",
-    "title": "2 dakikada\nHızlı Tekrar",
-    "subtitle": "Zorlandığın kelimeler daha sık gelir",
+    "image": "docs/store-shots/raw-android/zorlandiklar.png",
+    "title": "Akıllı\ntekrar",
+    "subtitle": "Zorlandığın kelimeler daha sık, bildiklerin arada gelir",
     "theme": "ink"
   },
   {
@@ -46,11 +52,5 @@
     "title": "Kurs, sınav ve\nkendi listelerin",
     "subtitle": "YDS, YÖKDİL ve IELTS listeleri de hazır",
     "theme": "cream"
-  },
-  {
-    "image": "android/store-raw/kilit.png",
-    "title": "Kilit ekranın,\nsenin düzenin",
-    "subtitle": "Arka planı, konumu ve stili sen seç",
-    "theme": "blue"
   }
 ]
