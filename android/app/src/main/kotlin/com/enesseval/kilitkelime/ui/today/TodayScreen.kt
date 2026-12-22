@@ -616,7 +616,7 @@ private fun WeekStatsRow(stats: WeekStats) {
         Modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(RoundedCornerShape(18.dp)).background(c.line).border(1.dp, c.line, RoundedCornerShape(18.dp)),
         horizontalArrangement = Arrangement.spacedBy(1.dp),
     ) {
-        Stat("${stats.learnedThisWeek}", "öğrenildi", c.ink, Modifier.weight(1f))
+        Stat("${stats.learnedThisWeek}", "bu hafta öğrenildi", c.ink, Modifier.weight(1f))
         Stat("${stats.strugglingNow}", "zorlanılan", c.amberInk, Modifier.weight(1f))
         Column(
             Modifier.weight(1.4f).fillMaxHeight().background(c.surface).padding(14.dp)

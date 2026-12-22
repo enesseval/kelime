@@ -61,7 +61,7 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
-### 2026-12-22 · 1.4.3 istatistik kartı etiketi · iOS [ ] Android [ ]
+### 2026-12-22 · 1.4.3 istatistik kartı etiketi · iOS [ ] Android [x]
 Bugün'deki istatistik kartında haftalık sayının etiketi "öğrenildi" yerine **"bu hafta öğrenildi"** (sayı aynı: son 7 günde öğrenilen). Toplamla karışmasın diye. Dar ekranda iki satıra kırılabilir, kesilmez.
 
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
