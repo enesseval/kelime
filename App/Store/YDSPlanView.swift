@@ -136,11 +136,18 @@ struct YDSPlanView: View {
         working = true
         defer { working = false }
         let restored = await purchases.restore()
-        toast = purchases.restoreMessage(restored: restored)
+        let message = purchases.restoreMessage(restored: restored)
+        if restored, purchases.ydsPlanActive || purchases.isPro {
+            // The plan (or Pro) is back: this page has nothing left to sell.
+            app.pendingToast = message
+            dismiss()
+        } else {
+            toast = message
+        }
     }
 }
 
-/// "Yalnız YDS'ye mi hazırlanıyorsun? 149 TL'lik plana bak": under the plans of every paywall
+/// "Yalnız YDS'ye mi hazırlanıyorsun? YDS planına bak · 149 TL": under the plans of every paywall
 /// while the goal is YDS (§8.3).
 struct YDSPlanLink: View {
     @Environment(AppModel.self) private var app

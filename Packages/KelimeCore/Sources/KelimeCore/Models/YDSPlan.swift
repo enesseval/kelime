@@ -95,7 +95,7 @@ public enum YDSPlan {
     public static let legal = "Tek seferlik ödemedir, abonelik değildir. Plan 28 Mart 2027 YDS gününde sona erer."
     public static let purchasedToast = "Planın hazır! YDS'ye kadar seninleyiz."
     public static let lockedLine = "Günlük plan ve mini deneme"
-    public static func paywallLink(price: String) -> String { "Yalnız YDS'ye mi hazırlanıyorsun? \(price)'lik plana bak" }
+    public static func paywallLink(price: String) -> String { "Yalnız YDS'ye mi hazırlanıyorsun? YDS planına bak · \(price)" }
     public static let settingsRow = "YDS Hazırlık Planı · 28 Mart 2027'ye kadar"
     public static let afterExamTitle = "Emeğine sağlık!"
     public static func afterExamText(learned: Int) -> String {

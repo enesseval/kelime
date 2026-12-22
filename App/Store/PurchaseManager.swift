@@ -37,6 +37,8 @@ final class PurchaseManager {
     private(set) var trialEligible = true
     /// The year-end campaign, read from the offering's metadata; nil when off or ended.
     private(set) var campaignMetadata: NewYearCampaign?
+    /// The offering was read at least once this launch (so a missing campaign really means "off").
+    private var campaignKnown = false
     /// The campaign while it runs (the end date is checked on every read).
     var campaign: NewYearCampaign? {
         if devCampaignPreview { return NewYearCampaign.parse(["campaign": "newyear", "ends": "2999-01-07T23:59:00+03:00", "lifetime_was": "699,99 TL"], now: AppClock.system.now) }
@@ -227,8 +229,11 @@ final class PurchaseManager {
     func refreshCampaign() async {
         if let offering = try? await Purchases.shared.offerings().current {
             campaignMetadata = NewYearCampaign.parse(offering.metadata, now: AppClock.system.now)
+            campaignKnown = true
         }
         if ydsPlanPackage == nil { await loadYDSPlan() }
+        // Offline or before the offering was read: "no campaign" is not known yet, so pending reminders stay.
+        guard campaignKnown else { return }
         await CampaignStore.syncNotifications(campaign: campaign, lifetimePrice: lifetimeCampaignPrice, discounted: campaignDiscounted, isLifetime: isLifetime)
     }
 
@@ -240,6 +245,7 @@ final class PurchaseManager {
             let order: [PackageType] = [.monthly, .annual, .lifetime]
             let offering = try await Purchases.shared.offerings().current
             campaignMetadata = NewYearCampaign.parse(offering?.metadata, now: AppClock.system.now)
+            campaignKnown = true
             let available = offering?.availablePackages ?? []
             packages = available.sorted { (order.firstIndex(of: $0.packageType) ?? 9) < (order.firstIndex(of: $1.packageType) ?? 9) }
             if packages.isEmpty { lastError = "Ürünler yüklenemedi" }

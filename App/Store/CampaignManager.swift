@@ -54,7 +54,9 @@ enum CampaignStore {
     /// or ended, the learner owns lifetime Pro, the setting is off or notifications are not
     /// allowed. Safe to call often: the start one is planned once.
     static func syncNotifications(campaign: NewYearCampaign?, lifetimePrice: String?, discounted: Bool, isLifetime: Bool, now: Date = AppClock.system.now) async {
-        guard let campaign, let price = lifetimePrice else { cancelAll(); return }
+        guard let campaign else { cancelAll(); return }
+        // The store price is not loaded yet: change nothing now, the next foreground plans it.
+        guard let price = lifetimePrice else { return }
         let defaults = UserDefaults.standard
         let allowed = await Reminder.isAuthorized()
         let planned = defaults.bool(forKey: startPlannedKey)

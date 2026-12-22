@@ -102,8 +102,9 @@ public enum ExamQuiz {
     }
     public static func resultTitle(rate: Int) -> String { "%\(rate) doğru" }
     public static func resultDelta(rate: Int, previous: Int?) -> String {
-        guard let previous else { return "İlk denemen, bundan sonrası kıyas" }
+        guard let previous else { return "İlk denemen. Sonraki haftalar bununla karşılaştırılır." }
         let diff = rate - previous
+        if diff == 0 { return "Geçen haftayla aynı" }
         return "Geçen haftadan \(diff > 0 ? "+" : "")\(diff) puan"
     }
     /// Who sees the mini exam: the plan or Pro, with a YDS goal (Pro: any exam goal's own list).

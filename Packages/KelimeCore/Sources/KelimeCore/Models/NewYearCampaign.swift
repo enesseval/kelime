@@ -121,7 +121,7 @@ public struct NewYearCampaign: Equatable, Sendable {
         discounted ? "Yılbaşına özel ömür boyu Pro \(lifetimeWas) yerine \(price). Teklif \(endsText)'ta bitiyor."
             : "Yılbaşına özel ömür boyu Pro \(price). Teklif \(endsText)'ta bitiyor."
     }
-    public static func lastDayBody(price: String) -> String { "Ömür boyu Pro'yu \(price)'ye almak için yarına kadar vaktin var." }
+    public static func lastDayBody(price: String) -> String { "Ömür boyu Pro'da yılbaşı fiyatı yarın bitiyor: \(price)." }
 
     /// Start notification time: three hours after the first launch; inside 21:00-09:00 it waits for
     /// the next 12:00.

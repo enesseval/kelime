@@ -11,7 +11,8 @@ import Testing
     @Test func anotherDateKeepsTheShape() {
         let today = LocalDate(year: 2026, month: 12, day: 21)
         #expect(ExamGoal.ydsInfoLine(date: LocalDate(year: 2027, month: 4, day: 12), today: today) == "YDS · 12 Nisan 2027 · 112 gün kaldı")
-        #expect(ExamGoal.ydsInfoLine(date: ExamGoal.ydsDate, today: LocalDate(year: 2027, month: 3, day: 30)) == "YDS 2027/1 · 28 Mart 2027 · 0 gün kaldı")
+        #expect(ExamGoal.ydsInfoLine(date: ExamGoal.ydsDate, today: LocalDate(year: 2027, month: 3, day: 30)) == "YDS 2027/1 · 28 Mart 2027 · sınav günü geçti")
+        #expect(ExamGoal.ydsInfoLine(date: ExamGoal.ydsDate, today: ExamGoal.ydsDate) == "YDS 2027/1 · 28 Mart 2027 · sınav bugün")
     }
 
     @Test func planHeadline() {

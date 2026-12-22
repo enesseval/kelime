@@ -84,7 +84,8 @@ struct YDSPlanTests {
         #expect(try db.reader.read { try ExamQuiz.lastWeek(today: later, db: $0) } == 50)
         #expect(ExamQuiz.resultDelta(rate: 70, previous: 50) == "Geçen haftadan +20 puan")
         #expect(ExamQuiz.resultDelta(rate: 40, previous: 50) == "Geçen haftadan -10 puan")
-        #expect(ExamQuiz.resultDelta(rate: 40, previous: nil) == "İlk denemen, bundan sonrası kıyas")
+        #expect(ExamQuiz.resultDelta(rate: 50, previous: 50) == "Geçen haftayla aynı")
+        #expect(ExamQuiz.resultDelta(rate: 40, previous: nil) == "İlk denemen. Sonraki haftalar bununla karşılaştırılır.")
         #expect(ExamQuiz.doneLine(rate: 70, previous: 50) == "Bu hafta %70 · geçen hafta %50")
         #expect(ExamQuiz.doneLine(rate: 70, previous: nil) == "Bu hafta %70")
     }
@@ -138,8 +139,8 @@ struct YDSPlanTests {
     @Test func textsAndPrice() {
         #expect(YDSPlan.priceText(149) == "149 TL")
         #expect(YDSPlan.priceText(Decimal(string: "149.99")!) == "149,99 TL")
-        #expect(YDSPlan.paywallLink(price: "149,99 TL") == "Yalnız YDS'ye mi hazırlanıyorsun? 149,99 TL'lik plana bak")
-        #expect(YDSPlan.paywallLink(price: "149 TL") == "Yalnız YDS'ye mi hazırlanıyorsun? 149 TL'lik plana bak")
+        #expect(YDSPlan.paywallLink(price: "149,99 TL") == "Yalnız YDS'ye mi hazırlanıyorsun? YDS planına bak · 149,99 TL")
+        #expect(YDSPlan.paywallLink(price: "149 TL") == "Yalnız YDS'ye mi hazırlanıyorsun? YDS planına bak · 149 TL")
         #expect(YDSPlan.subtitle(daysLeft: 97) == "Sınava 97 gün var. Her gün ne çalışacağını senin için ayarlayalım.")
         #expect(YDSPlan.subtitle(daysLeft: 0) == "Sınav bugün.")
         #expect(YDSPlan.priceLine("149 TL") == "149 TL · tek seferlik · 28 Mart 2027'ye kadar")

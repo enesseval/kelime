@@ -172,11 +172,16 @@ struct GoalPicker: View {
             }
             if draft.kind != .yds {
                 Button { draft.date = nil; draft.picking = false; onNoDate?() } label: {
-                    Text(draft.date == nil ? "Tarih belli değil ✓" : "Tarih belli değil")
+                    Text("Tarih belli değil")
+                        .font(KelimeFont.ui(14, weight: .semibold, relativeTo: .subheadline))
+                        .foregroundStyle(draft.date == nil ? Palette.ink : Palette.ink2)
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 40)
+                        .background(Palette.surface2, in: Capsule())
+                        .overlay(Capsule().strokeBorder(draft.date == nil ? Palette.accent : .clear, lineWidth: 2))
                 }
-                .font(KelimeFont.ui(14, relativeTo: .subheadline))
-                .foregroundStyle(Palette.ink2)
-                .frame(minHeight: 36)
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(draft.date == nil ? .isSelected : [])
             }
         }
         .foregroundStyle(Palette.ink)

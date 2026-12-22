@@ -93,7 +93,7 @@ struct NewYearCampaignTests {
         #expect(list[0].title == "Yeni yıla İngilizceyle girelim mi?")
         #expect(list[0].body == "Yılbaşına özel ömür boyu Pro 599,99 TL yerine 399,99 TL. Teklif 7 Ocak'ta bitiyor.")
         #expect(list[1].title == "Yarın son gün")
-        #expect(list[1].body == "Ömür boyu Pro'yu 399,99 TL'ye almak için yarına kadar vaktin var.")
+        #expect(list[1].body == "Ömür boyu Pro'da yılbaşı fiyatı yarın bitiyor: 399,99 TL.")
         let parts = cal.dateComponents([.month, .day, .hour], from: list[1].date)
         #expect(parts.month == 1 && parts.day == 6 && parts.hour == 12)
     }

@@ -479,7 +479,7 @@ private func subtitle(_ trigger: PaywallTrigger) -> String {
     case .archive: "Haftada 2 bulmaca ücretsiz. Pro ile kaçırdığın günlerin hepsini çöz."
     case .examPlan: "Sınav gününe kadar her gün kaç kelime çalışman gerektiğini görelim."
     case .discover: "Diğer öğrencilerin hazırladığı listeleri ekle; widget'ında dönsün."
-    case .base, .ydsplan, .afterExam: "Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro yenilerini ekler."
+    case .base, .ydsplan, .afterExam: "Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro bunlara ek özellikler açar."
     case .moment: "Birkaç gündür buradasın. Ücretsiz olan her şey öyle kalır; Pro daha fazlasını açar."
     case .trialEnded: "Ücretsiz olan her şey öyle kalır; Pro denemede kullandıklarını geri açar."
     case .garden: "Gece ve Sonbahar temaları Pro ile açılır; bahçen ve Gündüz teması ücretsiz."

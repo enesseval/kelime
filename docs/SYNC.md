@@ -61,7 +61,9 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
-### 2026-12-22 · 1.4.3 metin denetimi · iOS [ ] Android [x]
+### 2026-12-22 · 1.4.3 metin denetimi · iOS [x] Android [ ]
+Android: 1–5, "sınav bugün" ve "Geçen haftayla aynı" yapıldı (788cf54, a5336f1). Android'de kalan: aşağıdaki kampanya bildirimi ve YDS geri yükleme maddeleri.
+
 Fiyata Türkçe ek getirilmez (mağaza fiyatı "₺499,99" biçiminde gelince "₺499,99'ye" yanlış okunur).
 
 | # | Eski | Yeni |
@@ -71,6 +73,14 @@ Fiyata Türkçe ek getirilmez (mağaza fiyatı "₺499,99" biçiminde gelince "�
 | 3 | Mini deneme ilk sonuç: "İlk denemen, bundan sonrası kıyas" | **"İlk denemen. Sonraki haftalar bununla karşılaştırılır."** |
 | 4 | Paywall alt satırı: "Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro yenilerini ekler." | **"Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro bunlara ek özellikler açar."** |
 | 5 | Hedef sayfası "Tarih belli değil ✓" (iOS) | Metinde ✓ yok; seçili hali diğer seçenekler gibi görünür (Android ile aynı). |
+
+iOS denetiminde eklenenler (Android'de de aynı olmalı):
+- YDS bilgi satırı: sınav gününde "… · sınav bugün", sınav günü geçtiyse "… · sınav günü geçti" ("0 gün kaldı" yazılmaz).
+- Mini deneme sonucu: fark 0 ise "Geçen haftayla aynı" ("+0 puan" ya da "0 puan" yazılmaz).
+- Kampanya bildirimleri: mağaza fiyatı henüz yüklenmediyse ya da teklif listesi okunamadıysa (çevrimdışı) bekleyen bildirimler silinmez; yalnız kampanya gerçekten kapalıysa iptal edilir.
+- YDS planı sayfasında "Satın alımları geri yükle" plan ya da Pro'yu bulursa sayfa kapanır ve "Planın geri yüklendi" / "Pro geri yüklendi" toast'ı görünür.
+- Testler: `ExamGoalTests` (sınav bugün / geçti), `YDSPlanTests` (resultDelta aynı), `NewYearCampaignTests` (son gün metni).
+- Dosyalar: `ExamGoal.swift`, `ExamQuiz.swift`, `NewYearCampaign.swift`, `YDSPlan.swift`, `GoalViews.swift`, `CampaignManager.swift`, `PurchaseManager.swift`, `YDSPlanView.swift`.
 
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 

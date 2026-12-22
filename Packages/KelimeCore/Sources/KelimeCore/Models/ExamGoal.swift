@@ -59,8 +59,9 @@ public enum ExamGoal {
     /// (the first session carries its name; another date reads "YDS · 12 Nisan 2027 · ...").
     public static func ydsInfoLine(date: LocalDate, today: LocalDate) -> String {
         let name = date == ydsDate ? "YDS 2027/1" : "YDS"
-        let left = max(0, date.days(since: today))
-        return "\(name) · \(date.day) \(monthNames[date.month - 1]) \(date.year) · \(left) gün kaldı"
+        let left = date.days(since: today)
+        let tail = left > 0 ? "\(left) gün kaldı" : left == 0 ? "sınav bugün" : "sınav günü geçti"
+        return "\(name) · \(date.day) \(monthNames[date.month - 1]) \(date.year) · \(tail)"
     }
 
     public static let ydsOtherDateButton = "Farklı bir tarihe gireceğim"
