@@ -79,7 +79,7 @@ final class PurchaseManager {
     }
     /// The lifetime price as campaign texts write it ("399,99 TL"); the store's text outside Turkey.
     var lifetimeCampaignPrice: String? {
-        if devCampaignPreview { return "399,99 TL" }
+        if devCampaignPreview { return "499,99 TL" }
         guard let product = lifetime?.storeProduct else { return nil }
         return product.currencyCode == "TRY" ? NewYearCampaign.tl(product.priceDecimalNumber.decimalValue) : product.localizedPriceString
     }

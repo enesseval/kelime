@@ -61,6 +61,10 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2026-12-22 · Deneme bitti ekranı: sınav kutucuğu · iOS [x] Android [ ]
+Deneme bitti ekranındaki "%{N} · Sınav planı" kutucuğu ne anlattığını söylemiyordu. Etiket **"Sınav listesi tamamlandı"** olur (değer aynı: "%{N}").
+iOS: `TrialSummary.swift`, test `ReverseTrialTests`.
+
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
 Sürüm adı iki tarafta 1.4.0 olur. Her alt madde planın aynı numaralı bölümüdür; sayılar, sinyal

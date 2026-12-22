@@ -165,7 +165,7 @@ struct ReverseTrialTests {
         #expect(empty.map(\.label) == ["Çalışılan kelime", "Gün seri"])
         let full = TrialSummary.tiles(wordsStudied: 12, streakDays: 3, usage: ["archive": 4, "personalPuzzle": 2], ownLists: 3, examPercent: 20)
         #expect(full.map(\.value) == ["12", "3", "4", "2", "3", "%20"])
-        #expect(full.last?.label == "Sınav planı")
+        #expect(full.last?.label == "Sınav listesi tamamlandı")
     }
 
     // MARK: Moment paywall

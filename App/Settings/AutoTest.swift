@@ -344,7 +344,7 @@ final class AutoTestRunner {
             let now = AppClock.system.now
             let sample = NewYearCampaign.parse(["campaign": "newyear", "ends": "2999-01-07T23:59:00+03:00", "lifetime_was": "699,99 TL"], now: now)
             guard let sample else { throw Fail(reason: "örnek kampanya oluşmadı") }
-            let items = sample.notifications(price: "399,99 TL", isLifetime: false, allowed: true, enabled: true,
+            let items = sample.notifications(price: "499,99 TL", isLifetime: false, allowed: true, enabled: true,
                                              startAlreadyPlanned: false, now: now, calendar: .current)
             try expect(!items.isEmpty, "plan boş")
             for (i, item) in items.enumerated() {

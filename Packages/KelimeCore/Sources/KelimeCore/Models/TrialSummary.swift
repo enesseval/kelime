@@ -40,7 +40,7 @@ extension TrialSummary {
             (uses(.archive), "\(uses(.archive))", "Arşivden bulmaca"),
             (uses(.personalPuzzle), "\(uses(.personalPuzzle))", "Sana Özel Bulmaca"),
             (ownLists > 1 ? ownLists : 0, "\(ownLists)", "Kendi listen"),
-            (examPercent ?? 0, "%\(examPercent ?? 0)", "Sınav planı"),
+            (examPercent ?? 0, "%\(examPercent ?? 0)", "Sınav listesi tamamlandı"),
         ]
         return all.enumerated().filter { $0.offset < 2 || $0.element.0 > 0 }
             .map { TrialTile(value: $0.element.1, label: $0.element.2) }
