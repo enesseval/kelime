@@ -4,6 +4,27 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2026-12-22 · 1.4.3 metin denetimi · iOS [x] Android [x]
+Android: tamam (788cf54, a5336f1). Kampanya bildirimi: teklif ya da fiyat okunamazsa `CampaignNotifier.tick` bekleyenleri silmeden döner; yalnız teklif okunup kampanya kapalıysa ya da sahip/ayar kapalıysa iptal eder. YDS planı sayfasında geri yükleme plan ya da Pro bulunca sayfayı kapatır ve "Planın geri yüklendi" / "Pro geri yüklendi" der.
+
+Fiyata Türkçe ek getirilmez (mağaza fiyatı "₺499,99" biçiminde gelince "₺499,99'ye" yanlış okunur).
+
+| # | Eski | Yeni |
+|---|---|---|
+| 1 | Kampanya son gün bildirimi: "Ömür boyu Pro'yu {fiyat}'ye almak için yarına kadar vaktin var." | **"Ömür boyu Pro'da yılbaşı fiyatı yarın bitiyor: {fiyat}."** |
+| 2 | Paywall bağlantısı: "Yalnız YDS'ye mi hazırlanıyorsun? {fiyat}'lik plana bak" | **"Yalnız YDS'ye mi hazırlanıyorsun? YDS planına bak · {fiyat}"** |
+| 3 | Mini deneme ilk sonuç: "İlk denemen, bundan sonrası kıyas" | **"İlk denemen. Sonraki haftalar bununla karşılaştırılır."** |
+| 4 | Paywall alt satırı: "Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro yenilerini ekler." | **"Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro bunlara ek özellikler açar."** |
+| 5 | Hedef sayfası "Tarih belli değil ✓" (iOS) | Metinde ✓ yok; seçili hali diğer seçenekler gibi görünür (Android ile aynı). |
+
+iOS denetiminde eklenenler (Android'de de aynı olmalı):
+- YDS bilgi satırı: sınav gününde "… · sınav bugün", sınav günü geçtiyse "… · sınav günü geçti" ("0 gün kaldı" yazılmaz).
+- Mini deneme sonucu: fark 0 ise "Geçen haftayla aynı" ("+0 puan" ya da "0 puan" yazılmaz).
+- Kampanya bildirimleri: mağaza fiyatı henüz yüklenmediyse ya da teklif listesi okunamadıysa (çevrimdışı) bekleyen bildirimler silinmez; yalnız kampanya gerçekten kapalıysa iptal edilir.
+- YDS planı sayfasında "Satın alımları geri yükle" plan ya da Pro'yu bulursa sayfa kapanır ve "Planın geri yüklendi" / "Pro geri yüklendi" toast'ı görünür.
+- Testler: `ExamGoalTests` (sınav bugün / geçti), `YDSPlanTests` (resultDelta aynı), `NewYearCampaignTests` (son gün metni).
+- Dosyalar: `ExamGoal.swift`, `ExamQuiz.swift`, `NewYearCampaign.swift`, `YDSPlan.swift`, `GoalViews.swift`, `CampaignManager.swift`, `PurchaseManager.swift`, `YDSPlanView.swift`.
+
 ### 2026-12-22 · 1.4.3 istatistik kartı etiketi · iOS [x] Android [x]
 Bugün'deki istatistik kartında haftalık sayının etiketi "öğrenildi" yerine **"bu hafta öğrenildi"** (sayı aynı: son 7 günde öğrenilen). Toplamla karışmasın diye. Dar ekranda iki satıra kırılabilir, kesilmez.
 
