@@ -191,8 +191,8 @@ fun YDSPlanHost() {
                             val pro = app.purchases.restore()
                             when {
                                 app.model.ydsPlan.value -> started("Planın geri yüklendi")
-                                pro -> { router.toast = "Pro geri yüklendi"; close() }
-                                else -> router.toast = app.purchases.state.value.error ?: "Geri yüklenecek satın alma bulunamadı"
+                                pro -> { router.toast = app.purchases.restoreMessage(true); close() }
+                                else -> router.toast = app.purchases.restoreMessage(false)
                             }
                         }
                     }

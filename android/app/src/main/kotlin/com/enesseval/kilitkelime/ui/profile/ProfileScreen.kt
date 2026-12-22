@@ -367,7 +367,7 @@ fun ProfileScreen() {
             Divider()
             LinkRow("Satın alımları geri yükle", Icons.Outlined.Refresh) {
                 scope.launch {
-                    router.toast = if (app.purchases.restore()) "Pro geri yüklendi" else (app.purchases.state.value.error ?: "Geri yüklenecek satın alma bulunamadı")
+                    router.toast = app.purchases.restoreMessage(app.purchases.restore())
                 }
             }
         }

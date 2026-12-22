@@ -60,6 +60,8 @@ fun TrialEndedPage(
     /** "7 gün ücretsiz dene" or "Yıllık Pro'ya geç": it starts the yearly purchase itself. */
     buyTitle: String, priceLine: String?, working: Boolean,
     onBuy: () -> Unit, onPlans: () -> Unit, onContinue: () -> Unit,
+    /** "Geri yükle", the same restore as the paywall's. */
+    onRestore: () -> Unit = {}, onTerms: () -> Unit = {}, onPrivacy: () -> Unit = {},
 ) {
     val c = Palette.current
     val reduce = rememberReduceMotion()
@@ -124,6 +126,12 @@ fun TrialEndedPage(
                 }
                 Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onContinue), contentAlignment = Alignment.Center) {
                     Text("Ücretsiz devam et", style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = white)
+                }
+                // The same line as the paywall's footer (App Review 3.1.2).
+                Row(Modifier.heightIn(min = 30.dp), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    for ((title, action) in listOf("Geri yükle" to onRestore, "Koşullar" to onTerms, "Gizlilik" to onPrivacy)) {
+                        Text(title, style = KelimeType.ui(12.sp, FontWeight.SemiBold), color = white.copy(alpha = 0.7f), modifier = Modifier.clickable(onClick = action).padding(vertical = 6.dp))
+                    }
                 }
             }
         }

@@ -250,6 +250,9 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                 },
                 onPlans = { plansOpen = true },
                 onContinue = { router.back() },
+                onRestore = { scope.launch { router.toast = app.purchases.restoreMessage(app.purchases.restore()) } },
+                onTerms = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TERMS_URL))) },
+                onPrivacy = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) },
             )
         }
         else Box(Modifier.fillMaxSize().background(Color(0xFF080D24)))
@@ -381,7 +384,7 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                 }
                 Row(Modifier.heightIn(min = 30.dp), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
                     Link("Geri yükle") {
-                        scope.launch { router.toast = if (app.purchases.restore()) "Pro geri yüklendi" else if (app.model.ydsPlan.value) "Planın geri yüklendi" else (app.purchases.state.value.error ?: "Geri yüklenecek satın alma bulunamadı") }
+                        scope.launch { router.toast = app.purchases.restoreMessage(app.purchases.restore()) }
                     }
                     Link("Koşullar") { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TERMS_URL))) }
                     Link("Gizlilik") { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) }

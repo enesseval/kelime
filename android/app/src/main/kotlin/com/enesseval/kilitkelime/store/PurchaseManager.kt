@@ -175,15 +175,32 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
         }
     }
 
-    /** "Satın alımları geri yükle". */
+    /**
+     * "Satın alımları geri yükle". True only when Google Play returned a real Pro: a subscription, the
+     * lifetime purchase or an entitlement bought in the store. The app trial, an invite week (promotional
+     * entitlement) and the YDS plan alone are not (docs/SYNC.md, 1.4.3 inceleme öncesi).
+     */
     suspend fun restore(): Boolean {
-        if (!configured) return model.purchased.value
+        _state.value = _state.value.copy(error = null)
+        if (!configured) return false
         try {
-            apply(Purchases.sharedInstance.awaitRestore())
+            val info = Purchases.sharedInstance.awaitRestore()
+            apply(info)
+            val entitlement = info.entitlements[ProEntitlement.ENTITLEMENT]
+            return info.activeSubscriptions.isNotEmpty() ||
+                info.allPurchasedProductIds.any { it.startsWith(ProEntitlement.LIFETIME_ID) } ||
+                (entitlement?.isActive == true && entitlement.store != com.revenuecat.purchases.Store.PROMOTIONAL)
         } catch (e: PurchasesException) {
             _state.value = _state.value.copy(error = "Geri yükleme tamamlanamadı")
+            return false
         }
-        return model.purchased.value
+    }
+
+    /** The toast for a finished [restore]. */
+    fun restoreMessage(pro: Boolean): String = when {
+        pro -> "Pro geri yüklendi"
+        model.ydsPlan.value -> "Planın geri yüklendi"
+        else -> _state.value.error ?: RESTORE_NONE
     }
 
     suspend fun logIn(userID: String) {
@@ -229,5 +246,9 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
         model.setYDSPlan(YDSPlan.PRODUCT in info.allPurchasedProductIds || (!lifetime && info.entitlements[YDSPlan.ENTITLEMENT]?.isActive == true))
         model.setPurchased(active)
         if (lifetime) CampaignNotifier.cancel(context)
+    }
+
+    companion object {
+        const val RESTORE_NONE = "Bu Google hesabıyla alınmış bir Pro bulunamadı."
     }
 }
