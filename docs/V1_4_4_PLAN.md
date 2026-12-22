@@ -35,8 +35,11 @@ Kaynaklar: developer.android.com (widget discovery-promotion, discoverability), 
    - Android: "Ana ekrana ekle" düğmesi → `requestPinAppWidget`; desteklenmiyorsa rehber.
    - "Ekledim" doğrulaması: iOS heartbeat ile, Android `getAppWidgetIds` ile. Kurulmadıysa "Sonra" seçeneği kalır (zorlama yok).
 2. **Bağlamsal öneri.** İlk hızlı tekrarı ya da ilk 5 kelimeyi bitirince, widget yoksa tek seferlik kart: "Bu kelimeleri kilit ekranında gör".
-3. **Kurmayana geri dönüş.** Widget yoksa 1. ve 3. gün tek seferlik, kapatılabilir hatırlatma (uygulama içi kart; bildirim izni varsa bildirim). En fazla 2 kez.
-4. **Kurunca küçük ödül.** Ör. bahçeye bir çiçek ya da seri dondurma hakkı. Kapsam sonra.
+3. **Kurmayana sarı uyarı (kullanıcı kararı 22.12: yalnız uygulama içi).**
+   - Bugün ekranında sarı "!" kart: "Widget ekli değil. Kelimeler kilit ekranına gelmiyor, tam verim için ekle (30 sn)." Düğme "Ekle" (rehber / Android pin), ve "Ekledim" + kapat.
+   - Gösterim: 1. ve 3. gün, en fazla 2 kez; kapatılınca o gün çıkmaz. Ayarlar'daki "Widget" satırında widget yokken küçük sarı nokta kalır.
+   - iOS'ta tespit dolaylı (heartbeat), yanlış uyarı olabilir: "Ekledim" kartı kalıcı kapatır. Özellik kilitlenmez (App Review 5.1.2(i)).
+4. **Kurunca ödül (kullanıcı kararı 22.12: evet).** Öneri: bahçeye özel bir bitki ("Kilit çiçeği"), ilk widget tespitinde bir kez, kısa kutlama ekranıyla. Seri dondurma hakkı alternatif. Kesin ödül kullanıcıya sorulacak.
 5. **Ayarlar/Profil'de "Widget kurulu / değil" satırı.** Değilse rehberi açar.
 
 ## Ölçüm (yeni olaylar, iki platform aynı ad)
@@ -52,5 +55,4 @@ Analiz: kurma oranı kaynağa göre; kuran/kurmayan 7. ve 14. gün kalma (Teleme
 ## Açık sorular (kullanıcıya)
 
 - Widget adımı onboarding'de kaçıncı sırada olsun, seviye testinden önce mi sonra mı?
-- Ödül ne olsun, yoksa hiç olmasın mı?
-- Hatırlatma bildirim olarak da gitsin mi, yalnız uygulama içinde mi?
+- Ödül: Kilit çiçeği mi, seri dondurma mı?
