@@ -4,6 +4,23 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2026-12-22 · 1.4.3 inceleme öncesi: deneme bitti ekranı bağlantıları, Geri yükle mesajı
+
+Neden: App Review (3.1.2) satın alma olan her ekranda koşullar, gizlilik ve geri yükleme ister;
+deneme süresi geri yüklemede "Pro geri yüklendi" yazdırıyordu.
+
+| # | Madde | iOS | Android |
+|---|---|---|---|
+| 1 | Deneme bitti ekranı: satın alma düğmesinin altında paywall'daki gibi "Geri yükle · Kullanım Koşulları · Gizlilik" satırı (aynı adresler, aynı küçük yazı) | [x] | [x] |
+| 2 | Geri yükle: yalnız mağazadan gerçek bir Pro (abonelik, ömür boyu ya da YDS planı) gelirse "Pro geri yüklendi". Uygulama denemesi, davet haftası ya da teklif kodu sayılmaz. Bulunamazsa: iOS "Bu Apple Kimliği ile alınmış bir Pro bulunamadı.", Android "Bu Google hesabıyla alınmış bir Pro bulunamadı." | [x] | [x] |
+
+Test: deneme sürerken Geri yükle → "bulunamadı" mesajı; deneme bitti ekranında üç bağlantı açılır.
+
+**iOS notları:** kural `RestoreOutcome` (KelimeCore; test `RestoreOutcomeTests`): yalnız mağaza kaynaklı aktif
+ürünler sayılır (davet haftası `promotional`, teklif kodu dönemi StoreKit `offer.type == .code`; ücretliye dönünce
+sayılır). YDS planı tek başına "Planın geri yüklendi". YDS sayfası artık deneme Pro'suyla kapanmaz. Satır
+`LegalLinksRow`; deneme bitti ekranında gerçek Pro gelirse ekran kapanır, mesaj alttaki ekranda görünür.
+
 ### 2026-12-22 · Deneme bitti ekranı: sınav kutucuğu · iOS [x] Android [x]
 Deneme bitti ekranındaki "%{N} · Sınav planı" kutucuğu ne anlattığını söylemiyordu. Etiket **"Sınav listesi tamamlandı"** olur (değer aynı: "%{N}").
 iOS: `TrialSummary.swift`, test `ReverseTrialTests`.

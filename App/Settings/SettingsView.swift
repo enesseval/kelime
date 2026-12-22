@@ -320,8 +320,8 @@ struct SettingsView: View {
                 Divider().overlay(Palette.line)
                 linkRow("Satın alımları geri yükle", systemImage: "arrow.clockwise") {
                     Task {
-                        let restored = await app.purchases.restore()
-                        toast = app.purchases.restoreMessage(restored: restored)
+                        let outcome = await app.purchases.restore()
+                        toast = app.purchases.restoreMessage(outcome)
                     }
                 }
             }

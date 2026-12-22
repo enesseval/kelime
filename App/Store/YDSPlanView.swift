@@ -135,9 +135,10 @@ struct YDSPlanView: View {
     private func restore() async {
         working = true
         defer { working = false }
-        let restored = await purchases.restore()
-        let message = purchases.restoreMessage(restored: restored)
-        if restored, purchases.ydsPlanActive || purchases.isPro {
+        let outcome = await purchases.restore()
+        let message = purchases.restoreMessage(outcome)
+        // Not `isPro`: the free trial has it on without anything having been restored.
+        if outcome != .none {
             // The plan (or Pro) is back: this page has nothing left to sell.
             app.pendingToast = message
             dismiss()

@@ -65,6 +65,8 @@ struct TrialSummaryView: View {
                         .multilineTextAlignment(.center)
                         .padding(.vertical, 2)
                 }
+                LegalLinksRow(termsTitle: "Kullanım Koşulları") { Task { await restore() } }
+                    .disabled(working)
                 Button(TrialSummary.otherPlans) { showingPaywall = true }
                     .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
                     .foregroundStyle(Palette.accent)
@@ -105,6 +107,20 @@ struct TrialSummaryView: View {
         case .pending: toast = "Satın alma onay bekliyor"
         case .failed: toast = app.purchases.lastError
         case .cancelled: break
+        }
+    }
+
+    private func restore() async {
+        working = true
+        defer { working = false }
+        let outcome = await app.purchases.restore()
+        let message = app.purchases.restoreMessage(outcome)
+        if outcome == .pro {
+            // A restored purchase closes this screen, so the message goes to the one below.
+            app.pendingToast = message
+            dismiss()
+        } else {
+            toast = message
         }
     }
 

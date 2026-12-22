@@ -181,12 +181,29 @@ extension EnvironmentValues {
     }
 }
 
+/// "Geri yükle · Koşullar · Gizlilik" under a buy button (App Store guideline 3.1.2).
+struct LegalLinksRow: View {
+    @Environment(\.openURL) private var openURL
+    var termsTitle = "Koşullar"
+    let restore: () -> Void
+
+    var body: some View {
+        HStack(spacing: 18) {
+            Button("Geri yükle", action: restore)
+            Button(termsTitle) { openURL(Legal.termsURL) }
+            Button("Gizlilik") { openURL(Legal.privacyURL) }
+        }
+        .font(KelimeFont.ui(12, weight: .semibold, relativeTo: .caption))
+        .foregroundStyle(Palette.ink2)
+        .frame(minHeight: 28)
+    }
+}
+
 /// What every design shares: the close button, the buy button with its fixed two-line note and
 /// the restore and legal links, the purchase itself and closing once Pro.
 struct PaywallFrame<Content: View>: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
     @Environment(\.paywallCard) private var card
     @Environment(\.paywallClose) private var paywallClose
     @Environment(\.paywallSource) private var source
@@ -291,14 +308,7 @@ struct PaywallFrame<Content: View>: View {
                 .lineLimit(2, reservesSpace: true)
                 .minimumScaleFactor(0.9)
             YDSPlanLink(trigger: source)
-            HStack(spacing: 18) {
-                Button("Geri yükle") { Task { await restore() } }
-                Button("Koşullar") { openURL(Legal.termsURL) }
-                Button("Gizlilik") { openURL(Legal.privacyURL) }
-            }
-            .font(KelimeFont.ui(12, weight: .semibold, relativeTo: .caption))
-            .foregroundStyle(Palette.ink2)
-            .frame(minHeight: 28)
+            LegalLinksRow { Task { await restore() } }
         }
         .padding(.horizontal, 20)
         .padding(.top, 12)
@@ -323,7 +333,7 @@ struct PaywallFrame<Content: View>: View {
     private func restore() async {
         working = true
         defer { working = false }
-        toast = purchases.restoreMessage(restored: await purchases.restore())
+        toast = purchases.restoreMessage(await purchases.restore())
     }
 }
 

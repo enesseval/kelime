@@ -309,8 +309,8 @@ struct PaywallView: View {
     private func restore() async {
         working = true
         defer { working = false }
-        let restored = await purchases.restore()
-        toast = purchases.restoreMessage(restored: restored)
+        let outcome = await purchases.restore()
+        toast = purchases.restoreMessage(outcome)
     }
 }
 

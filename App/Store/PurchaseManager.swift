@@ -2,6 +2,7 @@ import Foundation
 import KelimeCore
 import Observation
 import RevenueCat
+import StoreKit
 
 /// Pro through RevenueCat: the "kelime_widget_pro" entitlement, bought with one of the packages of the
 /// current offering (monthly, annual with a 7-day trial, lifetime). The entitlement is cached
@@ -311,22 +312,46 @@ final class PurchaseManager {
         return eligibleBefore && package.storeProduct.introductoryDiscount?.paymentMode == .freeTrial
     }
 
-    /// "Satın alımları geri yükle".
-    func restore() async -> Bool {
+    /// "Satın alımları geri yükle". Reports only what the App Store gave back, not the free
+    /// trial or other grants that may have Pro open already.
+    func restore() async -> RestoreOutcome {
         lastError = nil
+        let info: CustomerInfo
         do {
-            await apply(try await Purchases.shared.restorePurchases())
+            info = try await Purchases.shared.restorePurchases()
         } catch {
             lastError = "Geri yükleme tamamlanamadı"
+            return .none
         }
-        return isPro || ydsPlanActive
+        await apply(info)
+        let products = info.activeSubscriptions
+            .filter { Self.isAppStore(info.subscriptionsByProductIdentifier[$0]?.store) }
+            .union(info.nonSubscriptions.filter { Self.isAppStore($0.store) }.map(\.productIdentifier))
+        let entitlement = info.entitlements[Self.entitlement].flatMap { $0.isActive && Self.isAppStore($0.store) ? $0.productIdentifier : nil }
+        return .resolve(storeProducts: products, entitlementProduct: entitlement,
+                        offerCodeProducts: await Self.offerCodeProducts(), planActive: ydsPlanActive)
+    }
+
+    private static func isAppStore(_ store: Store?) -> Bool { store == .appStore || store == .macAppStore }
+
+    /// Products whose current StoreKit transaction was redeemed with an offer code.
+    private static func offerCodeProducts() async -> Set<String> {
+        var products: Set<String> = []
+        for await entitlement in StoreKit.Transaction.currentEntitlements {
+            guard case .verified(let transaction) = entitlement else { continue }
+            let byCode: Bool
+            if #available(iOS 17.2, *) {
+                byCode = transaction.offer?.type == .code
+            } else {
+                byCode = transaction.offerType == .code
+            }
+            if byCode { products.insert(transaction.productID) }
+        }
+        return products
     }
 
     /// The toast after a restore: Pro, the YDS plan, or nothing found.
-    func restoreMessage(restored: Bool) -> String {
-        guard restored else { return lastError ?? "Geri yüklenecek satın alma bulunamadı" }
-        return !isPro && ydsPlanActive ? "Planın geri yüklendi" : "Pro geri yüklendi"
-    }
+    func restoreMessage(_ outcome: RestoreOutcome) -> String { outcome.message(error: lastError) }
 
     /// Reads the entitlement again (e.g. after the developer Pro switch).
     func refreshEntitlement() async {
