@@ -55,7 +55,7 @@ Anahtar kelime yalnızca uygulamanın kendi kelime alanından seçilebilir; bir 
 • Akıllı tekrar: zorlandığın kelimeler daha sık, iyi bildiklerin arada gelir. Aynı kelimeler üst üste çıkmaz.
 • Zorlandığın kelimeler tek yerde: Bugün ekranından tek dokunuşla tekrar et.
 • YDS Hazırlık Planı: sınav gününe kadar günlük plan, kilit ekranında YDS geri sayımı ve her hafta 20 soruluk mini deneme.
-• Arkadaşını davet et: kodunla katılan arkadaşına da sana da 1 hafta Pro.
+• Arkadaşını davet et: davetinle katılan arkadaşına da sana da 1 hafta Pro.
 • Turu hatasız bitirince sonucunu arkadaşlarınla paylaş.
 
 ### What's New (en-US, en-AU)
@@ -64,7 +64,7 @@ Anahtar kelime yalnızca uygulamanın kendi kelime alanından seçilebilir; bir 
 • Smarter review: words you struggle with come back more often, words you know well show up now and then. The same words no longer repeat round after round.
 • Your tricky words in one place: review them from the Today screen with one tap.
 • YDS Study Plan: a daily plan until exam day, a YDS countdown on your Lock Screen and a 20-question mini exam every week.
-• Invite a friend: when they join with your code, you both get 1 week of Pro.
+• Invite a friend: when they join through your invite, you both get 1 week of Pro.
 • Finish a round without mistakes and share your result with friends.
 
 ### Tanıtım metni

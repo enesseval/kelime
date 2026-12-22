@@ -61,6 +61,17 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2026-12-22 · 1.4.3 metin denetimi · iOS [ ] Android [ ]
+Fiyata Türkçe ek getirilmez (mağaza fiyatı "₺499,99" biçiminde gelince "₺499,99'ye" yanlış okunur).
+
+| # | Eski | Yeni |
+|---|---|---|
+| 1 | Kampanya son gün bildirimi: "Ömür boyu Pro'yu {fiyat}'ye almak için yarına kadar vaktin var." | **"Ömür boyu Pro'da yılbaşı fiyatı yarın bitiyor: {fiyat}."** |
+| 2 | Paywall bağlantısı: "Yalnız YDS'ye mi hazırlanıyorsun? {fiyat}'lik plana bak" | **"Yalnız YDS'ye mi hazırlanıyorsun? YDS planına bak · {fiyat}"** |
+| 3 | Mini deneme ilk sonuç: "İlk denemen, bundan sonrası kıyas" | **"İlk denemen. Sonraki haftalar bununla karşılaştırılır."** |
+| 4 | Paywall alt satırı: "Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro yenilerini ekler." | **"Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro bunlara ek özellikler açar."** |
+| 5 | Hedef sayfası "Tarih belli değil ✓" (iOS) | Metinde ✓ yok; seçili hali diğer seçenekler gibi görünür (Android ile aynı). |
+
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
 Sürüm adı iki tarafta 1.4.0 olur. Her alt madde planın aynı numaralı bölümüdür; sayılar, sinyal
