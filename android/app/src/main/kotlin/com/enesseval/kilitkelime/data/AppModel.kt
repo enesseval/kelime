@@ -89,6 +89,9 @@ class AppModel(private val context: Context) {
 
     /** Debug "Geliştirici": a screen opened only to look at it; it records nothing and sends no signal. */
     @Volatile var devPreview = false
+
+    /** Debug only (`--ez shotmode true`): Bugün is laid out for store screenshots (goal and mistakes cards right under the title). */
+    @Volatile var devShot = false
     private var trialTimer: kotlinx.coroutines.Job? = null
 
     private val _onboardingDone = MutableStateFlow<Boolean?>(null)

@@ -200,7 +200,7 @@ fun TodayScreen() {
     }
 
     Column(
-        Modifier.fillMaxSize().background(c.background).statusBarsPadding().verticalScroll(rememberScrollState())
+        Modifier.fillMaxSize().background(c.background).statusBarsPadding().verticalScroll(rememberScrollState(), enabled = !(com.enesseval.kilitkelime.BuildConfig.DEBUG && app.model.devShot))
             .padding(horizontal = 20.dp).padding(top = 6.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -216,9 +216,18 @@ fun TodayScreen() {
                 )
             }
         }
-        CampaignBanner()
+        val shot = com.enesseval.kilitkelime.BuildConfig.DEBUG && app.model.devShot
+        if (!shot) CampaignBanner()
         InviteRewardStrip()
         val d = data ?: return@Column
+        if (shot) {
+            // Store screenshots: the goal and mistakes cards right under the title, then the widget word; no banners, no scrolling.
+            d.goal?.let { ExamGoalCard(it, d.quizWeek, d.quizPrevious) }
+            if (d.mistakes >= Mistakes.CARD_MIN) MistakesCard(d.mistakes) { }
+            d.hero?.let { hero -> HeroCard(hero, null) { } }
+            WeekStatsRow(d.stats)
+            return@Column
+        }
         val l = lock
         if (l != null && !l.wallpaperEnabled && !l.notificationEnabled && !d.bannerDismissed) {
             LockBanner(onOpen = router::openLockSetup) {

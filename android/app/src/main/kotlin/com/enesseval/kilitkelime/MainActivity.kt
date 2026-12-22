@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
     /** Debug builds only: `adb shell am start -n <pkg>/com.enesseval.kilitkelime.MainActivity --es inviteclaim CODE` takes the install-referrer path. */
     private fun debugInviteClaim(intent: Intent?) {
         if (!com.enesseval.kilitkelime.BuildConfig.DEBUG) return
+        if (intent?.hasExtra("shotmode") == true) (application as com.enesseval.kilitkelime.KilitKelimeApp).model.devShot = intent.getBooleanExtra("shotmode", false)
         val code = intent?.getStringExtra("inviteclaim") ?: return
         android.util.Log.i("InviteDebug", "hook: offering $code as the referrer code")
         (application as com.enesseval.kilitkelime.KilitKelimeApp).invites.offerReferrer(code)
