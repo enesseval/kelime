@@ -18,15 +18,21 @@
     : (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document)) ? "ios" : "other";
   var k = (new URLSearchParams(location.search).get("k") || "").toLowerCase();
   if (!/^[a-z]{1,16}$/.test(k)) k = "";
+  // ?c=<campaign> is the older tag for paid ads (Instagram); its links are still in use.
+  var cm = /[?&]c=([A-Za-z0-9_-]{1,40})/.exec(location.search);
+  var c = !k && cm ? cm[1] : "";
   // Invite code (§3): Play carries it to the app in the install referrer; on iPhone the page shows it.
   var r = (new URLSearchParams(location.search).get("r") || "").toUpperCase();
   if (!/^[A-HJKMNP-Z2-9]{6}$/.test(r)) r = "";
 
   var ios = "https://apps.apple.com/app/id" + APP;
-  if (k && PT) ios = "https://apps.apple.com/app/apple-store/id" + APP + "?pt=" + PT + "&ct=share_" + k + "&mt=8";
+  var ct = k ? "share_" + k : (c || "indir");
+  if (PT) ios = "https://apps.apple.com/app/apple-store/id" + APP + "?pt=" + PT + "&ct=" + ct + "&mt=8";
   var play = "https://play.google.com/store/apps/details?id=" + PKG;
   if (k) play += "&referrer=" + encodeURIComponent("utm_source=kilitkelime&utm_medium=share&utm_campaign=" + k
     + (r ? "&utm_content=" + r : ""));
+  else play += "&referrer=" + encodeURIComponent("utm_source=" + (c ? "instagram" : "site")
+    + "&utm_medium=" + (c ? "paid" : "link") + "&utm_campaign=" + (c || "indir"));
 
   window.addEventListener("DOMContentLoaded", function () {
     document.getElementById("ios").href = ios;
