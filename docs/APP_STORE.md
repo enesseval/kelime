@@ -110,6 +110,13 @@ Verba 19 aramada ilk 10'da. Rakip boşluğu (rakip ilk 10, biz yokuz): sözcük 
 kelime öğren 59/36, hafıza oyunu 56/29, zeka geliştirme oyunları 56/32, ücretsiz kelime oyunları 41/36, ingilizce kelime eşleştirme 5/12.
 Kolay kazanım: ezber (68/16). En yakın rakipler: Filizlen, Vocaki, Widget Vocabulary, Lumvoca, Kelime Vakti, Vocaleaf.
 
+23.12.2026 (deneme 8. gün, son okuma): görünürlük 21/100, ilk 10'da 2 (kilit kelime 1, kilit kelime ingilizce 1). Haftalık
+yükselenler: ingilizce kurs 40 (100'den), ingilizce kelime kartları 44 (176'dan), ingilizce kelime ezberleme 41, ingilizce kelime
+bulmaca 68 (115'ten), ingilizce widget 74 (98'den). Sırasız: kelime, ingilizce kelime, ezber, kilit ekranı, ingilizce öğren;
+kelime ezberleme 178, ingilizce 247. Anahtar kelimeler 20.12'den beri aynı; yükseliş 22.12 indirme sıçramasıyla (TelemetryDeck
+günlük aktif 31 → 71) aynı anda, yani kelime değişikliğinden değil indirme hızından. Karar: 1.4.3 incelemedeyken alan kilitli,
+dokunulmadı; değişiklik 1.4.4 ile.
+
 ## Açıklama
 Telefonuna günde onlarca kez bakıyorsun. Kilit Kelime, bu bakışları İngilizce kelime öğrenmeye çeviriyor: kilit ekranına eklediğin widget gün boyu sana yeni kelimeler gösterir, anlamıyla ve örnek cümlesiyle.
 
