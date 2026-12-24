@@ -71,7 +71,10 @@ Yalnızca düzeltme sürümü; yeni özellik ve metin yok. Widget işleri (`docs
 - **Android** (1.4.2'de 2 kullanıcı, 3 olay; `PurchaseManager.loadProducts` ← `PaywallScreen`):
   kurulum açılışta eşzamanlı yapılır ve `Purchases.sharedInstance` kullanan her yol önce `configure()` ister. [x]
   `loadProducts` beklenmeyen hatada "yüklenemedi" gösterir, iptalde yüklemeyi bırakır. Play vitals (60 gün): başka çökme/ANR yok.
-  1.4.4 (14) AAB 24.12; emülatör/cihazda yeniden üretme testi **yapılmadı** (imaj yok, telefon bağlı değil).
+  1.4.4 (14) AAB 24.12. Cihaz testi 24.12 (Galaxy A70, Android 11; R8 release, ayrı `.crashtest` kimliği),
+  ödeme ekranı açıkken ana ekran → `am kill` → son uygulamalar: düzeltmesiz 20'de 1 çöktü (Play'deki iz), düzeltilmiş 0/20;
+  yalnız test derlemesinde `purchases.start()` öncesi 5 sn gecikmeyle düzeltmesiz 8/8, düzeltilmiş 0/8. Geri yükle çalışıyor.
+  YDS planı sayfası denenemedi (ayrı kimlikte ürün gelmiyor; sayfa süreç ölümünden sonra geri gelmiyor).
 - **iOS** (1.4.3 (54) testte 1 olay; `becameActive` → `refreshEntitlement`, açılış yarışı): kurulum
   `phase = .ready`'den önce yapılır, `purchases.start` araya `await` girmeden çalışır. [x]
   Simülatör (pencere 8 sn'ye genişletildi): eski kod 2/2 çöktü, yeni kod 0/2.
