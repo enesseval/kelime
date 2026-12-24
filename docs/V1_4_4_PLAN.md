@@ -57,3 +57,10 @@ Analiz: kurma oranı kaynağa göre; kuran/kurmayan 7. ve 14. gün kalma (Teleme
 ## Açık sorular (kullanıcıya)
 
 - Widget adımı onboarding'de kaçıncı sırada olsun, seviye testinden önce mi sonra mı?
+
+## 1.4.5 hata listesi
+
+- **YDS planı fiyatı para birimini yok sayıyor** (24.12'de iOS simülatöründe görüldü: ABD mağazasında $1.99 yerine
+  "1,99 TL"). `PurchaseManager.ydsPlanPrice` tutarı hep "TL" ile yazıyor. Kural `lifetimeCampaignPrice` ile aynı olsun:
+  `currencyCode == "TRY"` ise `YDSPlan.priceText`, değilse mağazanın kendi metni. Türkiye mağazasında görünmez;
+  mağazanın ödeme penceresi doğru tutarı gösterir. Android'de aynı yol kontrol edilecek. iOS [ ] Android [ ]
