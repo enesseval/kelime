@@ -169,9 +169,12 @@ final class AppModel {
             // An update that changes the content model starts everyone over once.
             _ = try? await db.writer.write { db in try ProgressReset.resetIfNeeded(db: db) }
             showOnboarding = !((try? await db.reader.read { db in try Settings.bool(.onboardingDone, in: db) }) ?? false)
-            phase = .ready(db)
             let earliest = try? await db.reader.read { db in try ShareMomentQueries.earliestDay(db: db) }
             ShareMoments.noteLaunch(today: clock.today, earliest: earliest ?? nil)
+            // `.ready` lets `becameActive` and the paywalls run at the next suspension point, and they use
+            // the purchase SDK: it is set up before, and nothing may `await` between here and `start`.
+            PurchaseManager.configure()
+            phase = .ready(db)
             purchases.start(app: self)
             account.start(app: self)
             #if DEBUG

@@ -58,7 +58,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     @MainActor private var handled: Set<String> = []
     @MainActor private var pending: String?
     /// The year-end reminder opens the campaign paywall.
-    @MainActor var onCampaignTap: ((String) -> Void)?
+    @MainActor var onCampaignTap: ((String) -> Void)? {
+        didSet { flushPending() }
+    }
+    /// A campaign tap that launched the app waits here until the app is ready.
+    @MainActor private var pendingCampaign: String?
     @MainActor var onReminderTap: (() -> Void)? {
         didSet { flushPending() }
     }
@@ -68,28 +72,46 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         return true
     }
 
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
+    // Both use the completion handler on purpose, not the `async` form: Swift calls the hidden handler of
+    // `async` on a background thread, and UIKit aborts the app there ("Call must be made on main thread").
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                            withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .sound])
     }
 
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
+        let identifier = response.notification.request.identifier
+        let date = response.notification.date
+        nonisolated(unsafe) let done = completionHandler
+        DispatchQueue.main.async {
+            self.handleTap(identifier: identifier, date: date)
+            done()
+        }
+    }
+
+    @MainActor private func handleTap(identifier: String, date: Date) {
         // Developer check reminders only ask the user to tap the widget; they open nothing.
-        if response.notification.request.identifier.hasPrefix(DevTools.checkReminderPrefix) { return }
-        if let kind = CampaignStore.kind(of: response.notification.request.identifier) {
-            await MainActor.run { onCampaignTap?(kind) }
+        if identifier.hasPrefix(DevTools.checkReminderPrefix) { return }
+        if let kind = CampaignStore.kind(of: identifier) {
+            pendingCampaign = kind
+            flushPending()
             return
         }
-        let key = response.notification.request.identifier + "|" + String(response.notification.date.timeIntervalSince1970)
-        await MainActor.run {
-            guard !handled.contains(key) else { return }
+        let key = identifier + "|" + String(date.timeIntervalSince1970)
+        if !handled.contains(key) {
             handled.insert(key)
             pending = key
             flushPending()
         }
-        center.removeDeliveredNotifications(withIdentifiers: [response.notification.request.identifier])
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [identifier])
     }
 
     @MainActor private func flushPending() {
+        if let kind = pendingCampaign, let onCampaignTap {
+            pendingCampaign = nil
+            onCampaignTap(kind)
+        }
         guard pending != nil, let onReminderTap else { return }
         pending = nil
         onReminderTap()

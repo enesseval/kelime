@@ -169,6 +169,13 @@ final class PurchaseManager {
         return saving > 0 ? saving : nil
     }
 
+    /// Sets RevenueCat up; `Purchases.shared` traps before this. Safe to call again.
+    static func configure() {
+        guard isOnSale, !Purchases.isConfigured else { return }
+        Purchases.logLevel = .warn
+        Purchases.configure(withAPIKey: apiKey)
+    }
+
     /// Configures RevenueCat and listens for entitlement changes. Call once at launch.
     func start(app: AppModel) {
         self.app = app
@@ -186,10 +193,7 @@ final class PurchaseManager {
             return
         }
         guard updatesTask == nil else { return }
-        if !Purchases.isConfigured {
-            Purchases.logLevel = .warn
-            Purchases.configure(withAPIKey: Self.apiKey)
-        }
+        Self.configure()
         updatesTask = Task { [weak self] in
             for await info in Purchases.shared.customerInfoStream {
                 await self?.apply(info)
