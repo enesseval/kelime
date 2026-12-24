@@ -31,6 +31,7 @@ import com.revenuecat.purchases.awaitOfferings
 import com.revenuecat.purchases.awaitPurchase
 import com.revenuecat.purchases.awaitRestore
 import com.revenuecat.purchases.interfaces.UpdatedCustomerInfoListener
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -74,7 +75,10 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
 
     val configured: Boolean get() = BuildConfig.REVENUECAT_KEY.isNotEmpty()
 
-    /** Sets RevenueCat up; also for the campaign worker, which may run before [start]. */
+    /**
+     * Sets RevenueCat up. Called in `Application.onCreate`, and again by every function that uses
+     * `Purchases.sharedInstance`, so that no path can reach it before it exists.
+     */
     @Synchronized
     fun configure(): Boolean {
         if (!configured) return false
@@ -86,11 +90,10 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
     }
 
     fun start() {
-        if (!configured) {
+        if (!configure()) {
             model.scope.launch { refreshEntitlement() }
             return
         }
-        configure()
         Purchases.sharedInstance.updatedCustomerInfoListener = UpdatedCustomerInfoListener { info ->
             model.scope.launch { apply(info) }
         }
@@ -106,7 +109,7 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
     }
 
     suspend fun loadProducts() {
-        if (!configured || _state.value.packages.isNotEmpty() || _state.value.loading) return
+        if (_state.value.packages.isNotEmpty() || _state.value.loading || !configure()) return
         _state.value = _state.value.copy(loading = true, error = null)
         try {
             val order = listOf(PackageType.MONTHLY, PackageType.ANNUAL, PackageType.LIFETIME)
@@ -120,12 +123,17 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
                 .sortedBy { order.indexOf(it.packageType).let { i -> if (i < 0) 9 else i } }
             val campaign = offering?.let { Campaign.parse(it.metadata, model.clock.now) }
             _state.value = State(packages, false, if (packages.isEmpty()) "Ürünler yüklenemedi" else null, campaign, plan)
-        } catch (e: PurchasesException) {
+        } catch (e: CancellationException) {
+            // The screen was left: the next one loads again.
+            _state.value = _state.value.copy(loading = false)
+            throw e
+        } catch (e: Exception) {
             _state.value = State(emptyList(), false, "Ürünler yüklenemedi")
         }
     }
 
     suspend fun purchase(activity: Activity, pkg: Package, trigger: PaywallTrigger): Result {
+        if (!configure()) return Result.CANCELLED
         Analytics.signal(Analytics.Signal.PURCHASE_STARTED, PaywallSignals.attempt(pkg.product.id, trigger))
         return try {
             val result = Purchases.sharedInstance.awaitPurchase(PurchaseParams.Builder(activity, pkg).build())
@@ -152,6 +160,7 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
 
     /** The one-time YDS plan (§8.3): not Pro, so it has its own signal. */
     suspend fun purchasePlan(activity: Activity, pkg: Package, source: String): Result {
+        if (!configure()) return Result.CANCELLED
         val attempt = mapOf("product" to YDSPlan.PRODUCT, "source" to source)
         _state.value = _state.value.copy(error = null)
         Analytics.signal(Analytics.Signal.PURCHASE_STARTED, attempt)
@@ -182,7 +191,7 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
      */
     suspend fun restore(): Boolean {
         _state.value = _state.value.copy(error = null)
-        if (!configured) return false
+        if (!configure()) return false
         try {
             val info = Purchases.sharedInstance.awaitRestore()
             apply(info)
@@ -204,28 +213,28 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
     }
 
     suspend fun logIn(userID: String) {
-        if (!configured) return
+        if (!configure()) return
         runCatching { apply(Purchases.sharedInstance.awaitLogIn(userID).customerInfo) }
         // The invite code belongs to the RevenueCat user (§3.1).
         (context.applicationContext as com.enesseval.kilitkelime.KilitKelimeApp).invites.sync()
     }
 
     suspend fun logOut() {
-        if (!configured) return
+        if (!configure()) return
         runCatching { apply(Purchases.sharedInstance.awaitLogOut()) }
         (context.applicationContext as com.enesseval.kilitkelime.KilitKelimeApp).invites.sync()
     }
 
     /** A promotional week was granted on the server: ask RevenueCat, not its cache. */
     suspend fun reloadEntitlement() {
-        if (!configured || !Purchases.isConfigured) return
+        if (!configure()) return
         Purchases.sharedInstance.invalidateCustomerInfoCache()
         refreshEntitlement()
     }
 
     /** Reads the entitlement again. */
     suspend fun refreshEntitlement() {
-        if (!configured) {
+        if (!configure()) {
             model.setPurchased(false)
             return
         }

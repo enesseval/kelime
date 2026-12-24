@@ -41,6 +41,8 @@ class KilitKelimeApp : Application() {
         com.enesseval.kilitkelime.analytics.CrashLog.install(this)
         com.enesseval.kilitkelime.analytics.CrashLog.sendPending(this)
         purchases = PurchaseManager(this, model)
+        // Before any screen, receiver or worker can ask for a price (docs/SYNC.md, 1.4.4).
+        purchases.configure()
         account = AccountManager(this, model, purchases)
         invites = com.enesseval.kilitkelime.store.InviteManager(this)
         com.enesseval.kilitkelime.store.InstallReferrer.sendOnce(this)
