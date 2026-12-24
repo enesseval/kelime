@@ -83,7 +83,8 @@ Yalnızca düzeltme sürümü; yeni özellik ve metin yok. Widget işleri (`docs
   `withCompletionHandler` biçimi, ana iş parçacığında. [x] Simülatör: eski kod 6 dokunuşta 2 çökme, yeni kod 0.
   `UNUserNotificationCenterDelegate`'te `async` biçim bir daha kullanılmaz.
 - **iOS:** uygulama kapalıyken dokunulan kampanya bildirimi, uygulama hazır olunca kampanya sayfasını açar
-  (önceden kayboluyordu; yalnız kod okumasıyla doğrulandı). [x]
+  (önceden kayboluyordu). [x] Simülatör: uygulama kapalıyken 2 dokunuşta 2 kez açıldı.
+  iPhone 11'de TestFlight 1.4.4 (57): 20 sıfırdan açılışta 0 çökme, telefonda çökme kaydı yok.
 - **iOS kütüphane sürümleri** artık `Package.resolved` ile sabit (56'dakiler: RevenueCat 5.109.0).
 - Sürüm: `MARKETING_VERSION` / `versionName` 1.4.4; iOS build 57, Android versionCode 14.
 
