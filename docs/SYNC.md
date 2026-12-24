@@ -61,6 +61,20 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2026-12-24 · 1.4.4 çökme düzeltmeleri (kullanıcı kararı: 1.4.3 25.12'de çıkar, 1.4.4 hemen ardından incelemeye gider)
+
+Yalnızca düzeltme sürümü; yeni özellik ve metin yok. Widget işleri (`docs/V1_4_4_PLAN.md`) 1.4.5'e kaldı.
+
+- **Kural:** RevenueCat (`Purchases`) kurulmadan hiçbir yol ona dokunmaz. Ödeme ekranı, YDS planı
+  sayfası, öne gelme, bildirim ve hesap girişi uygulama açılışından önce çalışsa da çökmez;
+  fiyatlar gecikirse var olan "yüklenemedi / tekrar dene" hâli görünür.
+- **Android** (1.4.2'de 2 kullanıcı, 3 olay; `PurchaseManager.loadProducts` ← `PaywallScreen`):
+  kurulum açılışta eşzamanlı yapılır ve `Purchases.sharedInstance` kullanan her yol önce `configure()` ister. [ ]
+- **iOS** (1.4.3 (54) testte 1 olay; `becameActive` → `refreshEntitlement`, açılış yarışı): kurulum
+  `phase = .ready`'den önce yapılır, `purchases.start` araya `await` girmeden çalışır. [ ]
+- **iOS 1.4.0/1.4.2** (4 kullanıcı, 8 olay, SIGABRT, hep aynı kare `+0xf3594`): nedeni araştırılıyor. [ ]
+- Sürüm: `MARKETING_VERSION` / `versionName` 1.4.4; iOS build 57, Android versionCode 14.
+
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)
 
 Sürüm adı iki tarafta 1.4.0 olur. Her alt madde planın aynı numaralı bölümüdür; sayılar, sinyal
