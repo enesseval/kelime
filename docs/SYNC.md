@@ -73,8 +73,15 @@ Yalnızca düzeltme sürümü; yeni özellik ve metin yok. Widget işleri (`docs
   `loadProducts` beklenmeyen hatada "yüklenemedi" gösterir, iptalde yüklemeyi bırakır. Play vitals (60 gün): başka çökme/ANR yok.
   1.4.4 (14) AAB 24.12; emülatör/cihazda yeniden üretme testi **yapılmadı** (imaj yok, telefon bağlı değil).
 - **iOS** (1.4.3 (54) testte 1 olay; `becameActive` → `refreshEntitlement`, açılış yarışı): kurulum
-  `phase = .ready`'den önce yapılır, `purchases.start` araya `await` girmeden çalışır. [ ]
-- **iOS 1.4.0/1.4.2** (4 kullanıcı, 8 olay, SIGABRT, hep aynı kare `+0xf3594`): nedeni araştırılıyor. [ ]
+  `phase = .ready`'den önce yapılır, `purchases.start` araya `await` girmeden çalışır. [x]
+  Simülatör (pencere 8 sn'ye genişletildi): eski kod 2/2 çöktü, yeni kod 0/2.
+- **iOS 1.4.0/1.4.2, 1.4.3'te de var** (4 kullanıcı, 8 olay, SIGABRT, `+0xf3594`): bildirime dokununca
+  `userNotificationCenter(didReceive:) async` yanıtı arka iş parçacığında bitiriyordu. Artık
+  `withCompletionHandler` biçimi, ana iş parçacığında. [x] Simülatör: eski kod 6 dokunuşta 2 çökme, yeni kod 0.
+  `UNUserNotificationCenterDelegate`'te `async` biçim bir daha kullanılmaz.
+- **iOS:** uygulama kapalıyken dokunulan kampanya bildirimi, uygulama hazır olunca kampanya sayfasını açar
+  (önceden kayboluyordu; yalnız kod okumasıyla doğrulandı). [x]
+- **iOS kütüphane sürümleri** artık `Package.resolved` ile sabit (56'dakiler: RevenueCat 5.109.0).
 - Sürüm: `MARKETING_VERSION` / `versionName` 1.4.4; iOS build 57, Android versionCode 14.
 
 ### 2026-12-08 · 1.4.0 (kurallar `docs/V1_4_PLAN.md`)

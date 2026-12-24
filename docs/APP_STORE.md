@@ -47,6 +47,13 @@ Anahtar kelime yalnızca uygulamanın kendi kelime alanından seçilebilir; bir 
 | Sınav listeleri | yok (bağlantı ve reklam için) | 27ced1e8-17be-4fd2-9dec-499465a5a09b |
 | Instagram | yok (profil bağlantısı, ölçüm için) | 35ea1225-410a-412d-9cbd-a9423d584c54 |
 
+## 1.4.4 sürüm notu (düzeltme; 1.4.3 yayına girince gönderilir)
+
+TR: Bildirime dokununca ya da uygulamayı açarken bazen yaşanan kapanma sorunlarını düzelttik.
+EN: Fixed an issue where the app could close when you tapped a notification or opened the app.
+Play TR: Satın alma sayfası açılırken bazen yaşanan kapanma sorununu düzelttik.
+Play EN: Fixed an issue where the app could close when the purchase page opened.
+
 ## 1.4.3 taslak (kullanıcı onayı bekliyor, 22.12)
 
 ### Yenilikler (tr; App Store ve Play aynı)
