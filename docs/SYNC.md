@@ -114,12 +114,26 @@ Satın alma, metadata ve bildirim koduna dokunulmaz; alttaki maddeler dışında
 
 **6. Hafif kış teması.** iOS [ ] Android [ ]
 - 1 Aralık - 28 Şubat arası cihaz tarihine göre kendiliğinden açılır ve kapanır; kampanyaya bağlı değil, Pro'ya bağlı değil.
-- Ana sekmelerin başlık alanında (ilk 220 pt) içeriğin arkasında yavaş yağan 18 kar tanesi (2-4 pt). Açık modda `#9DB4CC`, koyu modda
-  beyaz; %25-%50 opaklık. Dokunmayı engellemez; ekran görünmüyorken, uygulama arkadayken ve düşük güç modunda durur.
+- Ana sekmelerin başlık alanında (ilk 220 pt) içeriğin arkasında yavaş yağan 18 kar tanesi (2-4 pt). Beyaz; %25-%50 opaklık. Dokunmayı engellemez; ekran görünmüyorken, uygulama arkadayken ve düşük güç modunda durur.
 - **Bütün kartlarda kar (kullanıcı kararı 26.12):** ana sekmelerdeki ve onlardan açılan sayfalardaki (Profil, listeler, kelime
   detayı, seri, haftalık özet dahil) her kartın üst kenarında ince kar (en çok 8 pt), metne değmez. Kalınlık ve dalga karttan karta
   değişir (kart kimliğinden sabit), hepsi aynı durmaz. 5. maddedeki gibi süpürülür ve geri dolar; dokunma kartı açar.
   Ortak kart bileşenine tek yerden eklenir. Uzun listelerin tek tek satırlarına konmaz; yalnız listenin dış kartına.
+- **Karın yeri (kullanıcı kararı 26.12; 5. madde dahil, önceki ölçülerin yerine geçer):** kar kartın ÜSTÜNE birikir. Kartın üst
+  kenarından yukarı doğru 4-8 pt yükselir (indirim kartında 6-10), kartın içine en çok 2 pt girer. Aşağı sarkan damla, buz saçağı
+  ya da yanlardan inen kar yok; alt kenarı kartın üst çizgisini ve köşe yuvarlağını izler, köşelerde incelerek biter. "İncele"
+  düğmesinde de aynısı: düğmenin üstünde 4-6 pt, içine en çok 2 pt. Kartlar arası boşluk değişmez, kar üstteki karta değmez, kart
+  kırpması karı kesmez. Süpürme alanı karın çevresinde 22 pt'lik görünmez şerittir.
+- **Koyu görünüm (kullanıcı kararı 26.12):** kar yalnız koyu görünümde vardır (indirim kartının kendi zemini koyu, onda her zaman).
+  "Kış teması" açıkken uygulama, telefon açık modda olsa da koyu görünür; kapatılınca telefonun görünümüne döner. Widget'lar,
+  bildirimler ve paylaşım görselleri etkilenmez.
+  - Anahtarın alt yazısı (öncekinin yerine): **"Karlı kartlar ve kar yağışı. Açıkken uygulama koyu görünür."**
+  - Kullanıcı seçim yapmadıysa telefonun görünümüne uyar: koyuysa kış teması açıktır, açıksa kapalıdır; kimsenin ekranı kendiliğinden
+    koyulaşmaz. Anahtar o anki durumu gösterir; dokununca seçim kalıcı olur.
+  - Telefonu açık modda olana Bugün'de bir kez kart: başlık **"Kış teması geldi"**, metin **"Kartlara kar yağsın mı? Açınca
+    uygulama koyu görünür, Profil'den kapatabilirsin."**, düğme **"Aç"**, sağ üstte ×. İkisi de kartı kalıcı kapatır. Widget
+    hatırlatmasıyla aynı gün çıkmaz, önce hatırlatma çıkar. Sinyal: `winter.offer` {`action`: shown / on / dismissed}.
+  - 1 Mart'ta zorlanan koyu görünüm de biter.
 - **Akıcılık:** yalnız ekranda görünen kartlar çizilir; dokunulmayan ve dolmuş kar sabit görüntüdür, sürekli çalışan tek zamanlayıcı
   yağıştır. Kaydırmada kare düşerse önce kart karı sadeleştirilir.
 - Kar yok: soru/oyun/tekrar ekranları, ödeme ekranı, ilk kurulum, widget'lar, bahçe sayfası, mağaza görüntüsü modu.
