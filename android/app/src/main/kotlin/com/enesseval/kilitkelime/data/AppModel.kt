@@ -261,6 +261,9 @@ class AppModel(private val context: Context) {
      */
     @Volatile var whatsNewHandled = false
 
+    /** "Kar yağdı" was opened in this launch: the widget reminder and the flower's sheet wait for the next one. */
+    @Volatile var winterWelcomeShown = false
+
     /** Set after a good moment once the learner has studied on enough days; Pro is offered when the round closes. */
     val paywallMomentPending = MutableStateFlow(false)
 

@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.ui.words
 
+import com.enesseval.kilitkelime.ui.components.snowCard
 import com.enesseval.kilitkelime.ui.plan.planOrPaywall
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.foundation.background
@@ -568,7 +569,7 @@ private fun Caption(text: String) {
 private fun UserListCard(summary: UserListSummary, keepOn: Boolean, onOpen: () -> Unit, onDelete: () -> Unit, onToggle: (Boolean) -> Unit) {
     val c = Palette.current
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(18.dp))
+        Modifier.snowCard(18.dp, onTap = onOpen).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(18.dp))
             .combinedClickable(onClick = onOpen, onLongClick = onDelete, onLongClickLabel = "Listeyi sil").padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -587,7 +588,7 @@ private fun UserListCard(summary: UserListSummary, keepOn: Boolean, onOpen: () -
 private fun DeckCard(deck: DeckProgress, title: String? = null, keepOn: Boolean, modifier: Modifier = Modifier, onToggle: (Boolean) -> Unit) {
     val c = Palette.current
     Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(18.dp)).padding(14.dp),
+        modifier.snowCard(18.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(18.dp)).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(title ?: deck.deck.raw, style = KelimeType.english(24.sp), color = c.ink)

@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.ui.profile
 
+import com.enesseval.kilitkelime.ui.components.snowCard
 import com.enesseval.kilitkelime.core.model.WinterTheme
 import com.enesseval.kilitkelime.notifications.CampaignNotifier
 import com.enesseval.kilitkelime.core.model.Goal
@@ -241,7 +242,7 @@ fun ProfileScreen() {
             }
         } else {
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.accentSoft)
+                Modifier.snowCard(16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.accentSoft)
                     .clickable { router.showPaywall(PaywallTrigger.BASE) }.padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -360,7 +361,7 @@ fun ProfileScreen() {
 
         SettingsSection("UYGULAMA") {
             if (WinterTheme.season(app.model.clock.today)) {
-                SettingsToggle(WinterTheme.TOGGLE, lock?.winterTheme != false, detail = WinterTheme.TOGGLE_DETAIL) { on ->
+                SettingsToggle(WinterTheme.TOGGLE, WinterTheme.chosen(lock?.winterTheme, androidx.compose.foundation.isSystemInDarkTheme()), detail = WinterTheme.TOGGLE_DETAIL) { on ->
                     Analytics.signal(Analytics.Signal.WINTER_TOGGLE, mapOf("on" to "$on"))
                     scope.launch { app.model.prefs.update { it.copy(winterTheme = on) } }
                 }

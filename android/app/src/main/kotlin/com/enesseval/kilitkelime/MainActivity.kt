@@ -1,5 +1,13 @@
 package com.enesseval.kilitkelime
 
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import com.enesseval.kilitkelime.core.model.WinterTheme
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -23,7 +31,13 @@ class MainActivity : ComponentActivity() {
         links.value = intent
         debugInviteClaim(intent)
         setContent {
-            KelimeTheme { Root(this, app) }
+            // Read once before the first frame, so a winter screen does not open light and then darken.
+            val stored = remember { runBlocking { app.model.prefs.flow.first() } }
+            val settings by app.model.prefs.flow.collectAsState(initial = stored)
+            resumes.intValue // The date may have moved on while away (1 March ends the dark).
+            val winter = !(BuildConfig.DEBUG && app.model.devShot) &&
+                WinterTheme.active(app.model.clock.today, settings.winterTheme, isSystemInDarkTheme())
+            KelimeTheme(forceDark = winter) { Root(this, app) }
         }
     }
 
@@ -43,8 +57,11 @@ class MainActivity : ComponentActivity() {
         if (!isChangingConfigurations) (application as KilitKelimeApp).model.appStopped()
     }
 
+    private val resumes = mutableIntStateOf(0)
+
     override fun onResume() {
         super.onResume()
+        resumes.intValue++
         val app = application as KilitKelimeApp
         com.enesseval.kilitkelime.lock.WidgetPresence.refresh(app)
         // Back from the share sheet without a chosen app: counts like "Şimdi değil".

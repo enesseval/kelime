@@ -63,7 +63,10 @@ data class LockSettings(
     val lockFlower: Boolean = false,
     val lockFlowerCelebrated: Boolean = false,
     /** 1.4.4: the "Kış teması" switch, and the last day the card's snow was swept (for its once-a-day signal). */
-    val winterTheme: Boolean = true,
+    /** Null until the user chooses; the offer card closed for good, and its "shown" signal sent. */
+    val winterTheme: Boolean? = null,
+    val winterOfferClosed: Boolean = false,
+    val winterOfferShown: Boolean = false,
     val snowSweptDay: String = "",
 )
 
@@ -100,6 +103,8 @@ class LockPrefs(private val context: Context) {
         val lockFlower = booleanPreferencesKey("lock_flower")
         val lockFlowerCelebrated = booleanPreferencesKey("lock_flower_celebrated")
         val winterTheme = booleanPreferencesKey("winter_theme")
+        val winterOfferClosed = booleanPreferencesKey("winter_offer_closed")
+        val winterOfferShown = booleanPreferencesKey("winter_offer_shown")
         val snowSweptDay = stringPreferencesKey("snow_swept_day")
     }
 
@@ -129,7 +134,9 @@ class LockPrefs(private val context: Context) {
         widgetPromptAdded = p[K.promptAdded] ?: false,
         lockFlower = p[K.lockFlower] ?: false,
         lockFlowerCelebrated = p[K.lockFlowerCelebrated] ?: false,
-        winterTheme = p[K.winterTheme] ?: true,
+        winterTheme = p[K.winterTheme],
+        winterOfferClosed = p[K.winterOfferClosed] ?: false,
+        winterOfferShown = p[K.winterOfferShown] ?: false,
         snowSweptDay = p[K.snowSweptDay] ?: "",
     )
 
@@ -157,7 +164,9 @@ class LockPrefs(private val context: Context) {
             p[K.promptAdded] = next.widgetPromptAdded
             p[K.lockFlower] = next.lockFlower
             p[K.lockFlowerCelebrated] = next.lockFlowerCelebrated
-            p[K.winterTheme] = next.winterTheme
+            next.winterTheme?.let { p[K.winterTheme] = it } ?: p.remove(K.winterTheme)
+            p[K.winterOfferClosed] = next.winterOfferClosed
+            p[K.winterOfferShown] = next.winterOfferShown
             p[K.snowSweptDay] = next.snowSweptDay
         }
     }

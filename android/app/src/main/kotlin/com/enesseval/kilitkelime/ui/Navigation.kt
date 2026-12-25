@@ -152,6 +152,7 @@ class AppRouter(val nav: NavHostController, private val onPaywall: (PaywallTrigg
     fun openGarden() = nav.navigate("garden")
 
     fun openWhatsNew(preview: Boolean = false) = nav.navigate("whatsnew?preview=$preview")
+    fun openWinterWelcome(preview: Boolean = false) = nav.navigate("whatsnew-winter?preview=$preview")
 
     fun openPuzzle(day: String? = null) {
         Analytics.send(Analytics.Event.puzzle)
@@ -279,14 +280,18 @@ fun MainScaffold() {
         if (app.model.whatsNewHandled || route.isEmpty() || fullScreen.any { route.startsWith(it) } || reminderAsk) return@LaunchedEffect
         kotlinx.coroutines.delay(900)
         if (app.model.whatsNewHandled) return@LaunchedEffect
-        val (due, summaryDue) = app.model.read { db ->
-            com.enesseval.kilitkelime.core.model.WhatsNew.due(db) to
-                com.enesseval.kilitkelime.core.model.FreeTrial.summaryDue(db, app.model.clock.now.toEpochMilli())
+        val (winter, older, summaryDue) = app.model.read { db ->
+            Triple(
+                com.enesseval.kilitkelime.core.model.WhatsNew.winterDue(db, app.model.clock.today),
+                com.enesseval.kilitkelime.core.model.WhatsNew.due(db),
+                com.enesseval.kilitkelime.core.model.FreeTrial.summaryDue(db, app.model.clock.now.toEpochMilli()),
+            )
         }
+        val due = winter || older
         if (!due) { app.model.whatsNewHandled = true; return@LaunchedEffect }
         if (summaryDue || app.model.trialSummaryPending.value || app.model.paywallShownThisSession) { app.model.whatsNewHandled = true; return@LaunchedEffect }
         app.model.whatsNewHandled = true
-        router.openWhatsNew()
+        if (winter) router.openWinterWelcome() else router.openWhatsNew()
     }
 
     // Deep links: widgets, notification, tile, shared list links.
@@ -309,17 +314,17 @@ fun MainScaffold() {
                         composable(Tab.WORDS.route) { com.enesseval.kilitkelime.ui.components.WinterBackdrop { WordsScreen() } }
                         composable(Tab.DISCOVER.route) { com.enesseval.kilitkelime.ui.components.WinterBackdrop { DiscoverScreen() } }
                         composable(Tab.PROFILE.route) { com.enesseval.kilitkelime.ui.components.WinterBackdrop { ProfileScreen() } }
-                        composable("word/{id}") { WordDetailScreen(it.arguments?.getString("id") ?: "") }
-                        composable("units") { UnitListScreen() }
-                        composable("unit/{id}") { UnitScreen(it.arguments?.getString("id") ?: "") }
-                        composable("story/{unit}/{story}") { StoryScreen(it.arguments?.getString("unit") ?: "", it.arguments?.getString("story") ?: "") }
-                        composable("list/{id}") { UserListScreen(it.arguments?.getString("id") ?: "") }
-                        composable("shared/{id}") { SharedListScreen(it.arguments?.getString("id") ?: "") }
-                        composable("archive") { PuzzleArchiveScreen() }
-                        composable("rotation") { RotationScreen() }
-                        composable("locksetup") { LockSetupScreen() }
-                        composable("invite") { com.enesseval.kilitkelime.ui.profile.InviteScreen() }
-                        composable("widgetlog") { WidgetLogScreen() }
+                        composable("word/{id}") { com.enesseval.kilitkelime.ui.components.Snowy { WordDetailScreen(it.arguments?.getString("id") ?: "") } }
+                        composable("units") { com.enesseval.kilitkelime.ui.components.Snowy { UnitListScreen() } }
+                        composable("unit/{id}") { com.enesseval.kilitkelime.ui.components.Snowy { UnitScreen(it.arguments?.getString("id") ?: "") } }
+                        composable("story/{unit}/{story}") { com.enesseval.kilitkelime.ui.components.Snowy { StoryScreen(it.arguments?.getString("unit") ?: "", it.arguments?.getString("story") ?: "") } }
+                        composable("list/{id}") { com.enesseval.kilitkelime.ui.components.Snowy { UserListScreen(it.arguments?.getString("id") ?: "") } }
+                        composable("shared/{id}") { com.enesseval.kilitkelime.ui.components.Snowy { SharedListScreen(it.arguments?.getString("id") ?: "") } }
+                        composable("archive") { com.enesseval.kilitkelime.ui.components.Snowy { PuzzleArchiveScreen() } }
+                        composable("rotation") { com.enesseval.kilitkelime.ui.components.Snowy { RotationScreen() } }
+                        composable("locksetup") { com.enesseval.kilitkelime.ui.components.Snowy { LockSetupScreen() } }
+                        composable("invite") { com.enesseval.kilitkelime.ui.components.Snowy { com.enesseval.kilitkelime.ui.profile.InviteScreen() } }
+                        composable("widgetlog") { com.enesseval.kilitkelime.ui.components.Snowy { WidgetLogScreen() } }
                         composable(
                             "review?deck={deck}",
                             arguments = listOf(navArgument("deck") { type = NavType.StringType; defaultValue = "" }),
@@ -338,15 +343,19 @@ fun MainScaffold() {
                         composable(
                             "feedback?card={card}",
                             arguments = listOf(navArgument("card") { type = NavType.StringType; defaultValue = "" }),
-                        ) { FeedbackScreen(it.arguments?.getString("card")?.takeIf { id -> id.isNotEmpty() }) }
+                        ) { com.enesseval.kilitkelime.ui.components.Snowy { FeedbackScreen(it.arguments?.getString("card")?.takeIf { id -> id.isNotEmpty() }) } }
                         composable("wordhunt") { WordHuntScreen() }
-                        composable("streak") { com.enesseval.kilitkelime.ui.today.StreakScreen() }
+                        composable("streak") { com.enesseval.kilitkelime.ui.components.Snowy { com.enesseval.kilitkelime.ui.today.StreakScreen() } }
                         composable(
                             "whatsnew?preview={preview}",
                             arguments = listOf(navArgument("preview") { type = NavType.BoolType; defaultValue = false }),
                         ) { com.enesseval.kilitkelime.ui.whatsnew.WhatsNewScreen(it.arguments?.getBoolean("preview") ?: false) }
+                        composable(
+                            "whatsnew-winter?preview={preview}",
+                            arguments = listOf(navArgument("preview") { type = NavType.BoolType; defaultValue = false }),
+                        ) { com.enesseval.kilitkelime.ui.whatsnew.WinterWelcomeScreen(it.arguments?.getBoolean("preview") ?: false) }
                         composable("garden") { com.enesseval.kilitkelime.ui.garden.GardenScreen() }
-                        composable("weekly") { com.enesseval.kilitkelime.ui.today.WeeklyScreen() }
+                        composable("weekly") { com.enesseval.kilitkelime.ui.components.Snowy { com.enesseval.kilitkelime.ui.today.WeeklyScreen() } }
                         composable("match") { MatchScreen() }
                         composable("examquiz") { com.enesseval.kilitkelime.ui.games.ExamQuizScreen() }
                         composable("sentence") { com.enesseval.kilitkelime.ui.games.SentenceScreen() }

@@ -1,5 +1,7 @@
 package com.enesseval.kilitkelime.ui.components
 
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.CompositionLocalProvider
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -24,19 +26,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -57,21 +53,34 @@ fun winterOn(): Boolean {
     val app = LocalApp.current
     val settings by app.model.prefs.flow.collectAsState(initial = null)
     if (BuildConfig.DEBUG && app.model.devShot) return false
-    return settings?.let { WinterTheme.active(app.model.clock.today, it.winterTheme) } == true
+    val phoneDark = isSystemInDarkTheme()
+    return settings?.let { WinterTheme.active(app.model.clock.today, it.winterTheme, phoneDark) } == true
+}
+
+/** Whether the cards of this screen carry snow: set for the main tabs and the pages they open. */
+val LocalSnow = compositionLocalOf { false }
+
+/** A page opened from a main tab: its cards carry snow. */
+@Composable
+fun Snowy(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalSnow provides winterOn(), content = content)
 }
 
 /** A main tab's background, with the snow falling behind its content. */
 @Composable
 fun WinterBackdrop(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Palette.current.background)) {
-        if (winterOn()) SnowFall(Modifier.fillMaxWidth().height(220.dp))
-        content()
+    val winter = winterOn()
+    // The snow holds still while the page scrolls: two things moving at once cost frames on a slow phone.
+    val scrolls = remember { ScrollWatch() }
+    Box(Modifier.fillMaxSize().background(Palette.current.background).nestedScroll(scrolls)) {
+        if (winter) SnowFall(Modifier.fillMaxWidth().height(220.dp), scrolls)
+        CompositionLocalProvider(LocalSnow provides winter, content = content)
     }
 }
 
 /** 18 flakes, slow; still nothing with animations removed, and stopped in the background and in power saving. */
 @Composable
-private fun SnowFall(modifier: Modifier) {
+fun SnowFall(modifier: Modifier, scrolls: ScrollWatch? = null) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val power = remember { context.getSystemService(PowerManager::class.java) }
@@ -89,11 +98,18 @@ private fun SnowFall(modifier: Modifier) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             reduced = motionReduced(context)
             if (saving || reduced) return@repeatOnLifecycle
-            while (true) withFrameMillis { time = it }
+            var last = 0L
+            var quietFrom = 0L
+            while (true) withFrameMillis { now ->
+                if (scrolls?.take() == true) quietFrom = now + SCROLL_REST_MS
+                // The snow's own time: it goes on from where it stopped, with no jump.
+                if (last != 0L && now >= quietFrom) time += now - last
+                last = now
+            }
         }
     }
     if (saving || reduced) return
-    val color = if (isSystemInDarkTheme()) Color.White else Color(0xFF9DB4CC)
+    val color = Color.White
     // Its own layer: a frame redraws the snow alone, not the screen over it.
     Canvas(modifier.graphicsLayer()) {
         val seconds = time / 1000f
@@ -107,29 +123,16 @@ private fun SnowFall(modifier: Modifier) {
     }
 }
 
-private val SnowShade = Color(0xFFDCE9F5)
+private const val SCROLL_REST_MS = 200L
 
-/** One strip of lying snow: a soft wavy edge, white over a faint blue shadow. [height] of a piece at x, in px. */
-fun DrawScope.snowPiece(x: Float, top: Float, height: Float, step: Float) {
-    val corner = CornerRadius(step, step)
-    drawRoundRect(SnowShade, Offset(x - step, top - step * 2), Size(step * 2, height + step * 2 + 1.5.dp.toPx()), corner)
-    drawRoundRect(Color.White, Offset(x - step, top - step * 2), Size(step * 2, height + step * 2), corner)
-}
+/** Notes that something under it scrolled, by finger or by fling; it takes none of the movement. */
+class ScrollWatch : NestedScrollConnection {
+    private var scrolled = false
 
-/** The wave of lying snow at [x] dp, between 0.4 and 1. */
-fun snowWave(x: Float): Float = 0.7f + 0.2f * sin(x / 13f) + 0.1f * sin(x / 4.7f)
-
-/** Thin snow (8 dp at most) on a card's top edge; it takes no touches and cannot be swept. */
-fun Modifier.winterCap(on: Boolean, radius: Dp): Modifier = if (!on) this else drawWithContent {
-    drawContent()
-    val r = radius.toPx()
-    val shape = Path().apply { addRoundRect(RoundRect(Rect(Offset.Zero, size), CornerRadius(r, r))) }
-    val step = 4.dp.toPx()
-    clipPath(shape) {
-        var x = 0f
-        while (x <= size.width) {
-            snowPiece(x, 0f, 6.5.dp.toPx() * snowWave(x / 1.dp.toPx()), step)
-            x += step
-        }
+    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+        if (available.y != 0f) scrolled = true
+        return Offset.Zero
     }
+
+    fun take(): Boolean = scrolled.also { scrolled = false }
 }

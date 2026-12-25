@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.ui.profile
 
+import com.enesseval.kilitkelime.ui.components.snowCard
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -84,7 +85,7 @@ fun InviteScreen() {
             return@PushedScreen
         }
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface).clickable {
+            Modifier.snowCard(16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface).clickable {
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 clipboard.setPrimaryClip(ClipData.newPlainText("Davet kodu", s.code))
                 copied = true

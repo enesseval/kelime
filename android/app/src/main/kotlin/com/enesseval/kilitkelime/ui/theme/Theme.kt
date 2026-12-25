@@ -1,5 +1,11 @@
 package com.enesseval.kilitkelime.ui.theme
 
+import android.graphics.Color as AndroidColor
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -116,8 +122,16 @@ object KelimeType {
 }
 
 @Composable
-fun KelimeTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+fun KelimeTheme(forceDark: Boolean = false, content: @Composable () -> Unit) {
+    // The winter theme shows the app dark on a light phone too; widgets, notifications and shared pictures
+    // have colours of their own and are not touched.
+    val dark = isSystemInDarkTheme() || forceDark
+    val activity = LocalContext.current as? ComponentActivity
+    SideEffect {
+        // The status and navigation bar icons follow what the app shows, not the phone.
+        val bars = if (dark) SystemBarStyle.dark(AndroidColor.TRANSPARENT) else SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+        activity?.enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+    }
     val c = if (dark) DarkColors else LightColors
     val scheme = if (dark) {
         darkColorScheme(

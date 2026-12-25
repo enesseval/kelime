@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.ui.play
 
+import com.enesseval.kilitkelime.ui.components.snowCard
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -121,7 +122,7 @@ fun PlayScreen() {
         // "Zorlandıkların", under Hızlı Tekrar (docs/V1_4_3_PLAN.md §6.2).
         val mistakes = d?.mistakes ?: 0
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface)
+            Modifier.snowCard(16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface)
                 .clickable(enabled = mistakes > 0) { router.startMistakes(mistakes, "play") }.padding(horizontal = 16.dp, vertical = 14.dp),
         ) {
             Text("Zorlandıkların · $mistakes", style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = if (mistakes > 0) c.ink else c.ink2)
@@ -150,7 +151,7 @@ fun PlayScreen() {
             ) { router.openGapFill() }
         }
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(22.dp)),
+            Modifier.snowCard(22.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(22.dp)),
         ) {
             // Free learners get 2 archive puzzles a week (Monday renews); the archive page spends them.
             ProRow(
@@ -174,7 +175,7 @@ fun PlayScreen() {
 private fun GameCard(title: String, subtitle: String, modifier: Modifier, strong: Boolean = false, unlimited: Boolean = false, icon: @Composable () -> Unit, onClick: () -> Unit) {
     val c = Palette.current
     Column(
-        modifier.fillMaxHeight().heightIn(min = 150.dp).clip(RoundedCornerShape(22.dp)).background(c.surface)
+        modifier.snowCard(22.dp, onTap = onClick).fillMaxHeight().heightIn(min = 150.dp).clip(RoundedCornerShape(22.dp)).background(c.surface)
             .border(1.dp, c.line, RoundedCornerShape(22.dp)).clickable(role = Role.Button, onClick = onClick).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -269,7 +270,7 @@ fun PuzzleArchiveScreen() {
                 style = KelimeType.ui(13.sp), color = c.ink2, modifier = Modifier.padding(bottom = 12.dp),
             )
         }
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface)) {
+        Column(Modifier.snowCard(16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface)) {
             list.forEachIndexed { i, row ->
                 if (i > 0) Divider()
                 Row(

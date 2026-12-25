@@ -1,10 +1,12 @@
 package com.enesseval.kilitkelime.ui.today
 
+import androidx.compose.foundation.isSystemInDarkTheme
+import com.enesseval.kilitkelime.core.model.WhatsNew
+import com.enesseval.kilitkelime.core.model.WinterTheme
+import com.enesseval.kilitkelime.ui.components.snowCard
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
-import com.enesseval.kilitkelime.ui.components.winterCap
-import com.enesseval.kilitkelime.ui.components.winterOn
 import com.enesseval.kilitkelime.R
 import com.enesseval.kilitkelime.core.model.LockFlower
 import com.enesseval.kilitkelime.core.model.WidgetPrompt
@@ -222,7 +224,6 @@ fun TodayScreen() {
         }
     }
 
-    val winter = winterOn()
     Column(
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState(), enabled = !(com.enesseval.kilitkelime.BuildConfig.DEBUG && app.model.devShot))
             .padding(horizontal = 20.dp).padding(top = 6.dp, bottom = 24.dp),
@@ -243,6 +244,7 @@ fun TodayScreen() {
         val shot = com.enesseval.kilitkelime.BuildConfig.DEBUG && app.model.devShot
         if (!shot) CampaignBanner()
         if (!shot) WidgetPromptCard()
+        if (!shot) WinterOfferCard()
         InviteRewardStrip()
         val d = data ?: return@Column
         if (shot) {
@@ -255,8 +257,8 @@ fun TodayScreen() {
         }
         if (d.askGoal) GoalAskCard()
         if (monday && d.lastWeek.hasContent) WeeklySummaryCard(d.lastWeek) { router.openWeekly() }
-        d.hero?.let { hero -> HeroCard(hero, d.previous.takeIf { d.mode == WidgetMode.SELF_TEST }, snow = winter) { router.openWord(hero.id) } }
-        garden?.let { com.enesseval.kilitkelime.ui.garden.GardenCard(it, router::openGarden, Modifier.winterCap(winter, 22.dp)) }
+        d.hero?.let { hero -> HeroCard(hero, d.previous.takeIf { d.mode == WidgetMode.SELF_TEST }) { router.openWord(hero.id) } }
+        garden?.let { com.enesseval.kilitkelime.ui.garden.GardenCard(it, router::openGarden) }
         Row(
             Modifier.fillMaxWidth().heightIn(min = 32.dp).clickable { router.openLists() }.padding(horizontal = 4.dp)
                 .semantics { contentDescription = "Widget'ında ${d.widgetSources}. Listeleri değiştir" },
@@ -295,16 +297,24 @@ private fun InviteRewardStrip() {
     val count = shown ?: return
     Text(
         com.enesseval.kilitkelime.core.review.InviteRules.rewardLine(count), style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = c.greenInk,
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.greenBackground).padding(14.dp),
+        modifier = Modifier.snowCard(14.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.greenBackground).padding(14.dp),
     )
+}
+
+/** "Kar yağdı" goes before them: still to be shown, or shown in this launch. */
+@Composable
+private fun winterWelcomeFirst(): Boolean {
+    val app = LocalApp.current
+    val due by loadData(Unit) { db -> WhatsNew.winterDue(db, app.model.clock.today) }
+    return app.model.winterWelcomeShown || due != false
 }
 
 /** "ŞU AN WIDGET'INDA": the current word, large. */
 @Composable
-fun HeroCard(item: WordItem, previous: Card?, snow: Boolean = false, onClick: () -> Unit) {
+fun HeroCard(item: WordItem, previous: Card?, onClick: () -> Unit) {
     val c = Palette.current
     val card = item.card
-    SurfaceCard(Modifier.winterCap(snow, 26.dp), radius = 26.dp, padding = 21.dp, onClick = onClick) {
+    SurfaceCard(radius = 26.dp, padding = 21.dp, onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { Kicker("ŞU AN WIDGET'INDA") }
             LevelChip(card.level)
@@ -445,13 +455,10 @@ private fun CampaignCard(price: String, was: String?, daysLeft: String, until: S
     val scope = rememberCoroutineScope()
     // Where the button is inside the card, for the snow on it.
     var card by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    var button by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    var button by remember { mutableStateOf(Rect.Zero) }
     val snow = rememberCampaignSnow(
-        button = {
-            val outer = card
-            val inner = button
-            if (outer != null && inner != null && outer.isAttached && inner.isAttached) outer.localBoundingBoxOf(inner) else Rect.Zero
-        },
+        button = { button },
+        onOpen = onOpen,
         onSwept = {
             val today = app.model.clock.today.toString()
             scope.launch {
@@ -462,9 +469,9 @@ private fun CampaignCard(price: String, was: String?, daysLeft: String, until: S
         },
     )
     Box(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+        Modifier.then(snow).fillMaxWidth().clip(RoundedCornerShape(16.dp))
             .background(Brush.linearGradient(listOf(Color(0xFF123524), Color(0xFF1C4A33))))
-            .onGloballyPositioned { card = it }.then(snow.modifier),
+            .onGloballyPositioned { card = it },
     ) {
         Canvas(Modifier.matchParentSize()) {
             for ((x, y, size, alpha) in SNOW.map { Snow(it[0], it[1], it[2], it[3]) }) {
@@ -496,13 +503,12 @@ private fun CampaignCard(price: String, was: String?, daysLeft: String, until: S
             Text(until, style = KelimeType.ui(13.sp), color = CampaignSage)
             Gap(12.dp)
             Box(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp).onGloballyPositioned { button = it }.clip(RoundedCornerShape(14.dp)).background(CampaignGold)
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).onGloballyPositioned { inner -> card?.takeIf { it.isAttached }?.let { button = it.localBoundingBoxOf(inner) } }.clip(RoundedCornerShape(14.dp)).background(CampaignGold)
                     // Room above the word for the snow, at large text sizes too.
                     .clickable(role = Role.Button, onClick = onOpen).padding(horizontal = 16.dp, vertical = 12.dp),
                 contentAlignment = Alignment.Center,
             ) { Text("İncele", style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = Color(0xFF1B1916)) }
         }
-        snow.content(Modifier.matchParentSize())
         IconButton(onClick = onClose, modifier = Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp).size(32.dp)) {
             Icon(Icons.Default.Close, contentDescription = "Kapat", tint = CampaignSage)
         }
@@ -510,6 +516,47 @@ private fun CampaignCard(price: String, was: String?, daysLeft: String, until: S
 }
 
 private data class Snow(val x: Float, val y: Float, val size: Float, val alpha: Float)
+
+/** Once, on a light phone in winter: whether to have the snow, which shows the app dark (docs/SYNC.md §6). */
+@Composable
+private fun WinterOfferCard() {
+    val app = LocalApp.current
+    val c = Palette.current
+    val scope = rememberCoroutineScope()
+    val lock by app.model.prefs.flow.collectAsState(initial = null)
+    val present by remember { WidgetPresence.flow(app) }.collectAsState(initial = null)
+    val onboarded by app.model.onboardingDone.collectAsState()
+    val settings = lock ?: return
+    val hasWidget = present ?: return
+    val today = app.model.clock.today
+    val prompt = settings.widgetPromptState()
+    // The widget reminder goes first: not on a day it is, or was, on screen.
+    val promptToday = prompt.first == today || prompt.second == today ||
+        WidgetPrompt.visible(today, prompt, onboarded == true, hasWidget)
+    if (winterWelcomeFirst()) return
+    if (!WinterTheme.offers(today, settings.winterTheme, isSystemInDarkTheme(), settings.winterOfferClosed, promptToday)) return
+    LaunchedEffect(Unit) {
+        if (!settings.winterOfferShown) {
+            Analytics.signal(Analytics.Signal.WINTER_OFFER, mapOf("action" to "shown"))
+            app.model.prefs.update { it.copy(winterOfferShown = true) }
+        }
+    }
+    fun answer(on: Boolean) {
+        Analytics.signal(Analytics.Signal.WINTER_OFFER, mapOf("action" to if (on) "on" else "dismissed"))
+        scope.launch {
+            app.model.prefs.update { it.copy(winterOfferClosed = true, winterTheme = if (on) true else it.winterTheme) }
+        }
+    }
+    SurfaceCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(WinterTheme.OFFER_TITLE, style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink, modifier = Modifier.weight(1f))
+            IconButton(onClick = { answer(false) }) { Icon(Icons.Default.Close, contentDescription = "Kapat", tint = c.ink2) }
+        }
+        Text(WinterTheme.OFFER_TEXT, style = KelimeType.ui(14.sp), color = c.ink2)
+        Gap(12.dp)
+        PrimaryButton(WinterTheme.OFFER_BUTTON, height = 44.dp) { answer(true) }
+    }
+}
 
 /** "Add the widget", on at most two days (docs/SYNC.md, 2026-12-25 §2). */
 @Composable
@@ -524,12 +571,13 @@ private fun WidgetPromptCard() {
     val settings = lock ?: return
     val hasWidget = present ?: return
     val today = app.model.clock.today
+    if (winterWelcomeFirst()) return
     if (!WidgetPrompt.visible(today, settings.widgetPromptState(), onboarded == true, hasWidget)) return
     LaunchedEffect(today) {
         Analytics.signal(Analytics.Signal.WIDGET_PROMPT_SHOWN, mapOf("source" to "today"))
         app.model.prefs.update { it.withWidgetPrompt(WidgetPrompt.shown(today, it.widgetPromptState())) }
     }
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.amberBackground)) {
+    Box(Modifier.snowCard(16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.amberBackground)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.padding(end = 36.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.size(24.dp).clip(CircleShape).background(c.amber), contentAlignment = Alignment.Center) {
@@ -568,7 +616,8 @@ private fun LockFlowerCelebration() {
     val lock by app.model.prefs.flow.collectAsState(initial = null)
     val summaryPending by app.model.trialSummaryPending.collectAsState()
     var open by rememberSaveable { mutableStateOf(false) }
-    val due = lock?.let { it.lockFlower && !it.lockFlowerCelebrated } == true
+    val welcomeFirst = winterWelcomeFirst()
+    val due = lock?.let { it.lockFlower && !it.lockFlowerCelebrated } == true && !welcomeFirst
     LaunchedEffect(due, router.planSource, summaryPending) {
         if (!due || router.planSource != null || summaryPending) return@LaunchedEffect
         // After the pages that open on their own at start; leaving Bugün cancels this.
@@ -775,7 +824,7 @@ fun PuzzleThumbnail(cell: Float, gap: Float, cells: Map<Int, Boolean>) {
 private fun WeekStatsRow(stats: WeekStats) {
     val c = Palette.current
     Row(
-        Modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(RoundedCornerShape(18.dp)).background(c.line).border(1.dp, c.line, RoundedCornerShape(18.dp)),
+        Modifier.snowCard(18.dp).fillMaxWidth().height(IntrinsicSize.Min).clip(RoundedCornerShape(18.dp)).background(c.line).border(1.dp, c.line, RoundedCornerShape(18.dp)),
         horizontalArrangement = Arrangement.spacedBy(1.dp),
     ) {
         Stat("${stats.learnedThisWeek}", "bu hafta öğrenildi", c.ink, Modifier.weight(1f))

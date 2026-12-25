@@ -65,7 +65,7 @@ fun PushedScreen(
     Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding()) {
         TopBar(title, close, actions = actions)
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = horizontal).padding(bottom = 32.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = if (LocalSnow.current) 8.dp else 0.dp).padding(horizontal = horizontal).padding(bottom = 32.dp),
             content = content,
         )
     }

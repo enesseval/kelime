@@ -90,9 +90,9 @@ import kotlin.math.roundToInt
 
 /** Bugün's "Bahçen" card: the counts and five plants on a strip of day-time grass. */
 @Composable
-fun GardenCard(plants: List<Plant>, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun GardenCard(plants: List<Plant>, onClick: () -> Unit) {
     val c = Palette.current
-    SurfaceCard(modifier, onClick = onClick) {
+    SurfaceCard(onClick = onClick) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Bahçen", style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink)
             if (plants.isEmpty()) {

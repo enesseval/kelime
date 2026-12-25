@@ -22,10 +22,28 @@ class WinterTest {
         assertFalse(WinterTheme.season(day("2028-02-29")))
     }
 
-    @Test fun toggleOff() {
-        assertTrue(WinterTheme.active(day("2026-12-25"), enabled = true))
-        assertFalse(WinterTheme.active(day("2026-12-25"), enabled = false))
-        assertFalse(WinterTheme.active(day("2026-06-01"), enabled = true))
+    @Test fun untilChosenItFollowsThePhone() {
+        val winter = day("2026-12-26")
+        assertTrue(WinterTheme.active(winter, null, phoneDark = true))
+        assertFalse(WinterTheme.active(winter, null, phoneDark = false))
+    }
+
+    @Test fun theChoiceWinsInSeasonOnly() {
+        val winter = day("2026-12-26")
+        assertTrue(WinterTheme.active(winter, true, phoneDark = false))
+        assertFalse(WinterTheme.active(winter, false, phoneDark = true))
+        assertFalse(WinterTheme.active(day("2027-03-01"), true, phoneDark = false))
+    }
+
+    @Test fun offerOnlyOnceToALightPhoneAndAfterTheReminder() {
+        val winter = day("2026-12-26")
+        assertTrue(WinterTheme.offers(winter, null, phoneDark = false, closed = false, promptToday = false))
+        assertFalse(WinterTheme.offers(winter, null, phoneDark = true, closed = false, promptToday = false))
+        assertFalse(WinterTheme.offers(winter, true, phoneDark = false, closed = false, promptToday = false))
+        assertFalse(WinterTheme.offers(winter, false, phoneDark = false, closed = false, promptToday = false))
+        assertFalse(WinterTheme.offers(winter, null, phoneDark = false, closed = true, promptToday = false))
+        assertFalse(WinterTheme.offers(winter, null, phoneDark = false, closed = false, promptToday = true))
+        assertFalse(WinterTheme.offers(day("2027-03-01"), null, phoneDark = false, closed = false, promptToday = false))
     }
 
     @Test fun tapScrollAndSweepAreToldApart() {
@@ -46,7 +64,28 @@ class WinterTest {
     }
 
     @Test fun theRestFallsAtSixtyPercent() {
-        assertEquals(59, SnowSweep.gone(100, emptySet(), (0 until 59).toSet()).size)
-        assertEquals(100, SnowSweep.gone(100, (0 until 59).toSet(), setOf(59)).size)
+        val levels = FloatArray(100) { 1f }
+        assertEquals(59, SnowSweep.erase(levels, (0 until 59).toSet()).size)
+        assertEquals(41, levels.count { it == 1f })
+        assertEquals(41, SnowSweep.erase(levels, setOf(59)).size)
+        assertTrue(levels.all { it == 0f })
+    }
+
+    @Test fun sweptSnowGathersAgainAndStopsAtWhole() {
+        val levels = floatArrayOf(0f, 1f)
+        assertTrue(SnowSweep.refill(levels, SnowSweep.FILL_MS / 2))
+        assertEquals(0.5f, levels[0], 0.001f)
+        assertFalse(SnowSweep.refill(levels, SnowSweep.FILL_MS))
+        assertEquals(1f, levels[0], 0f)
+        assertEquals(1f, levels[1], 0f)
+        assertEquals(3_000L, SnowSweep.REFILL_DELAY_MS)
+        assertEquals(20_000L, SnowSweep.FILL_MS)
+    }
+
+    @Test fun sweptSnowCanBeSweptAgainWhileFilling() {
+        val levels = FloatArray(10) { 1f }
+        SnowSweep.erase(levels, setOf(0))
+        SnowSweep.refill(levels, 2_000)
+        assertEquals(setOf(0), SnowSweep.erase(levels, setOf(0)))
     }
 }

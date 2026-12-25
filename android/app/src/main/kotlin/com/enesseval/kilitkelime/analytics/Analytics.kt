@@ -48,6 +48,7 @@ object Analytics {
         const val WIDGET_REWARD = "widget.reward"
         const val CAMPAIGN_SNOW_SWEPT = "campaign.snow.swept"
         const val WINTER_TOGGLE = "winter.toggle"
+        const val WINTER_OFFER = "winter.offer"
         const val CAMPAIGN_BANNER_SHOWN = "campaign.banner.shown"
         const val CAMPAIGN_BANNER_TAPPED = "campaign.banner.tapped"
         const val CAMPAIGN_BANNER_DISMISSED = "campaign.banner.dismissed"

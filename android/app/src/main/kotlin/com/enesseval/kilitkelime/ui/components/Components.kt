@@ -67,7 +67,7 @@ val TR: Locale = Locale.forLanguageTag("tr-TR")
 fun Modifier.surfaceCard(radius: Dp = 22.dp, padding: Dp = 18.dp): Modifier {
     val c = Palette.current
     val shape = RoundedCornerShape(radius)
-    return this.fillMaxWidth().clip(shape).background(c.surface, shape).border(1.dp, c.line, shape).padding(padding)
+    return this.snowCard(radius).fillMaxWidth().clip(shape).background(c.surface, shape).border(1.dp, c.line, shape).padding(padding)
 }
 
 @Composable
@@ -75,7 +75,7 @@ fun SurfaceCard(modifier: Modifier = Modifier, radius: Dp = 22.dp, padding: Dp =
     val c = Palette.current
     val shape = RoundedCornerShape(radius)
     Column(
-        modifier = modifier.fillMaxWidth().clip(shape).background(c.surface, shape).border(1.dp, c.line, shape)
+        modifier = modifier.snowCard(radius, onTap = onClick).fillMaxWidth().clip(shape).background(c.surface, shape).border(1.dp, c.line, shape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(padding),
         content = content,
     )
@@ -252,7 +252,7 @@ fun SettingsSection(title: String, content: @Composable ColumnScope.() -> Unit) 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(title, style = KelimeType.ui(12.sp, FontWeight.SemiBold).copy(letterSpacing = 0.7.sp), color = c.ink2, modifier = Modifier.padding(start = 4.dp))
         Column(
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(16.dp)),
+            modifier = Modifier.snowCard(16.dp, rise = 4.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(16.dp)),
             content = content,
         )
     }
