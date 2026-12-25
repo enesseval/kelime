@@ -143,6 +143,24 @@ Satın alma, metadata ve bildirim koduna dokunulmaz; alttaki maddeler dışında
 - Sinyal: `winter.toggle` {`on`}.
 - Testler: 30.11, 1.12, 28.2, 1.3 (artık yılda 29.2 kapalı), anahtar kapalı, süpürme eşiği, geri dolma süresi ve üst sınırı, dokunma ve kaydırma ayrımı.
 
+**7. "Kar yağdı" karşılama ekranı (kullanıcı kararı 26.12).** iOS [ ] Android [ ]
+- Kim görür: 1.4.4'e güncelleyenler, bir kez, var olan Yenilikler (1.4.0) kurallarıyla (ilk kurulumda, bağlantı/bildirimle açılışta ve
+  başka tam ekran varken çıkmaz; ilk uygun açılışa kalır). 28 Şubat'tan sonra hiç çıkmaz. 1.4.0 ekranını görmemiş olan yalnız bunu görür.
+- Tek sayfa, her zaman koyu; zemin kartın yeşili (`#123524` → `#0C2117`), yağan kar (18 tane). Üst yarıda bir örnek kelime kartı
+  (**snowflake** / *kar tanesi*), üstünde kar; aynı süpürme ve geri dolma burada denenir.
+- Başlık **"Kar yağdı"**, metin **"Kartların üstünde kar birikti. Parmağınla süpür, biraz bekle, yine yağar."**
+- İndirime göz kırpma: metnin altında küçük, altın yazılı tek satır **"Yılbaşı hediyesi: ömür boyu Pro {eski} yerine {fiyat}"** ve
+  **"İncele ›"**. Yalnız kampanya açık, kişi ömür boyu Pro değil ve fiyat yüklendiyse; indirim yoksa **"Yılbaşına özel: ömür boyu Pro
+  {fiyat}"**. Fiyat sonradan gelirse yer oynamaz (yeri baştan ayrılır, kampanya kapalıysa ayrılmaz). Dokununca ekran kapanır,
+  kapanma bitince paywall `newyear` açılır. Dolu düğme değildir, asıl düğmeyle yarışmaz.
+- Asıl düğme: kış teması zaten açıksa (telefon koyu) **"Devam"**. Telefon açık moddaysa düğme
+  **"Kış temasını aç"**, altında yazı düğmesi **"Şimdi değil"** ve küçük not **"Açınca uygulama koyu görünür. Profil'den
+  kapatabilirsin."** Bu ekranı gören, Bugün'deki "Kış teması geldi" kartını görmez; o kart ekranı görmeyenler (yeni kuranlar) içindir.
+- Hareketi Azalt: yağış ve dökülme yok. Büyük yazıda metin kayar, düğmeler hep görünür.
+- Bu ekranın göründüğü açılışta widget hatırlatması ve ödül kutlaması kendiliğinden açılmaz.
+- Sinyaller: `whatsnew.shown` / `whatsnew.closed` {`version`: 1.4.4, `action`: ok / winterOn / later / campaign}.
+- Geliştirici'de önizleme düğmesi.
+
 **4. YDS planı fiyatı.** Para birimi TRY ise bugünkü "149,99 TL" biçimi, değilse mağazanın kendi fiyat metni
 (`lifetimeCampaignPrice` kuralı). Fiyatın geçtiği her yerde. iOS [x] Android [x]
 
