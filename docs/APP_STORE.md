@@ -49,10 +49,22 @@ Anahtar kelime yalnızca uygulamanın kendi kelime alanından seçilebilir; bir 
 
 ## 1.4.4 sürüm notu (düzeltme; 1.4.3 yayına girince gönderilir)
 
-TR: Bildirime dokununca ya da uygulamayı açarken bazen yaşanan kapanma sorunlarını düzelttik.
-EN: Fixed an issue where the app could close when you tapped a notification or opened the app.
-Play TR: Satın alma sayfası açılırken bazen yaşanan kapanma sorununu düzelttik.
-Play EN: Fixed an issue where the app could close when the purchase page opened.
+TR:
+• Bildirime dokununca ya da uygulamayı açarken bazen yaşanan kapanma sorunlarını düzelttik.
+• Widget'ı ekleyenlere bahçede özel bir çiçek: Kilit çiçeği.
+• Widget'ın ekli olup olmadığını artık uygulamada görebilirsin.
+EN:
+• Fixed an issue where the app could close when you tapped a notification or opened the app.
+• Add the widget and get a special flower in your garden.
+• The app now shows whether your widget is set up.
+Play TR:
+• Satın alma sayfası açılırken bazen yaşanan kapanma sorununu düzelttik.
+• Widget'ı ekleyenlere bahçede özel bir çiçek: Kilit çiçeği.
+• Widget'ın ekli olup olmadığını artık uygulamada görebilirsin.
+Play EN:
+• Fixed an issue where the app could close when the purchase page opened.
+• Add the widget and get a special flower in your garden.
+• The app now shows whether your widget is set up.
 
 ## 1.4.3 taslak (kullanıcı onayı bekliyor, 22.12)
 

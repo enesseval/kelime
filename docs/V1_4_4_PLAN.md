@@ -1,5 +1,8 @@
 # 1.4.4 planı: widget kurma oranı (taslak notlar, 22.12.2026)
 
+> **25.12.2026:** hatırlatma kartı, Kilit çiçeği ve YDS fiyat düzeltmesi 1.4.4'e alındı; kesin kurallar `docs/SYNC.md`'de.
+> Onboarding'in yeniden yapılması ve bağlamsal öneri (1 ve 2) bekliyor.
+>
 > **24.12.2026:** 1.4.4 yalnızca çökme düzeltmesi oldu (`docs/SYNC.md`). Bu plan 1.4.5 içindir.
 
 Durum: taslak. Kullanıcıyla konuşulup kesinleşince kurallar `docs/SYNC.md`'ye girer, iki platforma birlikte verilir.

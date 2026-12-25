@@ -61,6 +61,53 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2026-12-25 · 1.4.4 ekleri: kampanya kartı, widget hatırlatması ve ödülü, YDS fiyatı (kullanıcı kararı)
+
+Çökme düzeltmeleriyle aynı sürümde çıkar. iOS build 58, Android versionCode 15 (57 ve 14 mağazaya gönderilmez).
+Satın alma, metadata ve bildirim koduna dokunulmaz; alttaki maddeler dışında değişiklik yok.
+
+**1. Kampanya kartı (Bugün).** Yalnız görünüm; ne zaman/kime göründüğü, × kuralı ve sinyaller aynı. iOS [ ] Android [ ]
+- Zemin: `#123524` → `#1C4A33` (sol üstten sağ alta), açık ve koyu modda aynı. Üstünde 10-14 sabit beyaz nokta (kar,
+  2-5 pt, %8-%16 opaklık), sağ yarıda, yazının arkasında; hareket yok, erişilebilirlikte gizli.
+- Üst satır: **"Yılbaşına özel"** (`#F2C14E`, 14 yarı kalın), yanında hap etiket: altın çerçeve, altın yazı 12:
+  **"Son {N} gün"**, N = bitiş günü − bugün + 1; son gün **"Bugün son gün"**. Sağ üstte × (`#C9D8C8`, dokunma alanı aynı).
+- **"Ömür boyu Pro"** (`#FBF7EC`, 17 yarı kalın).
+- Fiyat (`#FBF7EC`, 30 kalın), yanında eski fiyat üstü çizili (`#C9D8C8`, 16). İndirim yoksa ya da eski fiyat mağazanın
+  para biriminde değilse eski fiyat yazılmaz. Fiyat metni bugünkü kaynaktan; sığmazsa eski fiyat alt satıra iner.
+- Alt satır: **"{7 Ocak}'a kadar"** (`#C9D8C8`, 13). Düğme **"İncele"**: zemin `#F2C14E`, yazı `#1B1916`, tam genişlik, 48.
+- Ekran okuyucu eski fiyatı "eski fiyat …" diye okur. Büyük yazı boyutunda hiçbir metin kesilmez.
+
+**2. Widget hatırlatması (Bugün).** Var olan widget kartının (iOS `widgetBanner`, Android `LockBanner`) yerine geçer. iOS [ ] Android [ ]
+- "Widget var": iOS `getCurrentConfigurations` boş değil; Android ana ekran widget'ı var YA DA kilit ekranı duvar kağıdı açık
+  YA DA kilit ekranı bildirimi kullanıcı tarafından açık. Tespit, uygulama her öne geldiğinde yenilenir. Sonuç gelmeden kart çizilmez.
+- Widget yoksa ve ilk kurulum bittiyse en çok 2 ayrı günde görünür: ilk uygun gün, sonra o günden en az 2 gün sonraki ilk
+  açılış. × o günlük kapatır. "Ekledim" bir daha göstermez (tespit yanılabilir). Eski kapatma kaydı sayılmaz.
+- Görünüm: sarı uyarı renkleri (`amberBackground` / `amberInk`), solda sarı "!" simgesi. Başlık **"Kelimeler kilit ekranına
+  gelmiyor"**, metin **"Uygulamadan tam verim almak için widget'ı ekle. 30 saniye sürer, bahçene de özel bir çiçek
+  gelir."**, düğme **"Ekle"** → iOS widget rehberi, Android kilit ekranı kurulumu ("Widget ekle" orada). × sağ üstte.
+- Yer: kampanya kartının altında. Hiçbir özellik widget'a kilitlenmez.
+- Profil/Ayarlar'daki widget satırında durum: **"Ekli"** ya da sarı nokta + **"Ekli değil"**; dokununca aynı rehber.
+
+**3. Widget ödülü: Kilit çiçeği.** iOS [ ] Android [ ]
+- Yukarıdaki "widget var" ilk kez doğru olunca (şimdiden widget'ı olanlar dahil) bir kez kazanılır, cihazda kalıcı saklanır;
+  widget silinse de çiçek gitmez.
+- Kutlama: Bugün ekranında bir kez alttan sayfa; başka bir sayfa/ödeme ekranı açıksa sonraki Bugün açılışına kalır. Çiçek görseli,
+  başlık **"Bahçene Kilit çiçeği geldi"**, metin **"Widget'ı eklediğin için. Bu çiçek hiç susamaz."**, düğmeler
+  **"Bahçeme git"** ve **"Kapat"**.
+- Bahçe: görsel `design/bahce/garden_plant_lock.png` (316×482, Çiçek ile aynı boyut kuralı). Yerleşimde ilk yuva onundur,
+  diğer bitkiler bir yuva kayar. "N bitki", aşama sayıları ve "susamış" sayısına girmez, sulanmaz. Dokununca kısa bildirim:
+  **"Kilit çiçeği · Widget'ı eklediğin için"**. Bahçe boşsa da görünür. Paylaşım görselinde de ilk yuvada (toplam sınır
+  aynı kalır). Bugün'deki "Bahçen" kartı değişmez.
+
+**4. YDS planı fiyatı.** Para birimi TRY ise bugünkü "149,99 TL" biçimi, değilse mağazanın kendi fiyat metni
+(`lifetimeCampaignPrice` kuralı). Fiyatın geçtiği her yerde. iOS [ ] Android [ ]
+
+**Sinyaller:** `widget.prompt.shown`, `widget.prompt.tapped`, `widget.prompt.dismissed` {`source`: today / settings; settings için
+yalnız tapped}, `widget.reward` (bir kez).
+
+**Testler:** kart: 25.12, 6.1, 7.1, 8.1, ömür boyu sahibi, indirimsiz, yabancı para birimi. Hatırlatma: 1. gün, 2. gün (yok), 3. gün,
+sonrası (yok), ×, "Ekledim", widget var. Ödül: bir kez, sayılara girmez, boş bahçe, paylaşım. YDS: TRY ve USD.
+
 ### 2026-12-24 · 1.4.4 çökme düzeltmeleri (kullanıcı kararı: 1.4.3 25.12'de çıkar, 1.4.4 hemen ardından incelemeye gider)
 
 Yalnızca düzeltme sürümü; yeni özellik ve metin yok. Widget işleri (`docs/V1_4_4_PLAN.md`) 1.4.5'e kaldı.
