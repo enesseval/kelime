@@ -35,7 +35,7 @@ defteridir. Kök dizindeki `CLAUDE.md` her oturumu buraya yönlendirir. Kapanan 
 | | iOS | Android |
 |---|---|---|
 | Sürüm | 1.4.3 (1.4.4 düzeltme sürümü hazır) | 1.4.3 (1.4.4 düzeltme sürümü hazır) |
-| Build | 56 (1.4.3 mağaza sürümü, `DEV_TOOLS` kapalı; 22.12 incelemeye gönderildi, elle yayınla; YDS planı ve "Sınav listeleri" sayfası aynı gönderimde; 55 = aynı sürüm, inceleme düzeltmeleri öncesi, kullanılmadı; 54 = 1.4.3 test); 53 (1.4.2 mağaza sürümü, `DEV_TOOLS` kapalı; 15.12 yüklendi, onaylandı ve yayında (16.12'de görüldü), 7 özel ürün sayfası onaylı; 52 = 1.4.0 mağaza sürümü, `DEV_TOOLS` kapalı; 13.12 yayında; 51 = aynı kod, geliştirici bölümü açık, yüklenmedi; 50 = 1.4.0, yalnızca TestFlight: 49 ile aynı kod, `DEV_TOOLS` açık; IPA 12.12 kelime-ipa; 49 = 1.4.0: madde 12 test turu 1 düzeltmeleri + geliştirici gün atlatma; IPA 11.12 kelime-ipa, yüklenmedi; 48 = Kelime Avı düzeltmesi; IPA 09.12 kelime-ipa, yüklenmedi; 47 = bahçe cihaz testi düzeltmeleri + tanıtımda bahçe sayfası; IPA 08.12 kelime-ipa, yüklenmedi; 46 = 1.4.0 ilk TestFlight; IPA 08.12 kelime-ipa, yüklenmedi; ölçüm, bildirim izni, deneme bitiş teklifi, Bahçe + görseller, puan isteme; 45 = 1.3.1: liste içe aktar + seviye testi renkleri; IPA 05.12 kelime-ipa, yüklenmedi; 44 = kaynak kapanınca widget kelimesi hemen değişir; arşivlendi ama gönderilmedi, sonraki sürümle (1.3.1) çıkacak; 43 = 1.3.0 yayında, 22.11; iPad ödeme ekranı ortada kart; 42 = büyük sayfa, beğenilmedi; 41 = TestFlight'ta test edildi, iPhone sorunsuz; 40 = Keşfet düzeltmesi öncesi; 39 = iPad, TestFlight'ta; 36 = 1.2.0 yayında) | versionCode 14 (1.4.4, satın alma çökmesi; AAB 24.12, yüklenmedi); 13 (1.4.3, onaylandı 22.12, 25.12'de yayına alındı); 12 (1.4.3, yüklenmedi, yerine 13); 11 (1.4.2, Play'de yayında, 14.12); 10 (1.4.1); 9 (1.4.0, Play'de yayında); 8 (1.3.1); 7 (1.3.0; kaynak kapanınca widget kelimesi hemen değişir, Play'e yüklendi 22.11; üretim erişimi onaylandı, 26.11'de üretimde incelemeye gönderildi, 177 ülke + dünyanın geri kalanı; 6 = Keşfet düzeltmesi, 5 öncesi) |
+| Build | 56 (1.4.3 mağaza sürümü, `DEV_TOOLS` kapalı; 22.12 incelemeye gönderildi, elle yayınla; YDS planı ve "Sınav listeleri" sayfası aynı gönderimde; 55 = aynı sürüm, inceleme düzeltmeleri öncesi, kullanılmadı; 54 = 1.4.3 test); 53 (1.4.2 mağaza sürümü, `DEV_TOOLS` kapalı; 15.12 yüklendi, onaylandı ve yayında (16.12'de görüldü), 7 özel ürün sayfası onaylı; 52 = 1.4.0 mağaza sürümü, `DEV_TOOLS` kapalı; 13.12 yayında; 51 = aynı kod, geliştirici bölümü açık, yüklenmedi; 50 = 1.4.0, yalnızca TestFlight: 49 ile aynı kod, `DEV_TOOLS` açık; IPA 12.12 kelime-ipa; 49 = 1.4.0: madde 12 test turu 1 düzeltmeleri + geliştirici gün atlatma; IPA 11.12 kelime-ipa, yüklenmedi; 48 = Kelime Avı düzeltmesi; IPA 09.12 kelime-ipa, yüklenmedi; 47 = bahçe cihaz testi düzeltmeleri + tanıtımda bahçe sayfası; IPA 08.12 kelime-ipa, yüklenmedi; 46 = 1.4.0 ilk TestFlight; IPA 08.12 kelime-ipa, yüklenmedi; ölçüm, bildirim izni, deneme bitiş teklifi, Bahçe + görseller, puan isteme; 45 = 1.3.1: liste içe aktar + seviye testi renkleri; IPA 05.12 kelime-ipa, yüklenmedi; 44 = kaynak kapanınca widget kelimesi hemen değişir; arşivlendi ama gönderilmedi, sonraki sürümle (1.3.1) çıkacak; 43 = 1.3.0 yayında, 22.11; iPad ödeme ekranı ortada kart; 42 = büyük sayfa, beğenilmedi; 41 = TestFlight'ta test edildi, iPhone sorunsuz; 40 = Keşfet düzeltmesi öncesi; 39 = iPad, TestFlight'ta; 36 = 1.2.0 yayında) | versionCode 15 (1.4.4 + ekler; AAB 25.12, yüklenmedi); 14 (yalnız çökme düzeltmesi, kullanılmadı); 13 (1.4.3, onaylandı 22.12, 25.12'de yayına alındı); 12 (1.4.3, yüklenmedi, yerine 13); 11 (1.4.2, Play'de yayında, 14.12); 10 (1.4.1); 9 (1.4.0, Play'de yayında); 8 (1.3.1); 7 (1.3.0; kaynak kapanınca widget kelimesi hemen değişir, Play'e yüklendi 22.11; üretim erişimi onaylandı, 26.11'de üretimde incelemeye gönderildi, 177 ülke + dünyanın geri kalanı; 6 = Keşfet düzeltmesi, 5 öncesi) |
 | Dal | `v1.1.1` | `v1.1.1` |
 | Mağazada | **1.4.3 (56) 25.12'de yayına alındı** (herkese birden). Önceki: 1.4.2 (53) yayında (16 Aralık'ta "Ready for Distribution" görüldü), 7 özel ürün sayfası onaylı | **1.4.3 (13) 25.12'de yayına alındı**, yönetilen yayınlama açık. Önceki: 1.4.2 (11) yayında, %100 (Play üretim, 14 Aralık); 8 yeni telefon görseli de yayında; yönetilen yayınlama kapalı (15.12'de okundu): onaylanan değişiklik kendiliğinden yayınlanır |
 
@@ -66,7 +66,7 @@ dokunulur.
 Çökme düzeltmeleriyle aynı sürümde çıkar. iOS build 58, Android versionCode 15 (57 ve 14 mağazaya gönderilmez).
 Satın alma, metadata ve bildirim koduna dokunulmaz; alttaki maddeler dışında değişiklik yok.
 
-**1. Kampanya kartı (Bugün).** Yalnız görünüm; ne zaman/kime göründüğü, × kuralı ve sinyaller aynı. iOS [ ] Android [ ]
+**1. Kampanya kartı (Bugün).** Yalnız görünüm; ne zaman/kime göründüğü, × kuralı ve sinyaller aynı. iOS [ ] Android [x]
 - Zemin: `#123524` → `#1C4A33` (sol üstten sağ alta), açık ve koyu modda aynı. Üstünde 10-14 sabit beyaz nokta (kar,
   2-5 pt, %8-%16 opaklık), sağ yarıda, yazının arkasında; hareket yok, erişilebilirlikte gizli.
 - Üst satır: **"Yılbaşına özel"** (`#F2C14E`, 14 yarı kalın), yanında hap etiket: altın çerçeve, altın yazı 12:
@@ -77,7 +77,7 @@ Satın alma, metadata ve bildirim koduna dokunulmaz; alttaki maddeler dışında
 - Alt satır: **"{7 Ocak}'a kadar"** (`#C9D8C8`, 13). Düğme **"İncele"**: zemin `#F2C14E`, yazı `#1B1916`, tam genişlik, 48.
 - Ekran okuyucu eski fiyatı "eski fiyat …" diye okur. Büyük yazı boyutunda hiçbir metin kesilmez.
 
-**2. Widget hatırlatması (Bugün).** Var olan widget kartının (iOS `widgetBanner`, Android `LockBanner`) yerine geçer. iOS [ ] Android [ ]
+**2. Widget hatırlatması (Bugün).** Var olan widget kartının (iOS `widgetBanner`, Android `LockBanner`) yerine geçer. iOS [ ] Android [x]
 - "Widget var": iOS `getCurrentConfigurations` boş değil; Android ana ekran widget'ı var YA DA kilit ekranı duvar kağıdı açık
   YA DA kilit ekranı bildirimi kullanıcı tarafından açık. Tespit, uygulama her öne geldiğinde yenilenir. Sonuç gelmeden kart çizilmez.
 - Widget yoksa ve ilk kurulum bittiyse en çok 2 ayrı günde görünür: ilk uygun gün, sonra o günden en az 2 gün sonraki ilk
@@ -88,7 +88,7 @@ Satın alma, metadata ve bildirim koduna dokunulmaz; alttaki maddeler dışında
 - Yer: kampanya kartının altında. Hiçbir özellik widget'a kilitlenmez.
 - Profil/Ayarlar'daki widget satırında durum: **"Ekli"** ya da sarı nokta + **"Ekli değil"**; dokununca aynı rehber.
 
-**3. Widget ödülü: Kilit çiçeği.** iOS [ ] Android [ ]
+**3. Widget ödülü: Kilit çiçeği.** iOS [ ] Android [x]
 - Yukarıdaki "widget var" ilk kez doğru olunca (şimdiden widget'ı olanlar dahil) bir kez kazanılır, cihazda kalıcı saklanır;
   widget silinse de çiçek gitmez.
 - Kutlama: Bugün ekranında bir kez alttan sayfa; başka bir sayfa/ödeme ekranı açıksa sonraki Bugün açılışına kalır. Çiçek görseli,
@@ -100,13 +100,23 @@ Satın alma, metadata ve bildirim koduna dokunulmaz; alttaki maddeler dışında
   aynı kalır). Bugün'deki "Bahçen" kartı değişmez.
 
 **4. YDS planı fiyatı.** Para birimi TRY ise bugünkü "149,99 TL" biçimi, değilse mağazanın kendi fiyat metni
-(`lifetimeCampaignPrice` kuralı). Fiyatın geçtiği her yerde. iOS [ ] Android [ ]
+(`lifetimeCampaignPrice` kuralı). Fiyatın geçtiği her yerde. iOS [ ] Android [x]
 
 **Sinyaller:** `widget.prompt.shown`, `widget.prompt.tapped`, `widget.prompt.dismissed` {`source`: today / settings; settings için
 yalnız tapped}, `widget.reward` (bir kez).
 
 **Testler:** kart: 25.12, 6.1, 7.1, 8.1, ömür boyu sahibi, indirimsiz, yabancı para birimi. Hatırlatma: 1. gün, 2. gün (yok), 3. gün,
 sonrası (yok), ×, "Ekledim", widget var. Ödül: bir kez, sayılara girmez, boş bahçe, paylaşım. YDS: TRY ve USD.
+
+**Android notları (25.12, versionCode 15):**
+- Kurallar `core` (`Campaign.daysLeftLine`, `WidgetPrompt`, `LockFlower`, `GardenLayout.slots`); tespit
+  `lock/WidgetPresence` (kilit ekranı bildirimi varsayılan kapalı, yalnız kullanıcı açınca: sayılır). Kart günleri,
+  "Ekledim" ve çiçek cihazda `LockPrefs`'te.
+- "Ekledim": Android'de düğme yoktu; iOS rehberindeki gibi Kilit ekranı sayfasının altına eklendi (widget yokken görünür).
+- "Widget satırı" = Profil › "Widget nasıl eklenir?"; `widget.prompt.tapped` {settings} her dokunuşta.
+- Bahçede yalnız Kilit çiçeği varken paylaş düğmesi yok (bitki yokken eskisi gibi).
+- YDS fiyatı Android'de zaten TRY biçimi / mağaza metniydi; kod değişmedi, TRY ve USD testi eklendi.
+- Testler: 341 çekirdek (`V144Test`) + `CampaignPriceTest` geçti. **Cihaz testi yapılmadı** (telefon bağlı değildi).
 
 ### 2026-12-24 · 1.4.4 çökme düzeltmeleri (kullanıcı kararı: 1.4.3 25.12'de çıkar, 1.4.4 hemen ardından incelemeye gider)
 

@@ -13,11 +13,18 @@ data class Campaign(val ends: OffsetDateTime, val lifetimeWas: String?, val year
     /** The day of the last reminder, and from which a closed banner shows once more. */
     private val reminderDay: LocalDate get() = endDay.minusDays(1)
 
-    private val until: String
+    /** "7 Ocak'a kadar". */
+    val until: String
         get() {
             val suffix = listOf("a", "a", "a", "a", "a", "a", "a", "a", "e", "e", "a", "a")[endDay.monthValue - 1]
             return "${endDay.format(DateTimeFormatter.ofPattern("d MMMM", Locale.forLanguageTag("tr-TR")))}'$suffix kadar"
         }
+
+    /** The card's pill (1.4.4): the days left with today counted, then "Bugün son gün". */
+    fun daysLeftLine(today: LocalDate): String {
+        val left = java.time.temporal.ChronoUnit.DAYS.between(today, endDay) + 1
+        return if (left <= 1) "Bugün son gün" else "Son $left gün"
+    }
 
     val paywallStrip: String get() = "$TITLE · $until"
 

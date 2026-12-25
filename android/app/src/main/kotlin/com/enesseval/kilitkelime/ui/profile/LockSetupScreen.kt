@@ -278,6 +278,17 @@ fun LockSetupContent(showTitle: Boolean, onboarding: Boolean = false) {
             SettingsSection("GELİŞMİŞ") {
                 SettingsRow("Değişim sıklığı", onClick = router::openRotation)
             }
+            // iOS's widget guide has the same button: the reminder card does not come back.
+            val present by remember { com.enesseval.kilitkelime.lock.WidgetPresence.flow(app) }.collectAsState(initial = null)
+            if (present == false && !settings.widgetPromptAdded) {
+                Gap(18.dp)
+                com.enesseval.kilitkelime.ui.components.PrimaryButton(com.enesseval.kilitkelime.core.model.WidgetPrompt.ADDED_BUTTON) {
+                    scope.launch {
+                        app.model.prefs.update { it.copy(widgetPromptAdded = true) }
+                        router.back()
+                    }
+                }
+            }
         }
     }
     if (showTitle) PushedScreen("Kilit ekranı") { body() } else Column { body() }

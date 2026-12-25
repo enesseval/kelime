@@ -198,6 +198,7 @@ class CardWidgetReceiver : GlanceAppWidgetReceiver() {
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
         com.enesseval.kilitkelime.analytics.WidgetUsage.check(context)
+        com.enesseval.kilitkelime.lock.WidgetPresence.refresh(context)
     }
 }
 
@@ -285,6 +286,7 @@ class QuizWidgetReceiver : GlanceAppWidgetReceiver() {
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
         com.enesseval.kilitkelime.analytics.WidgetUsage.check(context)
+        com.enesseval.kilitkelime.lock.WidgetPresence.refresh(context)
     }
 }
 
@@ -410,5 +412,6 @@ class LargeWidgetReceiver : GlanceAppWidgetReceiver() {
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
         com.enesseval.kilitkelime.analytics.WidgetUsage.check(context)
+        com.enesseval.kilitkelime.lock.WidgetPresence.refresh(context)
     }
 }

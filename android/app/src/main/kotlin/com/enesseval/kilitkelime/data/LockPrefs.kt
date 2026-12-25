@@ -1,6 +1,7 @@
 package com.enesseval.kilitkelime.data
 
 import android.content.Context
+import com.enesseval.kilitkelime.core.model.WidgetPrompt
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -53,6 +54,23 @@ data class LockSettings(
     val paywallLast: Long = 0,
     /** 1.2 §5: the exam countdown as a dismissible ongoing notification. Off until the learner turns it on. */
     val examNotificationEnabled: Boolean = false,
+    /** 1.4.4: the widget reminder's two days, its last × and "Ekledim" (ISO days, "" = none). */
+    val widgetPromptFirst: String = "",
+    val widgetPromptSecond: String = "",
+    val widgetPromptDismissed: String = "",
+    val widgetPromptAdded: Boolean = false,
+    /** 1.4.4: the Kilit çiçeği is earned for good once a widget was seen; its sheet opens once. */
+    val lockFlower: Boolean = false,
+    val lockFlowerCelebrated: Boolean = false,
+)
+
+private fun day(text: String) = text.takeIf { it.isNotEmpty() }?.let(java.time.LocalDate::parse)
+
+fun LockSettings.widgetPromptState() =
+    WidgetPrompt.State(day(widgetPromptFirst), day(widgetPromptSecond), day(widgetPromptDismissed), widgetPromptAdded)
+
+fun LockSettings.withWidgetPrompt(state: WidgetPrompt.State) = copy(
+    widgetPromptFirst = state.first?.toString().orEmpty(), widgetPromptSecond = state.second?.toString().orEmpty(),
 )
 
 class LockPrefs(private val context: Context) {
@@ -72,6 +90,12 @@ class LockPrefs(private val context: Context) {
         val momentLast = longPreferencesKey("paywall_moment_last")
         val paywallLast = longPreferencesKey("paywall_last")
         val examNotification = booleanPreferencesKey("exam_notification_enabled")
+        val promptFirst = stringPreferencesKey("widget_prompt_first")
+        val promptSecond = stringPreferencesKey("widget_prompt_second")
+        val promptDismissed = stringPreferencesKey("widget_prompt_dismissed")
+        val promptAdded = booleanPreferencesKey("widget_prompt_added")
+        val lockFlower = booleanPreferencesKey("lock_flower")
+        val lockFlowerCelebrated = booleanPreferencesKey("lock_flower_celebrated")
     }
 
     val flow: Flow<LockSettings> = context.store.data.map(::read)
@@ -94,6 +118,12 @@ class LockPrefs(private val context: Context) {
         paywallMomentLast = p[K.momentLast] ?: 0,
         paywallLast = p[K.paywallLast] ?: 0,
         examNotificationEnabled = p[K.examNotification] ?: false,
+        widgetPromptFirst = p[K.promptFirst] ?: "",
+        widgetPromptSecond = p[K.promptSecond] ?: "",
+        widgetPromptDismissed = p[K.promptDismissed] ?: "",
+        widgetPromptAdded = p[K.promptAdded] ?: false,
+        lockFlower = p[K.lockFlower] ?: false,
+        lockFlowerCelebrated = p[K.lockFlowerCelebrated] ?: false,
     )
 
     suspend fun update(change: (LockSettings) -> LockSettings) {
@@ -114,6 +144,12 @@ class LockPrefs(private val context: Context) {
             p[K.momentLast] = next.paywallMomentLast
             p[K.paywallLast] = next.paywallLast
             p[K.examNotification] = next.examNotificationEnabled
+            p[K.promptFirst] = next.widgetPromptFirst
+            p[K.promptSecond] = next.widgetPromptSecond
+            p[K.promptDismissed] = next.widgetPromptDismissed
+            p[K.promptAdded] = next.widgetPromptAdded
+            p[K.lockFlower] = next.lockFlower
+            p[K.lockFlowerCelebrated] = next.lockFlowerCelebrated
         }
     }
 }

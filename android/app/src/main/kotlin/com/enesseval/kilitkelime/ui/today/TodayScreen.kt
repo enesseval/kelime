@@ -1,5 +1,24 @@
 package com.enesseval.kilitkelime.ui.today
 
+import com.enesseval.kilitkelime.R
+import com.enesseval.kilitkelime.core.model.LockFlower
+import com.enesseval.kilitkelime.core.model.WidgetPrompt
+import com.enesseval.kilitkelime.data.widgetPromptState
+import com.enesseval.kilitkelime.data.withWidgetPrompt
+import com.enesseval.kilitkelime.lock.WidgetPresence
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import com.enesseval.kilitkelime.core.games.ExamQuiz
 import com.enesseval.kilitkelime.core.model.YDSPlan
 import com.enesseval.kilitkelime.core.db.int
@@ -139,7 +158,6 @@ data class TodayData(
     val learnedWords: Int,
     val lastWeek: WeeklySummary,
     val streak: com.enesseval.kilitkelime.core.games.StreakStatus,
-    val bannerDismissed: Boolean,
 )
 
 private fun loadToday(db: com.enesseval.kilitkelime.core.db.SqlDb, clock: com.enesseval.kilitkelime.core.dates.AppClock, pro: Boolean): TodayData {
@@ -173,7 +191,6 @@ private fun loadToday(db: com.enesseval.kilitkelime.core.db.SqlDb, clock: com.en
         askGoal = Goal.askOnToday(db, clock.today) && !com.enesseval.kilitkelime.core.review.ShareProgress.load(db).askedOn(clock.today),
         lastWeek = StatsQueries.lastWeek(db, clock, pro),
         streak = com.enesseval.kilitkelime.core.games.Streak.status(db, clock, pro),
-        bannerDismissed = com.enesseval.kilitkelime.core.model.Settings.bool(db, com.enesseval.kilitkelime.core.model.SettingKey.WIDGET_BANNER_DISMISSED),
     )
 }
 
@@ -218,6 +235,7 @@ fun TodayScreen() {
         }
         val shot = com.enesseval.kilitkelime.BuildConfig.DEBUG && app.model.devShot
         if (!shot) CampaignBanner()
+        if (!shot) WidgetPromptCard()
         InviteRewardStrip()
         val d = data ?: return@Column
         if (shot) {
@@ -227,16 +245,6 @@ fun TodayScreen() {
             d.hero?.let { hero -> HeroCard(hero, null) { } }
             WeekStatsRow(d.stats)
             return@Column
-        }
-        val l = lock
-        if (l != null && !l.wallpaperEnabled && !l.notificationEnabled && !d.bannerDismissed) {
-            LockBanner(onOpen = router::openLockSetup) {
-                scope.launch {
-                    app.model.write("banner") { db ->
-                        com.enesseval.kilitkelime.core.model.Settings.setBool(db, com.enesseval.kilitkelime.core.model.SettingKey.WIDGET_BANNER_DISMISSED, true)
-                    }
-                }
-            }
         }
         if (d.askGoal) GoalAskCard()
         if (monday && d.lastWeek.hasContent) WeeklySummaryCard(d.lastWeek) { router.openWeekly() }
@@ -262,6 +270,7 @@ fun TodayScreen() {
         if (d.mistakes >= Mistakes.CARD_MIN) MistakesCard(d.mistakes) { router.startMistakes(d.mistakes, "today") }
         WeekStatsRow(d.stats)
     }
+    if (!(com.enesseval.kilitkelime.BuildConfig.DEBUG && app.model.devShot)) LockFlowerCelebration()
 }
 
 /** "N arkadaşın katıldı": shown once, then gone with the screen (docs/V1_4_3_PLAN.md §3.2). */
@@ -281,24 +290,6 @@ private fun InviteRewardStrip() {
         com.enesseval.kilitkelime.core.review.InviteRules.rewardLine(count), style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = c.greenInk,
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.greenBackground).padding(14.dp),
     )
-}
-
-@Composable
-private fun LockBanner(onOpen: () -> Unit, onDismiss: () -> Unit) {
-    val c = Palette.current
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.accentSoft).padding(start = 16.dp, top = 6.dp, bottom = 6.dp, end = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            buildAnnotatedString {
-                withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("Kilit ekranını henüz ayarlamadın.") }
-                append(" 30 saniye sürer.")
-            },
-            style = KelimeType.ui(14.sp), color = c.ink, modifier = Modifier.weight(1f).clickable(onClick = onOpen).padding(vertical = 6.dp),
-        )
-        IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, contentDescription = "Kapat", tint = c.ink2) }
-    }
 }
 
 /** "ŞU AN WIDGET'INDA": the current word, large. */
@@ -396,12 +387,11 @@ private fun CurrentUnitCard(course: CourseState) {
     }
 }
 
-/** "Yılbaşına özel" at the top of Bugün (docs/V1_4_3_PLAN.md §7.3). */
+/** "Yılbaşına özel" at the top of Bugün: when and to whom as in 1.4.3 (§7.3), the look of 1.4.4. */
 @Composable
 private fun CampaignBanner() {
     val app = LocalApp.current
     val router = LocalRouter.current
-    val c = Palette.current
     val scope = rememberCoroutineScope()
     val store by app.purchases.state.collectAsState()
     val seen by loadData(store.campaign) { db ->
@@ -409,30 +399,171 @@ private fun CampaignBanner() {
     }
     val campaign = store.campaign ?: return
     val product = store.lifetime?.product?.price ?: return
-    val price = campaignPrice(product)
     val (lifetime, dismissed) = seen ?: return
     val today = app.model.clock.today
     if (!campaign.bannerVisible(today, dismissed, lifetime)) return
     LaunchedEffect(Unit) { Analytics.signal(Analytics.Signal.CAMPAIGN_BANNER_SHOWN) }
-    // × sits in the card's top right corner, 8 dp from the edge; the button spans the card and the text wraps.
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.accentSoft)) {
-        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = 16.dp)) {
-            Text(Campaign.TITLE, style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink, modifier = Modifier.padding(end = 36.dp))
-            Gap(6.dp)
-            Text(campaign.bannerLine(price, campaign.was(product.amountMicros, product.currencyCode), today), style = KelimeType.ui(14.sp), color = c.ink)
-            Gap(12.dp)
-            PrimaryButton("İncele", Modifier.fillMaxWidth(), height = 44.dp) {
-                Analytics.signal(Analytics.Signal.CAMPAIGN_BANNER_TAPPED)
-                router.showPaywall(PaywallTrigger.NEWYEAR)
+    CampaignCard(
+        price = campaignPrice(product),
+        was = campaign.was(product.amountMicros, product.currencyCode),
+        daysLeft = campaign.daysLeftLine(today),
+        until = campaign.until,
+        onOpen = {
+            Analytics.signal(Analytics.Signal.CAMPAIGN_BANNER_TAPPED)
+            router.showPaywall(PaywallTrigger.NEWYEAR)
+        },
+        onClose = {
+            Analytics.signal(Analytics.Signal.CAMPAIGN_BANNER_DISMISSED)
+            scope.launch { app.model.write("campaign-banner") { db -> Settings.setDate(db, SettingKey.CAMPAIGN_BANNER_DISMISSED, today) } }
+        },
+    )
+}
+
+private val CampaignGold = Color(0xFFF2C14E)
+private val CampaignCream = Color(0xFFFBF7EC)
+private val CampaignSage = Color(0xFFC9D8C8)
+
+/** Snow on the right half: x and y as fractions of the card, size in dp, opacity. */
+private val SNOW = listOf(
+    floatArrayOf(0.55f, 0.12f, 3f, 0.12f), floatArrayOf(0.62f, 0.38f, 2f, 0.16f), floatArrayOf(0.71f, 0.08f, 4f, 0.09f),
+    floatArrayOf(0.78f, 0.29f, 5f, 0.08f), floatArrayOf(0.86f, 0.47f, 3f, 0.14f), floatArrayOf(0.93f, 0.24f, 2f, 0.16f),
+    floatArrayOf(0.58f, 0.63f, 4f, 0.10f), floatArrayOf(0.69f, 0.52f, 2f, 0.13f), floatArrayOf(0.82f, 0.66f, 3f, 0.11f),
+    floatArrayOf(0.95f, 0.58f, 4f, 0.08f), floatArrayOf(0.75f, 0.78f, 2f, 0.15f), floatArrayOf(0.90f, 0.74f, 5f, 0.08f),
+)
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CampaignCard(price: String, was: String?, daysLeft: String, until: String, onOpen: () -> Unit, onClose: () -> Unit) {
+    Box(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF123524), Color(0xFF1C4A33)))),
+    ) {
+        Canvas(Modifier.matchParentSize()) {
+            for ((x, y, size, alpha) in SNOW.map { Snow(it[0], it[1], it[2], it[3]) }) {
+                drawCircle(Color.White.copy(alpha = alpha), radius = size.dp.toPx() / 2, center = Offset(this.size.width * x, this.size.height * y))
             }
+        }
+        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+            FlowRow(
+                Modifier.fillMaxWidth().padding(end = 36.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(Campaign.TITLE, style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = CampaignGold, modifier = Modifier.align(Alignment.CenterVertically))
+                Text(
+                    daysLeft, style = KelimeType.ui(12.sp, FontWeight.SemiBold), color = CampaignGold,
+                    modifier = Modifier.align(Alignment.CenterVertically).border(1.dp, CampaignGold, CircleShape).padding(horizontal = 9.dp, vertical = 3.dp),
+                )
+            }
+            Gap(10.dp)
+            Text("Ömür boyu Pro", style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = CampaignCream)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(price, style = KelimeType.ui(30.sp, FontWeight.Bold), color = CampaignCream, modifier = Modifier.alignByBaseline())
+                if (was != null) {
+                    Text(
+                        was, style = KelimeType.ui(16.sp).copy(textDecoration = TextDecoration.LineThrough), color = CampaignSage,
+                        modifier = Modifier.alignByBaseline().semantics { contentDescription = "eski fiyat $was" },
+                    )
+                }
+            }
+            Text(until, style = KelimeType.ui(13.sp), color = CampaignSage)
+            Gap(12.dp)
+            Box(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(CampaignGold)
+                    .clickable(role = Role.Button, onClick = onOpen).padding(horizontal = 16.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text("İncele", style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = Color(0xFF1B1916)) }
+        }
+        IconButton(onClick = onClose, modifier = Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp).size(32.dp)) {
+            Icon(Icons.Default.Close, contentDescription = "Kapat", tint = CampaignSage)
+        }
+    }
+}
+
+private data class Snow(val x: Float, val y: Float, val size: Float, val alpha: Float)
+
+/** "Add the widget", on at most two days (docs/SYNC.md, 2026-12-25 §2). */
+@Composable
+private fun WidgetPromptCard() {
+    val app = LocalApp.current
+    val router = LocalRouter.current
+    val c = Palette.current
+    val scope = rememberCoroutineScope()
+    val lock by app.model.prefs.flow.collectAsState(initial = null)
+    val present by remember { WidgetPresence.flow(app) }.collectAsState(initial = null)
+    val onboarded by app.model.onboardingDone.collectAsState()
+    val settings = lock ?: return
+    val hasWidget = present ?: return
+    val today = app.model.clock.today
+    if (!WidgetPrompt.visible(today, settings.widgetPromptState(), onboarded == true, hasWidget)) return
+    LaunchedEffect(today) {
+        Analytics.signal(Analytics.Signal.WIDGET_PROMPT_SHOWN, mapOf("source" to "today"))
+        app.model.prefs.update { it.withWidgetPrompt(WidgetPrompt.shown(today, it.widgetPromptState())) }
+    }
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.amberBackground)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.padding(end = 36.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.size(24.dp).clip(CircleShape).background(c.amber), contentAlignment = Alignment.Center) {
+                    Text("!", style = KelimeType.ui(15.sp, FontWeight.Bold), color = Color(0xFF1B1916))
+                }
+                Text(WidgetPrompt.TITLE, style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = c.amberInk, modifier = Modifier.weight(1f))
+            }
+            Text(WidgetPrompt.BODY, style = KelimeType.ui(14.sp), color = c.amberInk)
+            Box(
+                Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(14.dp)).background(c.amberInk)
+                    .clickable(role = Role.Button) {
+                        Analytics.signal(Analytics.Signal.WIDGET_PROMPT_TAPPED, mapOf("source" to "today"))
+                        router.openLockSetup()
+                    },
+                contentAlignment = Alignment.Center,
+            ) { Text(WidgetPrompt.BUTTON, style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = c.amberBackground) }
         }
         IconButton(
             onClick = {
-                Analytics.signal(Analytics.Signal.CAMPAIGN_BANNER_DISMISSED)
-                scope.launch { app.model.write("campaign-banner") { db -> Settings.setDate(db, SettingKey.CAMPAIGN_BANNER_DISMISSED, today) } }
+                Analytics.signal(Analytics.Signal.WIDGET_PROMPT_DISMISSED, mapOf("source" to "today"))
+                scope.launch { app.model.prefs.update { it.copy(widgetPromptDismissed = today.toString()) } }
             },
             modifier = Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp).size(32.dp),
-        ) { Icon(Icons.Default.Close, contentDescription = "Kapat", tint = c.ink2) }
+        ) { Icon(Icons.Default.Close, contentDescription = "Kapat", tint = c.amberInk) }
+    }
+}
+
+/** The one-time sheet for the Kilit çiçeği, never on top of another page or sheet (§3). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LockFlowerCelebration() {
+    val app = LocalApp.current
+    val router = LocalRouter.current
+    val c = Palette.current
+    val lock by app.model.prefs.flow.collectAsState(initial = null)
+    val summaryPending by app.model.trialSummaryPending.collectAsState()
+    var open by rememberSaveable { mutableStateOf(false) }
+    val due = lock?.let { it.lockFlower && !it.lockFlowerCelebrated } == true
+    LaunchedEffect(due, router.planSource, summaryPending) {
+        if (!due || router.planSource != null || summaryPending) return@LaunchedEffect
+        // After the pages that open on their own at start; leaving Bugün cancels this.
+        kotlinx.coroutines.delay(1500)
+        if (app.model.reminderAskOpen) return@LaunchedEffect
+        open = true
+        app.model.prefs.update { it.copy(lockFlowerCelebrated = true) }
+    }
+    if (!open) return
+    ModalBottomSheet(
+        onDismissRequest = { open = false }, containerColor = c.background,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Image(painterResource(R.drawable.garden_plant_lock), contentDescription = null, modifier = Modifier.height(180.dp))
+            Text(LockFlower.TITLE, style = KelimeType.english(28.sp), color = c.ink, textAlign = TextAlign.Center)
+            Text(LockFlower.BODY, style = KelimeType.ui(15.sp), color = c.ink2, textAlign = TextAlign.Center)
+            PrimaryButton(LockFlower.GO) {
+                open = false
+                router.openGarden()
+            }
+            TintedButton(LockFlower.CLOSE) { open = false }
+        }
     }
 }
 

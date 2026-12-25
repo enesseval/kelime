@@ -23,6 +23,9 @@ object GardenLayout {
 
     fun firstBaseline(width: Float): Float = horizon(width) + cell(width) * 0.95f
 
+    /** The garden's slots in order; null is the Kilit çiçeği, which takes the first one and moves the rest along. */
+    fun <T : Any> slots(plants: List<T>, lockFlower: Boolean): List<T?> = if (lockFlower) listOf<T?>(null) + plants else plants
+
     fun spot(cardID: String, index: Int, width: Float): Spot {
         val cell = cell(width)
         val row = index / COLUMNS

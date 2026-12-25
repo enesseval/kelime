@@ -66,7 +66,9 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
+import com.enesseval.kilitkelime.R
 import com.enesseval.kilitkelime.analytics.Analytics
+import com.enesseval.kilitkelime.core.model.LockFlower
 import com.enesseval.kilitkelime.core.garden.Garden
 import com.enesseval.kilitkelime.core.garden.GardenLayout
 import com.enesseval.kilitkelime.core.garden.GardenTheme
@@ -147,6 +149,8 @@ fun GardenScreen() {
         counted[0] = true
     }
     val state = rememberLazyListState()
+    val lock by app.model.prefs.flow.collectAsState(initial = null)
+    val flower = lock?.lockFlower == true
     val (plants, theme) = data ?: run {
         Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding()) { TopBar("Bahçen") }
         return
@@ -179,7 +183,7 @@ fun GardenScreen() {
         val barDp = with(density) { barHeight.toDp() }
         Column(Modifier.fillMaxSize().navigationBarsPadding()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                if (plants.isEmpty()) {
+                if (plants.isEmpty() && !flower) {
                     Column(
                         Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
@@ -188,7 +192,7 @@ fun GardenScreen() {
                         PrimaryButton("Hızlı Tekrar", height = 52.dp) { router.startQuickReview() }
                     }
                 } else {
-                    GardenField(plants, theme, pro, state, width, headerHeight, barDp, Modifier.fillMaxSize())
+                    GardenField(plants, flower, theme, pro, state, width, headerHeight, barDp, Modifier.fillMaxSize())
                     // Only once something has scrolled up: at the top the sky stays clear.
                     if (scrolled) {
                         val ground = Color(colors.ground)
@@ -198,7 +202,7 @@ fun GardenScreen() {
                 Box(Modifier.statusBarsPadding()) {
                     TopBar("Bahçen", tint = ink) {
                         if (plants.isNotEmpty()) {
-                            IconButton(onClick = { GardenShare.share(context, plants, theme) }) {
+                            IconButton(onClick = { GardenShare.share(context, plants, flower, theme) }) {
                                 Icon(Icons.Outlined.IosShare, contentDescription = "Bahçeni paylaş", tint = ink)
                             }
                         }
@@ -213,6 +217,15 @@ fun GardenScreen() {
                     } else {
                         Text("Bugün hepsi sulandı.", style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp))
                     }
+                }
+            } else if (flower) {
+                // Only the Kilit çiçeği so far: the way to the first plant stays.
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text("İlk tohumun için bir kelime çalış.", style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = ink, textAlign = TextAlign.Center)
+                    PrimaryButton("Hızlı Tekrar", height = 52.dp) { router.startQuickReview() }
                 }
             }
         }
@@ -254,7 +267,7 @@ private fun SystemBarIcons(dark: Boolean) {
 /** One item per row of plants. */
 @Composable
 private fun GardenField(
-    plants: List<Plant>, theme: GardenTheme, pro: Boolean, state: LazyListState, width: Float, headerHeight: Int, top: Dp, modifier: Modifier,
+    plants: List<Plant>, flower: Boolean, theme: GardenTheme, pro: Boolean, state: LazyListState, width: Float, headerHeight: Int, top: Dp, modifier: Modifier,
 ) {
     val context = LocalContext.current
     val router = LocalRouter.current
@@ -262,7 +275,9 @@ private fun GardenField(
     val colors = theme.colors()
     val cell = GardenLayout.cell(width)
     val rowHeight = cell.roundToInt()
-    val spots = remember(plants, width) { plants.mapIndexed { i, plant -> plant to GardenLayout.spot(plant.cardID, i, width) } }
+    val spots = remember(plants, flower, width) {
+        GardenLayout.slots(plants, flower).mapIndexed { i, plant -> plant to GardenLayout.spot(plant?.cardID ?: LockFlower.ID, i, width) }
+    }
     val rows = remember(spots) { spots.chunked(GardenLayout.COLUMNS).map { row -> row.sortedBy { it.second.dy } } }
 
     LazyColumn(modifier, state = state, contentPadding = PaddingValues(top = top)) {
@@ -270,7 +285,9 @@ private fun GardenField(
         items(rows.size) { r ->
             Box(Modifier.fillMaxWidth().height(with(density) { rowHeight.toDp() })) {
                 for ((plant, spot) in rows[r]) {
-                    val picture = PlantArt.picture(context, plant)
+                    val picture = if (plant != null) PlantArt.picture(context, plant) else PlantArt.bitmap(context, R.drawable.garden_plant_lock)
+                    val thirsty = plant?.thirsty == true
+                    val flipped = plant != null && spot.flipped
                     val scale = cell / GardenLayout.FILE_CELL * spot.scale
                     val w = picture.width * scale
                     val h = picture.height * scale
@@ -280,11 +297,11 @@ private fun GardenField(
                                 val placed = measurable.measure(Constraints.fixed(w.roundToInt(), h.roundToInt()))
                                 layout(0, 0) { placed.place((spot.centerX - w / 2).roundToInt(), (rowHeight + spot.dy - h).roundToInt()) }
                             }
-                            .clickable(interactionSource = null, indication = null) { router.openWord(plant.cardID) }
-                            .semantics { contentDescription = "${plant.word}, ${plant.stage.label}" + if (plant.thirsty) ", susamış" else "" }
+                            .clickable(interactionSource = null, indication = null) { if (plant != null) router.openWord(plant.cardID) else router.toast = LockFlower.TOAST }
+                            .semantics { contentDescription = plant?.let { "${it.word}, ${it.stage.label}" + if (it.thirsty) ", susamış" else "" } ?: LockFlower.TOAST }
                             .drawBehind {
                                 drawIntoCanvas {
-                                    PlantArt.draw(it.nativeCanvas, picture, plant.thirsty, size.width / 2, size.height, w, h, cell, spot.flipped, colors.shadow)
+                                    PlantArt.draw(it.nativeCanvas, picture, thirsty, size.width / 2, size.height, w, h, cell, flipped, colors.shadow)
                                 }
                             },
                     )

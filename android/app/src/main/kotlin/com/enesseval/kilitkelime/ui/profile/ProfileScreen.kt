@@ -303,7 +303,17 @@ fun ProfileScreen() {
                 onClick = router::openLockSetup,
             )
             Divider()
-            RowText("Widget nasıl eklenir?", c.accent, onClick = router::openLockSetup)
+            val present by remember { com.enesseval.kilitkelime.lock.WidgetPresence.flow(app) }.collectAsState(initial = null)
+            SettingsRow("Widget nasıl eklenir?", onClick = {
+                Analytics.signal(Analytics.Signal.WIDGET_PROMPT_TAPPED, mapOf("source" to "settings"))
+                router.openLockSetup()
+            }, trailing = {
+                present?.let { added ->
+                    if (!added) Box(Modifier.padding(end = 6.dp).size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.amber))
+                    Text(if (added) "Ekli" else "Ekli değil", style = KelimeType.ui(14.sp), color = c.ink2)
+                }
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.ink2)
+            })
         }
 
         SettingsSection("HATIRLATMA VE TELAFFUZ") {

@@ -46,6 +46,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         val app = application as KilitKelimeApp
+        com.enesseval.kilitkelime.lock.WidgetPresence.refresh(app)
         // Back from the share sheet without a chosen app: counts like "Şimdi değil".
         com.enesseval.kilitkelime.store.ShareSheetLauncher.checkCancelled(app)
         // The slot may have changed while the app was away; also pick up a new day.

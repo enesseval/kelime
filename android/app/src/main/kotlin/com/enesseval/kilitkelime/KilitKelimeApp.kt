@@ -49,6 +49,7 @@ class KilitKelimeApp : Application() {
         model.scope.launch {
             model.open()
             model.refreshPro()
+            com.enesseval.kilitkelime.lock.WidgetPresence.watch(this@KilitKelimeApp)
             lockScreen.refresh("launch")
             lockScreen.scheduleRotation()
             Reminder.schedule(this@KilitKelimeApp, model.read { db -> Settings.int(db, SettingKey.REMINDER_TIME) })
