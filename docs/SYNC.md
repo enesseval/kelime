@@ -99,7 +99,7 @@ Satın alma, metadata ve bildirim koduna dokunulmaz; alttaki maddeler dışında
   **"Kilit çiçeği · Widget'ı eklediğin için"**. Bahçe boşsa da görünür. Paylaşım görselinde de ilk yuvada (toplam sınır
   aynı kalır). Bugün'deki "Bahçen" kartı değişmez.
 
-**5. Karı süpür (kampanya kartı).** iOS [ ] Android [x]
+**5. Karı süpür (kampanya kartı).** iOS [x] Android [x]
 - Kartın üst kenarında (en çok 12 pt) ve "İncele" düğmesinin üst üçte birinde + köşelerinde birikmiş kar; dalgalı kenar, beyaz,
   altta hafif mavi gölge (`#DCE9F5`). Düğme yazısı ve fiyat hiçbir zaman kapanmaz, × açıkta kalır.
 - Parmak karın üstünden geçince 22 pt yarıçapla silinir, küçük kar taneleri aşağı dökülür, hafif titreşim (saniyede en çok 6).
@@ -112,7 +112,7 @@ Satın alma, metadata ve bildirim koduna dokunulmaz; alttaki maddeler dışında
 - Hareketi Azalt / animasyonlar kapalı: kar sabit durur, silinince dökülme olmadan kaybolur.
 - Sinyal: `campaign.snow.swept` (günde bir kez).
 
-**6. Hafif kış teması.** iOS [ ] Android [x]
+**6. Hafif kış teması.** iOS [x] Android [x]
 - 1 Aralık - 28 Şubat arası cihaz tarihine göre kendiliğinden açılır ve kapanır; kampanyaya bağlı değil, Pro'ya bağlı değil.
 - Ana sekmelerin başlık alanında (ilk 220 pt) içeriğin arkasında yavaş yağan 18 kar tanesi (2-4 pt). Beyaz; %25-%50 opaklık. Dokunmayı engellemez; ekran görünmüyorken, uygulama arkadayken ve düşük güç modunda durur.
 - **Bütün kartlarda kar (kullanıcı kararı 26.12):** ana sekmelerdeki ve onlardan açılan sayfalardaki (Profil, listeler, kelime
@@ -143,7 +143,7 @@ Satın alma, metadata ve bildirim koduna dokunulmaz; alttaki maddeler dışında
 - Sinyal: `winter.toggle` {`on`}.
 - Testler: 30.11, 1.12, 28.2, 1.3 (artık yılda 29.2 kapalı), anahtar kapalı, süpürme eşiği, geri dolma süresi ve üst sınırı, dokunma ve kaydırma ayrımı.
 
-**7. "Kar yağdı" karşılama ekranı (kullanıcı kararı 26.12).** iOS [ ] Android [x]
+**7. "Kar yağdı" karşılama ekranı (kullanıcı kararı 26.12).** iOS [x] Android [x]
 - Kim görür: 1.4.4'e güncelleyenler, bir kez, var olan Yenilikler (1.4.0) kurallarıyla (ilk kurulumda, bağlantı/bildirimle açılışta ve
   başka tam ekran varken çıkmaz; ilk uygun açılışa kalır). 28 Şubat'tan sonra hiç çıkmaz. 1.4.0 ekranını görmemiş olan yalnız bunu görür.
 - Tek sayfa, her zaman koyu; zemin kartın yeşili (`#123524` → `#0C2117`), yağan kar (18 tane). Üst yarıda bir örnek kelime kartı
@@ -171,6 +171,14 @@ A70'te (test paketi, sahte kampanya): süpürme/geri dolma, dokunma, dikey kayd�
 karşılama ekranı (düğmeler, İncele, büyük yazı 2.0, animasyonsuz), 20 soğuk açılış ve ödeme ekranında 5 `am kill`: çökme 0.
 Denenemedi: gerçek mağaza fiyatı/kampanyası, ömür boyu sahibi, düşük güç modu, titreşim hissi, ekran okuyucu. (Sayfalarda yana
 kayan alan yok.) AAB 26.12 02:12, versionCode 15.
+
+*iOS (26.12), 5-7:* kar `App/Components/Snow.swift` (`surfaceCard`'a bağlı), kurallar `KelimeCore` `Winter.swift`; koyu görünüm
+pencereden zorlanır. Karşılama ekranı `App/Onboarding/WinterWelcomeView.swift` (`WhatsNew.version` 1.4.4). Yağış burada da sayfa
+kayarken durur, kaldığı yerden sürer. İki koyu yeşil arasındaki geçiş simülatörde gri çizildiği için zeminler düz renk + siyah
+gölge (kart sol üstte `#143524`). Simülatör (iPhone 17, iOS 26.3; XCUITest): süpürme/geri dolma, dokunma, dikey kaydırma, kart ve
+sekmeler, açık/koyu, anahtar, karşılama ekranı (İncele, Kış temasını aç, Devam, ikinci açılışta yok), büyük yazı, Hareketi Azalt,
+kapalıyken bildirime dokunma, 20 soğuk açılış: çökme 0. Denenemedi: cihazda akıcılık ve titreşim, gerçek kampanya fiyatı, düşük güç
+modu, VoiceOver, 1 Mart (yalnız birim testi). iOS build 58.
 
 **4. YDS planı fiyatı.** Para birimi TRY ise bugünkü "149,99 TL" biçimi, değilse mağazanın kendi fiyat metni
 (`lifetimeCampaignPrice` kuralı). Fiyatın geçtiği her yerde. iOS [x] Android [x]
