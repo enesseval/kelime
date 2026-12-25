@@ -365,9 +365,9 @@ Bitiş 7 Ocak 2027 23:59 (İstanbul).
 
 **Uygulama durumu (25.12, yayın günü):** ömür boyu 499,99 TL iki mağazada da geçerli (Apple'da diğer ülkeler
 de orantılı indi, ör. 9,99 $ → 7,99 $; Play'de yalnız Türkiye değişti). RevenueCat metadata ve App Store tanıtım
-metni kampanya sürümünde. **Yıllık değiştirilmedi:** mağazadaki gerçek fiyat iki tarafta da 399,99 TL, bu belgedeki
-249,99 yanlıştı; yeni yıllık fiyat kullanıcı kararını bekliyor. Apple abonelik fiyatı en erken ertesi gün değişir ve
-düşen fiyat mevcut abonelerin yenilemesine de uygulanır.
+metni kampanya sürümünde. **Yıllık (karar 25.12, %30):** Türkiye'de 399,99 → 279,99 TL; bu
+belgedeki 249,99 → 179,99 yanlış fiyata dayanıyordu, geçersiz. Play'de 25.12'de geçerli (yalnız yeni aboneler), Apple'da
+26.12'de başlar (mevcut abonelerin yenilemesi de bu fiyattan). Kampanya sonunda dönülecek fiyatlar: 699,99 ve 399,99 TL.
 
 ### 7.1 Açma-kapama
 
