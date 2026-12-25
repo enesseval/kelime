@@ -99,6 +99,27 @@ Satın alma, metadata ve bildirim koduna dokunulmaz; alttaki maddeler dışında
   **"Kilit çiçeği · Widget'ı eklediğin için"**. Bahçe boşsa da görünür. Paylaşım görselinde de ilk yuvada (toplam sınır
   aynı kalır). Bugün'deki "Bahçen" kartı değişmez.
 
+**5. Karı süpür (kampanya kartı).** iOS [ ] Android [ ]
+- Kartın üst kenarında (en çok 12 pt) ve "İncele" düğmesinin üst üçte birinde + köşelerinde birikmiş kar; dalgalı kenar, beyaz,
+  altta hafif mavi gölge (`#DCE9F5`). Düğme yazısı ve fiyat hiçbir zaman kapanmaz, × açıkta kalır.
+- Parmak karın üstünden geçince 22 pt yarıçapla silinir, küçük kar taneleri aşağı dökülür, hafif titreşim (saniyede en çok 6).
+  Bir bölgenin %60'ı silinince kalanı kendiliğinden dökülür. Kar, uygulama yeniden açılınca geri gelir.
+- Dokunma her zaman düğmeye gider (tek dokunuş = İncele). Dikey kaydırma sayfayı kaydırır; yalnız yatay başlayan sürükleme süpürür.
+  Ekran okuyucuya görünmez.
+- Hareketi Azalt / animasyonlar kapalı: kar sabit durur, silinince dökülme olmadan kaybolur.
+- Sinyal: `campaign.snow.swept` (günde bir kez).
+
+**6. Hafif kış teması.** iOS [ ] Android [ ]
+- 1 Aralık - 28 Şubat arası cihaz tarihine göre kendiliğinden açılır ve kapanır; kampanyaya bağlı değil, Pro'ya bağlı değil.
+- Ana sekmelerin başlık alanında (ilk 220 pt) içeriğin arkasında yavaş yağan 18 kar tanesi (2-4 pt). Açık modda `#9DB4CC`, koyu modda
+  beyaz; %25-%50 opaklık. Dokunmayı engellemez; ekran görünmüyorken, uygulama arkadayken ve düşük güç modunda durur.
+- Bugün'deki büyük kelime kartının ve "Bahçen" kartının üst kenarında ince kar (en çok 8 pt); süpürülmez, metne değmez.
+- Kar yok: soru/oyun/tekrar ekranları, ödeme ekranı, ilk kurulum, widget'lar, bahçe sayfası, mağaza görüntüsü modu.
+- Profil/Ayarlar'da görünüm bölümünde anahtar **"Kış teması"**, alt yazı **"Kar yağışı ve karlı kartlar"**, varsayılan açık; yalnız kış
+  aylarında görünür. Hareketi Azalt açıksa yağış yok, kart üstündeki kar kalır.
+- Sinyal: `winter.toggle` {`on`}.
+- Testler: 30.11, 1.12, 28.2, 1.3 (artık yılda 29.2 kapalı), anahtar kapalı, süpürme eşiği, dokunma ve kaydırma ayrımı.
+
 **4. YDS planı fiyatı.** Para birimi TRY ise bugünkü "149,99 TL" biçimi, değilse mağazanın kendi fiyat metni
 (`lifetimeCampaignPrice` kuralı). Fiyatın geçtiği her yerde. iOS [ ] Android [x]
 
