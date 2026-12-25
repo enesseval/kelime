@@ -11,7 +11,6 @@ struct TodayData: Sendable {
     var examCountdown: String?
     /// What the widget draws from, e.g. "B1 kursu · YDS".
     var widgetSources: String
-    var bannerDismissed: Bool
     var course: CourseState?
     var examCard: ExamGoalCard?
     /// An exam is the goal (the one-time goal card is for learners without one).
@@ -50,7 +49,6 @@ struct TodayData: Sendable {
             stats: stats,
             examCountdown: exam.map { "\(ExamCountdownLine.toExam($0.exam)) \($0.days) gün" },
             widgetSources: sources.joined(separator: " · "),
-            bannerDismissed: try Settings.bool(.widgetBannerDismissed, in: db),
             course: try Curriculum.state(db: db),
             examCard: try ExamGoal.card(db: db, clock: clock),
             examSet: try ExamGoal.current(db: db, clock: clock) != nil,
@@ -70,7 +68,8 @@ struct TodayData: Sendable {
 struct TodayView: View {
     @Environment(AppModel.self) private var model
     @State private var data: TodayData?
-    @State private var widgetInstalled = true
+    @State private var visible = false
+    @Environment(\.scenePhase) private var scenePhase
     @State private var showGuide = false
     @State private var goalCardClosed = false
     @State private var toast: String?
@@ -104,6 +103,16 @@ struct TodayView: View {
                        campaign.bannerVisible(isLifetime: model.purchases.isLifetime, state: bannerState, today: model.clock.today) {
                         CampaignBanner(campaign: campaign) { bannerState = CampaignStore.bannerState() }
                     }
+                    if !DevScreen.isShots, model.showsWidgetPrompt {
+                        WidgetPromptCard {
+                            Analytics.signal("widget.prompt.tapped", ["source": "today"])
+                            showGuide = true
+                        } onClose: {
+                            model.dismissWidgetPrompt()
+                        }
+                        .onAppear { model.noteWidgetPromptShown() }
+                        .onChange(of: model.clock.today) { model.noteWidgetPromptShown() }
+                    }
                     if afterExamVisible {
                         AfterExamCard(learned: data.ydsLearned) { afterExamVisible = false }
                     }
@@ -113,9 +122,6 @@ struct TodayView: View {
                             if let choice { toast = choice.readyToast }
                         }
                             .onAppear { GoalCardState.noteShown(today: model.clock.today) }
-                    }
-                    if !widgetInstalled && !data.bannerDismissed {
-                        widgetBanner
                     }
                     if let summary = data.weeklySummary {
                         WeeklySummaryCard(summary: summary) { model.router.weeklySummaryPresented = true }
@@ -169,14 +175,17 @@ struct TodayView: View {
                 UserDefaults.standard.set(true, forKey: shownKey)
                 afterExamVisible = true
             }
-            let family = await Self.installedWidgetFamily()
-            widgetInstalled = family != nil
-            if let family, !UserDefaults.standard.bool(forKey: "usage.widgetSeen") {
-                UserDefaults.standard.set(true, forKey: "usage.widgetSeen")
-                UsageCounter.count(.widgetInstalled, signal: .widgetInstalled(family: family))
-            }
+            await model.refreshWidgetState()
         }
-        .sheet(isPresented: $showGuide) { WidgetGuideView() }
+        .onAppear { visible = true }
+        .onDisappear { visible = false }
+        // Checked when Bugün comes up, the app turns active or the flower is earned; with something
+        // else on screen it waits for the next such moment.
+        .task(id: [visible, scenePhase == .active, model.lockFlower.earned, model.tapsRouted, model.router.tab == .today]) {
+            guard visible, scenePhase == .active else { return }
+            await model.presentLockFlowerIfDue()
+        }
+        .sheet(isPresented: $showGuide) { WidgetGuideView().environment(model) }
         .toast($toast)
     }
 
@@ -197,46 +206,6 @@ struct TodayView: View {
                     .padding(.horizontal, 11)
                     .overlay(Capsule().strokeBorder(Palette.line))
                     .padding(.bottom, 4)
-            }
-        }
-    }
-
-    private var widgetBanner: some View {
-        HStack(spacing: 12) {
-            Button { showGuide = true } label: {
-                (Text("Widget'ı henüz eklemedin.").fontWeight(.semibold) + Text(" 30 saniye sürer."))
-                    .font(KelimeFont.ui(14, relativeTo: .subheadline))
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
-                    .padding(.vertical, 6)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            Button {
-                Task { await model.dismissWidgetBanner() }
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Palette.ink2)
-                    .frame(width: 44, height: 44)
-            }
-            .accessibilityLabel("Kapat")
-        }
-        .padding(.leading, 16)
-        .padding(6)
-        .background(Palette.accentSoft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-    }
-
-    /// Whether any Kelime widget is on the lock or home screen.
-    static func hasInstalledWidget() async -> Bool { await installedWidgetFamily() != nil }
-
-    /// The WidgetKit family name of an added widget ("accessoryRectangular", "systemSmall"...),
-    /// nil when none is on the screens.
-    static func installedWidgetFamily() async -> String? {
-        await withCheckedContinuation { continuation in
-            WidgetCenter.shared.getCurrentConfigurations { result in
-                let configurations = (try? result.get()) ?? []
-                continuation.resume(returning: configurations.first.map { String(describing: $0.family) })
             }
         }
     }
@@ -401,45 +370,128 @@ struct AfterExamCard: View {
     }
 }
 
-/// The year-end banner at the top of Bugün (§7.3).
+/// The year-end card at the top of Bugün (§7.3; look: docs/SYNC.md, 1.4.4 ekleri). It keeps the
+/// same dark green and gold in light and dark mode.
 struct CampaignBanner: View {
     @Environment(AppModel.self) private var model
     let campaign: NewYearCampaign
     let onDismiss: () -> Void
 
+    private let gold = Color(light: 0xF2C14E, dark: 0xF2C14E)
+    private let cream = Color(light: 0xFBF7EC, dark: 0xFBF7EC)
+    private let mist = Color(light: 0xC9D8C8, dark: 0xC9D8C8)
+    private let buttonInk = Color(light: 0x1B1916, dark: 0x1B1916)
+
     var body: some View {
         let price = model.purchases.lifetimeCampaignPrice ?? ""
-        ZStack(alignment: .topTrailing) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(NewYearCampaign.bannerTitle)
-                    .font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))
-                    .padding(.trailing, 36)
-                Text(campaign.bannerLine(price: price, today: model.clock.today, discounted: model.purchases.campaignDiscounted))
-                    .font(KelimeFont.ui(14, relativeTo: .subheadline))
-                    .foregroundStyle(Palette.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button(NewYearCampaign.bannerButton) {
-                    Analytics.signal("campaign.banner.tapped", [:])
-                    model.router.showPaywall(.newyear)
+        let old = campaign.oldPriceText(discounted: model.purchases.campaignDiscounted)
+        VStack(alignment: .leading, spacing: 8) {
+            ZStack(alignment: .topTrailing) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { kicker; daysLeft }
+                    VStack(alignment: .leading, spacing: 6) { kicker; daysLeft }
                 }
-                .buttonStyle(PrimaryButtonStyle(height: 44))
-                .frame(maxWidth: .infinity)
+                .padding(.trailing, 36)
+                .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
+                // The × sits in the card's top-right corner, 8 pt from the edges.
+                Button {
+                    CampaignStore.dismiss(today: model.clock.today)
+                    Analytics.signal("campaign.banner.dismissed", [:])
+                    onDismiss()
+                } label: {
+                    Image(systemName: "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(mist).frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("Kapat")
+                .padding(.top, -8).padding(.trailing, -8)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // The × sits in the card's top-right corner, 8 pt from the edges.
+            Text(NewYearCampaign.bannerProduct)
+                .font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))
+                .foregroundStyle(cream)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) { priceTexts(price, old: old) }
+                VStack(alignment: .leading, spacing: 2) { priceTexts(price, old: old) }
+            }
+            Text(campaign.untilLine)
+                .font(KelimeFont.ui(13, relativeTo: .footnote))
+                .foregroundStyle(mist)
             Button {
-                CampaignStore.dismiss(today: model.clock.today)
-                Analytics.signal("campaign.banner.dismissed", [:])
-                onDismiss()
+                Analytics.signal("campaign.banner.tapped", [:])
+                model.router.showPaywall(.newyear)
             } label: {
-                Image(systemName: "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.ink2).frame(width: 44, height: 44)
+                Text(NewYearCampaign.bannerButton)
+                    .font(KelimeFont.ui(16, weight: .semibold, relativeTo: .body))
+                    .foregroundStyle(buttonInk)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .background(gold, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .contentShape(Rectangle())
             }
-            .accessibilityLabel("Kapat")
-            .padding(.top, -8).padding(.trailing, -8)
+            .buttonStyle(.plain)
+            .padding(.top, 4)
         }
-        .foregroundStyle(Palette.ink)
-        .surfaceCard()
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            ZStack {
+                LinearGradient(colors: [Color(.sRGB, red: 0x12 / 255.0, green: 0x35 / 255.0, blue: 0x24 / 255.0),
+                                        Color(.sRGB, red: 0x1C / 255.0, green: 0x4A / 255.0, blue: 0x33 / 255.0)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                CampaignSnow()
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
         .onAppear { if !price.isEmpty { Analytics.signal("campaign.banner.shown", [:]) } }
+    }
+
+    private var kicker: some View {
+        Text(NewYearCampaign.bannerTitle)
+            .font(KelimeFont.ui(14, weight: .semibold, relativeTo: .subheadline))
+            .foregroundStyle(gold)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var daysLeft: some View {
+        Text(campaign.daysLeftLabel(today: model.clock.today))
+            .font(KelimeFont.ui(12, weight: .semibold, relativeTo: .caption))
+            .foregroundStyle(gold)
+            .padding(.vertical, 4)
+            .padding(.horizontal, 10)
+            .overlay(Capsule().strokeBorder(gold))
+    }
+
+    @ViewBuilder private func priceTexts(_ price: String, old: String?) -> some View {
+        Text(price)
+            .font(KelimeFont.ui(30, weight: .bold, relativeTo: .title))
+            .foregroundStyle(cream)
+        if let old {
+            Text(old)
+                .font(KelimeFont.ui(16, relativeTo: .body))
+                .strikethrough()
+                .foregroundStyle(mist)
+                .accessibilityLabel("\(NewYearCampaign.oldPriceSpoken) \(old)")
+        }
+    }
+}
+
+/// The still snow of the campaign card: 12 white dots in the right half, behind the text.
+private struct CampaignSnow: View {
+    /// x and y as fractions of the card, diameter in points, opacity.
+    private static let dots: [(x: CGFloat, y: CGFloat, size: CGFloat, opacity: Double)] = [
+        (0.56, 0.12, 3, 0.12), (0.69, 0.07, 2, 0.16), (0.82, 0.30, 4, 0.10), (0.94, 0.38, 2, 0.14),
+        (0.62, 0.34, 2, 0.09), (0.74, 0.47, 5, 0.08), (0.89, 0.55, 3, 0.16), (0.55, 0.59, 4, 0.08),
+        (0.79, 0.16, 2, 0.11), (0.96, 0.21, 3, 0.09), (0.67, 0.66, 3, 0.13), (0.93, 0.68, 4, 0.11),
+    ]
+
+    var body: some View {
+        GeometryReader { geo in
+            ForEach(Array(Self.dots.enumerated()), id: \.offset) { _, dot in
+                Circle()
+                    .fill(.white.opacity(dot.opacity))
+                    .frame(width: dot.size, height: dot.size)
+                    .position(x: geo.size.width * dot.x, y: geo.size.height * dot.y)
+            }
+        }
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
     }
 }
 

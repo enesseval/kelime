@@ -3,7 +3,8 @@ import KelimeCore
 
 /// `-devscreen NAME` (DevTools only): opens one screen on launch so it can be looked at in a
 /// simulator: `campaign` (Bugün banner with sample metadata), `ydsplan` (the plan sheet), `goal`
-/// (onboarding goal page with YDS), `mistakes` (Bugün with the Zorlandığın kelimeler card).
+/// (onboarding goal page with YDS), `mistakes` (Bugün with the Zorlandığın kelimeler card),
+/// `widgetprompt` (forgets the widget reminder's record), `widgetreward` (earns the Kilit çiçeği again).
 enum DevScreen {
     static var requested: String? {
         DevTools.isAvailable ? UserDefaults.standard.string(forKey: "devscreen") : nil
@@ -20,6 +21,12 @@ extension AppModel {
         case "campaign":
             purchases.devCampaignPreview = true
             dataVersion += 1
+        case "widgetprompt":
+            widgetPrompt = WidgetPrompt.State()
+            WidgetStore.prompt = widgetPrompt
+        case "widgetreward":
+            lockFlower = LockFlower.State(earned: true)
+            WidgetStore.lockFlower = lockFlower
         case "ydsplan":
             router.ydsPlan = AppRouter.YDSPlanRequest(source: "today")
         case "mistakes":
@@ -52,7 +59,6 @@ extension AppModel {
                 try db.execute(sql: "DELETE FROM \(table)")
             }
             try Settings.set(.onboardingDone, true, in: db)
-            try Settings.set(.widgetBannerDismissed, true, in: db)
             try Curriculum.switchLevel(to: .b1, db: db)
             try ExamGoal.apply(.exam(.yds, date: ExamGoal.ydsDate), db: db)
             let ids = try String.fetchAll(db, sql: """

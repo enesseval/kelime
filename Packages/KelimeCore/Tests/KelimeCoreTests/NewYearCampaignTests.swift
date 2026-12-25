@@ -6,7 +6,7 @@ struct NewYearCampaignTests {
     let meta: [String: Any] = ["campaign": "newyear", "ends": "2027-01-07T23:59:00+03:00",
                                "lifetime_was": "599,99 TL", "yearly_after": "249,99 TL"]
     let now = try! Date("2026-12-28T09:00:00Z", strategy: .iso8601)
-    func day(_ d: Int, month: Int = 1) -> LocalDate { LocalDate(year: 2027, month: month, day: d) }
+    func day(_ d: Int, month: Int = 1, year: Int = 2027) -> LocalDate { LocalDate(year: year, month: month, day: d) }
     var campaign: NewYearCampaign { NewYearCampaign.parse(meta, now: now)! }
 
     @Test func noMetadataMeansNothing() {
@@ -31,10 +31,30 @@ struct NewYearCampaignTests {
         #expect(c.paywallStrip == "Yılbaşına özel · 7 Ocak'a kadar")
     }
 
-    @Test func bannerTexts() {
-        #expect(campaign.bannerLine(price: "399,99 TL", today: day(2)) == "Ömür boyu Pro 399,99 TL (599,99 TL yerine) · 7 Ocak'a kadar")
-        #expect(campaign.bannerLine(price: "399,99 TL", today: day(7)) == "Ömür boyu Pro 399,99 TL · bugün son gün")
-            }
+    // The Bugün card (1.4.4 ekleri).
+
+    @Test func cardOnTheTwentyFifthOfDecember() {
+        let today = day(25, month: 12, year: 2026)
+        #expect(campaign.bannerVisible(isLifetime: false, state: .init(), today: today))
+        #expect(campaign.daysLeftLabel(today: today) == "Son 14 gün")
+        #expect(campaign.untilLine == "7 Ocak'a kadar")
+        #expect(campaign.oldPriceText(discounted: true) == "599,99 TL")
+    }
+
+    @Test func cardOnTheLastDaysAndAfter() {
+        #expect(campaign.daysLeftLabel(today: day(6)) == "Son 2 gün")
+        #expect(campaign.daysLeftLabel(today: day(7)) == "Bugün son gün")
+        #expect(campaign.bannerVisible(isLifetime: false, state: .init(), today: day(7)))
+        #expect(!campaign.bannerVisible(isLifetime: false, state: .init(), today: day(8)))
+    }
+
+    @Test func noOldPriceWithoutDiscountOrInAnotherCurrency() {
+        #expect(campaign.oldPriceText(discounted: false) == nil)
+        #expect(campaign.discountLabel(price: Decimal(string: "399.99")!, currency: "TRY") == "%33 indirim")
+        #expect(campaign.discountLabel(price: Decimal(string: "599.99")!, currency: "TRY") == nil)
+        #expect(campaign.discountLabel(price: Decimal(string: "9.99")!, currency: "USD") == nil)
+        #expect(campaign.discountLabel(price: Decimal(string: "9.99")!, currency: nil) == nil)
+    }
 
     @Test func pricesAreWrittenLikeTheMetadata() {
         #expect(NewYearCampaign.tl(Decimal(string: "399.99")!) == "399,99 TL")
@@ -43,7 +63,6 @@ struct NewYearCampaignTests {
     }
 
     @Test func noOldPriceWithoutADiscount() {
-        #expect(campaign.bannerLine(price: "599,99 TL", today: day(2), discounted: false) == "Ömür boyu Pro 599,99 TL · 7 Ocak'a kadar")
         #expect(campaign.startBody(price: "599,99 TL", discounted: false) == "Yılbaşına özel ömür boyu Pro 599,99 TL. Teklif 7 Ocak'ta bitiyor.")
     }
 

@@ -154,8 +154,8 @@ extension PurchaseManager {
 
     /// "%33 indirim" on the lifetime plan while the campaign runs.
     var campaignDiscount: String? {
-        guard let campaign, let product = lifetime?.storeProduct, product.currencyCode == "TRY" else { return nil }
-        return campaign.discountLabel(price: product.priceDecimalNumber.decimalValue)
+        guard let campaign, let product = lifetime?.storeProduct else { return nil }
+        return campaign.discountLabel(price: product.priceDecimalNumber.decimalValue, currency: product.currencyCode)
     }
 
     /// "%41 tasarruf" on the annual plan.

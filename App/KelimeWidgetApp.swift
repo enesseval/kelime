@@ -41,9 +41,14 @@ struct KelimeWidgetApp: App {
                         model.openedByLink = true
                         Task { await model.startQuickReview() }
                     }
+                    model.tapsRouted = true
                 }
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .active { Task { await model.becameActive() } }
+                    if phase == .active {
+                        // On its own: `becameActive` waits for the network first.
+                        Task { await model.refreshWidgetState() }
+                        Task { await model.becameActive() }
+                    }
                 }
         }
     }

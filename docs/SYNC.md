@@ -66,7 +66,7 @@ dokunulur.
 Çökme düzeltmeleriyle aynı sürümde çıkar. iOS build 58, Android versionCode 15 (57 ve 14 mağazaya gönderilmez).
 Satın alma, metadata ve bildirim koduna dokunulmaz; alttaki maddeler dışında değişiklik yok.
 
-**1. Kampanya kartı (Bugün).** Yalnız görünüm; ne zaman/kime göründüğü, × kuralı ve sinyaller aynı. iOS [ ] Android [x]
+**1. Kampanya kartı (Bugün).** Yalnız görünüm; ne zaman/kime göründüğü, × kuralı ve sinyaller aynı. iOS [x] Android [x]
 - Zemin: `#123524` → `#1C4A33` (sol üstten sağ alta), açık ve koyu modda aynı. Üstünde 10-14 sabit beyaz nokta (kar,
   2-5 pt, %8-%16 opaklık), sağ yarıda, yazının arkasında; hareket yok, erişilebilirlikte gizli.
 - Üst satır: **"Yılbaşına özel"** (`#F2C14E`, 14 yarı kalın), yanında hap etiket: altın çerçeve, altın yazı 12:
@@ -77,7 +77,7 @@ Satın alma, metadata ve bildirim koduna dokunulmaz; alttaki maddeler dışında
 - Alt satır: **"{7 Ocak}'a kadar"** (`#C9D8C8`, 13). Düğme **"İncele"**: zemin `#F2C14E`, yazı `#1B1916`, tam genişlik, 48.
 - Ekran okuyucu eski fiyatı "eski fiyat …" diye okur. Büyük yazı boyutunda hiçbir metin kesilmez.
 
-**2. Widget hatırlatması (Bugün).** Var olan widget kartının (iOS `widgetBanner`, Android `LockBanner`) yerine geçer. iOS [ ] Android [x]
+**2. Widget hatırlatması (Bugün).** Var olan widget kartının (iOS `widgetBanner`, Android `LockBanner`) yerine geçer. iOS [x] Android [x]
 - "Widget var": iOS `getCurrentConfigurations` boş değil; Android ana ekran widget'ı var YA DA kilit ekranı duvar kağıdı açık
   YA DA kilit ekranı bildirimi kullanıcı tarafından açık. Tespit, uygulama her öne geldiğinde yenilenir. Sonuç gelmeden kart çizilmez.
 - Widget yoksa ve ilk kurulum bittiyse en çok 2 ayrı günde görünür: ilk uygun gün, sonra o günden en az 2 gün sonraki ilk
@@ -88,7 +88,7 @@ Satın alma, metadata ve bildirim koduna dokunulmaz; alttaki maddeler dışında
 - Yer: kampanya kartının altında. Hiçbir özellik widget'a kilitlenmez.
 - Profil/Ayarlar'daki widget satırında durum: **"Ekli"** ya da sarı nokta + **"Ekli değil"**; dokununca aynı rehber.
 
-**3. Widget ödülü: Kilit çiçeği.** iOS [ ] Android [x]
+**3. Widget ödülü: Kilit çiçeği.** iOS [x] Android [x]
 - Yukarıdaki "widget var" ilk kez doğru olunca (şimdiden widget'ı olanlar dahil) bir kez kazanılır, cihazda kalıcı saklanır;
   widget silinse de çiçek gitmez.
 - Kutlama: Bugün ekranında bir kez alttan sayfa; başka bir sayfa/ödeme ekranı açıksa sonraki Bugün açılışına kalır. Çiçek görseli,
@@ -130,7 +130,7 @@ Satın alma, metadata ve bildirim koduna dokunulmaz; alttaki maddeler dışında
 - Testler: 30.11, 1.12, 28.2, 1.3 (artık yılda 29.2 kapalı), anahtar kapalı, süpürme eşiği, geri dolma süresi ve üst sınırı, dokunma ve kaydırma ayrımı.
 
 **4. YDS planı fiyatı.** Para birimi TRY ise bugünkü "149,99 TL" biçimi, değilse mağazanın kendi fiyat metni
-(`lifetimeCampaignPrice` kuralı). Fiyatın geçtiği her yerde. iOS [ ] Android [x]
+(`lifetimeCampaignPrice` kuralı). Fiyatın geçtiği her yerde. iOS [x] Android [x]
 
 **Sinyaller:** `widget.prompt.shown`, `widget.prompt.tapped`, `widget.prompt.dismissed` {`source`: today / settings; settings için
 yalnız tapped}, `widget.reward` (bir kez).

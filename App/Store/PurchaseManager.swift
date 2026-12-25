@@ -42,7 +42,11 @@ final class PurchaseManager {
     private var campaignKnown = false
     /// The campaign while it runs (the end date is checked on every read).
     var campaign: NewYearCampaign? {
-        if devCampaignPreview { return NewYearCampaign.parse(["campaign": "newyear", "ends": "2999-01-07T23:59:00+03:00", "lifetime_was": "699,99 TL"], now: AppClock.system.now) }
+        if devCampaignPreview {
+            // Ends in 12 days, so the card reads like the real one.
+            let ends = ISO8601DateFormatter().string(from: AppClock.system.now.addingTimeInterval(12 * 86400))
+            return NewYearCampaign.parse(["campaign": "newyear", "ends": ends, "lifetime_was": "699,99 TL"], now: AppClock.system.now)
+        }
         guard let campaignMetadata, AppClock.system.now < campaignMetadata.ends else { return nil }
         return campaignMetadata
     }
@@ -63,7 +67,10 @@ final class PurchaseManager {
     var ydsPlanPrice: String? {
         // `-devscreen shots-*` (DevTools only): the store price planned for release, for screenshots.
         if DevScreen.isShots { return YDSPlan.priceText(Decimal(string: "149.99")!) }
-        return ydsPlanPackage.map { YDSPlan.priceText($0.storeProduct.priceDecimalNumber.decimalValue) }
+        return ydsPlanPackage.map {
+            let product = $0.storeProduct
+            return YDSPlan.priceText(product.priceDecimalNumber.decimalValue, currency: product.currencyCode, storeText: product.localizedPriceString)
+        }
     }
     /// A lifetime buyer: no banner, no campaign reminder.
     private(set) var isLifetime = CampaignStore.isLifetimeOwner

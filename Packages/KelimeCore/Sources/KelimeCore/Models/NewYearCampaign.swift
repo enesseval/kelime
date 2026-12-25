@@ -43,15 +43,28 @@ public struct NewYearCampaign: Equatable, Sendable {
     /// "Yılbaşına özel · 7 Ocak'a kadar" (paywall strip).
     public var paywallStrip: String { "\(Self.stripText) · \(endsText)'a kadar" }
 
-    /// The last day: show the "bugün son gün" line.
+    /// The last campaign day.
     public func isLastDay(_ today: LocalDate) -> Bool { today == endsDay }
 
-    /// The Bugün line (§7.3).
-    /// `discounted` false (the store price is not below the old one): no "yerine" part.
-    public func bannerLine(price: String, today: LocalDate, discounted: Bool = true) -> String {
-        if isLastDay(today) { return "Ömür boyu Pro \(price) · bugün son gün" }
-        return discounted ? "Ömür boyu Pro \(price) (\(lifetimeWas) yerine) · \(endsText)'a kadar"
-            : "Ömür boyu Pro \(price) · \(endsText)'a kadar"
+    // MARK: Bugün card (docs/SYNC.md, 1.4.4 ekleri)
+
+    public static let bannerProduct = "Ömür boyu Pro"
+    public static let oldPriceSpoken = "eski fiyat"
+
+    /// "Son 14 gün" (both today and the last day count), "Bugün son gün" on the last day.
+    public func daysLeftLabel(today: LocalDate) -> String {
+        isLastDay(today) ? "Bugün son gün" : "Son \(endsDay.days(since: today) + 1) gün"
+    }
+
+    /// "7 Ocak'a kadar".
+    public var untilLine: String { "\(endsText)'a kadar" }
+
+    /// The struck-through price; none when there is no discount or it is in another currency.
+    public func oldPriceText(discounted: Bool) -> String? { discounted ? lifetimeWas : nil }
+
+    /// The discount of a store price: only a Turkish lira price can be compared with `lifetime_was`.
+    public func discountLabel(price: Decimal, currency: String?) -> String? {
+        currency == "TRY" ? discountLabel(price: price) : nil
     }
 
     /// "%33 indirim": from the store price and the old price, rounded down. Nil when either cannot be read.

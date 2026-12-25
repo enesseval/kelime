@@ -57,6 +57,11 @@ public enum YDSPlan {
         return cents % 100 == 0 ? "\(cents / 100) TL" : NewYearCampaign.tl(price)
     }
 
+    /// "149,99 TL" for a Turkish lira price, else the store's own text ("$4.99").
+    public static func priceText(_ price: Decimal, currency: String?, storeText: String) -> String {
+        currency == "TRY" ? priceText(price) : storeText
+    }
+
     // MARK: After the exam (§8.5)
 
     /// The one-time card after the exam: the plan was bought, no Pro, the exam is over, not shown yet.

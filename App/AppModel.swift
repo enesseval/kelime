@@ -27,6 +27,14 @@ final class AppModel {
     /// True until the user finishes onboarding.
     private(set) var showOnboarding = false
 
+    /// Whether a Kelime widget is on the lock or home screen; nil until WidgetKit has answered.
+    var widgetPresent: Bool?
+    /// The Bugün reminder card's record and the Kilit çiçeği (both kept on the device).
+    var widgetPrompt = WidgetStore.prompt
+    var lockFlower = WidgetStore.lockFlower
+    /// Notification taps have somewhere to go; a tap that launched the app has been routed.
+    var tapsRouted = false
+
     /// This launch came from a widget, a link or a notification: Yenilikler waits for a normal one.
     var openedByLink = false
 
@@ -632,12 +640,6 @@ final class AppModel {
         let raw = await read { db in try Settings.string(.speechRate, in: db) } ?? nil
         Speaker.shared.rateMultiplier = raw.flatMap(Float.init) ?? 0.9
         Speaker.shared.prepare()
-    }
-
-    func dismissWidgetBanner() async {
-        await write(rebuildQueue: false) { db in
-            try Settings.set(.widgetBannerDismissed, true, in: db)
-        }
     }
 
     /// Runs `body` in a write transaction, then reloads screens and widgets. Settings that change

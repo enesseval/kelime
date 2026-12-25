@@ -67,17 +67,21 @@ struct GardenField: View {
     let firstBaseline: CGFloat
     let palette: GardenPalette
     var lazy = true
-    var onTap: ((Plant) -> Void)?
+    /// The Kilit çiçeği takes the first slot; `limit` counts it too (share image).
+    var lockFlower = false
+    var limit: Int?
+    var onTap: ((GardenSpot) -> Void)?
 
     var body: some View {
         let cell = CGFloat(GardenLayout.cell(width: Double(width)))
-        let slots = GardenLayout.slots(cardIDs: plants.map(\.cardID), width: Double(width))
-        let rows = GardenLayout.rowCount(plants: plants.count)
+        let spots = Garden.spots(plants, lockFlower: lockFlower, limit: limit)
+        let slots = GardenLayout.slots(cardIDs: spots.map(\.id), width: Double(width))
+        let rows = GardenLayout.rowCount(plants: spots.count)
         let content = Group {
             Color.clear.frame(width: width, height: max(0, firstBaseline - cell))
             ForEach(0..<rows, id: \.self) { row in
-                let range = (row * GardenLayout.columns)..<min(plants.count, (row + 1) * GardenLayout.columns)
-                row_(plants: Array(plants[range]), slots: Array(slots[range]), cell: cell)
+                let range = (row * GardenLayout.columns)..<min(spots.count, (row + 1) * GardenLayout.columns)
+                row_(spots: Array(spots[range]), slots: Array(slots[range]), cell: cell)
             }
         }
         if lazy {
@@ -88,18 +92,30 @@ struct GardenField: View {
     }
 
     /// One row: a `cell`-high band whose bottom edge is the row's baseline.
-    private func row_(plants: [Plant], slots: [GardenSlot], cell: CGFloat) -> some View {
+    private func row_(spots: [GardenSpot], slots: [GardenSlot], cell: CGFloat) -> some View {
         ZStack {
-            ForEach(Array(zip(plants, slots)), id: \.0.cardID) { plant, slot in
-                sprite(plant, slot, cell: cell)
+            ForEach(Array(zip(spots, slots)), id: \.0.id) { spot, slot in
+                sprite(spot, slot, cell: cell)
             }
         }
         .frame(width: width, height: cell)
     }
 
+    /// The Kilit çiçeği is sized like a Çiçek and never gets thirsty.
+    private static func look(of spot: GardenSpot) -> (stage: PlantStage, thirsty: Bool, asset: String, label: String) {
+        switch spot {
+        case .lockFlower:
+            (.flower, false, LockFlower.assetName, LockFlower.name)
+        case .plant(let plant):
+            (plant.stage, plant.thirsty, GardenLayout.assetName(stage: plant.stage, thirsty: plant.thirsty),
+             "\(plant.word), \(plant.stage.title)" + (plant.thirsty ? ", susamış" : ""))
+        }
+    }
+
     @ViewBuilder
-    private func sprite(_ plant: Plant, _ slot: GardenSlot, cell: CGFloat) -> some View {
-        let size = GardenLayout.size(stage: plant.stage, thirsty: plant.thirsty, cell: Double(cell), scale: slot.scale)
+    private func sprite(_ spot: GardenSpot, _ slot: GardenSlot, cell: CGFloat) -> some View {
+        let (stage, thirsty, asset, label) = Self.look(of: spot)
+        let size = GardenLayout.size(stage: stage, thirsty: thirsty, cell: Double(cell), scale: slot.scale)
         let w = CGFloat(size.width), h = CGFloat(size.height)
         let x = CGFloat(slot.x)
         // `slot.baseline` counts from the first row; inside the row band only the jitter remains.
@@ -108,22 +124,22 @@ struct GardenField: View {
             .fill(palette.shadow)
             .frame(width: w, height: cell * CGFloat(GardenLayout.shadowHeight))
             .position(x: x, y: base)
-        let image = Image(GardenLayout.assetName(stage: plant.stage, thirsty: plant.thirsty))
+        let image = Image(asset)
             .resizable()
             .frame(width: w, height: h)
             .scaleEffect(x: slot.flipped ? -1 : 1, y: 1)
         Group {
             if let onTap {
-                Button { onTap(plant) } label: { image.contentShape(Rectangle()) }
+                Button { onTap(spot) } label: { image.contentShape(Rectangle()) }
                     .buttonStyle(.plain)
             } else {
                 image
             }
         }
         .accessibilityElement()
-        .accessibilityLabel("\(plant.word), \(plant.stage.title)" + (plant.thirsty ? ", susamış" : ""))
+        .accessibilityLabel(label)
         .position(x: x, y: base - h / 2)
-        if plant.thirsty {
+        if thirsty {
             let dh = cell * CGFloat(GardenLayout.dropHeight)
             DropShape()
                 .fill(Color(hex: GardenLayout.dropColor))
@@ -237,6 +253,7 @@ struct GardenView: View {
     @State private var sharing = false
     @State private var scrolled = false
     @State private var barHeight: CGFloat = 80
+    @State private var toast: String?
     @AppStorage("garden.theme") private var themeName = Garden.Theme.day.rawValue
 
     private var theme: Garden.Theme { Garden.effectiveTheme(Garden.Theme(rawValue: themeName) ?? .day, isPro: model.isPro) }
@@ -258,8 +275,11 @@ struct GardenView: View {
                         emptyState(p, baseline: baseline, cell: cell)
                     } else {
                         VStack(spacing: 0) {
-                            GardenField(plants: plants, width: width, firstBaseline: baseline, palette: p) { plant in
-                                model.router.openWord(plant.cardID)
+                            GardenField(plants: plants, width: width, firstBaseline: baseline, palette: p, lockFlower: model.lockFlower.earned) { spot in
+                                switch spot {
+                                case .lockFlower: toast = LockFlower.tapLine
+                                case .plant(let plant): model.router.openWord(plant.cardID)
+                                }
                             }
                             // The last row stops above the water bar: its height + 24 pt, and the home-indicator strip.
                             Color.clear.frame(height: barHeight + 24 + geo.safeAreaInsets.bottom).id("gardenBottom")
@@ -299,6 +319,12 @@ struct GardenView: View {
             }
         }
         .overlay(alignment: .bottom) { if !plants.isEmpty { waterBar(p, thirsty: thirsty) } }
+        // Above the water bar.
+        .overlay {
+            Color.clear.allowsHitTesting(false)
+                .toast($toast)
+                .padding(.bottom, plants.isEmpty ? 0 : barHeight)
+        }
         .background(p.ground.ignoresSafeArea())
         .navigationTitle("")
         .navigationBarBackButtonHidden()
@@ -333,7 +359,7 @@ struct GardenView: View {
             #endif
         }
         .sheet(isPresented: $sharing) {
-            GardenShareSheet(plants: plants, theme: theme)
+            GardenShareSheet(plants: plants, theme: theme, lockFlower: model.lockFlower.earned)
         }
     }
 
@@ -397,9 +423,21 @@ struct GardenView: View {
 
     private func emptyState(_ p: GardenPalette, baseline: CGFloat, cell: CGFloat) -> some View {
         VStack(spacing: 16) {
-            Image(GardenLayout.assetName(stage: .seed, thirsty: false))
-                .resizable()
-                .frame(width: 283 * cell / 570 * 1.4, height: 155 * cell / 570 * 1.4)
+            HStack(alignment: .bottom, spacing: 16) {
+                if model.lockFlower.earned {
+                    Button { toast = LockFlower.tapLine } label: {
+                        Image(LockFlower.assetName)
+                            .resizable()
+                            .frame(width: 316 * cell / 570 * 1.4, height: 482 * cell / 570 * 1.4)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(LockFlower.name)
+                }
+                Image(GardenLayout.assetName(stage: .seed, thirsty: false))
+                    .resizable()
+                    .frame(width: 283 * cell / 570 * 1.4, height: 155 * cell / 570 * 1.4)
+            }
             Text(Garden.emptyLine)
                 .font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))
                 .foregroundStyle(p.ink)
@@ -483,18 +521,19 @@ private struct ScrolledTracker: ViewModifier {
 struct GardenShareCard: View {
     let plants: [Plant]
     let theme: Garden.Theme
+    var lockFlower = false
     static let size = CGSize(width: 360, height: 640)
 
     var body: some View {
         let p = GardenPalette.palette(theme)
         let w = Self.size.width
         let baseline = CGFloat(GardenLayout.firstBaseline(width: Double(w)))
-        // At most 5 rows: the first 25 plants in garden order; the headline counts all of them.
-        let shown = Array(plants.prefix(Garden.shareMaxPlants))
         ZStack(alignment: .top) {
             p.ground
             GardenBackgroundImage(name: p.background, width: w).frame(maxHeight: .infinity, alignment: .top)
-            GardenField(plants: shown, width: w, firstBaseline: baseline, palette: p, lazy: false)
+            // At most 5 rows: the first 25 in garden order; the headline counts all the plants.
+            GardenField(plants: plants, width: w, firstBaseline: baseline, palette: p, lazy: false,
+                        lockFlower: lockFlower, limit: Garden.shareMaxPlants)
                 .frame(maxHeight: .infinity, alignment: .top)
             VStack(spacing: 4) {
                 Text(Garden.countLine(plants.count))
@@ -514,6 +553,7 @@ struct GardenShareCard: View {
 struct GardenShareSheet: View {
     let plants: [Plant]
     let theme: Garden.Theme
+    var lockFlower = false
     @Environment(\.dismiss) private var dismiss
     /// Only the picture goes to the share sheet (no title, no text), so Instagram lists itself.
     @State private var image: UIImage?
@@ -522,7 +562,7 @@ struct GardenShareSheet: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 18) {
-                GardenShareCard(plants: plants, theme: theme)
+                GardenShareCard(plants: plants, theme: theme, lockFlower: lockFlower)
                     .scaleEffect(0.78)
                     .frame(width: 360 * 0.78, height: 640 * 0.78)
                     .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -556,7 +596,7 @@ struct GardenShareSheet: View {
             .toolbar { ToolbarItem(placement: .topBarLeading) { Button("Kapat") { dismiss() } } }
             .task {
                 try? await Task.sleep(for: .milliseconds(150))
-                let renderer = ImageRenderer(content: GardenShareCard(plants: plants, theme: theme))
+                let renderer = ImageRenderer(content: GardenShareCard(plants: plants, theme: theme, lockFlower: lockFlower))
                 renderer.scale = 3
                 image = renderer.uiImage
                 #if DEBUG

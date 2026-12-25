@@ -116,6 +116,8 @@ final class AppRouter {
     var whatsNew: WhatsNewRequest?
     /// Presents last week's summary.
     var weeklySummaryPresented = false
+    /// The Kilit çiçeği celebration over Bugün.
+    var lockFlowerPresented = false
     /// The reminder card is up, over the result screen of the open round (or from Geliştirici).
     var reminderAskPresented = false
     /// Geliştirici: the reminder card shown from Ayarlar for a look; it counts nothing.
@@ -137,13 +139,14 @@ final class AppRouter {
     var roundOpen: Bool { reviewPresented || examQuizPresented || puzzle != nil || game != nil }
 
     /// Another sheet is up; a new one would be refused.
-    var sheetShown: Bool { paywall != nil || ydsPlan != nil || devPaywall != nil || trialSummary != nil || whatsNew != nil || weeklySummaryPresented || reminderAskPresented || devReminderAsk }
+    var sheetShown: Bool { paywall != nil || ydsPlan != nil || devPaywall != nil || trialSummary != nil || whatsNew != nil || weeklySummaryPresented || lockFlowerPresented || reminderAskPresented || devReminderAsk }
     /// The screen on top, as a short name (crash report's `screen`).
     var currentScreen: String {
         if let paywall { return "paywall." + paywall.trigger.rawValue }
         if trialSummary != nil { return "trialSummary" }
         if whatsNew != nil { return "whatsNew" }
         if weeklySummaryPresented { return "weeklySummary" }
+        if lockFlowerPresented { return "lockFlower" }
         if reminderAskPresented { return "reminderAsk" }
         if puzzle != nil { return "puzzle" }
         if let game { return "game." + game.rawValue }
@@ -198,6 +201,7 @@ final class AppRouter {
         waterMode = false
         mistakesMode = false
         reviewDeck = deck
+        lockFlowerPresented = false
         reviewPresented = true
     }
 
@@ -246,6 +250,7 @@ final class AppRouter {
         UsageCounter.count(.paywallShown, signal: UsageSignal.paywallShown(trigger))
         PaywallMoment.noteShown(trigger)
         CampaignStore.paywallOpened()
+        lockFlowerPresented = false
         paywall = PaywallRequest(trigger: trigger, deck: deck)
     }
 
@@ -266,6 +271,7 @@ final class AppRouter {
         guard url.scheme == "kelime" else { return }
         paywall = nil
         reviewPresented = false
+        lockFlowerPresented = false
         puzzle = nil
         switch url.host() {
         case "word":

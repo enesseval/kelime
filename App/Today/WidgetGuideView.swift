@@ -39,6 +39,7 @@ struct WidgetGuideSteps: View {
 
 /// "Widget nasıl eklenir?" sheet, from the Bugün banner and Ayarlar.
 struct WidgetGuideView: View {
+    @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -46,7 +47,10 @@ struct WidgetGuideView: View {
             VStack(alignment: .leading, spacing: 20) {
                 WidgetGuideSteps()
                 Spacer()
-                Button("Ekledim") { dismiss() }.buttonStyle(PrimaryButtonStyle())
+                Button("Ekledim") {
+                    model.markWidgetAdded()
+                    dismiss()
+                }.buttonStyle(PrimaryButtonStyle())
             }
             .padding(20)
             .screenBackground()

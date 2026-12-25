@@ -111,6 +111,9 @@ struct MainTabView: View {
         .sheet(isPresented: $router.weeklySummaryPresented) {
             WeeklySummaryView().environment(model)
         }
+        .sheet(isPresented: $router.lockFlowerPresented) {
+            LockFlowerSheet().environment(model)
+        }
         .onChange(of: router.currentScreen, initial: true) { _, name in ScreenLog.note(name) }
         .onChange(of: router.reviewAskToken) { _, _ in requestReview() }
         .onChange(of: router.roundOpen) { _, roundOpen in

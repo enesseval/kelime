@@ -63,9 +63,10 @@ struct SettingsView: View {
         .screenBackground()
         .hiddenNavigationBar()
         .task(id: app.dataVersion) {
+            await app.refreshWidgetState()
             data = await app.read { db in try SettingsData.load(db: db) }
         }
-        .sheet(isPresented: $showGuide) { WidgetGuideView() }
+        .sheet(isPresented: $showGuide) { WidgetGuideView().environment(app) }
         .sheet(isPresented: $sendingFeedback) { FeedbackForm(card: nil).environment(app) }
         .sheet(isPresented: $pickingGoal) { GoalSheet().environment(app) }
         .sheet(isPresented: $inviting) { InviteView().environment(app) }
@@ -174,10 +175,23 @@ struct SettingsView: View {
                 } label: { valueLabel(data.prefs.widgetContent.label) }
             }
             Divider().overlay(Palette.line)
-            Button { showGuide = true } label: {
-                Text("Widget nasıl eklenir?")
+            Button {
+                Analytics.signal("widget.prompt.tapped", ["source": "settings"])
+                showGuide = true
+            } label: {
+                HStack(spacing: 6) {
+                    Text("Widget nasıl eklenir?")
+                        .foregroundStyle(Palette.accent)
+                    Spacer(minLength: 8)
+                    if let present = app.widgetPresent {
+                        if !present {
+                            Circle().fill(Palette.amber).frame(width: 8, height: 8).accessibilityHidden(true)
+                        }
+                        Text(present ? WidgetPrompt.installed : WidgetPrompt.notInstalled)
+                            .foregroundStyle(Palette.ink2)
+                    }
+                }
                     .font(KelimeFont.ui(15, relativeTo: .body))
-                    .foregroundStyle(Palette.accent)
                     .padding(.horizontal, 16)
                     .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
                     .contentShape(Rectangle())
