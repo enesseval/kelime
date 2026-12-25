@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.ui.profile
 
+import com.enesseval.kilitkelime.core.model.WinterTheme
 import com.enesseval.kilitkelime.notifications.CampaignNotifier
 import com.enesseval.kilitkelime.core.model.Goal
 import com.enesseval.kilitkelime.ui.components.GoalChips
@@ -162,7 +163,7 @@ fun ProfileScreen() {
     }
 
     Column(
-        Modifier.fillMaxSize().background(c.background).statusBarsPadding().verticalScroll(rememberScrollState())
+        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp).padding(top = 6.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
@@ -358,6 +359,13 @@ fun ProfileScreen() {
         }
 
         SettingsSection("UYGULAMA") {
+            if (WinterTheme.season(app.model.clock.today)) {
+                SettingsToggle(WinterTheme.TOGGLE, lock?.winterTheme != false, detail = WinterTheme.TOGGLE_DETAIL) { on ->
+                    Analytics.signal(Analytics.Signal.WINTER_TOGGLE, mapOf("on" to "$on"))
+                    scope.launch { app.model.prefs.update { it.copy(winterTheme = on) } }
+                }
+                Divider()
+            }
             AppIconRow()
             Divider()
             LinkRow("Uygulamayı değerlendir", Icons.Outlined.StarBorder) { scope.launch { com.enesseval.kilitkelime.store.AppReview.rateFromRow(app, activity) } }

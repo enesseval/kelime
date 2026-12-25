@@ -62,6 +62,9 @@ data class LockSettings(
     /** 1.4.4: the Kilit çiçeği is earned for good once a widget was seen; its sheet opens once. */
     val lockFlower: Boolean = false,
     val lockFlowerCelebrated: Boolean = false,
+    /** 1.4.4: the "Kış teması" switch, and the last day the card's snow was swept (for its once-a-day signal). */
+    val winterTheme: Boolean = true,
+    val snowSweptDay: String = "",
 )
 
 private fun day(text: String) = text.takeIf { it.isNotEmpty() }?.let(java.time.LocalDate::parse)
@@ -96,6 +99,8 @@ class LockPrefs(private val context: Context) {
         val promptAdded = booleanPreferencesKey("widget_prompt_added")
         val lockFlower = booleanPreferencesKey("lock_flower")
         val lockFlowerCelebrated = booleanPreferencesKey("lock_flower_celebrated")
+        val winterTheme = booleanPreferencesKey("winter_theme")
+        val snowSweptDay = stringPreferencesKey("snow_swept_day")
     }
 
     val flow: Flow<LockSettings> = context.store.data.map(::read)
@@ -124,6 +129,8 @@ class LockPrefs(private val context: Context) {
         widgetPromptAdded = p[K.promptAdded] ?: false,
         lockFlower = p[K.lockFlower] ?: false,
         lockFlowerCelebrated = p[K.lockFlowerCelebrated] ?: false,
+        winterTheme = p[K.winterTheme] ?: true,
+        snowSweptDay = p[K.snowSweptDay] ?: "",
     )
 
     suspend fun update(change: (LockSettings) -> LockSettings) {
@@ -150,6 +157,8 @@ class LockPrefs(private val context: Context) {
             p[K.promptAdded] = next.widgetPromptAdded
             p[K.lockFlower] = next.lockFlower
             p[K.lockFlowerCelebrated] = next.lockFlowerCelebrated
+            p[K.winterTheme] = next.winterTheme
+            p[K.snowSweptDay] = next.snowSweptDay
         }
     }
 }

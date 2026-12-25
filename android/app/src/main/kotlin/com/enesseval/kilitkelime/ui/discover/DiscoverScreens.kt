@@ -102,7 +102,7 @@ fun DiscoverScreen() {
         load(reset = true)
     }
 
-    Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Column(Modifier.padding(horizontal = 20.dp).padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ScreenTitle("Keşfet")
             SearchField(search, "Liste ara") { search = it }

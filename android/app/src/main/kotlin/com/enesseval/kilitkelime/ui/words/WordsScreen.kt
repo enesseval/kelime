@@ -130,7 +130,7 @@ fun WordsScreen() {
             router.listsRequested = false
         }
     }
-    Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Column(Modifier.padding(horizontal = 20.dp).padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ScreenTitle("Kelimelerim")
             SegmentedPicker(Mode.entries, mode, { it.label }) { mode = it }

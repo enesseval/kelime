@@ -1,5 +1,10 @@
 package com.enesseval.kilitkelime.ui.today
 
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import com.enesseval.kilitkelime.ui.components.winterCap
+import com.enesseval.kilitkelime.ui.components.winterOn
 import com.enesseval.kilitkelime.R
 import com.enesseval.kilitkelime.core.model.LockFlower
 import com.enesseval.kilitkelime.core.model.WidgetPrompt
@@ -217,8 +222,9 @@ fun TodayScreen() {
         }
     }
 
+    val winter = winterOn()
     Column(
-        Modifier.fillMaxSize().background(c.background).statusBarsPadding().verticalScroll(rememberScrollState(), enabled = !(com.enesseval.kilitkelime.BuildConfig.DEBUG && app.model.devShot))
+        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState(), enabled = !(com.enesseval.kilitkelime.BuildConfig.DEBUG && app.model.devShot))
             .padding(horizontal = 20.dp).padding(top = 6.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -249,8 +255,8 @@ fun TodayScreen() {
         }
         if (d.askGoal) GoalAskCard()
         if (monday && d.lastWeek.hasContent) WeeklySummaryCard(d.lastWeek) { router.openWeekly() }
-        d.hero?.let { hero -> HeroCard(hero, d.previous.takeIf { d.mode == WidgetMode.SELF_TEST }) { router.openWord(hero.id) } }
-        garden?.let { com.enesseval.kilitkelime.ui.garden.GardenCard(it, router::openGarden) }
+        d.hero?.let { hero -> HeroCard(hero, d.previous.takeIf { d.mode == WidgetMode.SELF_TEST }, snow = winter) { router.openWord(hero.id) } }
+        garden?.let { com.enesseval.kilitkelime.ui.garden.GardenCard(it, router::openGarden, Modifier.winterCap(winter, 22.dp)) }
         Row(
             Modifier.fillMaxWidth().heightIn(min = 32.dp).clickable { router.openLists() }.padding(horizontal = 4.dp)
                 .semantics { contentDescription = "Widget'ında ${d.widgetSources}. Listeleri değiştir" },
@@ -295,10 +301,10 @@ private fun InviteRewardStrip() {
 
 /** "ŞU AN WIDGET'INDA": the current word, large. */
 @Composable
-fun HeroCard(item: WordItem, previous: Card?, onClick: () -> Unit) {
+fun HeroCard(item: WordItem, previous: Card?, snow: Boolean = false, onClick: () -> Unit) {
     val c = Palette.current
     val card = item.card
-    SurfaceCard(radius = 26.dp, padding = 21.dp, onClick = onClick) {
+    SurfaceCard(Modifier.winterCap(snow, 26.dp), radius = 26.dp, padding = 21.dp, onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { Kicker("ŞU AN WIDGET'INDA") }
             LevelChip(card.level)
@@ -435,9 +441,30 @@ private val SNOW = listOf(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CampaignCard(price: String, was: String?, daysLeft: String, until: String, onOpen: () -> Unit, onClose: () -> Unit) {
+    val app = LocalApp.current
+    val scope = rememberCoroutineScope()
+    // Where the button is inside the card, for the snow on it.
+    var card by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    var button by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val snow = rememberCampaignSnow(
+        button = {
+            val outer = card
+            val inner = button
+            if (outer != null && inner != null && outer.isAttached && inner.isAttached) outer.localBoundingBoxOf(inner) else Rect.Zero
+        },
+        onSwept = {
+            val today = app.model.clock.today.toString()
+            scope.launch {
+                var first = false
+                app.model.prefs.update { first = it.snowSweptDay != today; it.copy(snowSweptDay = today) }
+                if (first) Analytics.signal(Analytics.Signal.CAMPAIGN_SNOW_SWEPT)
+            }
+        },
+    )
     Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF123524), Color(0xFF1C4A33)))),
+            .background(Brush.linearGradient(listOf(Color(0xFF123524), Color(0xFF1C4A33))))
+            .onGloballyPositioned { card = it }.then(snow.modifier),
     ) {
         Canvas(Modifier.matchParentSize()) {
             for ((x, y, size, alpha) in SNOW.map { Snow(it[0], it[1], it[2], it[3]) }) {
@@ -469,11 +496,13 @@ private fun CampaignCard(price: String, was: String?, daysLeft: String, until: S
             Text(until, style = KelimeType.ui(13.sp), color = CampaignSage)
             Gap(12.dp)
             Box(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(CampaignGold)
-                    .clickable(role = Role.Button, onClick = onOpen).padding(horizontal = 16.dp),
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).onGloballyPositioned { button = it }.clip(RoundedCornerShape(14.dp)).background(CampaignGold)
+                    // Room above the word for the snow, at large text sizes too.
+                    .clickable(role = Role.Button, onClick = onOpen).padding(horizontal = 16.dp, vertical = 12.dp),
                 contentAlignment = Alignment.Center,
             ) { Text("İncele", style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = Color(0xFF1B1916)) }
         }
+        snow.content(Modifier.matchParentSize())
         IconButton(onClick = onClose, modifier = Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp).size(32.dp)) {
             Icon(Icons.Default.Close, contentDescription = "Kapat", tint = CampaignSage)
         }

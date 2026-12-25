@@ -304,11 +304,11 @@ fun MainScaffold() {
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f)) {
                     NavHost(nav, startDestination = Tab.TODAY.route) {
-                        composable(Tab.TODAY.route) { TodayScreen() }
-                        composable(Tab.PLAY.route) { PlayScreen() }
-                        composable(Tab.WORDS.route) { WordsScreen() }
-                        composable(Tab.DISCOVER.route) { DiscoverScreen() }
-                        composable(Tab.PROFILE.route) { ProfileScreen() }
+                        composable(Tab.TODAY.route) { com.enesseval.kilitkelime.ui.components.WinterBackdrop { TodayScreen() } }
+                        composable(Tab.PLAY.route) { com.enesseval.kilitkelime.ui.components.WinterBackdrop { PlayScreen() } }
+                        composable(Tab.WORDS.route) { com.enesseval.kilitkelime.ui.components.WinterBackdrop { WordsScreen() } }
+                        composable(Tab.DISCOVER.route) { com.enesseval.kilitkelime.ui.components.WinterBackdrop { DiscoverScreen() } }
+                        composable(Tab.PROFILE.route) { com.enesseval.kilitkelime.ui.components.WinterBackdrop { ProfileScreen() } }
                         composable("word/{id}") { WordDetailScreen(it.arguments?.getString("id") ?: "") }
                         composable("units") { UnitListScreen() }
                         composable("unit/{id}") { UnitScreen(it.arguments?.getString("id") ?: "") }
