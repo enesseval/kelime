@@ -116,7 +116,12 @@ sonrası (yok), ×, "Ekledim", widget var. Ödül: bir kez, sayılara girmez, bo
 - "Widget satırı" = Profil › "Widget nasıl eklenir?"; `widget.prompt.tapped` {settings} her dokunuşta.
 - Bahçede yalnız Kilit çiçeği varken paylaş düğmesi yok (bitki yokken eskisi gibi).
 - YDS fiyatı Android'de zaten TRY biçimi / mağaza metniydi; kod değişmedi, TRY ve USD testi eklendi.
-- Testler: 341 çekirdek (`V144Test`) + `CampaignPriceTest` geçti. **Cihaz testi yapılmadı** (telefon bağlı değildi).
+- Testler: 341 çekirdek (`V144Test`) + `CampaignPriceTest` geçti. Cihaz testi aşağıda.
+- **Cihaz testi 25.12** (Galaxy A70, Android 11; R8 release, ayrı `.crashtest` kimliği; koyu mod, yazı 1,5/2,0, gün
+  atlatma ve örnek kampanya yalnız test derlemesinde, telefon ayarı değişmedi): kart, hatırlatma (1. ve 3. gün var; 2., 4.,
+  13. gün yok; ×; "Ekledim"), Widget ekle penceresi (iptal edildi), kutlama (bir kez), çiçek + sayılar, boş bahçe, paylaşım
+  önizlemesi, Ekli / Ekli değil. 20 soğuk açılış 0 çökme; ödeme ekranı açıkken 20 `am kill` 0 çökme. Bulunan tek hata (büyük
+  yazıda "!" daireden taşıyordu) düzeltildi. Denenmedi: gerçek mağaza kampanyası, ana ekrana widget koyma, duvar kâğıdı yolu.
 
 ### 2026-12-24 · 1.4.4 çökme düzeltmeleri (kullanıcı kararı: 1.4.3 25.12'de çıkar, 1.4.4 hemen ardından incelemeye gider)
 

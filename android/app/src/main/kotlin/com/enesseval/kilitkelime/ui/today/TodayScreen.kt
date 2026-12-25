@@ -6,6 +6,7 @@ import com.enesseval.kilitkelime.core.model.WidgetPrompt
 import com.enesseval.kilitkelime.data.widgetPromptState
 import com.enesseval.kilitkelime.data.withWidgetPrompt
 import com.enesseval.kilitkelime.lock.WidgetPresence
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -503,7 +504,8 @@ private fun WidgetPromptCard() {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.padding(end = 36.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.size(24.dp).clip(CircleShape).background(c.amber), contentAlignment = Alignment.Center) {
-                    Text("!", style = KelimeType.ui(15.sp, FontWeight.Bold), color = Color(0xFF1B1916))
+                    // A mark inside a fixed circle: it does not grow with the text size.
+                    Text("!", style = KelimeType.ui(with(LocalDensity.current) { 15.dp.toSp() }, FontWeight.Bold), color = Color(0xFF1B1916))
                 }
                 Text(WidgetPrompt.TITLE, style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = c.amberInk, modifier = Modifier.weight(1f))
             }
