@@ -17,7 +17,13 @@ struct KelimeWidgetApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
+                .background {
+                    AppearanceControl(forceDark: model.forcesDark) { dark in
+                        if model.systemDark != dark { model.systemDark = dark }
+                    }
+                }
                 .task {
+                    model.hasPendingTap = { [appDelegate] in appDelegate.hasPendingTap }
                     await model.start()
                     try? await Task.sleep(for: .seconds(2))
                     await model.devOpenRequestedScreen()

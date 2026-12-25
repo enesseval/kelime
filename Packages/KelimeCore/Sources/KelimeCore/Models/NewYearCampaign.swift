@@ -96,6 +96,12 @@ public struct NewYearCampaign: Equatable, Sendable {
         return Decimal(string: s, locale: Locale(identifier: "en_US_POSIX"))
     }
 
+    /// The small line of the "Kar yağdı" screen.
+    public func welcomeLine(price: String, discounted: Bool) -> String {
+        discounted ? "Yılbaşı hediyesi: ömür boyu Pro \(lifetimeWas) yerine \(price)" : "Yılbaşına özel: ömür boyu Pro \(price)"
+    }
+    public static let welcomeLink = "İncele ›"
+
     // MARK: Banner visibility
 
     /// Persisted state of the Bugün banner.

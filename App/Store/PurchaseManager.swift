@@ -40,6 +40,8 @@ final class PurchaseManager {
     private(set) var campaignMetadata: NewYearCampaign?
     /// The offering was read at least once this launch (so a missing campaign really means "off").
     private var campaignKnown = false
+    /// The offering was read and holds no campaign (or it has ended).
+    var campaignIsOff: Bool { campaignKnown && campaign == nil && !devCampaignPreview }
     /// The campaign while it runs (the end date is checked on every read).
     var campaign: NewYearCampaign? {
         if devCampaignPreview {

@@ -113,6 +113,14 @@ struct TodayView: View {
                         .onAppear { model.noteWidgetPromptShown() }
                         .onChange(of: model.clock.today) { model.noteWidgetPromptShown() }
                     }
+                    if model.winterOfferDue {
+                        WinterOfferCard {
+                            model.closeWinterOffer(open: true)
+                        } onClose: {
+                            model.closeWinterOffer(open: false)
+                        }
+                        .onAppear { model.noteWinterOfferShown() }
+                    }
                     if afterExamVisible {
                         AfterExamCard(learned: data.ydsLearned) { afterExamVisible = false }
                     }
@@ -164,6 +172,7 @@ struct TodayView: View {
             .padding(.top, 6)
             .padding(.bottom, 24)
         }
+        .winterSky()
         .screenBackground()
         .hiddenNavigationBar()
         .task(id: model.dataVersion) {
@@ -421,25 +430,38 @@ struct CampaignBanner: View {
                 Text(NewYearCampaign.bannerButton)
                     .font(KelimeFont.ui(16, weight: .semibold, relativeTo: .body))
                     .foregroundStyle(buttonInk)
+                    .padding(.vertical, 14)
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .background(gold, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .snowCap(id: "campaign-button", style: SnowCapStyle(radius: 14, thinnest: 4, thickest: 6), onSweep: noteSwept)
             .padding(.top, 4)
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             ZStack {
-                LinearGradient(colors: [Color(.sRGB, red: 0x12 / 255.0, green: 0x35 / 255.0, blue: 0x24 / 255.0),
-                                        Color(.sRGB, red: 0x1C / 255.0, green: 0x4A / 255.0, blue: 0x33 / 255.0)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                // #143524 to #1C4A33, shaded with black: a gradient between two dark greens came out
+                // grey in the simulator.
+                Color(.sRGB, red: 0x1C / 255.0, green: 0x4A / 255.0, blue: 0x33 / 255.0)
+                LinearGradient(colors: [.black.opacity(0.29), .black.opacity(0)], startPoint: .topLeading, endPoint: .bottomTrailing)
                 CampaignSnow()
             }
             .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
+        // Snow whatever the theme: the card is dark in every appearance.
+        .snowCap(id: "campaign-card", style: SnowCapStyle(radius: 22, thinnest: 6, thickest: 10), onSweep: noteSwept)
         .onAppear { if !price.isEmpty { Analytics.signal("campaign.banner.shown", [:]) } }
+    }
+
+    /// `campaign.snow.swept`, once a day.
+    private func noteSwept() {
+        let key = "campaign.snow.sweptOn", today = model.clock.today.string
+        guard UserDefaults.standard.string(forKey: key) != today else { return }
+        UserDefaults.standard.set(today, forKey: key)
+        Analytics.signal("campaign.snow.swept", [:])
     }
 
     private var kicker: some View {
@@ -607,6 +629,7 @@ struct WeekStatsRow: View {
         .background(Palette.line)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Palette.line))
+        .winterSnow(id: "week-stats", radius: 18)
     }
 
     private func stat(_ value: String, _ label: String, color: Color) -> some View {

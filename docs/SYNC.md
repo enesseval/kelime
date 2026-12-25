@@ -137,7 +137,7 @@ Satın alma, metadata ve bildirim koduna dokunulmaz; alttaki maddeler dışında
 - **Akıcılık:** yalnız ekranda görünen kartlar çizilir; dokunulmayan ve dolmuş kar sabit görüntüdür, sürekli çalışan tek zamanlayıcı
   yağıştır. Kaydırmada kare düşerse önce kart karı sadeleştirilir.
 - Kar yok: soru/oyun/tekrar ekranları, ödeme ekranı, ilk kurulum, widget'lar, bahçe sayfası, mağaza görüntüsü modu.
-- Profil/Ayarlar'da görünüm bölümünde anahtar **"Kış teması"**, alt yazı **"Kar yağışı ve karlı kartlar"**, varsayılan açık; yalnız kış
+- Profil/Ayarlar'da görünüm bölümünde anahtar **"Kış teması"**, alt yazı **"Karlı kartlar ve kar yağışı. Açıkken uygulama koyu görünür."**, varsayılan açık; yalnız kış
   aylarında görünür. Hareketi Azalt açıksa yağış yok, kart üstündeki kar kalır; silinen kar
   3 sn sonra canlandırma olmadan geri gelir. Anahtar kapalıysa indirim kartı dışında hiçbir yerde kar yok.
 - Sinyal: `winter.toggle` {`on`}.

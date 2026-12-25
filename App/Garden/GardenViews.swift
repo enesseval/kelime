@@ -178,6 +178,7 @@ struct GardenCard: View {
             .padding(16)
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Palette.line))
+            .winterSnow(id: "garden-card", radius: 20)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

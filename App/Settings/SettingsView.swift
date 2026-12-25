@@ -60,6 +60,7 @@ struct SettingsView: View {
             .padding(.top, 6)
             .padding(.bottom, 24)
         }
+        .winterSky()
         .screenBackground()
         .hiddenNavigationBar()
         .task(id: app.dataVersion) {
@@ -295,6 +296,7 @@ struct SettingsView: View {
                 .foregroundStyle(Palette.ink)
                 .padding(16)
                 .background(Palette.accentSoft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .winterSnow(id: "settings-pro", radius: 16)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -311,6 +313,20 @@ struct SettingsView: View {
 
     private var appSection: some View {
         SettingsSection("UYGULAMA") {
+            if WinterTheme.isSeason(app.clock.today) {
+                SettingsRow(WinterTheme.toggleTitle, subtitle: WinterTheme.toggleSubtitle) {
+                    Toggle(WinterTheme.toggleTitle, isOn: Binding(
+                        get: { app.winterOn },
+                        set: { on in
+                            app.setWinterTheme(on)
+                            Analytics.signal("winter.toggle", ["on": on ? "true" : "false"])
+                        }
+                    ))
+                        .labelsHidden()
+                        .tint(Palette.green)
+                }
+                Divider().overlay(Palette.line)
+            }
             AppIconRow()
             Divider().overlay(Palette.line)
             linkRow("Uygulamayı değerlendir", systemImage: "star") {
@@ -486,6 +502,8 @@ struct SettingsView: View {
             Divider().overlay(Palette.line)
             devButton("Deneme bitiş ekranını aç") { await app.devShowTrialSummary() }
             Divider().overlay(Palette.line)
+            devButton("Kar yağdı ekranını aç") { await app.devShowWhatsNew(winter: true) }
+            Divider().overlay(Palette.line)
             devButton("Yenilikler (1.4.0)") { await app.devShowWhatsNew() }
             Divider().overlay(Palette.line)
             devButton("Ödeme ekranını aç") { app.devShowPaywall(.base) }
@@ -598,6 +616,7 @@ struct SettingsSection<Content: View>: View {
             VStack(spacing: 0) { content }
                 .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Palette.line))
+                .winterSnow(id: "settings-\(title)", radius: 16)
         }
     }
 }

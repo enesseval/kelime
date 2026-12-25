@@ -8,9 +8,12 @@ struct WhatsNewRequest: Identifiable {
     var stages: [PlantStage]
     /// Shown from Geliştirici: nothing is recorded, no signal.
     var preview = false
+    /// "Kar yağdı" (1.4.4) instead of the three 1.4.0 pages.
+    var winter = false
     var id: String { "whatsNew" }
 
-    init(plants: [Plant], preview: Bool = false) {
+    init(plants: [Plant], preview: Bool = false, winter: Bool = false) {
+        self.winter = winter
         plantCount = plants.count
         // The "Bahçen" card's pick; three of the intro's plants while the garden is empty.
         stages = plants.isEmpty ? [.sprout, .flower, .fruitTree] : Garden.preview(plants).map(\.stage)

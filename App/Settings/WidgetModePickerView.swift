@@ -68,6 +68,7 @@ struct WidgetModePickerView: View {
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .strokeBorder(isSelected ? Palette.accent : Palette.line, lineWidth: isSelected ? 2 : 1))
+            .winterSnow(id: "mode-\(mode.label)", radius: 20)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

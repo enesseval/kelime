@@ -68,6 +68,7 @@ struct RotationPickerView: View {
             .padding(14)
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(isSelected ? Palette.accent : Palette.line, lineWidth: isSelected ? 2 : 1))
+            .winterSnow(id: "rotation-\(interval.label)", radius: 18)
             .proCornerTag(locked, radius: 18)
             .contentShape(Rectangle())
         }

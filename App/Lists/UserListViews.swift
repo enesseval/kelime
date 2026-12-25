@@ -125,7 +125,7 @@ struct UserListCard: View {
             .disabled(summary.total == 0 || keepOn)
         }
         .foregroundStyle(Palette.ink)
-        .surfaceCard(radius: 18, padding: 14)
+        .surfaceCard(radius: 18, padding: 14, snowID: "list-\(summary.id)")
     }
 }
 

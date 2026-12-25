@@ -2,12 +2,22 @@ import Foundation
 import GRDB
 import KelimeCore
 import Observation
+import UIKit
 
 /// App-wide state. Owns startup: the database opens and content imports off the main actor,
 /// while the launch screen shows progress. A failure surfaces the step name instead of freezing.
 @MainActor
 @Observable
 final class AppModel {
+    /// Profil › "Kış teması", on unless switched off (app defaults).
+    static let winterThemeKey = "winter.theme"
+    static let winterOfferKey = "winter.offerClosed"
+    /// The learner's own choice; nil follows the phone.
+    var winterChoice = UserDefaults.standard.object(forKey: winterThemeKey) as? Bool
+    var winterOfferClosed = UserDefaults.standard.bool(forKey: winterOfferKey)
+    /// The phone's appearance, whatever the app is drawn in.
+    var systemDark = UIScreen.main.traitCollection.userInterfaceStyle == .dark
+
     enum Phase {
         case launching(step: StartupStep, progress: Double)
         case failed(StartupError)
@@ -34,6 +44,14 @@ final class AppModel {
     var lockFlower = WidgetStore.lockFlower
     /// Notification taps have somewhere to go; a tap that launched the app has been routed.
     var tapsRouted = false
+    /// A notification tap is waiting to be routed (set up by the app).
+    @ObservationIgnored var hasPendingTap: () -> Bool = { false }
+    /// "Kar yağdı" is due or was shown in this launch: the widget reminder and the flower's
+    /// celebration do not open by themselves.
+    var welcomeThisLaunch = false
+    @ObservationIgnored var presentingWelcome = false
+    /// "İncele ›" on "Kar yağdı": the paywall opens once that screen is gone.
+    var campaignAfterWelcome = false
 
     /// This launch came from a widget, a link or a notification: Yenilikler waits for a normal one.
     var openedByLink = false
@@ -78,32 +96,46 @@ final class AppModel {
         router.trialSummary = request
     }
 
-    /// The 1.4.0 Yenilikler screen, once, after the home screen has loaded. A launch by widget, link or
+    /// The "Kar yağdı" screen, once, after the home screen has loaded. A launch by widget, link or
     /// notification, a pending end-of-trial summary and any other full-screen page push it to a later launch.
     func presentWhatsNewIfDue() async {
-        guard database != nil, !showOnboarding else { return }
+        guard database != nil, !showOnboarding, !DevScreen.isShots, !presentingWelcome else { return }
+        presentingWelcome = true
+        defer { presentingWelcome = false }
         // A link or notification tap arrives a moment after the app turns active.
         try? await Task.sleep(for: .seconds(1.5))
-        let byLink = openedByLink
+        let byLink = openedByLink || hasPendingTap()
         openedByLink = false
         let pending = purchases.trialSummaryDue
-        let up = router.trialSummary != nil || router.sheetShown || router.roundOpen
-        guard let request = await read({ db -> WhatsNewRequest? in
-            guard try WhatsNew.isDue(db: db, trialSummaryPending: pending, otherScreenUp: up, openedByLink: byLink) else { return nil }
-            return WhatsNewRequest(plants: try Garden.plants(db: db, today: self.clock.today))
-        }) ?? nil else { return }
+        let up = router.whatsNew != nil || router.trialSummary != nil || router.sheetShown || router.roundOpen
+        let today = clock.today
+        let due = await read { db in
+            try WhatsNew.isDue(db: db, today: today, trialSummaryPending: pending, otherScreenUp: up, openedByLink: byLink)
+        } ?? false
         // The read took time: something may have come up meanwhile.
-        guard !router.sheetShown, !router.roundOpen, !openedByLink, !showOnboarding else { return }
+        guard due, router.whatsNew == nil, !router.sheetShown, !router.roundOpen, !openedByLink, !hasPendingTap(), !showOnboarding else {
+            // Not this time, so the widget reminder is free to come.
+            if router.whatsNew == nil, !due || byLink { welcomeThisLaunch = false }
+            return
+        }
         try? await database?.writer.write { db in try WhatsNew.markSeen(db: db) }
-        router.whatsNew = request
+        welcomeThisLaunch = true
+        router.whatsNew = WhatsNewRequest(plants: [], winter: true)
     }
 
-    /// Geliştirici › Yenilikler (1.4.0): the screen for a look; writes nothing, sends no signal.
-    func devShowWhatsNew() async {
+    /// Geliştirici: "Kar yağdı" or the 1.4.0 pages for a look; writes nothing, sends no signal.
+    func devShowWhatsNew(winter: Bool = false) async {
         guard DevTools.isAvailable, router.whatsNew == nil else { return }
         let clock = clock
         let plants = await read { db in try Garden.plants(db: db, today: clock.today) } ?? []
-        router.whatsNew = WhatsNewRequest(plants: plants, preview: true)
+        router.whatsNew = WhatsNewRequest(plants: plants, preview: true, winter: winter)
+    }
+
+    /// After "Kar yağdı" has closed.
+    func welcomeClosed() {
+        guard campaignAfterWelcome else { return }
+        campaignAfterWelcome = false
+        router.showPaywall(.newyear)
     }
 
     /// "Bahçeme git": the Bahçe screen on Bugün.
@@ -179,14 +211,27 @@ final class AppModel {
             showOnboarding = !((try? await db.reader.read { db in try Settings.bool(.onboardingDone, in: db) }) ?? false)
             let earliest = try? await db.reader.read { db in try ShareMomentQueries.earliestDay(db: db) }
             ShareMoments.noteLaunch(today: clock.today, earliest: earliest ?? nil)
+            // Decided before Bugün is drawn, so the widget reminder does not count this launch.
+            let day = clock.today
+            welcomeThisLaunch = (try? await db.reader.read { db in
+                try WhatsNew.isDue(db: db, today: day, trialSummaryPending: false, otherScreenUp: false, openedByLink: false)
+            }) ?? false
             // `.ready` lets `becameActive` and the paywalls run at the next suspension point, and they use
             // the purchase SDK: it is set up before, and nothing may `await` between here and `start`.
             PurchaseManager.configure()
             phase = .ready(db)
             purchases.start(app: self)
             account.start(app: self)
+            // The first `becameActive` usually comes before the database is there.
+            Task {
+                await purchases.refreshEntitlement()
+                await presentWhatsNewIfDue()
+            }
             #if DEBUG
-            // `-showWhatsNew 1` opens the Yenilikler screen (preview, nothing recorded); `-whatsNewPage 2` starts on that page.
+            // `-showWhatsNew 1` opens the 1.4.0 pages (preview, nothing recorded); `-whatsNewPage 2` starts on that page.
+            if UserDefaults.standard.bool(forKey: "showWelcome") {
+                Task { try? await Task.sleep(for: .seconds(3)); await devShowWhatsNew(winter: true) }
+            }
             if UserDefaults.standard.object(forKey: "showWhatsNew") != nil {
                 Task { try? await Task.sleep(for: .seconds(3)); await devShowWhatsNew() }
             }

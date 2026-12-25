@@ -55,7 +55,8 @@ extension AppModel {
     }
 
     var showsWidgetPrompt: Bool {
-        WidgetPrompt.isVisible(widgetPresent: widgetPresent, onboardingDone: !showOnboarding, state: widgetPrompt, today: clock.today)
+        !welcomeThisLaunch
+            && WidgetPrompt.isVisible(widgetPresent: widgetPresent, onboardingDone: !showOnboarding, state: widgetPrompt, today: clock.today)
     }
 
     /// Counts today as one of the card's days, when Bugün is what is on screen.
@@ -98,7 +99,7 @@ extension AppModel {
     private var isTodayFree: Bool {
         let window = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             .flatMap(\.windows).first(where: \.isKeyWindow)
-        return !DevScreen.isShots && tapsRouted && !showOnboarding && router.tab == .today && router.todayPath.isEmpty
+        return !DevScreen.isShots && !welcomeThisLaunch && tapsRouted && !showOnboarding && router.tab == .today && router.todayPath.isEmpty
             && !router.sheetShown && !router.roundOpen && window?.rootViewController?.presentedViewController == nil
     }
 
@@ -148,6 +149,7 @@ struct WidgetPromptCard: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.amberBackground, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .winterSnow(id: "widget-prompt", radius: 20)
     }
 }
 

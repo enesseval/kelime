@@ -61,6 +61,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     @MainActor var onCampaignTap: ((String) -> Void)? {
         didSet { flushPending() }
     }
+    /// A tap waits for the app to be ready.
+    @MainActor var hasPendingTap: Bool { pending != nil || pendingCampaign != nil }
     /// A campaign tap that launched the app waits here until the app is ready.
     @MainActor private var pendingCampaign: String?
     @MainActor var onReminderTap: (() -> Void)? {

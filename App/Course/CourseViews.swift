@@ -118,7 +118,7 @@ struct UnitList: View {
             }
         }
         .foregroundStyle(Palette.ink)
-        .surfaceCard(radius: 18, padding: 16)
+        .surfaceCard(radius: 18, padding: 16, snowID: item.id)
         .overlay {
             if isCurrent {
                 RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Palette.accent, lineWidth: 1.5)
@@ -265,6 +265,7 @@ struct UnitView: View {
                 }
                 .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Palette.line))
+                .winterSnow(id: "cards-\(title)", radius: 16)
             }
         }
     }

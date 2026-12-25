@@ -50,6 +50,9 @@ struct MainTabView: View {
         .tint(Palette.accent)
         .modifier(GlassTabBarBehavior())
         .modifier(AdaptiveTabStyle())
+        // Snow on the tabs and the pages opened from them. Before the sheets and covers below, so
+        // rounds and paywalls are not part of the theme.
+        .environment(\.winterCards, model.winterOn)
         .onOpenURL { url in
             // A shared .kelimelist file opens the list import.
             if url.isFileURL {
@@ -91,8 +94,12 @@ struct MainTabView: View {
         .paywallPresentation(item: $router.designPreview) { design in
             PaywallDesignView(design: design, request: AppRouter.PaywallRequest(trigger: .base)).environment(model)
         }
-        .fullScreenCover(item: $router.whatsNew) { request in
-            WhatsNewView(request: request).environment(model)
+        .fullScreenCover(item: $router.whatsNew, onDismiss: { model.welcomeClosed() }) { request in
+            if request.winter {
+                WinterWelcomeView(request: request).environment(model)
+            } else {
+                WhatsNewView(request: request).environment(model)
+            }
         }
         .fullScreenCover(isPresented: $router.reviewPresented) {
             QuickReviewView().environment(model)
@@ -109,7 +116,7 @@ struct MainTabView: View {
             }
         }
         .sheet(isPresented: $router.weeklySummaryPresented) {
-            WeeklySummaryView().environment(model)
+            WeeklySummaryView().environment(model).environment(\.winterCards, model.winterOn)
         }
         .sheet(isPresented: $router.lockFlowerPresented) {
             LockFlowerSheet().environment(model)
@@ -198,11 +205,11 @@ extension View {
             case .rotation: RotationPickerView()
             case .unit(let id): UnitView(unitID: id)
             case .userList(let id): UserListView(listID: id)
-            case .story(let unit, let story): StoryView(unitID: unit, storyID: story)
+            case .story(let unit, let story): StoryView(unitID: unit, storyID: story).environment(\.winterCards, false)
             case .sharedList(let id): SharedListView(listID: id)
-            case .paywallGallery: PaywallGalleryView()
+            case .paywallGallery: PaywallGalleryView().environment(\.winterCards, false)
             case .streak: StreakView()
-            case .garden: GardenView()
+            case .garden: GardenView().environment(\.winterCards, false)
             }
         }
     }
@@ -300,6 +307,7 @@ struct PlayView: View {
             .padding(.bottom, 24)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .winterSky()
         .screenBackground()
         .hiddenNavigationBar()
         .task(id: model.dataVersion) {
@@ -346,7 +354,7 @@ struct PlayView: View {
             }
             .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
             .foregroundStyle(Palette.ink)
-            .surfaceCard(padding: 16)
+            .surfaceCard(padding: 16, snowID: "game-\(title)")
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

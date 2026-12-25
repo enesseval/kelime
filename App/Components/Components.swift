@@ -3,13 +3,17 @@ import KelimeUI
 import SwiftUI
 
 extension View {
-    /// White (dark: charcoal) card with a hairline border, as used across the app screens.
-    func surfaceCard(radius: CGFloat = 22, padding: CGFloat = 18) -> some View {
+    /// White (dark: charcoal) card with a hairline border, as used across the app screens. In the
+    /// winter theme it wears snow; `snowID` fixes the shape (default: the place in the code) and
+    /// `snow: false` is for the rows of long lists.
+    func surfaceCard(radius: CGFloat = 22, padding: CGFloat = 18, snow: Bool = true,
+                     snowID: String? = nil, file: String = #fileID, line: Int = #line) -> some View {
         self
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Palette.line))
+            .modifier(CardSnowIf(on: snow, id: snowID ?? "\(file):\(line)", radius: radius))
     }
 
     /// Keeps a column of content at a readable width, centered. On an iPhone the screen is
@@ -212,5 +216,15 @@ struct ReadableScrollView<Content: View>: View {
         ScrollView {
             content().readableWidth(maxWidth)
         }
+    }
+}
+
+private struct CardSnowIf: ViewModifier {
+    let on: Bool
+    let id: String
+    let radius: CGFloat
+
+    func body(content: Content) -> some View {
+        if on { content.winterSnow(id: id, radius: radius) } else { content }
     }
 }

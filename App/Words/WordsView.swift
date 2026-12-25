@@ -57,6 +57,7 @@ struct WordsView: View {
                 }
             }
         }
+        .winterSky()
         .screenBackground()
         .hiddenNavigationBar()
         .sheet(isPresented: $showFilters) {
@@ -363,7 +364,7 @@ struct DeckCard: View {
             .disabled(deck.total == 0 || keepOn)
         }
         .foregroundStyle(Palette.ink)
-        .surfaceCard(radius: 18, padding: 14)
+        .surfaceCard(radius: 18, padding: 14, snowID: deck.deck.rawValue)
         .accessibilityElement(children: .contain)
     }
 

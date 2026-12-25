@@ -5,29 +5,56 @@ import Testing
 
 /// docs/V1_4_PLAN.md §10: the Yenilikler screen.
 struct WhatsNewTests {
+    let today = LocalDate(year: 2026, month: 12, day: 26)
+
+    func due(_ db: AppDatabase) throws -> Bool {
+        try db.reader.read { try WhatsNew.isDue(db: $0, today: today, trialSummaryPending: false, otherScreenUp: false, openedByLink: false) }
+    }
+
     @Test func showsToAnUpdatingUserOnce() throws {
         let db = try AppDatabase.inMemory()
         // Finished onboarding in 1.3.x: done, nothing recorded.
         try db.writer.write { try Settings.set(.onboardingDone, true, in: $0) }
-        #expect(try db.reader.read { try WhatsNew.isDue(db: $0, trialSummaryPending: false, otherScreenUp: false, openedByLink: false) })
+        #expect(try due(db))
         try db.writer.write { try WhatsNew.markSeen(db: $0) }
-        #expect(try db.reader.read { try Settings.string(.whatsNewSeen, in: $0) } == "1.4.0")
-        #expect(try !db.reader.read { try WhatsNew.isDue(db: $0, trialSummaryPending: false, otherScreenUp: false, openedByLink: false) })
+        #expect(try db.reader.read { try Settings.string(.whatsNewSeen, in: $0) } == "1.4.4")
+        #expect(try !due(db))
+    }
+
+    @Test func showsToSomeoneWhoSawTheLastOne() throws {
+        let db = try AppDatabase.inMemory()
+        try db.writer.write {
+            try Settings.set(.onboardingDone, true, in: $0)
+            try Settings.set(.whatsNewSeen, "1.4.0", in: $0)
+        }
+        #expect(try due(db))
     }
 
     @Test func neverShowsOnANewInstall() throws {
         let db = try AppDatabase.inMemory()
         // Before onboarding ends it is not due, and finishing it counts as seen.
-        #expect(try !db.reader.read { try WhatsNew.isDue(db: $0, trialSummaryPending: false, otherScreenUp: false, openedByLink: false) })
+        #expect(try !due(db))
         try db.writer.write { try OnboardingChoices(level: .a1).save(db: $0) }
-        #expect(try !db.reader.read { try WhatsNew.isDue(db: $0, trialSummaryPending: false, otherScreenUp: false, openedByLink: false) })
+        #expect(try !due(db))
     }
 
-    @Test func waitsForTheTrialSummaryAndOtherScreens() {
-        #expect(!WhatsNew.isDue(onboardingDone: true, seen: nil, trialSummaryPending: true, otherScreenUp: false, openedByLink: false))
-        #expect(!WhatsNew.isDue(onboardingDone: true, seen: nil, trialSummaryPending: false, otherScreenUp: true, openedByLink: false))
-        #expect(!WhatsNew.isDue(onboardingDone: true, seen: nil, trialSummaryPending: false, otherScreenUp: false, openedByLink: true))
-        #expect(WhatsNew.isDue(onboardingDone: true, seen: nil, trialSummaryPending: false, otherScreenUp: false, openedByLink: false))
+    @Test func waitsForTheTrialSummaryAndOtherScreensAndEndsWithTheWinter() {
+        func due(trial: Bool = false, up: Bool = false, link: Bool = false, on: LocalDate? = nil) -> Bool {
+            WhatsNew.isDue(onboardingDone: true, seen: nil, today: on ?? today, trialSummaryPending: trial, otherScreenUp: up, openedByLink: link)
+        }
+        #expect(!due(trial: true) && !due(up: true) && !due(link: true))
+        #expect(due())
+        #expect(due(on: LocalDate(year: 2027, month: 2, day: 28)))
+        #expect(!due(on: LocalDate(year: 2027, month: 3, day: 1)))
+    }
+
+    @Test func winterTexts() {
+        #expect(WhatsNew.winterTitle == "Kar yağdı")
+        #expect(WhatsNew.winterText == "Kartların üstünde kar birikti. Parmağınla süpür, biraz bekle, yine yağar.")
+        let campaign = NewYearCampaign.parse(["campaign": "newyear", "ends": "2027-01-07T23:59:00+03:00", "lifetime_was": "699,99 TL"],
+                                             now: try! Date("2026-12-26T09:00:00Z", strategy: .iso8601))!
+        #expect(campaign.welcomeLine(price: "499,99 TL", discounted: true) == "Yılbaşı hediyesi: ömür boyu Pro 699,99 TL yerine 499,99 TL")
+        #expect(campaign.welcomeLine(price: "499,99 TL", discounted: false) == "Yılbaşına özel: ömür boyu Pro 499,99 TL")
     }
 
     @Test func firstPageTextFollowsThePlantCount() {

@@ -69,6 +69,7 @@ struct DiscoverView: View {
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.immediately)
+        .winterSky()
         .screenBackground()
         .hiddenNavigationBar()
         // Pull-to-refresh cancels its task when the view updates mid-load; run the load in its own
@@ -121,7 +122,7 @@ struct DiscoverRow: View {
             Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink2)
         }
         .foregroundStyle(Palette.ink)
-        .surfaceCard(radius: 18, padding: 14)
+        .surfaceCard(radius: 18, padding: 14, snow: false)
     }
 }
 
