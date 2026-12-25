@@ -103,7 +103,10 @@ Satın alma, metadata ve bildirim koduna dokunulmaz; alttaki maddeler dışında
 - Kartın üst kenarında (en çok 12 pt) ve "İncele" düğmesinin üst üçte birinde + köşelerinde birikmiş kar; dalgalı kenar, beyaz,
   altta hafif mavi gölge (`#DCE9F5`). Düğme yazısı ve fiyat hiçbir zaman kapanmaz, × açıkta kalır.
 - Parmak karın üstünden geçince 22 pt yarıçapla silinir, küçük kar taneleri aşağı dökülür, hafif titreşim (saniyede en çok 6).
-  Bir bölgenin %60'ı silinince kalanı kendiliğinden dökülür. Kar, uygulama yeniden açılınca geri gelir.
+  Bir bölgenin %60'ı silinince kalanı kendiliğinden dökülür.
+- **Geri dolma (kullanıcı kararı 26.12):** son silmeden 3 sn sonra kar yeniden birikmeye başlar, yaklaşık 20 sn'de eski kalınlığına
+  gelir (silinen yerler alttan yukarı büyür, üstüne birkaç tane düşer). Dolarken yine süpürülebilir. Eski kalınlığı geçmez.
+  Ekran görünmüyorken durur, geri dönünce dolu gelir.
 - Dokunma her zaman düğmeye gider (tek dokunuş = İncele). Dikey kaydırma sayfayı kaydırır; yalnız yatay başlayan sürükleme süpürür.
   Ekran okuyucuya görünmez.
 - Hareketi Azalt / animasyonlar kapalı: kar sabit durur, silinince dökülme olmadan kaybolur.
@@ -113,12 +116,18 @@ Satın alma, metadata ve bildirim koduna dokunulmaz; alttaki maddeler dışında
 - 1 Aralık - 28 Şubat arası cihaz tarihine göre kendiliğinden açılır ve kapanır; kampanyaya bağlı değil, Pro'ya bağlı değil.
 - Ana sekmelerin başlık alanında (ilk 220 pt) içeriğin arkasında yavaş yağan 18 kar tanesi (2-4 pt). Açık modda `#9DB4CC`, koyu modda
   beyaz; %25-%50 opaklık. Dokunmayı engellemez; ekran görünmüyorken, uygulama arkadayken ve düşük güç modunda durur.
-- Bugün'deki büyük kelime kartının ve "Bahçen" kartının üst kenarında ince kar (en çok 8 pt); süpürülmez, metne değmez.
+- **Bütün kartlarda kar (kullanıcı kararı 26.12):** ana sekmelerdeki ve onlardan açılan sayfalardaki (Profil, listeler, kelime
+  detayı, seri, haftalık özet dahil) her kartın üst kenarında ince kar (en çok 8 pt), metne değmez. Kalınlık ve dalga karttan karta
+  değişir (kart kimliğinden sabit), hepsi aynı durmaz. 5. maddedeki gibi süpürülür ve geri dolar; dokunma kartı açar.
+  Ortak kart bileşenine tek yerden eklenir. Uzun listelerin tek tek satırlarına konmaz; yalnız listenin dış kartına.
+- **Akıcılık:** yalnız ekranda görünen kartlar çizilir; dokunulmayan ve dolmuş kar sabit görüntüdür, sürekli çalışan tek zamanlayıcı
+  yağıştır. Kaydırmada kare düşerse önce kart karı sadeleştirilir.
 - Kar yok: soru/oyun/tekrar ekranları, ödeme ekranı, ilk kurulum, widget'lar, bahçe sayfası, mağaza görüntüsü modu.
 - Profil/Ayarlar'da görünüm bölümünde anahtar **"Kış teması"**, alt yazı **"Kar yağışı ve karlı kartlar"**, varsayılan açık; yalnız kış
-  aylarında görünür. Hareketi Azalt açıksa yağış yok, kart üstündeki kar kalır.
+  aylarında görünür. Hareketi Azalt açıksa yağış yok, kart üstündeki kar kalır; silinen kar
+  3 sn sonra canlandırma olmadan geri gelir. Anahtar kapalıysa indirim kartı dışında hiçbir yerde kar yok.
 - Sinyal: `winter.toggle` {`on`}.
-- Testler: 30.11, 1.12, 28.2, 1.3 (artık yılda 29.2 kapalı), anahtar kapalı, süpürme eşiği, dokunma ve kaydırma ayrımı.
+- Testler: 30.11, 1.12, 28.2, 1.3 (artık yılda 29.2 kapalı), anahtar kapalı, süpürme eşiği, geri dolma süresi ve üst sınırı, dokunma ve kaydırma ayrımı.
 
 **4. YDS planı fiyatı.** Para birimi TRY ise bugünkü "149,99 TL" biçimi, değilse mağazanın kendi fiyat metni
 (`lifetimeCampaignPrice` kuralı). Fiyatın geçtiği her yerde. iOS [ ] Android [x]
