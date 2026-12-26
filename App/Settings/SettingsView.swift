@@ -606,8 +606,11 @@ struct SettingsSection<Content: View>: View {
         self.content = content()
     }
 
+    /// Snow lies on the card: the title keeps clear of it (up to 8 high, and 6 above that).
+    @Environment(\.winterCards) private var snowy
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: snowy ? 14 : 6) {
             Text(title)
                 .font(KelimeFont.ui(12, weight: .semibold, relativeTo: .caption))
                 .tracking(0.7)
@@ -638,12 +641,15 @@ struct SettingsRow<Trailing: View>: View {
                 Text(title).font(KelimeFont.ui(15, relativeTo: .body)).foregroundStyle(Palette.ink)
                 if let subtitle {
                     Text(subtitle).font(KelimeFont.ui(12, relativeTo: .caption)).foregroundStyle(Palette.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer()
             trailing
         }
         .padding(.horizontal, 16)
+        // A one-line row stays 50 high; a row with a subtitle grows and keeps room above and below.
+        .padding(.vertical, 10)
         .frame(minHeight: 50)
     }
 }

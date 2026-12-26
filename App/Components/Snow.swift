@@ -20,6 +20,8 @@ struct SnowCapStyle {
     var thickest: CGFloat
     /// How far it reaches into the view; with its shadow no more than 2 pt.
     var inside: CGFloat = 1
+    /// Cold blue in the light appearance, for a card lying on the cream page: white would be lost there.
+    var frostInLight = false
 
     static func card(radius: CGFloat) -> SnowCapStyle { SnowCapStyle(radius: radius, thinnest: 4, thickest: 8) }
 }
@@ -180,8 +182,9 @@ private struct SnowLayer: View {
         path.closeSubpath()
         // The bluish underside first, the white snow over it.
         context.fill(path.offsetBy(dx: 0, dy: 1), with: .color(Color(light: 0xC4D8EE, dark: 0x9FB6D0)))
-        context.fill(path, with: .color(Color(light: 0xFFFFFF, dark: 0xF4F8FD)))
-        context.stroke(path, with: .color(Color(light: 0xC4D8EE, dark: 0xDCE9F5)), lineWidth: 0.5)
+        context.fill(path, with: .color(Color(light: style.frostInLight ? 0xDCE9F5 : 0xFFFFFF, dark: 0xF4F8FD)))
+        context.stroke(path, with: .color(Color(light: style.frostInLight ? 0xB9CDE0 : 0xC4D8EE, dark: 0xDCE9F5)),
+                       lineWidth: style.frostInLight ? 0.75 : 0.5)
 
         let white = Color(light: 0xFFFFFF, dark: 0xF4F8FD), blue = Color(light: 0xB7CCE4, dark: 0xF4F8FD)
         func flake(_ x: CGFloat, _ y: CGFloat, _ d: CGFloat, _ opacity: Double) {

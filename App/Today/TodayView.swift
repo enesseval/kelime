@@ -452,7 +452,7 @@ struct CampaignBanner: View {
             .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         // Snow whatever the theme: the card is dark in every appearance.
-        .snowCap(id: "campaign-card", style: SnowCapStyle(radius: 22, thinnest: 6, thickest: 10), onSweep: noteSwept)
+        .snowCap(id: "campaign-card", style: SnowCapStyle(radius: 22, thinnest: 6, thickest: 10, frostInLight: true), onSweep: noteSwept)
         .onAppear { if !price.isEmpty { Analytics.signal("campaign.banner.shown", [:]) } }
     }
 
