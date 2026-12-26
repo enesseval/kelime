@@ -167,7 +167,8 @@ fun WinterWelcomeScreen(preview: Boolean) {
                                 } else Modifier).padding(16.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            val text = line ?: WhatsNew.winterPriceLine("499,99 TL", "699,99 TL")
+                            // The amount and "TL" stay on one line.
+                            val text = (line ?: WhatsNew.winterPriceLine("499,99 TL", "699,99 TL")).replace(" TL", "\u00A0TL")
                             Text(text, style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = ink, textAlign = TextAlign.Center)
                             Gap(12.dp)
                             Box(

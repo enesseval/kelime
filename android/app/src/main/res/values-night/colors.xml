@@ -4,4 +4,6 @@
     <color name="ink">#F2EEE7</color>
     <color name="amber">#EEAC53</color>
     <color name="accent">#8BB1F7</color>
+    <color name="widget_dot_struggling">#FFEEAC53</color>
+    <color name="widget_dot_learned">#FF75BE8F</color>
 </resources>

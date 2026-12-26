@@ -5,4 +5,7 @@
     <color name="amber">#E49839</color>
     <color name="accent">#335AA6</color>
     <color name="icon_background">#F4F1EB</color>
+    <color name="widget_dot_new">#33888888</color>
+    <color name="widget_dot_struggling">#FFE49839</color>
+    <color name="widget_dot_learned">#FF50986B</color>
 </resources>

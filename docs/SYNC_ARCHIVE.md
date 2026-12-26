@@ -4,6 +4,17 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2026-12-26 · Android: widget'ta yuvarlak nokta ve köşeler, "Kar yağdı" fiyat satırı
+
+iOS — Android [x]
+
+- Kullanıcıya görünen: Android 11 ve altında widget'taki kelime durum noktası kare, kart/düğme köşeleri düzdü
+  (Glance `cornerRadius` yalnız Android 12+; 1.4.3'te de böyle). Artık nokta her sürümde daire; 11 ve altında köşeler
+  şekil görseli + renk verme ile yuvarlak. Android 12+ köşeleri değişmedi. Renkler ve anlamları aynı.
+- "Kar yağdı" indirim satırında tutar ile "TL" bölünmez (U+00A0); metin aynı.
+- Android versionCode 17. Dosyalar: `widget/Widgets.kt`, `res/drawable/widget_dot_*.xml`, `widget_round_*.xml`,
+  `ui/whatsnew/WinterWelcomeScreen.kt`.
+
 ### 2026-12-26 · "Kar yağdı" ekranında indirim öne çıkar (kullanıcı kararı)
 
 iOS [x] Android [x]

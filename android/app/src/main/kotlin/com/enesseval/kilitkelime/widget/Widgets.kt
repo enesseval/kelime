@@ -3,12 +3,17 @@ package com.enesseval.kilitkelime.widget
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.appwidget.action.actionStartActivity
@@ -26,6 +31,7 @@ import androidx.glance.color.ColorProvider
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
+import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Row
 import androidx.glance.layout.RowScope
 import androidx.glance.layout.Spacer
@@ -48,6 +54,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.enesseval.kilitkelime.KilitKelimeApp
 import com.enesseval.kilitkelime.MainActivity
+import com.enesseval.kilitkelime.R
 import com.enesseval.kilitkelime.core.learning.SystemRandom
 import com.enesseval.kilitkelime.core.model.Card
 import com.enesseval.kilitkelime.core.model.LearningState
@@ -116,13 +123,23 @@ private fun Empty(context: Context, c: WidgetColors) {
 
 @Composable
 private fun StateDot(state: LearningState) {
-    val color = when (state) {
-        LearningState.NEW -> null
-        LearningState.STRUGGLING -> amber
-        LearningState.LEARNED -> green
+    // A drawable, not cornerRadius: that only works from Android 12, and the dot was a square below it.
+    val dot = when (state) {
+        LearningState.NEW -> R.drawable.widget_dot_new
+        LearningState.STRUGGLING -> R.drawable.widget_dot_struggling
+        LearningState.LEARNED -> R.drawable.widget_dot_learned
     }
-    Box(modifier = GlanceModifier.size(10.dp).cornerRadius(5.dp).background(color ?: ColorProvider(Color(0x33888888)))) {}
+    Image(provider = ImageProvider(dot), contentDescription = null, modifier = GlanceModifier.size(10.dp))
 }
+
+/** Rounded corners on every Android: cornerRadius from 12 on, a tinted shape below it (colours must be opaque). */
+private fun GlanceModifier.rounded(color: ColorProvider, radius: Dp): GlanceModifier =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        cornerRadius(radius).background(color)
+    } else {
+        val shape = if (radius >= 22.dp) R.drawable.widget_round_22 else R.drawable.widget_round_12
+        background(ImageProvider(shape), ContentScale.FillBounds, ColorFilter.tint(color))
+    }
 
 private val serif = FontFamily.Serif
 
@@ -144,7 +161,7 @@ class CardWidget : GlanceAppWidget() {
         val size = androidx.glance.LocalSize.current
         val medium = size.width >= 220.dp
         Column(
-            modifier = GlanceModifier.fillMaxSize().background(c.background).cornerRadius(22.dp).padding(16.dp)
+            modifier = GlanceModifier.fillMaxSize().rounded(c.background, 22.dp).padding(16.dp)
                 .clickable(openWord(context, card, snapshot, "card")),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.fillMaxWidth()) {
@@ -185,7 +202,7 @@ class CardWidget : GlanceAppWidget() {
 @Composable
 private fun RowScope.ActionButton(title: String, background: ColorProvider, ink: ColorProvider, action: androidx.glance.action.Action) {
     Box(
-        modifier = GlanceModifier.defaultWeight().height(40.dp).cornerRadius(12.dp).background(background).clickable(action),
+        modifier = GlanceModifier.defaultWeight().height(40.dp).rounded(background, 12.dp).clickable(action),
         contentAlignment = Alignment.Center,
     ) {
         Text(title, style = TextStyle(color = ink, fontSize = 14.sp, fontWeight = FontWeight.Medium))
@@ -241,7 +258,7 @@ class QuizWidget : GlanceAppWidget() {
         val c = colors(snapshot?.theme ?: WidgetThemeID.PAPER)
         val card = snapshot?.card ?: return Empty(context, c)
         val answer = snapshot.quizAnswer
-        Column(modifier = GlanceModifier.fillMaxSize().background(c.background).cornerRadius(22.dp).padding(16.dp)) {
+        Column(modifier = GlanceModifier.fillMaxSize().rounded(c.background, 22.dp).padding(16.dp)) {
             if (answer == null) {
                 Text("HANGİSİ?", style = TextStyle(color = c.ink2, fontSize = 12.sp, fontWeight = FontWeight.Bold))
                 Text(card.meaning, maxLines = 2, style = TextStyle(color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.Medium))
@@ -251,7 +268,7 @@ class QuizWidget : GlanceAppWidget() {
                     snapshot.quizOptions.forEachIndexed { i, option ->
                         if (i > 0) Spacer(GlanceModifier.width(8.dp))
                         Box(
-                            modifier = GlanceModifier.defaultWeight().height(48.dp).cornerRadius(12.dp).background(c.chip)
+                            modifier = GlanceModifier.defaultWeight().height(48.dp).rounded(c.chip, 12.dp)
                                 .clickable(actionRunCallback<QuizAnswerAction>(actionParametersOf(QuizAnswerAction.card to card.id, QuizAnswerAction.option to option))),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -333,7 +350,7 @@ class LargeWidget : GlanceAppWidget() {
     private fun LargeContent(context: Context, snapshot: WidgetSnapshot?) {
         val c = colors(snapshot?.theme ?: WidgetThemeID.PAPER)
         val card = snapshot?.card ?: return Empty(context, c)
-        Column(modifier = GlanceModifier.fillMaxSize().background(c.background).cornerRadius(22.dp).padding(16.dp)) {
+        Column(modifier = GlanceModifier.fillMaxSize().rounded(c.background, 22.dp).padding(16.dp)) {
             Column(modifier = GlanceModifier.fillMaxWidth().clickable(openWord(context, card, snapshot, "large"))) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.fillMaxWidth()) {
                     Text(card.word, maxLines = 1, style = TextStyle(color = c.word, fontSize = 30.sp, fontFamily = serif))
