@@ -18,31 +18,34 @@ struct WinterWelcomeView: View {
     private let mist = Color(.sRGB, red: 0xC9 / 255.0, green: 0xD8 / 255.0, blue: 0xC8 / 255.0)
 
     var body: some View {
-        GeometryReader { geo in
-            ScrollView {
-                VStack(spacing: 16) {
-                    sampleCard
-                        .padding(.top, max(36, geo.size.height * 0.1))
-                        .padding(.bottom, 12)
-                    Text(WhatsNew.winterTitle)
-                        .font(KelimeFont.english(40, relativeTo: .largeTitle))
-                        .foregroundStyle(cream)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(WhatsNew.winterText)
-                        .font(KelimeFont.ui(17, relativeTo: .body))
-                        .foregroundStyle(mist)
-                    campaignLine
+        // The buttons sit below the scroll view: with large type the text never runs behind them.
+        VStack(spacing: 0) {
+            GeometryReader { geo in
+                ScrollView {
+                    VStack(spacing: 16) {
+                        sampleCard
+                            .padding(.top, max(36, geo.size.height * 0.1))
+                            .padding(.bottom, 12)
+                        Text(WhatsNew.winterTitle)
+                            .font(KelimeFont.english(40, relativeTo: .largeTitle))
+                            .foregroundStyle(cream)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(WhatsNew.winterText)
+                            .font(KelimeFont.ui(17, relativeTo: .body))
+                            .foregroundStyle(mist)
+                        campaignLine
+                    }
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 560)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 16)
                 }
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: 560)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, 24)
-                .padding(.bottom, 16)
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .scrollBounceBehavior(.basedOnSize)
+            buttons
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { buttons }
         .background {
             ZStack(alignment: .top) {
                 // #123524 to #0C2117, shaded with black (see the campaign card).
