@@ -3,7 +3,7 @@ import KelimeUI
 import SwiftUI
 
 /// "Kar yağdı", once after updating to 1.4.4 (docs/SYNC.md, 1.4.4 ekleri, madde 7). Always dark, on
-/// the campaign card's green: a sample card to brush the snow off, a small line about the year-end
+/// the campaign card's green: a sample card to brush the snow off, a gold box with the year-end
 /// price and the button that switches the winter theme on.
 struct WinterWelcomeView: View {
     @Environment(AppModel.self) private var model
@@ -92,20 +92,29 @@ struct WinterWelcomeView: View {
                 model.campaignAfterWelcome = true
                 close(action: "campaign")
             } label: {
-                VStack(spacing: 4) {
+                VStack(spacing: 12) {
                     Text(campaign.map { $0.welcomeLine(price: price ?? "000,00 TL", discounted: purchases.campaignDiscounted) }
                          ?? "Yılbaşı hediyesi: ömür boyu Pro 000,00 TL yerine 000,00 TL")
+                        .font(KelimeFont.ui(16, weight: .semibold, relativeTo: .body))
+                        .foregroundStyle(Color(.sRGB, red: 0xF4 / 255.0, green: 0xF1 / 255.0, blue: 0xEA / 255.0))
+                        .frame(maxWidth: .infinity)
                     Text(NewYearCampaign.welcomeLink)
+                        .font(KelimeFont.ui(17, weight: .bold, relativeTo: .body))
+                        .foregroundStyle(Color(.sRGB, red: 0x1B / 255.0, green: 0x19 / 255.0, blue: 0x16 / 255.0))
+                        .padding(.vertical, 10)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(gold, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
-                .font(KelimeFont.ui(14, weight: .semibold, relativeTo: .subheadline))
-                .foregroundStyle(gold)
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .padding(16)
+                .background(gold.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(gold, lineWidth: 1.5))
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .opacity(campaign != nil && price != nil ? 1 : 0)
             .disabled(campaign == nil || price == nil)
             .accessibilityHidden(campaign == nil || price == nil)
+            .padding(.top, 4) // 20 pt under the text
         }
     }
 

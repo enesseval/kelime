@@ -4,6 +4,17 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2026-12-26 · "Kar yağdı" ekranında indirim öne çıkar (kullanıcı kararı)
+
+iOS [x] Android [x]
+
+- "1.4.4 ekleri" 7. maddedeki küçük tek satır + "İncele ›" yazısının ve "Dolu düğme değildir" kuralının yerine geçer.
+- Metnin altında 20 pt boşlukla tam genişlik bir kutu: 1,5 pt altın (`#F2C14E`) çerçeve, altın %10 dolgu, köşe 18, iç boşluk 16.
+- İçinde indirim satırı (metin aynı; `#F4F1EA`, 16 yarı kalın, ortalı), 12 pt boşluk, altında **altın dolgulu düğme "İncele ›"**
+  (en az 48 yükseklik, köşe 12, yazı `#1B1916` 17 kalın, tam genişlik). Kutunun tamamı dokunulur.
+- Görünme koşulları, yerin baştan ayrılması ve dokununca olanlar aynı. Alttaki asıl düğme ("Devam" / "Kış temasını aç") değişmez.
+- Android versionCode 16 (15 yayınlanmadan değişti). iOS build 59 (58 TestFlight'a yüklendi, incelemeye gönderilmez).
+
 ### 2026-12-22 · 1.4.3 inceleme öncesi: deneme bitti ekranı bağlantıları, Geri yükle mesajı
 
 Neden: App Review (3.1.2) satın alma olan her ekranda koşullar, gizlilik ve geri yükleme ister;
