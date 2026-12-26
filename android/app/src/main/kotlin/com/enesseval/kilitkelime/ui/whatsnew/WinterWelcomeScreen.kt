@@ -5,6 +5,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -148,23 +149,32 @@ fun WinterWelcomeScreen(preview: Boolean) {
                     Gap(10.dp)
                     Text(WhatsNew.WINTER_TEXT, style = KelimeType.ui(16.sp), color = soft, textAlign = TextAlign.Center)
                     if (reserved) {
-                        Gap(18.dp)
+                        Gap(20.dp)
+                        // A gift box with its own filled button (user decision 2026-12-26): the bare gold line was too easy to miss.
                         Column(
-                            (if (line != null) Modifier.clickable(role = Role.Button) {
-                                val scope = MainScope()
-                                close("campaign") {
-                                    // After the page has gone.
-                                    scope.launch {
-                                        delay(400)
-                                        router.showPaywall(PaywallTrigger.NEWYEAR)
+                            (if (line != null) Modifier else Modifier.alpha(0f).clearAndSetSemantics {})
+                                .fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(gold.copy(alpha = 0.10f))
+                                .border(1.5.dp, gold, RoundedCornerShape(18.dp))
+                                .then(if (line != null) Modifier.clickable(role = Role.Button) {
+                                    val scope = MainScope()
+                                    close("campaign") {
+                                        // After the page has gone.
+                                        scope.launch {
+                                            delay(400)
+                                            router.showPaywall(PaywallTrigger.NEWYEAR)
+                                        }
                                     }
-                                }
-                            } else Modifier.alpha(0f).clearAndSetSemantics {}).padding(8.dp),
+                                } else Modifier).padding(16.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             val text = line ?: WhatsNew.winterPriceLine("499,99 TL", "699,99 TL")
-                            Text(text, style = KelimeType.ui(13.sp), color = gold, textAlign = TextAlign.Center)
-                            Text(WhatsNew.WINTER_LOOK, style = KelimeType.ui(13.sp, FontWeight.SemiBold), color = gold)
+                            Text(text, style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = ink, textAlign = TextAlign.Center)
+                            Gap(12.dp)
+                            Box(
+                                Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(gold)
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                contentAlignment = Alignment.Center,
+                            ) { Text(WhatsNew.WINTER_LOOK, style = KelimeType.ui(17.sp, FontWeight.Bold), color = Color(0xFF1B1916)) }
                         }
                     }
                     Gap(16.dp)

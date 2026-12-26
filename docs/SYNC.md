@@ -61,6 +61,17 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2026-12-26 · "Kar yağdı" ekranında indirim öne çıkar (kullanıcı kararı)
+
+iOS [ ] Android [x]
+
+- "1.4.4 ekleri" 7. maddedeki küçük tek satır + "İncele ›" yazısının ve "Dolu düğme değildir" kuralının yerine geçer.
+- Metnin altında 20 pt boşlukla tam genişlik bir kutu: 1,5 pt altın (`#F2C14E`) çerçeve, altın %10 dolgu, köşe 18, iç boşluk 16.
+- İçinde indirim satırı (metin aynı; `#F4F1EA`, 16 yarı kalın, ortalı), 12 pt boşluk, altında **altın dolgulu düğme "İncele ›"**
+  (en az 48 yükseklik, köşe 12, yazı `#1B1916` 17 kalın, tam genişlik). Kutunun tamamı dokunulur.
+- Görünme koşulları, yerin baştan ayrılması ve dokununca olanlar aynı. Alttaki asıl düğme ("Devam" / "Kış temasını aç") değişmez.
+- Android versionCode 16 (15 yayınlanmadan değişti). iOS build numarası iOS'un kendi sırasıyla.
+
 ### 2026-12-25 · 1.4.4 ekleri: kampanya kartı, widget hatırlatması ve ödülü, YDS fiyatı (kullanıcı kararı)
 
 Çökme düzeltmeleriyle aynı sürümde çıkar. iOS build 58, Android versionCode 15 (57 ve 14 mağazaya gönderilmez).
