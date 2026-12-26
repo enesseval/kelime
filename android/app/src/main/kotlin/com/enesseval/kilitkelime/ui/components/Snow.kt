@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -74,6 +75,8 @@ fun Density.edgeSnow(left: Float, right: Float, top: Float, radius: Float, rise:
 fun snowWave(x: Float): Float = 0.7f + 0.2f * sin(x / 13f) + 0.1f * sin(x / 4.7f)
 
 private val SnowShade = Color(0xFFDCE9F5)
+/** The outline of snow that lies against a light ground, where white would not show. */
+private val SnowEdge = Color(0xFFB9CDE0)
 private const val STEP_MS = 100L
 private const val FLAKE_MS = 700L
 
@@ -115,11 +118,29 @@ private fun snowPath(pieces: List<SnowPiece>, levels: FloatArray, below: Float):
     return path
 }
 
+/** The wavy top alone of each unswept run. */
+private fun snowCrest(pieces: List<SnowPiece>, levels: FloatArray): Path {
+    val path = Path()
+    var open = false
+    pieces.forEachIndexed { i, piece ->
+        if (levels[i] <= 0f) {
+            open = false
+        } else {
+            val y = piece.base - piece.height * levels[i]
+            if (open) path.lineTo(piece.x, y) else path.moveTo(piece.x, y)
+            open = true
+        }
+    }
+    return path
+}
+
 /** A region painted once into a picture; each frame only puts the picture up. */
-private fun Density.picture(pieces: List<SnowPiece>, levels: FloatArray, width: Int): Pair<ImageBitmap, Offset>? {
+private fun Density.picture(pieces: List<SnowPiece>, levels: FloatArray, width: Int, onLight: Boolean): Pair<ImageBitmap, Offset>? {
     if (pieces.isEmpty() || width <= 0) return null
     val below = 1.dp.toPx()
-    val top = floor(pieces.minOf { it.base - it.height })
+    val line = 1.dp.toPx()
+    // Half the outline lies above the snow.
+    val top = floor(pieces.minOf { it.base - it.height } - line)
     val height = ceil(pieces.maxOf { it.base } + below - top).toInt()
     if (height <= 0) return null
     val bitmap = ImageBitmap(width, height)
@@ -128,7 +149,8 @@ private fun Density.picture(pieces: List<SnowPiece>, levels: FloatArray, width: 
     CanvasDrawScope().draw(this, androidx.compose.ui.unit.LayoutDirection.Ltr, Canvas(bitmap), Size(width.toFloat(), height.toFloat())) {
         drawContext.transform.translate(0f, -top)
         drawPath(shade, SnowShade)
-        drawPath(white, Color.White)
+        drawPath(white, if (onLight) SnowShade else Color.White)
+        if (onLight) drawPath(snowCrest(pieces, levels), SnowEdge, style = Stroke(line))
     }
     return bitmap to Offset(0f, top)
 }
@@ -147,6 +169,7 @@ fun rememberSnow(
     reach: Density.(Offset) -> Boolean,
     onSwept: () -> Unit = {},
     tap: Density.(Offset) -> Unit = {},
+    onLight: (Int) -> Boolean = { false },
 ): Modifier {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -281,7 +304,7 @@ fun rememberSnow(
         val made = regions(size)
         if (lying.levels.map { it.size } != made.map { it.size }) lying.levels = made.map { FloatArray(it.size) { 1f } }
         lying.regions = made
-        val pictures = made.indices.mapNotNull { picture(made[it], lying.levels[it], ceil(size.width).toInt()) }
+        val pictures = made.indices.mapNotNull { picture(made[it], lying.levels[it], ceil(size.width).toInt(), onLight(it)) }
         onDrawWithContent {
             drawContent()
             pictures.forEach { (image, at) -> drawImage(image, at) }

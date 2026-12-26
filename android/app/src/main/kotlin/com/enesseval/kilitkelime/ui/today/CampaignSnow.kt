@@ -8,6 +8,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.dp
 import com.enesseval.kilitkelime.ui.components.edgeSnow
 import com.enesseval.kilitkelime.ui.components.rememberSnow
+import com.enesseval.kilitkelime.ui.theme.Palette
 
 /**
  * The snow on top of the campaign card (6 to 10 dp) and of its button (4 to 6), where [button] is inside the
@@ -17,7 +18,10 @@ import com.enesseval.kilitkelime.ui.components.rememberSnow
 fun rememberCampaignSnow(button: () -> Rect, onOpen: () -> Unit, onSwept: () -> Unit): Modifier {
     val rect by rememberUpdatedState(button)
     val above = 12.dp
+    val light = !Palette.current.isDark
     return rememberSnow(
+        // The card's own snow stands against the page; the button's lies on the card's green.
+        onLight = { light && it == 0 },
         above = above,
         regions = { size ->
             val top = above.toPx()

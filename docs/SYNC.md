@@ -171,6 +171,9 @@ A70'te (test paketi, sahte kampanya): süpürme/geri dolma, dokunma, dikey kayd�
 karşılama ekranı (düğmeler, İncele, büyük yazı 2.0, animasyonsuz), 20 soğuk açılış ve ödeme ekranında 5 `am kill`: çökme 0.
 Denenemedi: gerçek mağaza fiyatı/kampanyası, ömür boyu sahibi, düşük güç modu, titreşim hissi, ekran okuyucu. (Sayfalarda yana
 kayan alan yok.) AAB 26.12 02:12, versionCode 15.
+*Android (26.12), son görsel düzeltme:* açık modda indirim kartının üstündeki kar `#DCE9F5` gövde + 1 dp `#B9CDE0` üst çizgi
+(koyuda ve düğmede beyaz); karlı bölümlerde başlık-kart arası 6 → 10 dp (ölçülen boşluk en az 6,5 dp); "Kış teması" satırına üstte
+ve altta 4 dp pay. AAB yeniden üretildi (aynı ad).
 
 *iOS (26.12), 5-7:* kar `App/Components/Snow.swift` (`surfaceCard`'a bağlı), kurallar `KelimeCore` `Winter.swift`; koyu görünüm
 pencereden zorlanır. Karşılama ekranı `App/Onboarding/WinterWelcomeView.swift` (`WhatsNew.version` 1.4.4). Yağış burada da sayfa

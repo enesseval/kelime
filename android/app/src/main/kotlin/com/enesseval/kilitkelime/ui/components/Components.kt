@@ -249,7 +249,8 @@ fun ProCorner(show: Boolean, content: @Composable BoxScope.() -> Unit) {
 @Composable
 fun SettingsSection(title: String, content: @Composable ColumnScope.() -> Unit) {
     val c = Palette.current
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // With snow on the card the title stands further off: at least 6 dp stay clear above the snow.
+    Column(verticalArrangement = Arrangement.spacedBy(if (LocalSnow.current) 10.dp else 6.dp)) {
         Text(title, style = KelimeType.ui(12.sp, FontWeight.SemiBold).copy(letterSpacing = 0.7.sp), color = c.ink2, modifier = Modifier.padding(start = 4.dp))
         Column(
             modifier = Modifier.snowCard(16.dp, rise = 4.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(16.dp)),

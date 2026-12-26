@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.ui.profile
 
+import com.enesseval.kilitkelime.ui.components.LocalSnow
 import com.enesseval.kilitkelime.ui.components.snowCard
 import com.enesseval.kilitkelime.core.model.WinterTheme
 import com.enesseval.kilitkelime.notifications.CampaignNotifier
@@ -361,9 +362,12 @@ fun ProfileScreen() {
 
         SettingsSection("UYGULAMA") {
             if (WinterTheme.season(app.model.clock.today)) {
-                SettingsToggle(WinterTheme.TOGGLE, WinterTheme.chosen(lock?.winterTheme, androidx.compose.foundation.isSystemInDarkTheme()), detail = WinterTheme.TOGGLE_DETAIL) { on ->
-                    Analytics.signal(Analytics.Signal.WINTER_TOGGLE, mapOf("on" to "$on"))
-                    scope.launch { app.model.prefs.update { it.copy(winterTheme = on) } }
+                // The first row sits right under the card's snow: a little more air round its two lines.
+                Box(Modifier.padding(vertical = if (LocalSnow.current) 4.dp else 0.dp)) {
+                    SettingsToggle(WinterTheme.TOGGLE, WinterTheme.chosen(lock?.winterTheme, androidx.compose.foundation.isSystemInDarkTheme()), detail = WinterTheme.TOGGLE_DETAIL) { on ->
+                        Analytics.signal(Analytics.Signal.WINTER_TOGGLE, mapOf("on" to "$on"))
+                        scope.launch { app.model.prefs.update { it.copy(winterTheme = on) } }
+                    }
                 }
                 Divider()
             }
