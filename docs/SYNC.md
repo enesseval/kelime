@@ -183,6 +183,9 @@ sekmeler, açık/koyu, anahtar, karşılama ekranı (İncele, Kış temasını a
 kapalıyken bildirime dokunma, 20 soğuk açılış: çökme 0. Denenemedi: cihazda akıcılık ve titreşim, gerçek kampanya fiyatı, düşük güç
 modu, VoiceOver, 1 Mart (yalnız birim testi). iOS build 58.
 
+*iOS (26.12), son görsel düzeltme:* açık modda indirim kartının üstündeki kar `#DCE9F5` gövde + `#B9CDE0` çizgi (koyuda ve
+düğmede beyaz); kar açıkken Ayarlar'da başlık-kart arası 6 → 14 pt; alt yazılı ayar satırı içeriğe göre büyür (üst-alt 10 pt).
+
 **4. YDS planı fiyatı.** Para birimi TRY ise bugünkü "149,99 TL" biçimi, değilse mağazanın kendi fiyat metni
 (`lifetimeCampaignPrice` kuralı). Fiyatın geçtiği her yerde. iOS [x] Android [x]
 
