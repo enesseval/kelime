@@ -140,6 +140,11 @@ kelime ezberleme 178, ingilizce 247. Anahtar kelimeler 20.12'den beri aynı; yü
 günlük aktif 31 → 71) aynı anda, yani kelime değişikliğinden değil indirme hızından. Karar: 1.4.3 incelemedeyken alan kilitli,
 dokunulmadı; değişiklik 1.4.4 ile.
 
+27.12.2026 (Storelift ücretsiz plan, Türkiye, 10 kelime; araç farklı, sayılar birebir karşılaştırılamaz): kelime kartları 5,
+kelime bulmaca 17, kelime öğrenme 24, ingilizce widget 29, kelime ezberleme 34, ingilizce öğren 51, kelime öğren 51,
+ingilizce kurs 54, ingilizce kelime 61, ezber 94. Kolay ve yakın olan: kelime bulmaca (zorluk 14), kelime öğren (27), ezber (5).
+Öndeki rakip: Kolay İngilizce Kelime Öğren (36.977 değerlendirme; bizde 12). App Store Connect Storelift'e bağlı değil.
+
 ## Açıklama
 Telefonuna günde onlarca kez bakıyorsun. Kilit Kelime, bu bakışları İngilizce kelime öğrenmeye çeviriyor: kilit ekranına eklediğin widget gün boyu sana yeni kelimeler gösterir, anlamıyla ve örnek cümlesiyle.
 
