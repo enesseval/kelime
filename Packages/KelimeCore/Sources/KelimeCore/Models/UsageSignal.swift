@@ -73,6 +73,10 @@ public struct UsageSignal: Equatable, Sendable {
     public static func purchaseFailed(product: String, source: PaywallTrigger, reason: String) -> UsageSignal {
         UsageSignal("paywall.purchaseFailed", ["product": product, "source": source.rawValue, "reason": reason])
     }
+    /// The store prices did not load while the page was open; `reason` is network, timeout, empty or other.
+    public static func paywallPricesFailed(source: PaywallTrigger, reason: PriceFailure) -> UsageSignal {
+        UsageSignal("paywall.pricesFailed", ["source": source.rawValue, "reason": reason.rawValue])
+    }
     /// The paywall closed without a purchase; `seconds` is the time on screen, a whole number.
     public static func paywallDismissed(source: PaywallTrigger, seconds: Double) -> UsageSignal {
         UsageSignal("paywall.dismissed", ["source": source.rawValue, "seconds": String(max(0, Int(seconds.rounded())))])

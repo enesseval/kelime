@@ -52,19 +52,17 @@ struct TrialSummaryView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             VStack(spacing: 4) {
-                Button { Task { await buyYearly() } } label: {
-                    if working { ProgressView().tint(Palette.onAccent) } else { Text(TrialSummary.primaryTitle(trialEligible: app.purchases.trialEligible)) }
-                }
-                .buttonStyle(PrimaryButtonStyle(height: 52))
-                .disabled(working || app.purchases.annual == nil)
-                .opacity(app.purchases.annual == nil ? 0.6 : 1)
-                if let line = priceLine {
-                    Text(line)
-                        .font(KelimeFont.ui(12, relativeTo: .caption))
-                        .foregroundStyle(Palette.ink2)
-                        .multilineTextAlignment(.center)
-                        .padding(.vertical, 2)
-                }
+                BuyButton(package: app.purchases.annual, title: TrialSummary.primaryTitle(trialEligible: app.purchases.trialEligible),
+                          height: 52, working: working) { Task { await buyYearly() } }
+                // The price line's place is kept, so the button does not move when the prices come.
+                Text(priceLine ?? TrialSummary.priceLine(yearly: "000,00 TL", perMonth: "00,00 TL"))
+                    .font(KelimeFont.ui(12, relativeTo: .caption))
+                    .foregroundStyle(Palette.ink2)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 2)
+                    .opacity(priceLine == nil ? 0 : 1)
+                    .accessibilityHidden(priceLine == nil)
                 LegalLinksRow(termsTitle: "Kullanım Koşulları") { Task { await restore() } }
                     .disabled(working)
                 Button(TrialSummary.otherPlans) { showingPaywall = true }
@@ -84,6 +82,7 @@ struct TrialSummaryView: View {
         .task { await app.purchases.loadProducts() }
         .toast($toast)
         .trackPaywall(.trialEnded)
+        .trackPricesFailed(.trialEnded, active: !showingPaywall)
         .background(Palette.background.ignoresSafeArea())
         .paywallPresentation(isPresented: $showingPaywall) {
             WidgetPaywall(request: AppRouter.PaywallRequest(trigger: .trialEnded)).environment(app)

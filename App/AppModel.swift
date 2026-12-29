@@ -229,6 +229,9 @@ final class AppModel {
             }
             #if DEBUG
             // `-showWhatsNew 1` opens the 1.4.0 pages (preview, nothing recorded); `-whatsNewPage 2` starts on that page.
+            if UserDefaults.standard.bool(forKey: "showTrialSummary") {
+                Task { try? await Task.sleep(for: .seconds(3)); await devShowTrialSummary() }
+            }
             if UserDefaults.standard.bool(forKey: "showWelcome") {
                 Task { try? await Task.sleep(for: .seconds(3)); await devShowWhatsNew(winter: true) }
             }

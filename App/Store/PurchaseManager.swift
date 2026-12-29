@@ -101,7 +101,9 @@ final class PurchaseManager {
     }
     /// The free-trial texts apply ("7 gün deneme").
     var offersTrial: Bool { yearlyIntro == .trial }
-    private(set) var loadingProducts = false
+    /// The loading of the prices; the buy buttons read it.
+    private(set) var priceLoad = PriceLoad()
+    var loadingProducts: Bool { priceLoad.phase == .loading }
     private(set) var lastError: String?
     /// What RevenueCat last reported, for Geliştirici: active entitlements and products.
     private(set) var diagnostics = "Henüz okunmadı"
@@ -251,25 +253,49 @@ final class PurchaseManager {
         await CampaignStore.syncNotifications(campaign: campaign, lifetimePrice: lifetimeCampaignPrice, discounted: campaignDiscounted, isLifetime: isLifetime)
     }
 
+    /// Loads the prices. After 15 s without an answer the pages say so and a new try can start;
+    /// an answer that still comes later is used.
     func loadProducts() async {
-        guard Self.isOnSale, packages.isEmpty, !loadingProducts else { return }
-        loadingProducts = true
-        defer { loadingProducts = false }
+        guard Self.isOnSale, packages.isEmpty, let attempt = priceLoad.start() else { return }
+        Task { [weak self] in
+            try? await Task.sleep(for: PriceLoad.limit)
+            self?.priceLoad.timedOut(attempt)
+        }
         do {
             let order: [PackageType] = [.monthly, .annual, .lifetime]
+            #if DEBUG
+            try await DevPrices.hold(attempt)
+            #endif
             let offering = try await Purchases.shared.offerings().current
             campaignMetadata = NewYearCampaign.parse(offering?.metadata, now: AppClock.system.now)
             campaignKnown = true
             let available = offering?.availablePackages ?? []
-            packages = available.sorted { (order.firstIndex(of: $0.packageType) ?? 9) < (order.firstIndex(of: $1.packageType) ?? 9) }
+            if !available.isEmpty {
+                packages = available.sorted { (order.firstIndex(of: $0.packageType) ?? 9) < (order.firstIndex(of: $1.packageType) ?? 9) }
+                #if DEBUG
+                packages = DevPrices.filter(packages)
+                #endif
+            }
+            priceLoad.answered(attempt, hasPrices: !packages.isEmpty)
             if packages.isEmpty { lastError = "Ürünler yüklenemedi" }
             if let annual {
                 let status = await Purchases.shared.checkTrialOrIntroDiscountEligibility(product: annual.storeProduct)
                 trialEligible = status != .ineligible
             }
         } catch {
+            priceLoad.failed(attempt, PriceFailure.classify(Self.errorChain(error)))
             lastError = "Ürünler yüklenemedi"
         }
+    }
+
+    private static func errorChain(_ error: any Error) -> [(domain: String, code: Int)] {
+        var chain: [(domain: String, code: Int)] = []
+        var next: NSError? = error as NSError
+        while let current = next, chain.count < 5 {
+            chain.append((current.domain, current.code))
+            next = current.userInfo[NSUnderlyingErrorKey] as? NSError
+        }
+        return chain
     }
 
     /// Buys `package` and sends the paywall's purchase signals (`paywall.purchaseStarted`,

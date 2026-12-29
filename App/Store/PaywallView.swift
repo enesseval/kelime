@@ -75,12 +75,6 @@ struct PaywallView: View {
                                  badge: purchases.annualSaving.map { "%\($0) tasarruf" } ?? "En avantajlı")
                         planCard(.lifetime, title: "Ömür boyu", price: purchases.lifetime?.storeProduct.localizedPriceString, note: "Tek seferlik ödeme, abonelik yok", badge: nil)
                     }
-                    if purchases.packages.isEmpty && !purchases.loadingProducts {
-                        Button("Fiyatlar yüklenemedi · Tekrar dene") { Task { await purchases.loadProducts() } }
-                            .font(KelimeFont.ui(13, weight: .semibold, relativeTo: .footnote))
-                            .foregroundStyle(Palette.accent)
-                            .frame(minHeight: 32)
-                    }
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 40)
@@ -111,6 +105,7 @@ struct PaywallView: View {
             Analytics.send(.paywallPlanSelected(plan: new == .annual ? "yearly" : new == .monthly ? "monthly" : "lifetime", source: request.trigger))
         }
         .toast($toast)
+        .trackPricesFailed(request.trigger)
         .task {
             appeared = true
             await purchases.loadProducts()
@@ -176,16 +171,14 @@ struct PaywallView: View {
         .accessibilityHint(feature.detail)
     }
 
+    private var priceFailed: Bool {
+        if case .failed = purchases.priceLoad.phase { return selectedPackage == nil }
+        return false
+    }
+
     private var footer: some View {
         VStack(spacing: 8) {
-            Button {
-                Task { await buy() }
-            } label: {
-                if working { ProgressView().tint(Palette.onAccent) } else { Text(ctaTitle) }
-            }
-            .buttonStyle(PrimaryButtonStyle(height: 56))
-            .disabled(working || selectedPackage == nil)
-            .opacity(selectedPackage == nil ? 0.6 : 1)
+            BuyButton(package: selectedPackage, title: ctaTitle, height: 56, working: working) { Task { await buy() } }
             // Two lines kept for every plan, so the button does not move when the plan changes.
             Text(plan == .lifetime ? "Tek seferlik ödeme; abonelik değildir, yenilenmez. Satın alımın Geri yükle ile her cihazına gelir." : "Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse yenilenir. Ayarlar › Apple Kimliği › Abonelikler'den yönetilir.")
                 .font(KelimeFont.ui(11, relativeTo: .caption2))
@@ -206,7 +199,9 @@ struct PaywallView: View {
         .padding(.horizontal, 20)
         .padding(.top, 24)
         .padding(.bottom, 8)
-        .background(LinearGradient(colors: [.clear, .black.opacity(0.85), .black], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
+        // With the "prices did not load" line on top, the backing starts dark, so the line does not lie on the plans.
+        .background(LinearGradient(colors: [.black.opacity(priceFailed ? 0.9 : 0), .black.opacity(priceFailed ? 0.95 : 0.85), .black],
+                                   startPoint: .top, endPoint: .bottom).ignoresSafeArea())
     }
 
     private var subtitle: String {

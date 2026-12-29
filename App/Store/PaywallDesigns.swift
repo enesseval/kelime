@@ -253,6 +253,7 @@ struct PaywallFrame<Content: View>: View {
         }
         .screenBackground()
         .toast($toast)
+        .trackPricesFailed(source)
         .task { await purchases.loadProducts() }
         .onChange(of: purchases.isPro) { _, pro in if pro { closePaywall() } }
         .onChange(of: plan) { _, new in Analytics.send(.paywallPlanSelected(plan: new.signalName, source: source)) }
@@ -295,12 +296,7 @@ struct PaywallFrame<Content: View>: View {
 
     private var footer: some View {
         VStack(spacing: 8) {
-            Button { Task { await buy() } } label: {
-                if working { ProgressView().tint(Palette.onAccent) } else { Text(purchases.ctaTitle(plan)) }
-            }
-            .buttonStyle(PrimaryButtonStyle(height: 54))
-            .disabled(working || purchases.package(plan) == nil)
-            .opacity(purchases.package(plan) == nil ? 0.6 : 1)
+            BuyButton(package: purchases.package(plan), title: purchases.ctaTitle(plan), working: working) { Task { await buy() } }
             Text(legalNote)
                 .font(KelimeFont.ui(11, relativeTo: .caption2))
                 .foregroundStyle(Palette.ink2)
