@@ -66,9 +66,9 @@ dokunulur.
 Kuralların tamamı `docs/V1_5_PLAN.md`; burada yalnız durum tutulur. Kelime dosyası `almanca.json` repoya girmez.
 
 - 1. İçerik dosyası, migration, aktarım (plan 1). iOS [x] Android [x]
-- 2. Deste ve dil ayrımı (plan 2). iOS [ ] Android [x]
-- 3. İlk 100 ücretsiz, kalan Pro (plan 3). iOS [ ] Android [x]
-- 4. Ekranlar, seslendirme, arama, Yenilikler (plan 4). iOS [ ] Android [x]
+- 2. Deste ve dil ayrımı (plan 2). iOS [x] Android [x]
+- 3. İlk 100 ücretsiz, kalan Pro (plan 3). iOS [x] Android [x]
+- 4. Ekranlar, seslendirme, arama, Yenilikler (plan 4). iOS [x] Android [x]
 - 5. Pro sayfası (plan 5). iOS [ ] Android [x]
 - 6. Ölçüm (plan 6). iOS [ ] Android [x]
 - 7. Yalnız Almanca: öğrenilen dil seçimi, ilk açılış, Konular, Almanca oyun ve bulmacalar (plan 8). iOS [ ] Android [x]
