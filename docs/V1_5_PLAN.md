@@ -148,5 +148,12 @@ Almancalı hâl `1.5-almanca-yedek` etiketinde durur; çok dilli iş yetişmezse
 - **Pro sayfası:** ilk madde dil sayısına göre: tek ek dilde bugünkü metin; birden çoksa **"{N} dil daha, her birinde ilk 100 kelime ücretsiz"**. Kelime ve dil sayısı içerikten okunur, elle yazılmaz.
 - **Sorular:** İngilizce dışında "kelimeyi yaz" sorusu yok; şıklar hep aynı dilden; büyük-küçük harf ve artikel olduğu gibi.
 - **Harf isteyen oyunlar:** yalnız A-Z harfli kelimeler. Kaydı "bulmaca yok" olan dilde bulmaca kartları gizlenir.
+- **Netleşenler (iki platform aynı):**
+  - Ayar metni virgülle ayrılmış kodlar, kayıt sırasıyla: `en,de`. Tanınmayan kod atlanır, küme boş kalırsa `en`.
+  - Dil sayfasındaki anahtar o dili kümeye ekler/çıkarır. Bir ek dil ilk açıldığında İngilizce açıksa "İngilizce de kalsın mı?" bir kez sorulur: **"Evet, kalsın"** / **"Yalnız {dil}"** ("Yalnız" yalnız İngilizceyi kapatır, öteki ek dillere dokunmaz).
+  - Paylaşım, davet ve kampanya metnindeki dil adı: İngilizce açıksa "İngilizce", değilse kayıt sırasındaki ilk açık dil.
+  - Birden çok ek dil varken Pro alt başlığı: **"İngilizce ücretsiz. Pro ile diğer diller de tamamen açılır."**
+  - Yenilikler sayfası tek sayfadır ve kayıttan yazılır: tek ek dilde bugünkü "Almanca geldi"; birden çoksa başlık **"Yeni diller geldi"**, altında dillerin adları, sonra **"Her birinde ilk 100 kelime ücretsiz."**, düğme **"Dil seç"** (Profil › Öğrendiğim diller). Bir kez çıkar.
+  - `DeckID` sabit listesinde ek dil bulunmaz; dil desteleri kayıttan gelir, `ALMANCA` kimliği veritabanında aynen kalır.
 - **Ölçüm:** `german.*` sinyalleri `lang.*` olur, `language` alanıyla; paywall sebebi `german` → `language`. Almanca için eski adlar yayına çıkmadığından taşıma gerekmez.
 - **Test:** üç uydurma dilli içerikle bütün havuzlar (hiçbir ekranda kapalı dilden kelime yok), eski ayar değerlerinden geçiş, dosyası olmayan dil, bir dil kapanıp açılınca ilerleme. {en} iken her şey 1.4.4 gibi.
