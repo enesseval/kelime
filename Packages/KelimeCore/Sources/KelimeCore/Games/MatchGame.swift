@@ -16,7 +16,7 @@ public struct MatchGame: Sendable {
         public var id: String { card.id + (side == .english ? "-en" : "-tr") }
         /// What the tile shows: the round's cards share one ending and capital-letter style
         /// (`OptionStyle.display`), so punctuation never pairs a tile with its partner.
-        public var text: String { shown ?? (side == .english ? card.word : card.primaryMeaning) }
+        public var text: String { shown ?? (side == .english ? card.displayWord : card.primaryMeaning) }
         var shown: String?
     }
 
@@ -41,7 +41,8 @@ public struct MatchGame: Sendable {
 
     public init(cards: [Card], seed: UInt64 = UInt64.random(in: 0...UInt64.max)) {
         rng = SeededGenerator(seed: seed)
-        let englishShown = OptionStyle.display(cards.map(\.word))
+        // German nouns carry their article and keep their capitals.
+        let englishShown = OptionStyle.display(cards.map(\.displayWord), changeCase: !cards.contains(where: \.isGerman))
         let turkishShown = OptionStyle.display(cards.map(\.primaryMeaning), changeCase: false)
         let shownEnglish = Dictionary(zip(cards.map(\.id), englishShown), uniquingKeysWith: { first, _ in first })
         let shownTurkish = Dictionary(zip(cards.map(\.id), turkishShown), uniquingKeysWith: { first, _ in first })

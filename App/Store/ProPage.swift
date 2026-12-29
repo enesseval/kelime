@@ -124,7 +124,7 @@ private struct PaywallLockScreen: View {
         // widen the content.
         VStack(spacing: 0) {
             Capsule().fill(.black).frame(width: 78, height: 22).padding(.top, 9)
-            Text(TurkishDate.header(.now))
+            Text(TurkishDate.lockScreen(.now))
                 .font(.system(size: 15, weight: .semibold))
                 .padding(.top, 8)
             Text("9:41")

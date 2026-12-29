@@ -307,7 +307,7 @@ struct LockScreenPhone<Overlay: View>: View {
         DevicePhone(hour: hour, height: height) {
             ZStack(alignment: .top) {
                 VStack(spacing: 2) {
-                    Text(TurkishDate.header(.now))
+                    Text(TurkishDate.lockScreen(.now))
                         .font(KelimeFont.ui(15 * scale, weight: .semibold))
                         .opacity(0.85)
                     Text(time)

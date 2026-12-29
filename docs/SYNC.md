@@ -104,6 +104,10 @@ Android notu (29.12):
   listelerinde, haftanın kelimesinde, büyük widget'taki zorlananlarda, bahçede ve sonuç kartında artikelle yazılır; Almanca
   şıkların büyük-küçük harfi değiştirilmez (Android widget testi ve Hızlı Tekrar); Almanca cevaba harf ipucu verilmez;
   700 dp'den kısa ekranda Pro sayfasındaki telefon 120 dp'ye iner, fiyatlar kaydırmadan görünür.
+- iOS öz denetimi (29.12) bunları uyguladı; Android'de de bakılmalı: widget testinde ve saatte doğru cevap artikelli
+  şıkla karşılaştırılır (iOS'ta "der …" doğru seçilince yanlış sayılıyordu); Eşleştir kutuları Almanca ismi artikelle
+  ve büyük-küçük harfe dokunmadan gösterir. Test: `germanNounsAreAnsweredAndShownWithTheirArticle`. Kilit ekranı
+  önizlemelerinde tarih gerçek iPhone'daki gibi virgülsüz ("29 Aralık Salı"; yalnız iOS).
 
 ### 2026-12-25 · 1.4.4 ekleri: kampanya kartı, widget hatırlatması ve ödülü, YDS fiyatı (kullanıcı kararı)
 

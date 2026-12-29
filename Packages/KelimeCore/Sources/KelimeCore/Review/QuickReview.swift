@@ -37,6 +37,8 @@ public struct ReviewQuestion: Sendable, Equatable, Identifiable {
     /// What went wrong in a typed answer, in Turkish, when it was close: one letter off, two
     /// letters swapped, a few letters off. Nil when it was right, empty or not close.
     public func mistakeHint(_ answer: String) -> String? {
+        // German is only asked with choices: letter-by-letter advice would compare two different words.
+        guard !card.isGerman else { return nil }
         let typed = Array(Self.asciiUpper(answer.trimmingCharacters(in: .whitespaces)))
         let word = Array(Self.asciiUpper(card.word))
         guard !typed.isEmpty, typed != word, typed.count == word.count else { return nil }

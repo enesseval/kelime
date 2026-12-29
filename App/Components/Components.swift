@@ -195,6 +195,11 @@ enum TurkishDate {
         guard let space = text.lastIndex(of: " ") else { return text }
         return text[..<space] + "," + text[space...]
     }
+
+    /// The date as a real iPhone lock screen writes it, without the comma: "29 Aralık Salı".
+    static func lockScreen(_ date: Date) -> String {
+        header(date).replacingOccurrences(of: ",", with: "")
+    }
 }
 
 extension View {

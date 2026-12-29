@@ -166,6 +166,39 @@ struct GermanTests {
         }
     }
 
+    @Test(arguments: [LearningLanguage.en, .de], [false, true])
+    func queueReviewWatchAndSentenceRoundsKeepToOneLanguage(_ language: LearningLanguage, isPro: Bool) async throws {
+        let db = try await makeDatabase(language)
+        try await db.writer.write { db in
+            try pro(isPro, db)
+            let clock = AppClock.fixed(Date(timeIntervalSince1970: 1_780_000_000), timeZone: TimeZone(identifier: "Europe/Istanbul")!)
+            var rng = SeededGenerator(seed: 3)
+            let german = language == .de
+            let meanings = Dictionary(grouping: try Card.fetchAll(db), by: \.lang)
+                .mapValues { Set($0.flatMap { [$0.meaning, $0.word, $0.displayWord] }) }
+            let own = try #require(meanings[language.countCode])
+
+            let queue = try WidgetQueue.refill(db: db, clock: clock, using: &rng)
+            #expect(!queue.isEmpty)
+            #expect(queue.allSatisfy { isGerman($0.cardID) == german && $0.quizOptions.allSatisfy(own.contains) })
+            let watch = try WatchPayload.make(db: db, clock: clock, using: &rng)
+            #expect(!watch.slots.isEmpty && watch.slots.allSatisfy { $0.card.lang == language.countCode })
+            let review = try QuickReview.makeQuestions(db: db, today: clock.today, using: &rng)
+            #expect(!review.isEmpty)
+            for question in review {
+                #expect(question.card.lang == language.countCode)
+                if case .meaning(let options) = question.kind { #expect(options.allSatisfy(own.contains)) }
+            }
+            let games = try GamePool.cards(count: 40, singleWords: false, db: db, today: clock.today, using: &rng)
+            #expect(games.allSatisfy { $0.lang == language.countCode })
+            let gaps = try GapFill.questions(db: db, cards: games, using: &rng)
+            #expect(gaps.allSatisfy { $0.options.allSatisfy(own.contains) })
+            // The placement test is English only, whatever is learned.
+            let placement = try PlacementTest.questions(db: db, using: &rng)
+            #expect(placement.values.joined().allSatisfy { !$0.card.isGerman })
+        }
+    }
+
     @Test func switchingLanguageBackKeepsDecksAndProgress() async throws {
         let db = try await makeDatabase(.en, decks: [.b1, .yds])
         try await db.writer.write { db in
@@ -250,6 +283,22 @@ struct GermanTests {
 
     /// A short plain-letter German word would be typed in English; in German it never is
     /// (ä/ö/ü/ß are not on the letter keys).
+    @Test func germanNounsAreAnsweredAndShownWithTheirArticle() throws {
+        let card = TestSupport.germanCard(1)
+        #expect(card.displayWord != card.word)
+        for (answer, right) in [(card.displayWord, true), ("die Falsch", false)] {
+            let snapshot = WidgetSnapshot(date: .now, card: card, quizOptions: [card.displayWord, "die Falsch"], quizAnswer: answer)
+            #expect(snapshot.quizCorrect == right)
+            var watch = WatchPayload(generatedAt: .now, slots: [.init(start: .distantPast, card: card, state: .new, quizOptions: snapshot.quizOptions)],
+                                     reviewedToday: 0, reviewedDay: LocalDate(year: 2026, month: 6, day: 1))
+            watch.apply(.answer(cardID: card.id, option: answer, slotStart: .distantPast))
+            #expect((watch.slots[0].state == .struggling) == !right)
+        }
+        let game = MatchGame(cards: (0..<6).map { TestSupport.germanCard($0) }, seed: 1)
+        #expect(game.english.compactMap { $0 }.allSatisfy { $0.text == $0.card.displayWord })
+        #expect(ReviewQuestion(card: card, kind: .write).mistakeHint("x") == nil)
+    }
+
     @Test func germanWordsAreNeverTyped() async throws {
         let words = ["Haus", "Baum", "Hund", "Tisch", "Stuhl", "Buch"].map { word in
             var card = TestSupport.germanCard(0, article: nil, pos: .verb)

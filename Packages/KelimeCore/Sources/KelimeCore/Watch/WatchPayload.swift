@@ -191,7 +191,7 @@ public struct WatchPayload: Codable, Sendable, Equatable {
             guard let i = slots.firstIndex(where: { $0.start == slotStart && $0.card.id == id }),
                   slots[i].quizAnswer == nil else { return }
             slots[i].quizAnswer = option
-            if option != slots[i].card.word { setState(.struggling, for: id) }
+            if option != slots[i].card.displayWord { setState(.struggling, for: id) }
             reviewedToday += 1
         case .practice(let id, let correct):
             if !correct { setState(.struggling, for: id) }

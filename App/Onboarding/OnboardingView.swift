@@ -444,7 +444,7 @@ struct LockScreenMockup: View {
         ZStack(alignment: .top) {
             RoundedRectangle(cornerRadius: 40, style: .continuous).fill(wallpaper.background)
             VStack(spacing: 4) {
-                Text(TurkishDate.header(.now))
+                Text(TurkishDate.lockScreen(.now))
                     .font(KelimeFont.ui(14, weight: .semibold))
                     .opacity(0.85)
                 Text("9:41")
