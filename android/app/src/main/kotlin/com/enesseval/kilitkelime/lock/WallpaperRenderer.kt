@@ -128,12 +128,12 @@ class WallpaperRenderer(private val context: Context) {
         var size = screenW * if (card.isPhrase) 0.085f else 0.15f
         val p = paint(serif, size, ink)
         if (!card.isPhrase) {
-            while (p.measureText(card.word) > width && size > screenW * 0.06f) {
+            while (p.measureText(card.display) > width && size > screenW * 0.06f) {
                 size *= 0.92f
                 p.textSize = size
             }
         }
-        return Block(layout(card.word, p, width, if (card.isPhrase) 2 else 1), 0)
+        return Block(layout(card.display, p, width, if (card.isPhrase || card.isGerman) 2 else 1), 0)
     }
 
     private fun layoutText(spec: Spec, width: Int, screenW: Int, ink: Int, ink2: Int): List<Block> {
@@ -147,7 +147,7 @@ class WallpaperRenderer(private val context: Context) {
                 Block(layout("${card.pos.label} · ${card.meaning}", paint(sans, body, ink, 500), width, 2), gap),
             )
             WidgetMode.DICTIONARY -> listOf(
-                Block(layout("${card.word.uppercase(java.util.Locale.ROOT)} (${card.pos.label})", paint(sans, screenW * 0.06f, ink, 700), width, 2), 0),
+                Block(layout("${if (card.isGerman) card.display else card.word.uppercase(java.util.Locale.ROOT)} (${card.pos.label})", paint(sans, screenW * 0.06f, ink, 700), width, 2), 0),
                 Block(layout(card.meaning, paint(sans, body, ink, 400), width, 2), gap),
             )
             WidgetMode.SENTENCE -> listOf(
@@ -162,9 +162,9 @@ class WallpaperRenderer(private val context: Context) {
                 val (first, blanks) = card.selfTestPattern
                 val answer = spec.phase == WidgetSnapshot.Phase.ANSWER
                 add(Block(layout(card.meaning, paint(sans, screenW * 0.06f, ink, 600), width, 2), 0))
-                add(Block(layout(if (answer) card.word else "$first$blanks", paint(mono, screenW * 0.07f, ink, 500), width, 1), gap))
+                add(Block(layout(if (answer) card.display else "$first$blanks", paint(mono, screenW * 0.07f, ink, 500), width, 1), gap))
                 if (!answer) spec.previous?.let { prev ->
-                    add(Block(layout("Önceki: ${prev.word} · ${prev.meaning}", paint(sans, small, ink2, 400), width, 1), gap * 2))
+                    add(Block(layout("Önceki: ${prev.display} · ${prev.meaning}", paint(sans, small, ink2, 400), width, 1), gap * 2))
                 }
             }
         }

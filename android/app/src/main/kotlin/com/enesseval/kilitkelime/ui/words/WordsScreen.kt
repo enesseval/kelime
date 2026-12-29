@@ -253,9 +253,13 @@ private fun WordsList() {
                             androidx.compose.material3.Icon(Icons.Default.Lock, contentDescription = "Pro", tint = c.ink2, modifier = Modifier.size(18.dp))
                             Text("••••••", style = KelimeType.ui(16.sp), color = c.ink2)
                         }
-                    } else SwipeRow(
+                    } else if (item.locked) WordRow(item) { router.showPaywall(PaywallTrigger.GERMAN) }
+                    else SwipeRow(
                         item,
-                        onClick = { router.openWord(item.id) },
+                        onClick = {
+                            if (item.card.isGerman && search.isNotBlank()) Analytics.signal(Analytics.Signal.GERMAN_OPENED, mapOf("source" to "search"))
+                            router.openWord(item.id)
+                        },
                         onKnown = { scope.launch { app.model.write("swipe-known") { db -> LearningStore.record(LearningEvent.MarkedKnown, item.id, ReviewSource.WORD_DETAIL, app.model.clock, db) } } },
                         onStruggling = { scope.launch { app.model.write("swipe-struggling") { db -> LearningStore.record(LearningEvent.MarkedStruggling, item.id, ReviewSource.WORD_DETAIL, app.model.clock, db) } } },
                     )
@@ -379,10 +383,12 @@ fun WordRow(item: WordItem, onClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(item.card.word, style = KelimeType.english(22.sp), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(item.card.meaning, style = KelimeType.ui(14.sp), color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(com.enesseval.kilitkelime.ui.word.wordText(item.card), style = KelimeType.english(22.sp), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (!item.locked) Text(item.card.meaning, style = KelimeType.ui(14.sp), color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            StateChip(item.state)
+            if (item.card.isGerman) Text("DE", style = KelimeType.ui(11.sp, FontWeight.Bold), color = c.ink2, modifier = Modifier.border(1.dp, c.line, RoundedCornerShape(5.dp)).padding(horizontal = 5.dp, vertical = 2.dp))
+            if (item.locked) Icon(Icons.Default.Lock, contentDescription = "Pro", tint = c.ink2, modifier = Modifier.size(18.dp))
+            else StateChip(item.state)
             LevelChip(item.card.level)
         }
         Box(Modifier.padding(start = 20.dp).fillMaxWidth().height(1.dp).background(c.line))
@@ -424,6 +430,9 @@ private data class ListsData(
     val courseOn: Boolean,
     val decks: List<DeckProgress>,
     val lists: List<UserListSummary>,
+    /** German words in this build (0 = no German anywhere) and whether they are on the widget. */
+    val german: Int,
+    val germanOn: Boolean,
 )
 
 /**
@@ -442,12 +451,17 @@ private fun ListsView() {
     var importing by rememberSaveable { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<UserListSummary?>(null) }
     val data by loadData { db ->
-        ListsData(Curriculum.state(db), DeckQueries.courseEnabled(db), DeckQueries.progress(db), UserLists.summaries(db))
+        ListsData(
+            Curriculum.state(db), DeckQueries.courseEnabled(db), DeckQueries.progress(db), UserLists.summaries(db),
+            com.enesseval.kilitkelime.core.content.GermanImporter.count(db),
+            com.enesseval.kilitkelime.core.model.DeckID.ALMANCA in com.enesseval.kilitkelime.core.model.Preferences.load(db).enabledDecks,
+        )
     }
     val d = data ?: return
     val examsOn = d.decks.count { it.deck.tag != null && it.enabled }
     val listsOn = d.lists.count { it.list.enabled && it.total > 0 }
-    val onCount = if (d.course != null) (if (d.courseOn) 1 else 0) + examsOn + listsOn else d.decks.count { it.enabled } + listsOn
+    val onCount = (if (d.course != null) (if (d.courseOn) 1 else 0) + examsOn + listsOn else d.decks.count { it.enabled } + listsOn) +
+        (if (d.germanOn) 1 else 0)
     fun setDeck(deck: DeckProgress, on: Boolean) {
         scope.launch { app.model.writeAndRequeue("deck-${deck.deck.raw}", keepCurrent = false) { db -> DeckQueries.setEnabled(on, deck.deck, db) } }
     }
@@ -502,12 +516,14 @@ private fun ListsView() {
                 style = KelimeType.ui(12.sp), color = c.ink2,
             )
             com.enesseval.kilitkelime.ui.course.UnitList(course)
+            if (d.german > 0) com.enesseval.kilitkelime.ui.german.GermanRow(d.german, app.model.clock.today)
             val exams = d.decks.filter { it.deck.tag != null }
             if (exams.isNotEmpty()) {
                 Caption("SINAV LİSTELERİ")
                 DecksGrid(exams, keepOn = { it.enabled && onCount == 1 }, onToggle = ::setDeck)
             }
         } else {
+            if (d.german > 0) com.enesseval.kilitkelime.ui.german.GermanRow(d.german, app.model.clock.today)
             DecksGrid(d.decks, keepOn = { it.enabled && onCount == 1 }, onToggle = ::setDeck)
         }
     }

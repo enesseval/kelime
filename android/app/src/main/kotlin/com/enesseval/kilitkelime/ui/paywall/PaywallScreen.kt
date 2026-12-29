@@ -80,7 +80,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.enesseval.kilitkelime.core.model.PaywallText
 import com.enesseval.kilitkelime.core.model.PaywallTrigger
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.ui.platform.LocalDensity
 import com.enesseval.kilitkelime.core.model.PriceLoad
 import com.enesseval.kilitkelime.store.PurchaseManager
 import com.enesseval.kilitkelime.ui.LocalActivity
@@ -102,30 +106,6 @@ import java.util.Locale
 
 private enum class Plan(val title: String) { MONTHLY("Aylık"), ANNUAL("Yıllık"), LIFETIME("Ömür boyu") }
 
-private data class Feature(val id: String, val icon: ImageVector, val title: String, val detail: String)
-
-/** What Pro adds (iOS PaywallView.features). Everything else stays free. */
-private val features = listOf(
-    Feature("lists", Icons.AutoMirrored.Outlined.ListAlt, "Sınırsız kendi listen", "İstediğin kadar liste, hepsi widget'ta"),
-    Feature("share", Icons.Outlined.IosShare, "Listeni paylaş", "Linkle gönder ya da Keşfet'te herkese aç"),
-    Feature("discover", Icons.Outlined.Explore, "Keşfet'ten hazır listeler", "Başkalarının listelerini tek dokunuşla ekle"),
-    Feature("exam", Icons.Outlined.EventNote, "Sınav planı", "Sınav gününe göre günlük kelime hedefi"),
-    Feature("rotation", Icons.Filled.Bolt, "Daha sık yeni kelime", "Widget'ta günde 24'e kadar kelime"),
-    Feature("puzzle", Icons.Outlined.Extension, "Sana özel bulmaca", "Zorlandıklarınla; bulmaca arşivi de açılır"),
-)
-
-private fun focus(trigger: PaywallTrigger) = when (trigger) {
-    PaywallTrigger.LISTS -> "lists"
-    PaywallTrigger.SHARE -> "share"
-    PaywallTrigger.EXAM_PLAN -> "exam"
-    PaywallTrigger.ROTATION -> "rotation"
-    PaywallTrigger.PERSONAL_PUZZLE, PaywallTrigger.ARCHIVE -> "puzzle"
-    PaywallTrigger.DISCOVER -> "discover"
-    PaywallTrigger.BASE, PaywallTrigger.MOMENT, PaywallTrigger.TRIAL_ENDED, PaywallTrigger.GARDEN,
-    PaywallTrigger.MISTAKES, PaywallTrigger.NEWYEAR, PaywallTrigger.AFTER_EXAM -> null
-    PaywallTrigger.YDS_PLAN -> "exam"
-}
-
 private fun subtitle(trigger: PaywallTrigger) = when (trigger) {
     PaywallTrigger.LISTS -> "Ücretsizde bir listen var. Pro ile istediğin kadar liste oluştur."
     PaywallTrigger.SHARE -> "Listeni gönder; açan herkes kendi widget'ına ekler."
@@ -139,6 +119,7 @@ private fun subtitle(trigger: PaywallTrigger) = when (trigger) {
     PaywallTrigger.TRIAL_ENDED -> "3 günlük deneme bitti. Ücretsiz olan her şey öyle kalır; Pro hepsini yeniden açar."
     PaywallTrigger.MISTAKES -> "Zorlandığın kelimelerin hepsini tekrar et."
     PaywallTrigger.NEWYEAR -> "Ömür boyu Pro yılbaşına özel fiyatla."
+    PaywallTrigger.GERMAN -> "Almanca kelimelerin tamamı Pro ile açılır."
     PaywallTrigger.YDS_PLAN, PaywallTrigger.AFTER_EXAM, PaywallTrigger.BASE -> "Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro bunlara ek özellikler açar."
 }
 
@@ -232,6 +213,8 @@ fun PaywallScreen(trigger: PaywallTrigger) {
         if (trigger == PaywallTrigger.TRIAL_ENDED) com.enesseval.kilitkelime.core.model.FreeTrial.summary(db, app.model.clock) else null
     }
 
+    val germanWords by com.enesseval.kilitkelime.ui.loadData(Unit) { db -> com.enesseval.kilitkelime.core.content.GermanImporter.count(db) }
+
     // After the trial: the summary page first; "Pro'ya geç" opens the plans below.
     var plansOpen by remember { mutableStateOf(trigger != PaywallTrigger.TRIAL_ENDED) }
     if (!plansOpen) {
@@ -267,6 +250,7 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                 onRestore = { scope.launch { router.toast = app.purchases.restoreMessage(app.purchases.restore()) } },
                 onTerms = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TERMS_URL))) },
                 onPrivacy = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) },
+                german = germanWords ?: 0,
             )
         }
         else Box(Modifier.fillMaxSize().background(Color(0xFF080D24)))
@@ -283,73 +267,92 @@ fun PaywallScreen(trigger: PaywallTrigger) {
     // A cheaper first year instead of the trial, when that is what the store offers (§7.2).
     val intro = if (trial) null else state.annual?.product?.defaultOption?.introPhase?.price?.formatted
     val normal = state.annual?.price()
-    val annualNote = if (intro != null && normal != null) FirstYear.note(intro, normal)
-    else listOfNotNull(if (trial) "7 gün deneme, sonra yıllık" else "Yıllık yenilenir", state.annual?.perMonth()?.let { "ayda $it" }).joinToString(" · ")
     val campaign = state.campaign
     val lifetimeDiscount = state.lifetime?.let { campaign?.discount(it.product.price.amountMicros, it.product.price.currencyCode) }
     val lifetimeWas = state.lifetime?.let { campaign?.was(it.product.price.amountMicros, it.product.price.currencyCode)?.let { was -> com.enesseval.kilitkelime.store.oldPriceLike(it.product.price, was) } }
     val cta = when (plan) {
-        Plan.ANNUAL -> if (trial) "7 gün denemeyi başlat" else if (intro != null) FirstYear.BUTTON else state.annual?.let { "Abone ol · ${it.price()}/yıl" } ?: "Abone ol"
+        Plan.ANNUAL -> if (trial) "7 gün ücretsiz dene" else if (intro != null) FirstYear.BUTTON else state.annual?.let { "Abone ol · ${it.price()}/yıl" } ?: "Abone ol"
         Plan.MONTHLY -> state.monthly?.let { "Abone ol · ${it.price()}/ay" } ?: "Abone ol"
         Plan.LIFETIME -> state.lifetime?.let { "Satın al · ${it.price()}" } ?: "Satın al"
     }
-    // Store-specific wording (Google Play), two lines for every plan so the button doesn't move.
-    val legal = when {
-        plan == Plan.LIFETIME -> "Tek seferlik ödeme; abonelik değildir, yenilenmez. Satın alımın Geri yükle ile her cihazına gelir."
-        plan == Plan.ANNUAL && trial -> "7 gün deneme, sonra yılda ${state.annual?.price() ?: "yıllık ücret"}. Deneme bitmeden iptal edersen ücret alınmaz. Google Play › Abonelikler'den yönetilir."
-        plan == Plan.ANNUAL && intro != null && normal != null -> FirstYear.legal(intro, normal)
-        else -> "Abonelik, iptal edene kadar her dönem otomatik yenilenir. Google Play › Ödemeler ve abonelikler › Abonelikler'den istediğin zaman iptal edebilirsin."
+    val words = when (plan) { Plan.MONTHLY -> PaywallText.Plan.MONTHLY; Plan.ANNUAL -> PaywallText.Plan.ANNUAL; Plan.LIFETIME -> PaywallText.Plan.LIFETIME }
+    val firstYear = plan == Plan.ANNUAL && intro != null && normal != null
+    // No price yet: no line that would have to name one.
+    val billing = selected?.let { if (firstYear) FirstYear.note(intro!!, normal!!) else PaywallText.billing(words, it.price(), trial) }
+    val legal = if (firstYear) FirstYear.legal(intro!!, normal!!) else PaywallText.legal(words, trial)
+    // Null until counted, so the headline does not change under the eyes.
+    val german = germanWords
+    if (german == null) {
+        Box(Modifier.fillMaxSize().background(c.background))
+        return
     }
-    val white = Color.White
-    val f = focus(trigger)
-    val ordered = features.filter { it.id == f } + features.filter { it.id != f }
 
-    Box(Modifier.fillMaxSize().background(Color(0xFF080D24))) {
-        NightSky()
-        Column(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(c.background)) {
+        val fontScale = LocalDensity.current.fontScale
+        // Small screens and large text: the lock card shrinks first, then the page scrolls; nothing is cut.
+        val tight = maxHeight < 760.dp || fontScale > 1.15f
+        val stacked = fontScale > 1.3f || maxWidth < 340.dp
+        val small: @Composable () -> Unit = {
+            Text(legal, style = KelimeType.ui(11.sp), color = c.ink2, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            if (trigger == PaywallTrigger.TRIAL_ENDED) {
+                Text(
+                    "Ücretsiz devam et", style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = c.ink,
+                    modifier = Modifier.heightIn(min = 44.dp).clickable { router.back() }.wrapContentHeight(),
+                )
+            }
+            Row(Modifier.heightIn(min = 30.dp), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                Link("Geri yükle") {
+                    scope.launch { router.toast = app.purchases.restoreMessage(app.purchases.restore()) }
+                }
+                Link("Koşullar") { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TERMS_URL))) }
+                Link("Gizlilik") { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) }
+            }
+        }
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = 20.dp).padding(top = 40.dp, bottom = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(22.dp),
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = if (tight) 14.dp else 28.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(if (tight) 12.dp else 18.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        PaywallText.headline(trigger, german), style = KelimeType.english(if (tight) 28.sp else 33.sp).copy(letterSpacing = (-0.8).sp),
+                        color = c.ink, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 40.dp),
+                    )
+                    Text(PaywallText.germanSubtitle(trigger, german) ?: subtitle(trigger), style = KelimeType.ui(15.sp), color = c.ink2, textAlign = TextAlign.Center)
+                }
                 campaign?.let {
                     Text(
-                        it.paywallStrip, style = KelimeType.ui(13.sp, FontWeight.SemiBold), color = white, textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().clip(CircleShape).background(c.accent.copy(alpha = 0.3f)).padding(vertical = 6.dp),
+                        it.paywallStrip, style = KelimeType.ui(13.sp, FontWeight.SemiBold), color = c.accent, textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().clip(CircleShape).background(c.accentSoft).padding(vertical = 6.dp, horizontal = 12.dp),
                     )
                 }
-                // Hero: a glow and a sparkle, the kicker, the headline and the reason.
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    val glow by animateFloatAsState(if (appeared) 1f else 0.6f, spring(dampingRatio = 0.7f, stiffness = 60f), label = "glow")
-                    Box(Modifier.height(64.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Canvas(Modifier.size(110.dp).scale(glow)) {
-                            drawCircle(Brush.radialGradient(listOf(c.accent.copy(alpha = 0.65f), Color.Transparent), radius = 70.dp.toPx()))
-                        }
-                        Text("✦", style = KelimeType.ui(30.sp, FontWeight.SemiBold), color = white)
-                    }
-                    Text("KİLİT KELİME PRO", style = KelimeType.ui(12.sp, FontWeight.Bold).copy(letterSpacing = 1.4.sp), color = c.accent)
-                    Text(trigger.headline, style = KelimeType.english(34.sp).copy(letterSpacing = (-0.8).sp), color = white, textAlign = TextAlign.Center)
-                    Text(subtitle(trigger), style = KelimeType.ui(15.sp), color = white.copy(alpha = 0.75f), textAlign = TextAlign.Center)
+                LockCard(app.model.clock.today, german > 0, compact = tight)
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    for (line in PaywallText.bullets(trigger, german)) Bullet(line)
                 }
-                // Features: two columns of tiles; the reason the paywall opened comes first, in blue.
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ordered.chunked(2).forEachIndexed { row, pair ->
-                        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            pair.forEachIndexed { column, feature ->
-                                val index = row * 2 + column
-                                val shown by animateFloatAsState(if (appeared) 1f else 0f, tween(400, delayMillis = 60 * index), label = "tile")
-                                FeatureTile(feature, highlighted = feature.id == f, Modifier.weight(1f).fillMaxHeight().alpha(shown).offset(y = (12 * (1 - shown)).dp))
-                            }
-                        }
+                val cards: List<@Composable (Modifier) -> Unit> = listOf(
+                    { m -> PlanCard("Aylık", state.monthly?.price(), "her ay", null, plan == Plan.MONTHLY, state.loading, m) { choose(Plan.MONTHLY) } },
+                    { m ->
+                        PlanCard(
+                            "Yıllık", state.annual?.price(),
+                            intro?.let { "ilk yıl $it" } ?: state.annual?.perMonth()?.let { "ayda $it" } ?: "her yıl",
+                            state.annualSaving?.let { "%$it tasarruf" }, plan == Plan.ANNUAL, state.loading, m,
+                        ) { choose(Plan.ANNUAL) }
+                    },
+                    { m ->
+                        PlanCard(
+                            "Ömür boyu", state.lifetime?.price(), "tek ödeme", lifetimeDiscount?.let { "%$it indirim" },
+                            plan == Plan.LIFETIME, state.loading, m, oldPrice = lifetimeWas,
+                        ) { choose(Plan.LIFETIME) }
+                    },
+                )
+                if (stacked) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) { cards.forEach { it(Modifier.fillMaxWidth()) } }
+                } else {
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        cards.forEach { it(Modifier.weight(1f).fillMaxHeight()) }
                     }
-                }
-                // Plans: rows, the annual one chosen and badged.
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    PlanRow("Aylık", state.monthly?.price(), "Her ay yenilenir, istediğin zaman iptal et", null, plan == Plan.MONTHLY, state.loading) { choose(Plan.MONTHLY) }
-                    PlanRow("Yıllık", state.annual?.price(), annualNote, state.annualSaving?.let { "%$it tasarruf" } ?: "En avantajlı", plan == Plan.ANNUAL, state.loading) { choose(Plan.ANNUAL) }
-                    PlanRow(
-                        "Ömür boyu", state.lifetime?.price(), "Tek seferlik ödeme, abonelik yok", lifetimeDiscount?.let { "%$it indirim" },
-                        plan == Plan.LIFETIME, state.loading, oldPrice = lifetimeWas,
-                    ) { choose(Plan.LIFETIME) }
                 }
                 if (planOffer) {
                     Text(
@@ -357,12 +360,12 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                         textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { router.showPlan("paywall") }.wrapContentHeight(),
                     )
                 }
+                if (tight) small()
             }
-            // Footer: the button, the billing line, and Geri yükle · Koşullar · Gizlilik.
+            // Pinned: the button and what is billed. The small print stays with them where there is room.
             Column(
-                Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f), Color.Black)))
-                    .navigationBarsPadding().padding(horizontal = 20.dp).padding(top = 24.dp, bottom = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp),
+                Modifier.fillMaxWidth().background(c.background).navigationBarsPadding().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 PriceButton(
                     PriceLoad.button(selected != null, state.packages.isNotEmpty(), state.failure != null), cta, working,
@@ -380,86 +383,109 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                         }
                     },
                     onRetry = { app.purchases.loadProducts() },
+                    noteColor = c.ink2,
                 )
-                Text(legal, style = KelimeType.ui(11.sp), color = white.copy(alpha = 0.6f), textAlign = TextAlign.Center, minLines = 2, maxLines = 3)
-                if (trigger == PaywallTrigger.TRIAL_ENDED) {
-                    Text(
-                        "Ücretsiz devam et", style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = white,
-                        modifier = Modifier.heightIn(min = 44.dp).clickable { router.back() }.wrapContentHeight(),
-                    )
-                }
-                Row(Modifier.heightIn(min = 30.dp), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Link("Geri yükle") {
-                        scope.launch { router.toast = app.purchases.restoreMessage(app.purchases.restore()) }
-                    }
-                    Link("Koşullar") { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TERMS_URL))) }
-                    Link("Gizlilik") { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) }
-                }
+                billing?.let { Text(it, style = KelimeType.ui(13.5.sp, FontWeight.SemiBold), color = c.ink, textAlign = TextAlign.Center) }
+                if (!tight) small()
             }
         }
-        // Close: a small frosted circle, top right.
         Box(Modifier.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).align(Alignment.TopEnd)) {
             Box(
                 Modifier.size(44.dp).clickable { router.back() }.semantics { contentDescription = "Kapat" },
                 contentAlignment = Alignment.Center,
             ) {
-                Box(Modifier.size(36.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.Close, null, tint = white.copy(alpha = 0.9f), modifier = Modifier.size(18.dp))
+                Box(Modifier.size(34.dp).clip(CircleShape).background(c.surface2), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.Close, null, tint = c.ink2, modifier = Modifier.size(18.dp))
                 }
             }
         }
     }
 }
 
+private data class SamplePair(val english: String, val englishMeaning: String, val german: String, val article: String, val germanMeaning: String)
+
+private val samples = listOf(
+    SamplePair("thrive", "gelişmek", "Schlüssel", "der", "anahtar"),
+    SamplePair("eager", "istekli", "Reise", "die", "yolculuk"),
+    SamplePair("vivid", "canlı", "Geschenk", "das", "hediye"),
+)
+
+/** A lock screen with a word of each language, night blue in both themes; three pairs take turns. */
 @Composable
-private fun FeatureTile(feature: Feature, highlighted: Boolean, modifier: Modifier) {
-    val c = Palette.current
-    Row(
-        modifier.heightIn(min = 54.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.08f))
-            .border(1.dp, if (highlighted) c.accent.copy(alpha = 0.8f) else Color.White.copy(alpha = 0.08f), RoundedCornerShape(14.dp))
-            .padding(10.dp).semantics(mergeDescendants = true) { stateDescription = feature.detail },
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+private fun LockCard(today: java.time.LocalDate, german: Boolean, compact: Boolean) {
+    var index by remember { mutableStateOf(0) }
+    val still = com.enesseval.kilitkelime.ui.components.rememberReduceMotion()
+    LaunchedEffect(still) {
+        while (!still) {
+            delay(2500)
+            index = (index + 1) % samples.size
+        }
+    }
+    val pair = samples[index]
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp))
+            .background(Brush.verticalGradient(listOf(Color(0xFF26375E), Color(0xFF5D6F9F), Color(0xFFC39A86))))
+            .padding(horizontal = 16.dp, vertical = if (compact) 10.dp else 18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 10.dp),
     ) {
-        Box(
-            Modifier.size(30.dp).clip(RoundedCornerShape(9.dp)).background(if (highlighted) c.accent else c.accent.copy(alpha = 0.18f)),
-            contentAlignment = Alignment.Center,
-        ) { Icon(feature.icon, null, tint = if (highlighted) c.onAccent else c.accent, modifier = Modifier.size(16.dp)) }
-        Text(feature.title, style = KelimeType.ui(13.sp, FontWeight.SemiBold), color = Color.White, maxLines = 2)
+        if (!compact) {
+            Text(today.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM EEEE", com.enesseval.kilitkelime.ui.components.TR)), style = KelimeType.ui(13.sp), color = Color.White.copy(alpha = 0.9f))
+            Text("09:41", style = KelimeType.english(56.sp).copy(letterSpacing = (-2).sp), color = Color.White)
+        }
+        SampleCard(null, pair.english, pair.englishMeaning, compact)
+        if (german) SampleCard(pair.article, pair.german, pair.germanMeaning, compact)
     }
 }
 
 @Composable
-private fun PlanRow(title: String, price: String?, note: String, badge: String?, selected: Boolean, loading: Boolean, oldPrice: String? = null, onClick: () -> Unit) {
-    val c = Palette.current
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (selected) c.accent.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.08f))
-            .border(if (selected) 2.dp else 1.dp, if (selected) c.accent else Color.White.copy(alpha = 0.1f), RoundedCornerShape(18.dp))
-            .clickable(onClick = onClick).padding(16.dp).semantics { this.selected = selected },
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+private fun SampleCard(article: String?, word: String, meaning: String, compact: Boolean) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.17f))
+            .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = if (compact) 6.dp else 11.dp),
     ) {
-        Icon(
-            if (selected) Icons.Filled.CheckCircle else Icons.Outlined.Circle, null,
-            tint = if (selected) c.accent else Color.White.copy(alpha = 0.4f), modifier = Modifier.size(24.dp),
-        )
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(title, style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = Color.White)
-                badge?.let {
-                    Text(it, style = KelimeType.ui(11.sp, FontWeight.Bold), color = c.onAccent, modifier = Modifier.clip(CircleShape).background(c.green).padding(vertical = 3.dp, horizontal = 7.dp))
-                }
-            }
-            Text(note, style = KelimeType.ui(12.sp), color = Color.White.copy(alpha = 0.7f))
+        Text(listOfNotNull(article, word).joinToString(" "), style = KelimeType.english(if (compact) 19.sp else 24.sp), color = Color.White)
+        Text(meaning, style = KelimeType.ui(13.sp), color = Color.White.copy(alpha = 0.82f))
+    }
+}
+
+@Composable
+private fun Bullet(text: String) {
+    val c = Palette.current
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.size(21.dp).clip(CircleShape).background(c.greenBackground), contentAlignment = Alignment.Center) {
+            Icon(Icons.Default.Check, null, tint = c.greenInk, modifier = Modifier.size(14.dp))
         }
-        oldPrice?.let { Text(it, style = KelimeType.ui(13.sp).copy(textDecoration = TextDecoration.LineThrough), color = Color.White.copy(alpha = 0.6f)) }
+        Text(text, style = KelimeType.ui(15.sp, FontWeight.Medium), color = c.ink, modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun PlanCard(
+    title: String, price: String?, note: String, badge: String?, selected: Boolean, loading: Boolean, modifier: Modifier,
+    oldPrice: String? = null, onClick: () -> Unit,
+) {
+    val c = Palette.current
+    Column(
+        modifier.clip(RoundedCornerShape(18.dp)).background(if (selected) c.accentSoft else c.surface)
+            .border(if (selected) 2.dp else 1.dp, if (selected) c.accent else c.line, RoundedCornerShape(18.dp))
+            .clickable(onClick = onClick).padding(horizontal = 6.dp, vertical = 10.dp).semantics(mergeDescendants = true) { this.selected = selected },
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        badge?.let {
+            Text(it, style = KelimeType.ui(10.5.sp, FontWeight.Bold), color = c.greenInk, textAlign = TextAlign.Center, modifier = Modifier.clip(CircleShape).background(c.greenBackground).padding(vertical = 2.dp, horizontal = 8.dp))
+        }
+        Text(title, style = KelimeType.ui(13.sp, FontWeight.SemiBold), color = c.ink2, textAlign = TextAlign.Center)
+        oldPrice?.let { Text(it, style = KelimeType.ui(12.sp).copy(textDecoration = TextDecoration.LineThrough), color = c.ink2, textAlign = TextAlign.Center) }
         when {
-            price != null -> Text(price, style = KelimeType.ui(18.sp, FontWeight.Bold), color = Color.White)
-            loading -> CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
-            else -> Text("—", style = KelimeType.ui(18.sp, FontWeight.Bold), color = Color.White.copy(alpha = 0.5f))
+            price != null -> Text(price, style = KelimeType.ui(17.sp, FontWeight.Bold), color = c.ink, textAlign = TextAlign.Center)
+            loading -> CircularProgressIndicator(color = c.ink2, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+            else -> Text("—", style = KelimeType.ui(17.sp, FontWeight.Bold), color = c.ink2)
         }
+        Text(note, style = KelimeType.ui(11.sp), color = c.ink2, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
 private fun Link(title: String, onClick: () -> Unit) {
-    Text(title, style = KelimeType.ui(12.sp, FontWeight.SemiBold), color = Color.White.copy(alpha = 0.7f), modifier = Modifier.clickable(onClick = onClick).padding(vertical = 6.dp))
+    Text(title, style = KelimeType.ui(12.sp, FontWeight.SemiBold), color = Palette.current.ink2, modifier = Modifier.clickable(onClick = onClick).padding(vertical = 6.dp))
 }

@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.core.model
 
+import com.enesseval.kilitkelime.core.content.GermanImporter
 import com.enesseval.kilitkelime.core.db.SqlDb
 import java.time.LocalDate
 
@@ -10,24 +11,17 @@ import java.time.LocalDate
 object WhatsNew {
     const val VERSION = "1.4.0"
 
-    /** "Kar yağdı" (docs/SYNC.md, "1.4.4 ekleri" §7): one winter page for those who update to 1.4.4. */
-    const val WINTER_VERSION = "1.4.4"
-    private val winterLast: LocalDate = LocalDate.of(2027, 2, 28)
-    const val WINTER_TITLE = "Kar yağdı"
-    const val WINTER_TEXT = "Kartların üstünde kar birikti. Parmağınla süpür, biraz bekle, yine yağar."
-    const val WINTER_GO_ON = "Devam"
-    const val WINTER_TURN_ON = "Kış temasını aç"
-    const val WINTER_LATER = "Şimdi değil"
-    const val WINTER_NOTE = "Açınca uygulama koyu görünür. Profil'den kapatabilirsin."
-    const val WINTER_LOOK = "İncele ›"
+    /** "Almanca geldi" (docs/V1_5_PLAN.md §4): one page for those who update to 1.5, if the build has German. */
+    const val GERMAN_VERSION = "1.5.0"
+    private val germanLast: LocalDate = LocalDate.of(2027, 2, 28)
+    const val GERMAN_TITLE = "Almanca geldi"
+    const val GERMAN_TEXT = "Kilit ekranında artık Almanca kelimeler de görebilirsin. İlk 100 kelime ücretsiz."
+    const val GERMAN_LOOK = "Almancaya bak"
+    const val GERMAN_LATER = "Sonra"
 
-    /** The campaign's line: with the old price when there is a discount to show. */
-    fun winterPriceLine(price: String, was: String?): String =
-        if (was != null) "Yılbaşı hediyesi: ömür boyu Pro $was yerine $price" else "Yılbaşına özel: ömür boyu Pro $price"
-
-    fun winterDue(db: SqlDb, today: LocalDate): Boolean =
-        Settings.bool(db, SettingKey.ONBOARDING_DONE) && WinterTheme.season(today) && today <= winterLast &&
-            Settings.string(db, SettingKey.WHATS_NEW_WINTER_SEEN) != WINTER_VERSION
+    fun germanDue(db: SqlDb, today: LocalDate): Boolean =
+        Settings.bool(db, SettingKey.ONBOARDING_DONE) && today <= germanLast && GermanImporter.available(db) &&
+            Settings.string(db, SettingKey.WHATS_NEW_GERMAN_SEEN) != GERMAN_VERSION
 
     /** Done with the intro in an earlier version, and these pages not seen yet. */
     fun due(db: SqlDb): Boolean =
@@ -36,10 +30,10 @@ object WhatsNew {
     /** The trial's end page goes first; these pages then wait for the next launch. */
     fun shouldOpen(db: SqlDb, trialSummaryDue: Boolean): Boolean = due(db) && !trialSummaryDue
 
-    /** Marks both pages: a new install sees neither, and whoever saw the winter one is not shown the older one. */
+    /** Marks both pages: a new install sees neither, and whoever saw the German one is not shown the older one. */
     fun markSeen(db: SqlDb) {
         Settings.set(db, SettingKey.WHATS_NEW_SEEN, VERSION)
-        Settings.set(db, SettingKey.WHATS_NEW_WINTER_SEEN, WINTER_VERSION)
+        Settings.set(db, SettingKey.WHATS_NEW_GERMAN_SEEN, GERMAN_VERSION)
     }
 
     /** First page's title and body for a garden of [plants] plants. */

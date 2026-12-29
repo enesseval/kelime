@@ -7,6 +7,7 @@ import com.enesseval.kilitkelime.core.db.SqlDb
 import com.enesseval.kilitkelime.core.db.query
 import com.enesseval.kilitkelime.core.db.strings
 import com.enesseval.kilitkelime.core.learning.CardQueries
+import com.enesseval.kilitkelime.core.learning.German
 import com.enesseval.kilitkelime.core.learning.SpacedReview
 import com.enesseval.kilitkelime.core.learning.UserLists
 import com.enesseval.kilitkelime.core.model.CEFRLevel
@@ -30,11 +31,14 @@ data class WordItem(
     val favorite: Boolean,
     val tags: List<DeckTag>,
     val nextReview: LocalDate? = null,
+    /** A German word past the free ones, without Pro: the word shows, the meaning does not. */
+    val locked: Boolean = false,
 ) {
     val id: String get() = card.id
 
     val deckLabel: String
         get() = when {
+            card.isGerman -> "Almanca"
             card.id.startsWith(UserLists.CUSTOM_PREFIX) -> "Kendi kelimen"
             DeckTag.YDS in tags -> DeckID.YDS.raw
             DeckTag.YOKDIL in tags -> DeckID.YOKDIL.raw
@@ -84,7 +88,7 @@ object WordQueries {
         val card = CardQueries.card(id, db) ?: return null
         val state = CardState.fetch(db, id)
         val tags = db.strings("SELECT deck FROM card_deck WHERE card_id = ? ORDER BY deck", listOf(id)).mapNotNull(DeckTag::fromRaw)
-        return WordItem(card, state?.state ?: LearningState.NEW, state?.favorite ?: false, tags, state?.let(SpacedReview::dueDate))
+        return WordItem(card, state?.state ?: LearningState.NEW, state?.favorite ?: false, tags, state?.let(SpacedReview::dueDate), German.isLocked(id, db))
     }
 
     /** Words for a Kelimelerim segment, filtered by [search] (Turkish-aware, diacritic-insensitive). */
@@ -111,7 +115,9 @@ object WordQueries {
                 val unitList = if (units.isEmpty()) Sql("(NULL)") else Sql.list(units)
                 conditions += Sql("(EXISTS (SELECT 1 FROM unit_card uc WHERE uc.card_id = c.id AND uc.unit_id IN ") + unitList +
                     ") OR EXISTS (SELECT 1 FROM user_list_card ulc WHERE ulc.card_id = c.id)" +
-                    " OR s.state IN ('struggling', 'learned') OR s.favorite = 1)"
+                    " OR s.state IN ('struggling', 'learned') OR s.favorite = 1" +
+                    // A search also finds German words not studied yet.
+                    (if (search.isBlank()) ")" else " OR c.lang = 'de')")
             }
         }
         if (filter.levels.isNotEmpty()) conditions += Sql("c.level IN ") + Sql.list(filter.levels.sorted().map { it.raw })
@@ -119,6 +125,7 @@ object WordQueries {
         if (filter.kinds.isNotEmpty()) conditions += Sql("c.pos IN ") + Sql.list(filter.kinds.flatMap { k -> k.partsOfSpeech.map { it.raw } }.sorted())
         var sql = Sql(
             """SELECT c.*, COALESCE(s.state, 'new') AS user_state, COALESCE(s.favorite, 0) AS user_favorite,
+                 NOT ${German.UNLOCKED_C} AS user_locked,
                  (SELECT MAX(r.answered_at) FROM review_log r WHERE r.card_id = c.id) AS last_studied,
                  (SELECT COUNT(*) FROM review_log r WHERE r.card_id = c.id AND r.correct = 0) AS missed
                FROM card c LEFT JOIN card_state s ON s.card_id = c.id """,
@@ -127,10 +134,23 @@ object WordQueries {
         sql = sql + " ORDER BY " + sort.orderBy
         val needle = normalize(search)
         return db.query(sql) { row ->
-            WordItem(Card.from(row), LearningState.fromRaw(row.string("user_state")) ?: LearningState.NEW, row.bool("user_favorite"), emptyList())
+            WordItem(
+                Card.from(row), LearningState.fromRaw(row.string("user_state")) ?: LearningState.NEW, row.bool("user_favorite"), emptyList(),
+                locked = row.bool("user_locked"),
+            )
         }.filter { item ->
-            needle.isEmpty() || normalize(item.card.word).contains(needle) || normalize(item.card.meaning).contains(needle)
+            // A locked word is found by the word only: its meaning is not shown.
+            needle.isEmpty() || matches(item.card, needle) || (!item.locked && normalize(item.card.meaning).contains(needle))
         }
+    }
+
+    /** German words are also found with a/o/u/ss and ae/oe/ue/ss for ä/ö/ü/ß. */
+    private fun matches(card: Card, needle: String): Boolean {
+        if (!card.isGerman) return normalize(card.word).contains(needle)
+        val sharp = needle.replace("ß", "ss")
+        val lower = card.display.lowercase(Locale.GERMANY).replace("ß", "ss")
+        val spelled = lower.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")
+        return normalize(lower).contains(sharp) || normalize(spelled).contains(sharp)
     }
 
     /** Lowercases with Turkish rules and strips diacritics: "IŞIK", "ışık" and "isik" match. */

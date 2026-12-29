@@ -31,12 +31,12 @@ import com.enesseval.kilitkelime.ui.theme.Palette
  * keeps its place and size.
  */
 @Composable
-fun PriceButton(kind: PriceLoad.Button, title: String, working: Boolean, onBuy: () -> Unit, onRetry: () -> Unit) {
+fun PriceButton(kind: PriceLoad.Button, title: String, working: Boolean, onBuy: () -> Unit, onRetry: () -> Unit, noteColor: androidx.compose.ui.graphics.Color = DarkColors.ink2) {
     val c = Palette.current
     if (kind == PriceLoad.Button.RETRY) {
         Text(
-            "Fiyatlar yüklenemedi. İnternetini kontrol et.", // Both pages are a night sky in either theme: the light theme's ink2 does not read on it.
-            style = KelimeType.ui(13.sp), color = DarkColors.ink2,
+            "Fiyatlar yüklenemedi. İnternetini kontrol et.", // The default suits the night sky of the trial page; the paywall passes its own theme colour.
+            style = KelimeType.ui(13.sp), color = noteColor,
             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
         )
     }

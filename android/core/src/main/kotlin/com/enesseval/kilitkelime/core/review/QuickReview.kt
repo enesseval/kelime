@@ -6,6 +6,7 @@ import com.enesseval.kilitkelime.core.db.SqlDb
 import com.enesseval.kilitkelime.core.db.query
 import com.enesseval.kilitkelime.core.garden.Garden
 import com.enesseval.kilitkelime.core.learning.CardQueries
+import com.enesseval.kilitkelime.core.learning.German
 import com.enesseval.kilitkelime.core.learning.RandomSource
 import com.enesseval.kilitkelime.core.learning.RoundPicker
 import com.enesseval.kilitkelime.core.learning.SpacedReview
@@ -156,7 +157,7 @@ object QuickReview {
 
     /** "Sula": a round of the garden's thirsty words only, in the garden's order. */
     fun startWatering(db: SqlDb, rng: RandomSource, today: LocalDate): List<ReviewQuestion> {
-        val ids = Garden.plants(db, today).filter { it.thirsty }.take(QUESTION_COUNT).map { it.cardID }
+        val ids = Garden.plants(db, today).filter { it.thirsty && !German.isLocked(it.cardID, db) }.take(QUESTION_COUNT).map { it.cardID }
         return questions(db, rng, ids).also { if (it.isNotEmpty()) remember(db, it) }
     }
 

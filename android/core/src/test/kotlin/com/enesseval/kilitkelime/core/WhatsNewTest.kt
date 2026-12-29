@@ -35,33 +35,21 @@ class WhatsNewTest {
         assertFalse(WhatsNew.due(db)) // intro not finished yet
         OnboardingChoices(CEFRLevel.A1, null).save(db)
         assertFalse(WhatsNew.due(db))
-        assertFalse(WhatsNew.winterDue(db, LocalDate.of(2026, 12, 27)))
+        assertFalse(WhatsNew.germanDue(db, LocalDate.of(2027, 1, 5)))
     }
 
-    @Test fun theWinterPageIsForUpdatersOnceAndEndsWithFebruary() {
+    @Test fun theGermanPageNeedsGermanWordsAndEndsWithFebruary() {
         val db = TestSupport.database()
-        val today = LocalDate.of(2026, 12, 27)
-        assertFalse(WhatsNew.winterDue(db, today)) // still in the intro
+        val today = LocalDate.of(2027, 1, 5)
         Settings.setBool(db, SettingKey.ONBOARDING_DONE, true)
-        assertTrue(WhatsNew.winterDue(db, today))
-        assertTrue(WhatsNew.winterDue(db, LocalDate.of(2027, 2, 28)))
-        assertFalse(WhatsNew.winterDue(db, LocalDate.of(2027, 3, 1)))
-        assertFalse(WhatsNew.winterDue(db, LocalDate.of(2027, 12, 27)))
+        assertFalse(WhatsNew.germanDue(db, today)) // a build without the file says nothing
+        db.execute("INSERT INTO card (id, word, pos, level, tr, example_en, example_tr, lang) VALUES ('de-a1-x','x','n','A1','[\"y\"]','','','de')")
+        assertTrue(WhatsNew.germanDue(db, today))
+        assertTrue(WhatsNew.germanDue(db, LocalDate.of(2027, 2, 28)))
+        assertFalse(WhatsNew.germanDue(db, LocalDate.of(2027, 3, 1)))
         WhatsNew.markSeen(db)
-        assertFalse(WhatsNew.winterDue(db, today))
+        assertFalse(WhatsNew.germanDue(db, today))
         assertFalse(WhatsNew.due(db)) // the 1.4.0 pages are not shown after it
-    }
-
-    @Test fun whoSawTheOldPagesStillSeesTheWinterOne() {
-        val db = TestSupport.database()
-        Settings.setBool(db, SettingKey.ONBOARDING_DONE, true)
-        Settings.set(db, SettingKey.WHATS_NEW_SEEN, WhatsNew.VERSION)
-        assertTrue(WhatsNew.winterDue(db, LocalDate.of(2026, 12, 27)))
-    }
-
-    @Test fun thePriceLineSaysTheOldPriceOnlyWithADiscount() {
-        assertEquals("Yılbaşı hediyesi: ömür boyu Pro 699,99 TL yerine 499,99 TL", WhatsNew.winterPriceLine("499,99 TL", "699,99 TL"))
-        assertEquals("Yılbaşına özel: ömür boyu Pro 699,99 TL", WhatsNew.winterPriceLine("699,99 TL", null))
     }
 
     @Test fun theFirstPageTextFollowsTheNumberOfPlants() {

@@ -83,7 +83,7 @@ fun WordDetailScreen(cardID: String) {
 
     PushedScreen(
         actions = {
-            item?.let { current ->
+            item?.takeIf { !it.locked }?.let { current ->
                 IconButton(onClick = {
                     scope.launch { app.model.write("favorite") { db -> LearningStore.setFavorite(!current.favorite, cardID, db) } }
                 }) {
@@ -93,7 +93,8 @@ fun WordDetailScreen(cardID: String) {
                         tint = if (current.favorite) c.amber else c.ink,
                     )
                 }
-                Text(
+                // German words are not shared in 1.5.
+                if (!current.card.isGerman) Text(
                     "Paylaş", style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = c.accent,
                     modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { sharing = true }.padding(horizontal = 12.dp, vertical = 10.dp),
                 )
@@ -105,7 +106,15 @@ fun WordDetailScreen(cardID: String) {
             EmptyText("Kelime bulunamadı")
             return@PushedScreen
         }
-        Content(current, onSpeak = { speaker.rate = rate ?: 0.9f; speaker.speak(current.card.word) }, onReport = { router.openFeedback(cardID) })
+        if (current.locked) {
+            Locked(current) { router.showPaywall(com.enesseval.kilitkelime.core.model.PaywallTrigger.GERMAN) }
+            return@PushedScreen
+        }
+        Content(
+            current, canSpeak = !current.card.isGerman || speaker.germanAvailable,
+            onSpeak = { speaker.rate = rate ?: 0.9f; speaker.speak(current.card.display, german = current.card.isGerman) },
+            onReport = { router.openFeedback(cardID) },
+        )
         Gap(24.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             TintedButton("Biliyorum", Modifier.weight(1f), ink = c.greenInk, background = c.greenBackground, height = 56.dp) {
@@ -123,7 +132,21 @@ fun WordDetailScreen(cardID: String) {
 }
 
 @Composable
-private fun Content(item: WordItem, onSpeak: () -> Unit, onReport: () -> Unit) {
+private fun Locked(item: WordItem, onPro: () -> Unit) {
+    val c = Palette.current
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            LevelChip(item.card.level, 12)
+            Text(item.deckLabel, style = KelimeType.ui(12.sp, FontWeight.SemiBold), color = c.ink2)
+        }
+        Text(wordText(item.card), style = KelimeType.english(44.sp), color = c.ink)
+        Text("Bu kelime Pro'da.", style = KelimeType.ui(17.sp), color = c.ink2)
+        TintedButton("Pro'ya bak", ink = c.accent, background = c.accentSoft, height = 52.dp, onClick = onPro)
+    }
+}
+
+@Composable
+private fun Content(item: WordItem, canSpeak: Boolean, onSpeak: () -> Unit, onReport: () -> Unit) {
     val c = Palette.current
     val card = item.card
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -132,9 +155,11 @@ private fun Content(item: WordItem, onSpeak: () -> Unit, onReport: () -> Unit) {
             Text(item.deckLabel, style = KelimeType.ui(12.sp, FontWeight.SemiBold), color = c.ink2)
             StateChip(item.state)
         }
-        Text(card.word, style = KelimeType.english(if (card.isPhrase) 38.sp else 56.sp).copy(letterSpacing = (-1).sp), color = c.ink)
+        Text(wordText(card), style = KelimeType.english(if (card.isPhrase || card.display.length > 12) 38.sp else 56.sp).copy(letterSpacing = (-1).sp), color = c.ink)
+        if (card.pluralOnly) Text("Yalnız çoğul", style = KelimeType.ui(15.sp), color = c.ink2)
+        else card.plural?.let { Text("Çoğulu: die $it", style = KelimeType.ui(15.sp), color = c.ink2) }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(
+            if (canSpeak) Row(
                 Modifier.clip(CircleShape).background(c.accentSoft).clickable(onClick = onSpeak).padding(horizontal = 14.dp, vertical = 8.dp)
                     .semantics { contentDescription = "Telaffuzu dinle" },
                 verticalAlignment = Alignment.CenterVertically,

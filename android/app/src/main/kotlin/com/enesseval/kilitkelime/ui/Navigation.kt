@@ -152,7 +152,13 @@ class AppRouter(val nav: NavHostController, private val onPaywall: (PaywallTrigg
     fun openGarden() = nav.navigate("garden")
 
     fun openWhatsNew(preview: Boolean = false) = nav.navigate("whatsnew?preview=$preview")
-    fun openWinterWelcome(preview: Boolean = false) = nav.navigate("whatsnew-winter?preview=$preview")
+    fun openGermanWelcome(preview: Boolean = false) = nav.navigate("whatsnew-german?preview=$preview")
+
+    /** The German page; [source] is words or whatsnew. */
+    fun openGerman(source: String) {
+        Analytics.signal(Analytics.Signal.GERMAN_OPENED, mapOf("source" to source))
+        nav.navigate("german")
+    }
 
     fun openPuzzle(day: String? = null) {
         Analytics.send(Analytics.Event.puzzle)
@@ -280,18 +286,18 @@ fun MainScaffold() {
         if (app.model.whatsNewHandled || route.isEmpty() || fullScreen.any { route.startsWith(it) } || reminderAsk) return@LaunchedEffect
         kotlinx.coroutines.delay(900)
         if (app.model.whatsNewHandled) return@LaunchedEffect
-        val (winter, older, summaryDue) = app.model.read { db ->
+        val (german, older, summaryDue) = app.model.read { db ->
             Triple(
-                com.enesseval.kilitkelime.core.model.WhatsNew.winterDue(db, app.model.clock.today),
+                com.enesseval.kilitkelime.core.model.WhatsNew.germanDue(db, app.model.clock.today),
                 com.enesseval.kilitkelime.core.model.WhatsNew.due(db),
                 com.enesseval.kilitkelime.core.model.FreeTrial.summaryDue(db, app.model.clock.now.toEpochMilli()),
             )
         }
-        val due = winter || older
+        val due = german || older
         if (!due) { app.model.whatsNewHandled = true; return@LaunchedEffect }
         if (summaryDue || app.model.trialSummaryPending.value || app.model.paywallShownThisSession) { app.model.whatsNewHandled = true; return@LaunchedEffect }
         app.model.whatsNewHandled = true
-        if (winter) router.openWinterWelcome() else router.openWhatsNew()
+        if (german) router.openGermanWelcome() else router.openWhatsNew()
     }
 
     // Deep links: widgets, notification, tile, shared list links.
@@ -351,9 +357,10 @@ fun MainScaffold() {
                             arguments = listOf(navArgument("preview") { type = NavType.BoolType; defaultValue = false }),
                         ) { com.enesseval.kilitkelime.ui.whatsnew.WhatsNewScreen(it.arguments?.getBoolean("preview") ?: false) }
                         composable(
-                            "whatsnew-winter?preview={preview}",
+                            "whatsnew-german?preview={preview}",
                             arguments = listOf(navArgument("preview") { type = NavType.BoolType; defaultValue = false }),
-                        ) { com.enesseval.kilitkelime.ui.whatsnew.WinterWelcomeScreen(it.arguments?.getBoolean("preview") ?: false) }
+                        ) { com.enesseval.kilitkelime.ui.whatsnew.GermanWelcomeScreen(it.arguments?.getBoolean("preview") ?: false) }
+                        composable("german") { com.enesseval.kilitkelime.ui.components.Snowy { com.enesseval.kilitkelime.ui.german.GermanScreen() } }
                         composable("garden") { com.enesseval.kilitkelime.ui.garden.GardenScreen() }
                         composable("weekly") { com.enesseval.kilitkelime.ui.components.Snowy { com.enesseval.kilitkelime.ui.today.WeeklyScreen() } }
                         composable("match") { MatchScreen() }
@@ -378,7 +385,7 @@ private fun TabBar(route: String, router: AppRouter) {
     val account by app.account.state.collectAsState()
     val current = Tab.entries.firstOrNull { route == it.route } ?: when {
         route.startsWith("archive") -> Tab.PLAY
-        route.startsWith("list") -> Tab.WORDS
+        route.startsWith("list") || route == "german" -> Tab.WORDS
         route.startsWith("shared") -> Tab.DISCOVER
         route.startsWith("rotation") || route.startsWith("locksetup") || route.startsWith("widgetlog") || route.startsWith("invite") -> Tab.PROFILE
         else -> null

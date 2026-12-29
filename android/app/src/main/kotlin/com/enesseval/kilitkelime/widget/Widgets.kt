@@ -202,9 +202,9 @@ class CardWidget : GlanceAppWidget() {
             }
             Spacer(GlanceModifier.defaultWeight())
             Text(
-                card.word,
-                maxLines = if (card.isPhrase) 2 else 1,
-                style = TextStyle(color = c.word, fontSize = wordSize(card).sp, fontFamily = serif),
+                card.display,
+                maxLines = if (card.isPhrase || card.isGerman) 2 else 1,
+                style = TextStyle(color = c.word, fontSize = (if (card.isGerman) germanSize(card, size.width.value - 32, 32) else wordSize(card)).sp, fontFamily = serif),
             )
             Text(
                 if (medium) "${card.pos.label}  ${card.meaning}" else card.meaning,
@@ -228,6 +228,16 @@ class CardWidget : GlanceAppWidget() {
         card.word.length <= 12 -> 26
         else -> 21
     }
+}
+
+/**
+ * A long German word gets smaller instead of being cut (docs/V1_5_PLAN.md §4): sized by its longest part
+ * (the article may take its own line) against [width] dp. English cards keep [base].
+ */
+private fun germanSize(card: Card, width: Float, base: Int): Int {
+    if (!card.isGerman) return base
+    val longest = card.display.split(' ').maxOf { it.length }
+    return (width / (longest * 0.56f)).toInt().coerceIn(13, base)
 }
 
 @Composable
@@ -314,7 +324,7 @@ class QuizWidget : GlanceAppWidget() {
                 }
             } else if (answer == card.display) {
                 Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(card.display, style = TextStyle(color = c.word, fontSize = 30.sp, fontFamily = serif))
+                    Text(card.display, style = TextStyle(color = c.word, fontSize = germanSize(card, 200f, 30).sp, fontFamily = serif))
                     Spacer(GlanceModifier.defaultWeight())
                     Text("✓ Doğru", style = TextStyle(color = greenInk, fontSize = 13.sp, fontWeight = FontWeight.Bold))
                 }
@@ -324,7 +334,7 @@ class QuizWidget : GlanceAppWidget() {
                 Text(card.exampleTR, maxLines = 1, style = TextStyle(color = c.ink2, fontSize = 12.sp))
             } else {
                 Text("Doğru cevap", style = TextStyle(color = amberInk, fontSize = 13.sp, fontWeight = FontWeight.Medium))
-                Text(card.display, style = TextStyle(color = c.word, fontSize = 30.sp, fontFamily = serif))
+                Text(card.display, style = TextStyle(color = c.word, fontSize = germanSize(card, 260f, 30).sp, fontFamily = serif))
                 Text("${card.meaning} · $answer", maxLines = 1, style = TextStyle(color = c.ink2, fontSize = 14.sp))
                 Spacer(GlanceModifier.defaultWeight())
                 Text("Bu kelime sık gelecek", style = TextStyle(color = amberInk, fontSize = 14.sp, fontWeight = FontWeight.Medium))
@@ -390,7 +400,7 @@ class LargeWidget : GlanceAppWidget() {
         Column(modifier = GlanceModifier.fillMaxSize().rounded(c.background, 22.dp).padding(16.dp)) {
             Column(modifier = GlanceModifier.fillMaxWidth().clickable(openWord(context, card, snapshot, "large"))) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.fillMaxWidth()) {
-                    Text(card.word, maxLines = 1, style = TextStyle(color = c.word, fontSize = 30.sp, fontFamily = serif))
+                    Text(card.display, maxLines = if (card.isGerman) 2 else 1, style = TextStyle(color = c.word, fontSize = germanSize(card, 260f, 30).sp, fontFamily = serif))
                     Spacer(GlanceModifier.defaultWeight())
                     Text(card.level.raw, style = TextStyle(color = c.ink2, fontSize = 11.sp, fontWeight = FontWeight.Bold))
                     Spacer(GlanceModifier.width(8.dp))

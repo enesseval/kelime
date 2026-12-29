@@ -132,7 +132,9 @@ data class Card(
         get() {
             val space = word.indexOf(' ')
             if (!isPhrase || space < 0) {
-                return word.take(1) to "_".repeat(maxOf(word.length - 1, 0))
+                // A German noun keeps its article: the blanks are only for the word.
+                val lead = if (article.isNullOrEmpty()) "" else "$article "
+                return lead + word.take(1) to "_".repeat(maxOf(word.length - 1, 0))
             }
             // Phrases keep their first word and their shape: "Make ________ __ _____."
             val rest = word.substring(space).map { if (it.isLetter()) "_" else it.toString() }.joinToString("")

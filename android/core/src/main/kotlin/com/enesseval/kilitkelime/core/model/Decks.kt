@@ -31,6 +31,9 @@ enum class DeckID(override val raw: String) : RawValue {
             else -> null
         }
 
+    /** The name on screen. */
+    val title: String get() = if (this == ALMANCA) "Almanca" else raw
+
     /** An exam word list (YDS, YÖKDİL, IELTS). */
     val isExam: Boolean get() = level == null && this != ALMANCA
 

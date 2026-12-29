@@ -56,7 +56,7 @@ object WordNotification {
         }
         val builder = NotificationCompat.Builder(context, Channels.WORD)
             .setSmallIcon(R.drawable.ic_tile)
-            .setContentTitle(card.word)
+            .setContentTitle(card.display)
             .setContentText("$status${card.pos.label} · ${card.meaning}")
             .setStyle(NotificationCompat.BigTextStyle().bigText("$status${card.pos.label} · ${card.meaning}\n${card.exampleEN}"))
             .setOngoing(true)

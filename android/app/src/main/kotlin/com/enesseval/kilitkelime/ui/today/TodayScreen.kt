@@ -177,7 +177,7 @@ private fun loadToday(db: com.enesseval.kilitkelime.core.db.SqlDb, clock: com.en
     val courses = Curriculum.levels(db)
     val lists = UserLists.summaries(db).filter { it.list.enabled && it.total > 0 }.map { it.list.title }
     val decks = if (prefs.enabledDecks.isEmpty() && lists.isNotEmpty()) emptyList() else prefs.entitledDecks
-    val sources = decks.map { d -> d.level?.let { if (it in courses) "${it.raw} kursu" else it.raw } ?: d.raw } + lists
+    val sources = decks.map { d -> d.level?.let { if (it in courses) "${it.raw} kursu" else it.raw } ?: d.title } + lists
     return TodayData(
         hero = heroID?.let { WordQueries.item(it, db) },
         previous = current?.let { WidgetQueue.previous(it.slotStart, db) }?.let { CardQueries.card(it.cardID, db) },
@@ -301,12 +301,12 @@ private fun InviteRewardStrip() {
     )
 }
 
-/** "Kar yağdı" goes before them: still to be shown, or shown in this launch. */
+/** "Almanca geldi" goes before them: still to be shown, or shown in this launch. */
 @Composable
-private fun winterWelcomeFirst(): Boolean {
+private fun germanWelcomeFirst(): Boolean {
     val app = LocalApp.current
-    val due by loadData(Unit) { db -> WhatsNew.winterDue(db, app.model.clock.today) }
-    return app.model.winterWelcomeShown || due != false
+    val due by loadData(Unit) { db -> WhatsNew.germanDue(db, app.model.clock.today) }
+    return app.model.germanWelcomeShown || due != false
 }
 
 /** "ŞU AN WIDGET'INDA": the current word, large. */
@@ -324,11 +324,12 @@ fun HeroCard(item: WordItem, previous: Card?, onClick: () -> Unit) {
         Gap(12.dp)
         // iOS: 58 pt, one line, scaled down to half for long words and phrases.
         val wordSize = when {
-            card.word.length > 16 -> 30.sp
-            card.word.length > 11 -> 40.sp
+            card.display.length > 16 -> 30.sp
+            card.display.length > 11 -> 40.sp
             else -> 58.sp
         }
-        Text(card.word, style = KelimeType.english(wordSize).copy(letterSpacing = (-1.4).sp), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // A long German word goes to a second line rather than being cut.
+        Text(com.enesseval.kilitkelime.ui.word.wordText(card), style = KelimeType.english(wordSize).copy(letterSpacing = (-1.4).sp), color = c.ink, maxLines = if (card.isGerman) 2 else 1, overflow = TextOverflow.Ellipsis)
         Text(
             buildAnnotatedString {
                 withStyle(SpanStyle(fontFamily = com.enesseval.kilitkelime.ui.theme.KelimeFonts.english, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, color = c.ink2)) { append(card.pos.label) }
@@ -346,7 +347,7 @@ fun HeroCard(item: WordItem, previous: Card?, onClick: () -> Unit) {
         }
         previous?.let {
             Gap(10.dp)
-            Text("Önceki kelimenin cevabı: ${it.word} · ${it.meaning}", style = KelimeType.ui(13.sp), color = c.ink2)
+            Text("Önceki kelimenin cevabı: ${it.display} · ${it.meaning}", style = KelimeType.ui(13.sp), color = c.ink2)
         }
     }
 }
@@ -533,7 +534,7 @@ private fun WinterOfferCard() {
     // The widget reminder goes first: not on a day it is, or was, on screen.
     val promptToday = prompt.first == today || prompt.second == today ||
         WidgetPrompt.visible(today, prompt, onboarded == true, hasWidget)
-    if (winterWelcomeFirst()) return
+    if (germanWelcomeFirst()) return
     if (!WinterTheme.offers(today, settings.winterTheme, isSystemInDarkTheme(), settings.winterOfferClosed, promptToday)) return
     LaunchedEffect(Unit) {
         if (!settings.winterOfferShown) {
@@ -571,7 +572,7 @@ private fun WidgetPromptCard() {
     val settings = lock ?: return
     val hasWidget = present ?: return
     val today = app.model.clock.today
-    if (winterWelcomeFirst()) return
+    if (germanWelcomeFirst()) return
     if (!WidgetPrompt.visible(today, settings.widgetPromptState(), onboarded == true, hasWidget)) return
     LaunchedEffect(today) {
         Analytics.signal(Analytics.Signal.WIDGET_PROMPT_SHOWN, mapOf("source" to "today"))
@@ -616,7 +617,7 @@ private fun LockFlowerCelebration() {
     val lock by app.model.prefs.flow.collectAsState(initial = null)
     val summaryPending by app.model.trialSummaryPending.collectAsState()
     var open by rememberSaveable { mutableStateOf(false) }
-    val welcomeFirst = winterWelcomeFirst()
+    val welcomeFirst = germanWelcomeFirst()
     val due = lock?.let { it.lockFlower && !it.lockFlowerCelebrated } == true && !welcomeFirst
     LaunchedEffect(due, router.planSource, summaryPending) {
         if (!due || router.planSource != null || summaryPending) return@LaunchedEffect

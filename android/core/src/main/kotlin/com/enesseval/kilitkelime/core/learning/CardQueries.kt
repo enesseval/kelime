@@ -75,7 +75,8 @@ object CardQueries {
         if (tags.isNotEmpty()) {
             clauses += Sql("EXISTS (SELECT 1 FROM card_deck d WHERE d.card_id = c.id AND d.deck IN ") + Sql.list(tags) + ")"
         }
-        return if (clauses.isEmpty()) null else Sql("(") + Sql.join(clauses, " OR ") + ")"
+        // German words past the free ones wait for Pro, whichever way they are asked for.
+        return if (clauses.isEmpty()) null else Sql("((") + Sql.join(clauses, " OR ") + ") AND ${German.UNLOCKED_C})"
     }
 
     /**

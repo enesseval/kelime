@@ -64,6 +64,8 @@ fun TrialEndedPage(
     onBuy: () -> Unit, onPlans: () -> Unit, onContinue: () -> Unit,
     /** "Geri yükle", the same restore as the paywall's. */
     onRestore: () -> Unit = {}, onTerms: () -> Unit = {}, onPrivacy: () -> Unit = {},
+    /** German words in the build; 0 adds no line. */
+    german: Int = 0,
 ) {
     val c = Palette.current
     val reduce = rememberReduceMotion()
@@ -107,7 +109,7 @@ fun TrialEndedPage(
                 }
 
                 SummaryList("Ücretsiz devam eden", staysFree, free = true)
-                SummaryList("Pro ile açılan", proOnly, free = false)
+                SummaryList("Pro ile açılan", if (german > 0) listOf("Almanca $german kelime") + proOnly else proOnly, free = false)
                 Text("Verilerin yerinde, hiçbir şey silinmedi.", style = KelimeType.ui(12.sp), color = white.copy(alpha = 0.5f), textAlign = TextAlign.Center)
             }
             Column(

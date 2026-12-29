@@ -33,7 +33,7 @@ class WordTileService : TileService() {
             }.getOrNull()
             val tile = qsTile ?: return@launch
             tile.label = "Hızlı Tekrar"
-            if (Build.VERSION.SDK_INT >= 29) tile.subtitle = card?.word ?: "10 kelime"
+            if (Build.VERSION.SDK_INT >= 29) tile.subtitle = card?.display ?: "10 kelime"
             tile.state = Tile.STATE_ACTIVE
             tile.updateTile()
         }

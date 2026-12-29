@@ -378,7 +378,7 @@ private fun Chips(title: String, words: List<Card>, ink: androidx.compose.ui.gra
         Text(title, style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = ink)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             for (card in words) {
-                Text(card.word, style = KelimeType.english(18.sp), color = c.ink, modifier = Modifier.clip(CircleShape).background(background).padding(vertical = 6.dp, horizontal = 12.dp))
+                Text(card.display, style = KelimeType.english(18.sp), color = c.ink, modifier = Modifier.clip(CircleShape).background(background).padding(vertical = 6.dp, horizontal = 12.dp))
             }
         }
     }

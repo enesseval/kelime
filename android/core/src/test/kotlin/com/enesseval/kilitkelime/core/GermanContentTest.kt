@@ -6,6 +6,8 @@ import com.enesseval.kilitkelime.core.db.Migrations
 import com.enesseval.kilitkelime.core.db.int
 import com.enesseval.kilitkelime.core.db.strings
 import com.enesseval.kilitkelime.core.learning.CardQueries
+import com.enesseval.kilitkelime.core.learning.German
+import com.enesseval.kilitkelime.core.learning.Mistakes
 import com.enesseval.kilitkelime.core.learning.SystemRandom
 import com.enesseval.kilitkelime.core.model.CEFRLevel
 import com.enesseval.kilitkelime.core.model.Card
@@ -13,6 +15,11 @@ import com.enesseval.kilitkelime.core.model.DeckID
 import com.enesseval.kilitkelime.core.model.DeckTag
 import com.enesseval.kilitkelime.core.model.PartOfSpeech
 import com.enesseval.kilitkelime.core.model.Preferences
+import com.enesseval.kilitkelime.core.model.ProEntitlement
+import com.enesseval.kilitkelime.core.model.SettingKey
+import com.enesseval.kilitkelime.core.model.Settings
+import com.enesseval.kilitkelime.core.queries.WordQueries
+import com.enesseval.kilitkelime.core.queries.WordSegment
 import com.enesseval.kilitkelime.core.queries.DeckQueries
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -124,6 +131,54 @@ class GermanContentTest {
             assertTrue(apple.toString(), apple.all { it in english.map(Card::word) })
         }
         assertFalse(CardQueries.card("de-a1-tisch", db)!!.isSingleWord)
+    }
+
+    /** A hundred free words, the rest behind Pro (plan §3); here the free ones are three. */
+    @Test
+    fun wordsPastTheFreeOnesWaitForPro() {
+        val db = db(DeckID.ALMANCA)
+        Settings.setInt(db, SettingKey.GERMAN_FREE_COUNT, 3)
+        fun drawn() = CardQueries.candidates(listOf(DeckID.ALMANCA), db).map { it.cardID }.toSet()
+        assertEquals(setOf("de-a1-tisch", "de-a1-lampe", "de-a1-buch"), drawn())
+        assertEquals(listOf(false, false, false, true), German.items(db).take(4).map { it.locked })
+        assertEquals(null, German.limitCard(db))
+        for (id in drawn()) db.execute("INSERT INTO card_state (card_id, state, times_shown) VALUES (?, 'struggling', 1)", listOf(id))
+        assertEquals(7, German.limitCard(db))
+        German.dismissLimitCard(db)
+        assertEquals(null, German.limitCard(db))
+        // Pro (bought or the trial): everything; when it ends the rest leaves again and progress stays.
+        ProEntitlement.cache(true, db)
+        assertEquals(10, drawn().size)
+        db.execute("INSERT INTO card_state (card_id, state) VALUES ('de-a1-stuhl', 'struggling')")
+        assertTrue(Mistakes.all(db).any { it.cardID == "de-a1-stuhl" })
+        ProEntitlement.cache(false, db)
+        assertEquals(3, drawn().size)
+        assertTrue(Mistakes.all(db).none { it.cardID == "de-a1-stuhl" })
+        assertTrue(German.isLocked("de-a1-stuhl", db))
+        assertEquals(1, db.int("SELECT COUNT(*) FROM card_state WHERE card_id = 'de-a1-stuhl'"))
+    }
+
+    @Test
+    fun theSwitchKeepsOrDropsEnglish() {
+        val db = db(DeckID.A1)
+        assertTrue(German.shouldAsk(db))
+        German.setEnabled(true, db)
+        assertEquals(listOf(DeckID.A1, DeckID.ALMANCA), Preferences.load(db).enabledDecks)
+        assertFalse(German.shouldAsk(db))
+        German.setEnabled(true, db, onlyGerman = true)
+        assertEquals(listOf(DeckID.ALMANCA), Preferences.load(db).enabledDecks)
+        German.setEnabled(false, db)
+        // Nothing chosen: the usual English default is back.
+        assertEquals(DeckID.basicDecks, Preferences.load(db).entitledDecks)
+    }
+
+    @Test
+    fun germanIsFoundWithoutUmlauts() {
+        val db = TestSupport.database()
+        GermanImporter.importIfNeeded("""{"contentVersion":1,"cards":[${entry("x", "Prüfstraße", "n", "die")}]}""", db)
+        for (needle in listOf("prüfstraße", "prufstrasse", "pruefstrasse", "die pruf")) {
+            assertEquals(needle, 1, WordQueries.list(WordSegment.ALL, db, needle).size)
+        }
     }
 
     /** The real list, where it exists (it is not in the repo): it must read. Only counts are checked. */
