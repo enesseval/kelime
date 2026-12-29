@@ -75,7 +75,7 @@ Kuralların tamamı `docs/V1_5_PLAN.md`; burada yalnız durum tutulur. Kelime do
 - 8. Pro sayfasında gerçek kilit ekranı görünümü (plan 8). iOS [x] Android [x]
 - 9. Çok dil: dil kaydı, dil kümesi ayarı, çoklu seçim (plan 9). iOS [x] Android [x]
 - 10. Denemeler kapanır, 3. gün teklifi, görülen kelime açık kalır (plan 10). iOS [x] Android [x]
-- 11. Kapalı dilin kelimeleri Kelimelerim, Favoriler, arama ve sayılarda görünmez (sabit `de` koşulu kalmaz); sağdan sola dilde Cümle Kur dizilişi ve harekesiz arama (plan 9, "Kapalı dilin kelimeleri" ve "Sağdan sola dilde Cümle Kur"). iOS [ ] Android [ ]
+- 11. Kapalı dilin kelimeleri Kelimelerim, Favoriler, arama ve sayılarda görünmez (sabit `de` koşulu kalmaz); sağdan sola dilde Cümle Kur dizilişi ve harekesiz arama (plan 9, "Kapalı dilin kelimeleri" ve "Sağdan sola dilde Cümle Kur"). iOS [ ] Android [x]
 
 Android notu (29.12):
 - Gerçek `almanca.json` cihazda denendi (575 kart, 23 konu). Uzun kelimelerin widget görünümü henüz denenmedi.
@@ -142,10 +142,12 @@ Android notu (madde 9 eki: okunuş, artikel, sağdan sola; plan e427696): test `
 - İçerik alanı `reading`, veritabanı sütunu `card.reading` (v10). Okunuş Bugün kartı, detay, Hızlı Tekrar cevap
   şeridi, listeler, haftanın kelimesi ve orta/büyük widget'ta; şıklarda yok. Arama okunuşu da bulur.
 - Artikel `'` veya `’` ile bitiyorsa boşluksuz birleşir. Kayıt alanı `rtl`: yalnız kelime ve örnek sağdan sola.
-  Cümle Kur'un karışık kelime sırası sağdan sola dile göre ayarlanmadı (dil kesinleşince bakılacak).
 - "Ses ve hız" alt satırı: "İngilizce, Almanca · 0,9×". 3. gün sayfasında değeri 0 olan hiçbir kutu çizilmez.
 - Kelimelerim > Tümü boşken arama/filtre yoksa "Çalıştığın kelimeler burada görünecek." (test `EmptyAndSamplesTest`,
   kayıttaki her dilin Pro önizleme örnekleri de orada denetlenir).
+
+Android notu (madde 11): testler `ClosedAndRtlTest`. Paylaşım kartındaki "öğrenilen" sayısı da artık yalnız açık
+dillerden. NFD yüzünden `ئ` = `ي`, `ؤ` = `و` de sayılır. Sağdan sola diziliş ekranda henüz gözle denenmedi.
 
 
 Android notu (madde 10): test `TrialEndsTest`. Yeni kurulum ilk açılışı `first_open` anahtarında; sebep `day3`.

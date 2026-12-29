@@ -1,5 +1,11 @@
 package com.enesseval.kilitkelime.ui.games
 
+import com.enesseval.kilitkelime.ui.word.directed
+import com.enesseval.kilitkelime.core.model.Languages
+import com.enesseval.kilitkelime.core.model.Card
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 import com.enesseval.kilitkelime.core.review.ShareProgress
 import com.enesseval.kilitkelime.ui.share.rememberShareSlot
 import androidx.compose.animation.core.Animatable
@@ -72,7 +78,7 @@ import kotlin.random.Random
 
 /** A word card of Cümle Kur: below (to pick) or in the row (to take back). */
 @Composable
-private fun WordTile(text: String, tint: Tint, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun WordTile(text: String, card: Card, tint: Tint, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = Palette.current
     val (bg, border, ink) = when (tint) {
         Tint.PLAIN -> Triple(c.surface, c.line, c.ink)
@@ -84,7 +90,14 @@ private fun WordTile(text: String, tint: Tint, modifier: Modifier = Modifier, on
         modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(bg).border(if (tint == Tint.PLAIN) 1.dp else 2.dp, border, RoundedCornerShape(12.dp))
             .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(text, style = KelimeType.english(19.sp), color = ink) }
+    ) { Text(text, style = KelimeType.english(19.sp).directed(card), color = ink) }
+}
+
+/** A language written right to left lays its words out from the right, row after row; the rest of the screen stays. */
+@Composable
+private fun WordOrder(card: Card, content: @Composable () -> Unit) {
+    val direction = if (Languages.of(card.lang)?.rtl == true) LayoutDirection.Rtl else LocalLayoutDirection.current
+    CompositionLocalProvider(LocalLayoutDirection provides direction, content = content)
 }
 
 private enum class Tint { PLAIN, PICKED, RIGHT, WRONG }
@@ -210,9 +223,9 @@ fun SentenceScreen() {
             ) {
                 if (g.revealed) {
                     Text("Doğrusu", style = KelimeType.ui(12.sp, FontWeight.SemiBold), color = c.amberInk)
-                    Text(SentenceTokens.sentence(item.tokens), style = KelimeType.english(22.sp), color = c.ink, modifier = Modifier.padding(top = 4.dp))
+                    Text(SentenceTokens.sentence(item.tokens), style = KelimeType.english(22.sp).directed(item.card), color = c.ink, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
                 } else {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    WordOrder(item.card) { FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         g.row.forEachIndexed { place, tile ->
                             val tint = when {
                                 g.solved -> Tint.RIGHT
@@ -220,24 +233,24 @@ fun SentenceScreen() {
                                 else -> Tint.PICKED
                             }
                             WordTile(
-                                SentenceTokens.shown(item.tileText(tile), place), tint,
+                                SentenceTokens.shown(item.tileText(tile), place), item.card, tint,
                                 if (place in wrongPlaces) Modifier.offset { IntOffset(shake.value.dp.roundToPx(), 0) } else Modifier,
                             ) {
                                 if (!busy) { g.remove(place); wrongPlaces = emptySet(); version++ }
                             }
                         }
-                    }
+                    } }
                     if (g.row.isEmpty()) Text("Kartlara dokunarak cümleyi kur", style = KelimeType.ui(14.sp), color = c.ink2)
                 }
             }
             // The cards left to pick, shuffled.
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            WordOrder(item.card) { FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 item.tileOrder.indices.forEach { tile ->
                     // A card that went up leaves a dashed hole of the same size: the others do not move.
                     if (g.placed(tile)) TilePlaceholder(item.tileText(tile))
-                    else WordTile(item.tileText(tile), Tint.PLAIN) { if (!busy && !g.solved && !g.revealed) { g.place(tile); version++ } }
+                    else WordTile(item.tileText(tile), item.card, Tint.PLAIN) { if (!busy && !g.solved && !g.revealed) { g.place(tile); version++ } }
                 }
-            }
+            } }
         }
         Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 16.dp)) {
             if (g.revealed) {
@@ -409,7 +422,7 @@ fun GapFillScreen() {
                         else -> Tint.PLAIN
                     }
                     WordTile(
-                        (if (tint == Tint.RIGHT) "✓ " else if (tint == Tint.WRONG) "✕ " else "") + option, tint,
+                        (if (tint == Tint.RIGHT) "✓ " else if (tint == Tint.WRONG) "✕ " else "") + option, q.card, tint,
                         Modifier.fillMaxWidth().heightIn(min = 56.dp),
                     ) {
                         if (picked != null) return@WordTile

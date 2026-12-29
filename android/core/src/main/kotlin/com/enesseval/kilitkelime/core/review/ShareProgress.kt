@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.core.review
 
+import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.core.dates.AppClock
 import com.enesseval.kilitkelime.core.dates.addingDays
 import com.enesseval.kilitkelime.core.db.SqlDb
@@ -37,7 +38,7 @@ object ShareProgress {
         return ShareSnapshot(
             streak = streak.current,
             studiedToday = streak.studiedToday,
-            learned = db.int("SELECT COUNT(*) FROM card_state WHERE state = 'learned'"),
+            learned = db.int("SELECT COUNT(*) FROM card_state s JOIN card c ON c.id = s.card_id WHERE s.state = 'learned' AND ${Learning.LANGUAGE_C}"),
             exam = exam?.raw,
             examLearned = exam?.let { e -> DeckQueries.progress(db).firstOrNull { it.deck == e }?.learned } ?: 0,
             doneLists = UserLists.summaries(db)

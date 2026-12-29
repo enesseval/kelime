@@ -105,9 +105,8 @@ object WordQueries {
         filter: WordFilter = WordFilter(),
         sort: WordSort = WordSort.ALPHABETICAL,
     ): List<WordItem> {
-        // German words are also found by a search and kept among the starred ones while English is learned.
-        val germanToo = segment == WordSegment.FAVORITES || (segment == WordSegment.ALL && search.isNotBlank())
-        val conditions = mutableListOf<Sql>(Sql(if (germanToo) "(${Learning.LANGUAGE_C} OR c.lang = 'de')" else Learning.LANGUAGE_C))
+        // Open languages only: a closed one's favourites and progress are kept, and come back with it.
+        val conditions = mutableListOf<Sql>(Sql(Learning.LANGUAGE_C))
         when (segment) {
             WordSegment.STRUGGLING -> {
                 // One list since 22.12: words marked struggling plus those a wrong answer put in.
@@ -166,7 +165,9 @@ object WordQueries {
     /** Lowercases with Turkish rules and strips diacritics: "IŞIK", "ışık" and "isik" match. */
     fun normalize(text: String): String {
         val lower = text.trim().lowercase(trLocale)
+        // NFD parts أ إ آ into ا and a mark, which goes with the harakat; the other Arabic forms are folded by hand.
         return marks.replace(Normalizer.normalize(lower, Normalizer.Form.NFD), "").replace("ı", "i")
+            .replace('ٱ', 'ا').replace('ى', 'ي').replace('ة', 'ه')
     }
 }
 

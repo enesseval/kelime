@@ -124,11 +124,12 @@ class LearningLanguageTest {
         assertTrue(Garden.plants(db, today).isEmpty())
         assertTrue(WordQueries.list(WordSegment.STRUGGLING, db).isEmpty())
         assertTrue(WordQueries.list(WordSegment.ALL, db).none { it.card.isForeign })
-        // Still found by a search and among the starred words.
-        assertTrue(WordQueries.list(WordSegment.ALL, db, "anlam").any { it.card.isForeign })
-        assertEquals(listOf(word), WordQueries.list(WordSegment.FAVORITES, db).map { it.card.id })
+        // A closed language is in no search and not among the starred words; both come back with it.
+        assertTrue(WordQueries.list(WordSegment.ALL, db, "anlam").none { it.card.isForeign })
+        assertTrue(WordQueries.list(WordSegment.FAVORITES, db).isEmpty())
 
         Learning.set(setOf("en", "de"), db)
+        assertEquals(listOf(word), WordQueries.list(WordSegment.FAVORITES, db).map { it.card.id })
         assertEquals(1, Garden.plants(db, today).size)
     }
 

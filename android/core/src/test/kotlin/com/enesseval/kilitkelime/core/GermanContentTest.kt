@@ -184,6 +184,7 @@ class GermanContentTest {
     fun germanIsFoundWithoutUmlauts() {
         val db = TestSupport.database()
         LanguageImporter.importIfNeeded(Languages.german, """{"contentVersion":1,"cards":[${entry("x", "Prüfstraße", "n", "die")}]}""", db)
+        Learning.set(setOf("de"), db)
         for (needle in listOf("prüfstraße", "prufstrasse", "pruefstrasse", "die pruf")) {
             assertEquals(needle, 1, WordQueries.list(WordSegment.ALL, db, needle).size)
         }
