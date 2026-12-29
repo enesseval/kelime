@@ -13,12 +13,14 @@ import com.enesseval.kilitkelime.core.model.Settings
 /** A language beside English: the free hundred, its page's list and its switch (docs/V1_5_PLAN.md §3, §4, §9). */
 object Extra {
     /**
-     * On `card c`: everything except the other languages' words past their free ones without Pro. Every place
-     * that puts words in front of the learner (widget, quizzes, mistakes, watering) takes it.
+     * On `card c`: everything except the other languages' words past their free ones without Pro; a word seen
+     * before (it has a `card_state` row) stays open. Every place that puts words in front of the learner
+     * (widget, quizzes, mistakes, watering) takes it.
      */
     const val UNLOCKED_C =
         "(c.lang = 'en' OR c.position <= CAST(COALESCE((SELECT value FROM settings WHERE key = 'freeCount_' || c.lang), '100') AS INTEGER)" +
-            " OR EXISTS (SELECT 1 FROM settings WHERE key = 'is_pro' AND value = '1'))"
+            " OR EXISTS (SELECT 1 FROM settings WHERE key = 'is_pro' AND value = '1')" +
+            " OR EXISTS (SELECT 1 FROM card_state seen WHERE seen.card_id = c.id))"
 
     /** [UNLOCKED_C] and of the languages being learned. */
     const val VISIBLE_C = "($UNLOCKED_C AND ${Learning.LANGUAGE_C})"
@@ -49,7 +51,10 @@ object Extra {
     fun limitCard(db: SqlDb, code: String): Int? {
         if (Settings.bool(db, SettingKey.IS_PRO) || Settings.string(db, "limitDismissed_$code") == "1") return null
         val free = freeCount(db, code)
-        val rest = LanguageImporter.count(db, code) - free
+        // What Pro would still open: not the words already seen past the free ones.
+        val rest = LanguageImporter.count(db, code) - free - db.int(
+            "SELECT COUNT(*) FROM card c JOIN card_state s ON s.card_id = c.id WHERE c.lang = ? AND c.position > ?", listOf(code, free),
+        )
         if (rest <= 0) return null
         val seen = db.int(
             """SELECT COUNT(*) FROM card c JOIN card_state s ON s.card_id = c.id

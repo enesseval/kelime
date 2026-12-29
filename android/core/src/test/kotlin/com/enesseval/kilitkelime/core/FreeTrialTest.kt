@@ -81,6 +81,7 @@ class FreeTrialTest {
     @Test fun summaryOnlyOnce() {
         val db = TestSupport.database()
         FreeTrial.startIfNeeded(db, t0)
+        db.execute("INSERT INTO review_log (card_id, answered_on, answered_at, source, correct) VALUES ('a', '2027-01-01', ?, 'quickReview', 1)", listOf(t0 + hour))
         assertFalse(FreeTrial.summaryDue(db, t0 + 10 * hour))
         assertTrue(FreeTrial.summaryDue(db, t0 + 73 * hour))
         assertTrue(FreeTrial.takeEnded(db, t0 + 73 * hour))
@@ -93,12 +94,12 @@ class FreeTrialTest {
         val db = TestSupport.database()
         FreeTrial.startIfNeeded(db, t0)
         db.execute("INSERT INTO settings (key, value) VALUES ('trial_summary_shown', '1')")
+        db.execute("INSERT INTO review_log (card_id, answered_on, answered_at, source, correct) VALUES ('a', '2027-01-01', ?, 'quickReview', 1)", listOf(t0 + hour))
         assertTrue(FreeTrial.summaryDue(db, t0 + 73 * hour))
     }
 
     @Test fun titleAndGardenTile() {
         val none = FreeTrial.Summary(0, 0, 0, null)
-        assertEquals("Denemen bitti.", none.title)
         assertEquals(2, none.tiles().size)
         val some = FreeTrial.Summary(1, 0, 0, null, studiedWords = 12, streak = 3, plants = 9)
         assertEquals("3 günde 12 kelime çalıştın.", some.title)

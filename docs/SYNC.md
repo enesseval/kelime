@@ -74,7 +74,7 @@ Kuralların tamamı `docs/V1_5_PLAN.md`; burada yalnız durum tutulur. Kelime do
 - 7. Yalnız Almanca: öğrenilen dil seçimi, ilk açılış, Konular, Almanca oyun ve bulmacalar (plan 8). iOS [x] Android [x]
 - 8. Pro sayfasında gerçek kilit ekranı görünümü (plan 8). iOS [x] Android [x]
 - 9. Çok dil: dil kaydı, dil kümesi ayarı, çoklu seçim (plan 9). iOS [ ] Android [x]
-- 10. Denemeler kapanır, 3. gün teklifi, görülen kelime açık kalır (plan 10). iOS [ ] Android [ ]
+- 10. Denemeler kapanır, 3. gün teklifi, görülen kelime açık kalır (plan 10). iOS [ ] Android [x]
 
 Android notu (29.12):
 - Gerçek `almanca.json` cihazda denendi (575 kart, 23 konu). Uzun kelimelerin widget görünümü henüz denenmedi.
@@ -132,6 +132,14 @@ Android notu (madde 9, 29.12): kurallar plan 9 ve "Netleşenler". Test `ManyLang
   - İngilizce kapalıyken Listeler'de dil başlıkları "KONULAR · {DİL}" (tek dilde "KONULAR"); Bugün satırı "Konular".
   - Profil bölüm başlığı "ÖĞRENDİĞİM DİLLER"; Geliştirici satırı "Yeni dil sayfası (1.5)".
 - Telefonda denenmedi (build ve kurulum istenmedi).
+
+Android notu (madde 10): test `TrialEndsTest`. Yeni kurulum ilk açılışı `first_open` anahtarında; sebep `day3`.
+- 1.4'ten süren deneme bittiğinde de aynı 3. gün sayfası çıkar (eski "Denemen bitti" metinleri kalktı). N, ilk 72 saatte
+  cevaplanan farklı kelimedir. Süren denemede Profil'deki "Deneme: N gün kaldı" kalır.
+- Metinler (iOS aynısını kullansın): liste başlıkları "Ücretsiz olan" / "Pro ile açılan"; "DENEME BİTTİ" etiketi ve
+  "Verilerin yerinde, hiçbir şey silinmedi." kalktı; teklifsiz fiyat satırı "Yıllık {fiyat} (ayda {aylık}). İstediğin
+  zaman iptal.", düğme "Yıllık Pro'ya geç"; planlar sayfasında alt başlık "Ücretsiz olan her şey öyle kalır; Pro
+  hepsini açar.", başlık "Kilit Kelime Pro". "Mini deneme" (sınav) aynen kalır: ücretsiz deneme değil.
 
 ### 2026-12-25 · 1.4.4 ekleri: kampanya kartı, widget hatırlatması ve ödülü, YDS fiyatı (kullanıcı kararı)
 

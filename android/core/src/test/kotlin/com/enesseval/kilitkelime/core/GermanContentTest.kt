@@ -156,10 +156,12 @@ class GermanContentTest {
         assertEquals(10, drawn().size)
         db.execute("INSERT INTO card_state (card_id, state) VALUES ('de-a1-stuhl', 'struggling')")
         assertTrue(Mistakes.all(db).any { it.cardID == "de-a1-stuhl" })
+        // A word seen before stays open (plan §10); one never seen waits for Pro again.
         ProEntitlement.cache(false, db)
-        assertEquals(3, drawn().size)
-        assertTrue(Mistakes.all(db).none { it.cardID == "de-a1-stuhl" })
-        assertTrue(Extra.isLocked("de-a1-stuhl", db))
+        assertEquals(4, drawn().size)
+        assertTrue(Mistakes.all(db).any { it.cardID == "de-a1-stuhl" })
+        assertFalse(Extra.isLocked("de-a1-stuhl", db))
+        assertTrue(Extra.isLocked("de-a1-tasse", db))
         assertEquals(1, db.int("SELECT COUNT(*) FROM card_state WHERE card_id = 'de-a1-stuhl'"))
     }
 

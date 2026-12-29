@@ -11,9 +11,10 @@ import com.enesseval.kilitkelime.core.queries.StatsQueries
 import java.time.LocalDate
 
 /**
- * The reverse trial (docs/V1_2_PLAN.md §2): from the first launch everything is open for 72 hours,
- * no card needed. Pro = purchase or a running trial. The start lives in the app's database (app data);
- * the latest time seen is kept too, so setting the clock back cannot stretch the trial.
+ * The 72 hours from the first launch. Up to 1.4 they were a free trial (docs/V1_2_PLAN.md §2), and one that is
+ * still running is finished: everything is open, and Pro = purchase or a running trial. From 1.5 a new install
+ * gets no trial (docs/V1_5_PLAN.md §10); it is only offered Pro once, after the same 72 hours. The latest time
+ * seen is kept too, so setting the clock back cannot stretch a trial.
  */
 object FreeTrial {
     const val DURATION_MS = 72L * 3600 * 1000
@@ -25,7 +26,13 @@ object FreeTrial {
         val ended: Boolean get() = started && !active
     }
 
-    /** Starts the trial at the first launch; later calls change nothing. True when it started now. */
+    /** A new install's first launch is noted for the third day's offer. Installs from before already hold a trial start. */
+    fun noteFirstOpen(db: SqlDb, nowMs: Long) {
+        if (Settings.string(db, SettingKey.TRIAL_START) != null || Settings.string(db, SettingKey.FIRST_OPEN) != null) return
+        if (!Settings.bool(db, SettingKey.ONBOARDING_DONE)) Settings.set(db, SettingKey.FIRST_OPEN, nowMs.toString())
+    }
+
+    /** What an earlier version did at the first launch: the app itself starts no trial any more (tests only). */
     fun startIfNeeded(db: SqlDb, nowMs: Long): Boolean {
         if (Settings.string(db, SettingKey.TRIAL_START) != null) return false
         Settings.set(db, SettingKey.TRIAL_START, nowMs.toString())
@@ -83,9 +90,25 @@ object FreeTrial {
         return true
     }
 
-    /** The one-time summary page: the trial ended, nothing was bought, it was not on screen yet. */
-    fun summaryDue(db: SqlDb, nowMs: Long): Boolean =
-        status(db, nowMs).ended && !Settings.bool(db, SettingKey.PURCHASED) && !Settings.bool(db, SettingKey.TRIAL_SUMMARY_SHOWN)
+    /**
+     * The one-time Pro offer: the first 72 hours are over (a trial among them too), nothing was bought, it was
+     * not on screen yet, and at least one word was studied in those hours.
+     */
+    fun summaryDue(db: SqlDb, nowMs: Long): Boolean {
+        if (Settings.bool(db, SettingKey.PURCHASED) || Settings.bool(db, SettingKey.TRIAL_SUMMARY_SHOWN)) return false
+        val from = firstAt(db) ?: return false
+        val over = if (Settings.string(db, SettingKey.TRIAL_START) != null) status(db, nowMs).ended else nowMs >= from + DURATION_MS
+        return over && studied(db) > 0
+    }
+
+    private fun firstAt(db: SqlDb): Long? =
+        (Settings.string(db, SettingKey.TRIAL_START) ?: Settings.string(db, SettingKey.FIRST_OPEN))?.toLongOrNull()
+
+    /** Different words answered in the first 72 hours. */
+    private fun studied(db: SqlDb): Int {
+        val until = firstAt(db)?.plus(DURATION_MS) ?: Long.MAX_VALUE
+        return db.int("SELECT COUNT(DISTINCT card_id) FROM review_log WHERE answered_at < ?", listOf(until))
+    }
 
     fun markSummaryShown(db: SqlDb) = Settings.setBool(db, SettingKey.TRIAL_SUMMARY_SHOWN, true)
 
@@ -117,8 +140,8 @@ object FreeTrial {
     ) {
         data class Tile(val value: String, val label: String)
 
-        /** The page's title (docs/V1_4_PLAN.md §4). */
-        val title: String get() = if (studiedWords > 0) "3 günde $studiedWords kelime çalıştın." else "Denemen bitti."
+        /** The page's title (docs/V1_5_PLAN.md §10); the page does not open with no word studied. */
+        val title: String get() = "3 günde $studiedWords kelime çalıştın."
 
         /** The number boxes in order; a zero box is left out, except the first two, which always show. */
         fun tiles(): List<Tile> = buildList {
@@ -144,7 +167,7 @@ object FreeTrial {
             Settings.int(db, SettingKey.TRIAL_PERSONAL) ?: 0,
             db.int("SELECT COUNT(*) FROM user_list WHERE imported = 0"),
             percent,
-            db.int("SELECT COUNT(DISTINCT card_id) FROM review_log"),
+            studied(db),
             Streak.status(db, clock, false).current,
             Garden.plants(db, clock.today).size,
         )

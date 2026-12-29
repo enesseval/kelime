@@ -288,7 +288,7 @@ fun MainScaffold() {
         // Last: it is a key of this effect, so nothing that suspends may follow it (up to 1.3.1 the page
         // was marked shown and then the cancelled effect never opened it). The page records itself.
         app.model.trialSummaryPending.value = false
-        if (due) router.showPaywall(PaywallTrigger.TRIAL_ENDED)
+        if (due) router.showPaywall(PaywallTrigger.DAY3)
     }
 
     // "Yenilikler" after the update to 1.4.0: once the main screen is up, never over another full-screen page, and

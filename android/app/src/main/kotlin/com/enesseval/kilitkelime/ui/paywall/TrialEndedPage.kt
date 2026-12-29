@@ -54,7 +54,7 @@ private val staysFreeOthers = listOf("Kilit ekranı widget'ı", "Günün Bulmaca
 private val proOnly = listOf("Bulmaca arşivi sınırsız", "Sana Özel Bulmaca", "Sınav planı ve geri sayım", "Sınırsız liste")
 
 /**
- * The page after the free trial (docs/SYNC.md, 1.2 cihaz testi A): a big accent icon, number boxes
+ * The third day's offer (docs/V1_5_PLAN.md §10; laid out as docs/SYNC.md, 1.2 cihaz testi A): a big accent icon, number boxes
  * (zero counts left out, the first two always there), what stays free and what Pro opens. The content
  * scrolls; "Pro'ya geç" and "Ücretsiz devam et" stay at the bottom.
  */
@@ -97,7 +97,6 @@ fun TrialEndedPage(
                 Box(Modifier.size(88.dp).clip(CircleShape).background(c.accent.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
                     Icon(Icons.Filled.Star, null, tint = c.accent, modifier = Modifier.size(48.dp))
                 }
-                if (summary.studiedWords > 0) Text("DENEME BİTTİ", style = KelimeType.ui(12.sp, FontWeight.Bold).copy(letterSpacing = 1.4.sp), color = c.accent)
                 Text(summary.title, style = KelimeType.english(30.sp), color = white, textAlign = TextAlign.Center)
 
                 // Two columns of number boxes, appearing 0.05 s apart.
@@ -122,13 +121,12 @@ fun TrialEndedPage(
                     }
                 }
 
-                SummaryList("Ücretsiz devam eden", if (words.english) staysFree else staysFreeOthers, free = true)
+                SummaryList(PaywallText.DAY3_FREE, if (words.english) staysFree else staysFreeOthers, free = true)
                 SummaryList(
-                    "Pro ile açılan",
+                    PaywallText.DAY3_PRO,
                     proLines(words),
                     free = false,
                 )
-                Text("Verilerin yerinde, hiçbir şey silinmedi.", style = KelimeType.ui(12.sp), color = white.copy(alpha = 0.5f), textAlign = TextAlign.Center)
             }
             Column(
                 Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f), Color.Black)))
@@ -138,7 +136,7 @@ fun TrialEndedPage(
                 PriceButton(button, buyTitle, working, onBuy, onRetry)
                 // Holds its room without a price too, so the button does not move when the price comes.
                 Text(
-                    priceLine ?: "Sonra yıllık ₺000,00 (ayda ₺00,00). İstediğin zaman iptal.", style = KelimeType.ui(12.sp),
+                    priceLine ?: PaywallText.day3Price(false, "₺000,00", "₺00,00"), style = KelimeType.ui(12.sp),
                     color = white.copy(alpha = 0.65f), textAlign = TextAlign.Center,
                     modifier = if (priceLine != null) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
                 )

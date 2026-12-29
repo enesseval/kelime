@@ -31,6 +31,7 @@ class DayShiftTest {
         val db = TestSupport.database()
         FreeTrial.startIfNeeded(db, AppClock.system.now.toEpochMilli())
         Settings.setBool(db, SettingKey.IS_PRO, true)
+        db.execute("INSERT INTO review_log (card_id, answered_on, answered_at, source, correct) VALUES ('a', '2027-01-01', ?, 'quickReview', 1)", listOf(AppClock.system.now.toEpochMilli()))
         assertTrue(FreeTrial.status(db, AppClock.system.now.toEpochMilli()).active)
         assertFalse(FreeTrial.summaryDue(db, AppClock.system.now.toEpochMilli()))
 

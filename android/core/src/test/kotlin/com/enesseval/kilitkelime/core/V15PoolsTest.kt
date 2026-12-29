@@ -150,10 +150,12 @@ class V15PoolsTest {
             assertEquals("$language trial", all, germanDrawn())
             db.execute("INSERT INTO card_state (card_id, state, correct_streak) VALUES ('de-a1-55', 'learned', 2)")
 
+            val kept = if ("de" in language) free + 1 else 0
+
             // It ends.
             val later = now.plusSeconds(30L * 86_400).toEpochMilli()
             FreeTrial.dropLapsedPro(db, later)
-            assertEquals("$language after the trial", free, germanDrawn())
+            assertEquals("$language after the trial", kept, germanDrawn())
 
             // Bought, then over.
             Settings.setBool(db, SettingKey.PURCHASED, true)
@@ -161,7 +163,7 @@ class V15PoolsTest {
             assertEquals("$language pro", all, germanDrawn())
             Settings.setBool(db, SettingKey.PURCHASED, false)
             ProEntitlement.cache(false, db)
-            assertEquals("$language pro over", free, germanDrawn())
+            assertEquals("$language pro over", kept, germanDrawn())
             assertEquals(2, db.int("SELECT correct_streak FROM card_state WHERE card_id = 'de-a1-55'"))
         }
     }

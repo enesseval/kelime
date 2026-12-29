@@ -70,6 +70,16 @@ object PaywallText {
         return (listOf(first) + (basic - first)).take(4)
     }
 
+    /** The third day's page (docs/V1_5_PLAN.md §10). [offer]: the store gives the yearly plan free days. */
+    const val DAY3_SUBTITLE = "Ücretsiz olan her şey öyle kalır; Pro hepsini açar."
+    const val DAY3_FREE = "Ücretsiz olan"
+    const val DAY3_PRO = "Pro ile açılan"
+
+    fun day3Button(offer: Boolean): String = if (offer) "7 gün ücretsiz dene" else "Yıllık Pro'ya geç"
+
+    fun day3Price(offer: Boolean, price: String, perMonth: String): String =
+        (if (offer) "Sonra yıllık " else "Yıllık ") + "$price (ayda $perMonth). İstediğin zaman iptal."
+
     /** The line right under the button: what is billed for the chosen plan. [price] is the store's text. */
     fun billing(plan: Plan, price: String, trial: Boolean): String = when (plan) {
         Plan.ANNUAL -> if (trial) "7 gün ücretsiz, sonra yılda $price" else "Yılda $price, istediğin zaman iptal"

@@ -105,7 +105,7 @@ fun DevSection() {
             }
         })
         Divider()
-        SettingsRow("Deneme bitiş ekranı", onClick = { preview(PaywallTrigger.TRIAL_ENDED) })
+        SettingsRow("3. gün teklifi", onClick = { preview(PaywallTrigger.DAY3) })
         Divider()
         SettingsRow("Ödeme ekranı", onClick = { preview(PaywallTrigger.BASE) })
         Divider()

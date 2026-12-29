@@ -131,9 +131,8 @@ class AppModel(private val context: Context) {
             }
             // 1.2: IS_PRO now means purchase or trial. An install from before it holds the purchase there.
             FreeTrial.migratePurchase(database)
-            if (FreeTrial.startIfNeeded(database, clock.now.toEpochMilli())) {
-                com.enesseval.kilitkelime.analytics.Analytics.signal(com.enesseval.kilitkelime.analytics.Analytics.Signal.TRIAL_STARTED)
-            }
+            // 1.5: no trial starts; a new install's first launch is noted for the third day's offer.
+            FreeTrial.noteFirstOpen(database, clock.now.toEpochMilli())
             // The update takes in the last 30 days' wrong answers once (§6.1).
             com.enesseval.kilitkelime.core.learning.Mistakes.ensureSince(database, clock.today)
             _db = database

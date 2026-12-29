@@ -42,6 +42,8 @@ enum class SettingKey(val key: String) {
     /** 1.4: a new key. Up to 1.3.1 "trial_summary_shown" was set even when the page never opened. */
     TRIAL_SUMMARY_SHOWN("trial_summary_seen"),
     TRIAL_ENDED_SENT("trial_ended_sent"),
+    /** 1.5: a new install's first launch, epoch ms. */
+    FIRST_OPEN("first_open"),
     /** 1.2: what the trial used, for the summary page. */
     TRIAL_ARCHIVE_DAYS("trial_archive_days"),
     TRIAL_PERSONAL("trial_personal"),

@@ -9,7 +9,8 @@ enum class PaywallTrigger(val raw: String) {
     /** Not a locked feature: offered once the learner has studied on a few days and liked it. */
     MOMENT("moment"),
     /** The one summary page when the 3-day free trial ends (docs/V1_2_PLAN.md §2). */
-    TRIAL_ENDED("trialEnded"),
+    /** The third day's offer (and the end of a trial still running from 1.4). */
+    DAY3("day3"),
     /** 1.4: a Pro garden theme. */
     GARDEN("garden"),
     /** 1.4.3: past the free ten of "Yanlışlarım", and the new year campaign. */
@@ -30,7 +31,7 @@ enum class PaywallTrigger(val raw: String) {
             EXAM_PLAN -> "Sınav planı"
             DISCOVER -> "Keşfet'ten hazır listeler"
             MOMENT -> "Güzel gidiyorsun"
-            TRIAL_ENDED -> "Deneme bitti"
+            DAY3 -> "Kilit Kelime Pro"
             GARDEN -> "Bahçe temaları"
             MISTAKES -> "Zorlandığın kelimeler"
             NEWYEAR -> "Yılbaşına özel"

@@ -120,7 +120,7 @@ private fun subtitle(trigger: PaywallTrigger) = when (trigger) {
     PaywallTrigger.DISCOVER -> "Diğer öğrencilerin hazırladığı listeleri ekle; widget'ında ve Hızlı Tekrar'da dönsün."
     PaywallTrigger.MOMENT -> "Birkaç gündür buradasın. Ücretsiz olan her şey öyle kalır; Pro daha fazlasını açar."
     PaywallTrigger.GARDEN -> "Gece ve Sonbahar temaları Pro ile açılır; bahçen ve Gündüz teması ücretsiz."
-    PaywallTrigger.TRIAL_ENDED -> "3 günlük deneme bitti. Ücretsiz olan her şey öyle kalır; Pro hepsini yeniden açar."
+    PaywallTrigger.DAY3 -> PaywallText.DAY3_SUBTITLE
     PaywallTrigger.MISTAKES -> "Zorlandığın kelimelerin hepsini tekrar et."
     PaywallTrigger.NEWYEAR -> "Ömür boyu Pro yılbaşına özel fiyatla."
     PaywallTrigger.LANGUAGE -> "Kelimelerin tamamı Pro ile açılır."
@@ -214,7 +214,7 @@ fun PaywallScreen(trigger: PaywallTrigger) {
         }
     }
     val trialSummary by com.enesseval.kilitkelime.ui.loadData(trigger) { db ->
-        if (trigger == PaywallTrigger.TRIAL_ENDED) com.enesseval.kilitkelime.core.model.FreeTrial.summary(db, app.model.clock) else null
+        if (trigger == PaywallTrigger.DAY3) com.enesseval.kilitkelime.core.model.FreeTrial.summary(db, app.model.clock) else null
     }
 
     // The other languages the page speaks of: all the build has, or with English off the open ones.
@@ -225,7 +225,7 @@ fun PaywallScreen(trigger: PaywallTrigger) {
     }
 
     // After the trial: the summary page first; "Pro'ya geç" opens the plans below.
-    var plansOpen by remember { mutableStateOf(trigger != PaywallTrigger.TRIAL_ENDED) }
+    var plansOpen by remember { mutableStateOf(trigger != PaywallTrigger.DAY3) }
     if (!plansOpen) {
         val summary = trialSummary
         if (summary != null) {
@@ -236,8 +236,8 @@ fun PaywallScreen(trigger: PaywallTrigger) {
             val annual = state.annual
             TrialEndedPage(
                 summary,
-                buyTitle = if (annual?.hasTrial() == true) "7 gün ücretsiz dene" else "Yıllık Pro'ya geç",
-                priceLine = annual?.let { p -> p.perMonth()?.let { "Sonra yıllık ${p.price()} (ayda $it). İstediğin zaman iptal." } },
+                buyTitle = PaywallText.day3Button(annual?.hasTrial() == true),
+                priceLine = annual?.let { p -> p.perMonth()?.let { PaywallText.day3Price(p.hasTrial(), p.price(), it) } },
                 working = working,
                 button = PriceLoad.button(annual != null, state.packages.isNotEmpty(), state.failure != null),
                 onRetry = { app.purchases.loadProducts() },
@@ -305,7 +305,7 @@ fun PaywallScreen(trigger: PaywallTrigger) {
         val short = maxHeight < 700.dp
         val small: @Composable () -> Unit = {
             Text(legal, style = KelimeType.ui(11.sp), color = c.ink2, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-            if (trigger == PaywallTrigger.TRIAL_ENDED) {
+            if (trigger == PaywallTrigger.DAY3) {
                 Text(
                     "Ücretsiz devam et", style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = c.ink,
                     modifier = Modifier.heightIn(min = 44.dp).clickable { router.back() }.wrapContentHeight(),
