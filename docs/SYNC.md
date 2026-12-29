@@ -75,6 +75,7 @@ Kuralların tamamı `docs/V1_5_PLAN.md`; burada yalnız durum tutulur. Kelime do
 - 8. Pro sayfasında gerçek kilit ekranı görünümü (plan 8). iOS [x] Android [x]
 - 9. Çok dil: dil kaydı, dil kümesi ayarı, çoklu seçim (plan 9). iOS [x] Android [x]
 - 10. Denemeler kapanır, 3. gün teklifi, görülen kelime açık kalır (plan 10). iOS [x] Android [x]
+- 11. Kapalı dilin kelimeleri Kelimelerim, Favoriler, arama ve sayılarda görünmez (sabit `de` koşulu kalmaz); sağdan sola dilde Cümle Kur dizilişi ve harekesiz arama (plan 9, "Kapalı dilin kelimeleri" ve "Sağdan sola dilde Cümle Kur"). iOS [ ] Android [ ]
 
 Android notu (29.12):
 - Gerçek `almanca.json` cihazda denendi (575 kart, 23 konu). Uzun kelimelerin widget görünümü henüz denenmedi.

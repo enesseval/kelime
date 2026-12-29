@@ -159,6 +159,8 @@ Almancalı hâl `1.5-almanca-yedek` etiketinde durur; çok dilli iş yetişmezse
   - `reading` (isteğe bağlı metin): Latin harfi olmayan dillerde Türkçe harflerle okunuş. Kelimenin altında küçük ve ikincil renkte: kelime kartı, detay, Hızlı Tekrar, listeler ve yer varsa widget. Alan yoksa hiçbir şey çizilmez. Arama okunuşu da bulur ("spasibo"). Soru şıklarında okunuş gösterilmez.
   - Artikel `'` ile bitiyorsa kelimeyle arasına boşluk konmaz: `l'` + `eau` = "l'eau"; `la` + `rue` = "la rue".
   - Latin harfi olmayan dilde bulmaca ve harf isteyen oyunlar kapalıdır (kayıt satırı); bir dil sağdan sola yazılıyorsa bu da kayıt satırındadır ve yalnız o dilin kelimesi ve örneği sağdan sola çizilir, ekranın geri kalanı değişmez.
+- **Kapalı dilin kelimeleri (kesinleşen kural, iki platform aynı):** Kelimelerim (Tümü, Favoriler, zorlanılanlar, bilinenler), arama ve sayılar yalnız açık dillerden gelir; kodda sabit `de` ya da `en` koşulu olmaz, açık dil kümesi kayıttan okunur. Kapalı dilin favorisi ve ilerlemesi silinmez, dil yeniden açılınca geri gelir.
+- **Sağdan sola dilde Cümle Kur:** kurulan cümle sağdan sola dizilir: ilk seçilen sözcük en sağda, satır dolunca alt satırın sağından devam eder. Seçilecek sözcükler de sağdan başlar. Sözcük ve örnekte hareke silinmez; aramada harekesiz yazılan da bulur, `أ إ آ ٱ` ile `ا`, `ى` ile `ي`, `ة` ile `ه` aynı sayılır. Cevap karşılaştırması sözcüğün kendisiyle yapılır.
 - **"Ses ve hız" satırı** açık dillerin adını yazar ("İngilizce, Almanca"), "en-US" gibi kod göstermez.
 - **3. gün sayfasında** değeri 0 olan kutu (seri gibi) çizilmez.
 - **Ölçüm:** `german.*` sinyalleri `lang.*` olur, `language` alanıyla; paywall sebebi `german` → `language`. Almanca için eski adlar yayına çıkmadığından taşıma gerekmez.
