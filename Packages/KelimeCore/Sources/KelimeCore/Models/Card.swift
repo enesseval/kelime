@@ -155,7 +155,7 @@ public struct Card: Codable, Sendable, Hashable, Identifiable {
 
     /// "die Schlüssel" for a German noun with a plural.
     public var displayPlural: String? {
-        plural.map { plural in language?.pluralArticle.map { Card.joined($0, plural) } ?? plural }
+        plural.map { plural in article.flatMap { language?.pluralArticles[$0] }.map { Card.joined($0, plural) } ?? plural }
     }
 
     /// Meanings joined for display: "isteksiz, gönülsüz".

@@ -130,7 +130,9 @@ struct GermanTests {
             // Trial over: nothing locked stays queued.
             try ProEntitlement.cacheTrialEnd(clock.now.addingTimeInterval(-60), db: db)
             let after = try WidgetQueue.refill(db: db, clock: clock, using: &rng)
-            #expect(after.allSatisfy { !paid.contains($0.cardID) })
+            // A word already seen stays open (plan 10); which ones depends on the time of day.
+            let seen = Set(try String.fetchAll(db, sql: "SELECT card_id FROM card_state"))
+            #expect(after.allSatisfy { !paid.subtracting(seen).contains($0.cardID) })
         }
     }
 

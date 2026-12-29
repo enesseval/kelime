@@ -163,6 +163,9 @@ Android notu (dört dil: es, fr, ru, ar; testler `RealLanguageFilesTest`, dosya 
 - Sağdan sola kelime duvar kâğıdında bloğun geri kalanıyla aynı tarafta durur. Ses: satırdaki yerel yoksa aynı
   dilin başka sesi kullanılır. A70'te (29.12) es, fr, ru sesi var, Arapça sesi yok; "Dinle" o zaman görünmüyor.
 
+iOS notu (dört dil, 29.12): Android'in `names` ve `pluralArticles` listeleri aynen alındı; testler
+`LanguageFilesTests`. Fransızca œ/æ katlama, Boşluğu Doldur'da kesme/hareke kuralı Android'le aynı. Arapça seste ar-SA
+yoksa herhangi bir `ar` sesi (`anyVoice`; Android'de de bakılmalı).
 
 Android notu (madde 10): test `TrialEndsTest`. Yeni kurulum ilk açılışı `first_open` anahtarında; sebep `day3`.
 - 1.4'ten süren deneme bittiğinde de aynı 3. gün sayfası çıkar (eski "Denemen bitti" metinleri kalktı). N, ilk 72 saatte
