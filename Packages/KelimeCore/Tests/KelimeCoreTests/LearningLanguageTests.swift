@@ -25,6 +25,22 @@ struct LearningLanguageTests {
         try CardQueries.candidates(in: Preferences.load(db).entitledDecks, db: db).map(\.cardID)
     }
 
+    /// The large widget's "7/7" belongs to the language it was solved in.
+    @Test func theWidgetsPuzzleSummaryIsKeptPerLanguage() async throws {
+        let db = try await makeDatabase()
+        let day = LocalDate(year: 2027, month: 1, day: 1)
+        try await db.writer.write { db in
+            try DailyPuzzleSummary(day: day, solved: 7, total: 7).save(german: true, db: db)
+            #expect(try DailyPuzzleSummary.load(db: db) == nil)
+            try LearningLanguage.set(.de, db: db)
+            #expect(try DailyPuzzleSummary.load(db: db)?.solved == 7)
+            try DailyPuzzleSummary(day: day, solved: 1, total: 8).save(db: db)
+            #expect(try DailyPuzzleSummary.load(db: db)?.solved == 7)
+            try LearningLanguage.set(.en, db: db)
+            #expect(try DailyPuzzleSummary.load(db: db)?.solved == 1)
+        }
+    }
+
     @Test func goingThereAndBackChangesNothing() async throws {
         let db = try await makeDatabase()
         try await db.writer.write { db throws in

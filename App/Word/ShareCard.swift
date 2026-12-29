@@ -38,8 +38,8 @@ struct ShareCardView: View {
         VStack(alignment: .leading, spacing: 0) {
             Spacer()
             LevelChip(card.level, size: 16)
-            Text(card.word)
-                .font(KelimeFont.english(card.word.count > 11 ? 52 : 68))
+            card.wordText()
+                .font(KelimeFont.english(card.displayWord.count > 11 ? 52 : 68))
                 .tracking(-1.5)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
@@ -78,7 +78,7 @@ struct ShareCardSheet: View {
     let card: Card
 
     var body: some View {
-        ShareImageSheet(title: "Kartı paylaş", name: card.word, summary: "\(card.word): \(card.primaryMeaning).", source: "word") { style in
+        ShareImageSheet(title: "Kartı paylaş", name: card.displayWord, summary: "\(card.displayWord): \(card.primaryMeaning).", source: "word") { style in
             ShareCardView(card: card, style: style)
         }
     }

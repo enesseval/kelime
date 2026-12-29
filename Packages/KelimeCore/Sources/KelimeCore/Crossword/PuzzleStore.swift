@@ -79,8 +79,15 @@ public struct DailyPuzzleSummary: Sendable, Equatable {
         return cells
     }
 
+    /// The English and the German daily puzzle are kept apart, as their grids are.
+    private static func key(german: Bool) -> SettingKey {
+        german ? .dailyPuzzleSummaryDE : .dailyPuzzleSummary
+    }
+
+    /// The summary of the puzzle in the language the puzzles are played in now.
     public static func load(db: Database) throws -> DailyPuzzleSummary? {
-        guard let raw = try Settings.string(.dailyPuzzleSummary, in: db) else { return nil }
+        let german = try LearningLanguage.playCode(db: db) == German.language
+        guard let raw = try Settings.string(key(german: german), in: db) else { return nil }
         let parts = raw.split(separator: "|", omittingEmptySubsequences: false)
         guard parts.count >= 3, let day = LocalDate(string: String(parts[0])),
               let solved = Int(parts[1]), let total = Int(parts[2]) else { return nil }
@@ -94,8 +101,8 @@ public struct DailyPuzzleSummary: Sendable, Equatable {
         return DailyPuzzleSummary(day: day, solved: solved, total: total, cells: cells)
     }
 
-    public func save(db: Database) throws {
+    public func save(german: Bool = false, db: Database) throws {
         let grid = cells.keys.sorted().map { "\($0):\(cells[$0] == true ? 1 : 0)" }.joined(separator: ",")
-        try Settings.set(.dailyPuzzleSummary, "\(day.string)|\(solved)|\(total)|\(grid)", in: db)
+        try Settings.set(Self.key(german: german), "\(day.string)|\(solved)|\(total)|\(grid)", in: db)
     }
 }

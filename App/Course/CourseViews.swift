@@ -251,7 +251,7 @@ struct UnitView: View {
                         if index > 0 { Divider().overlay(Palette.line) }
                         NavigationLink(value: Route.word(card.id)) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(card.word).font(KelimeFont.english(19, relativeTo: .body))
+                                card.wordText().font(KelimeFont.english(19, relativeTo: .body))
                                 Text(card.meaning).font(KelimeFont.ui(13, relativeTo: .footnote)).foregroundStyle(Palette.ink2)
                             }
                             .foregroundStyle(Palette.ink)

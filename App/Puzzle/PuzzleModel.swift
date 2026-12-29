@@ -282,7 +282,9 @@ final class PuzzleModel {
         let summary = DailyPuzzleSummary(day: app.clock.today, game: game)
         let body: @Sendable (Database) throws -> Void = { db in
             try PuzzleStore.save(key: key, game: game, seconds: seconds, completedAt: completedAt, db: db)
-            if isDaily, case .daily(let day) = source, day == summary.day { try summary.save(db: db) }
+            if isDaily, case .daily(let day) = source, day == summary.day {
+                try summary.save(german: key == GermanPuzzle.key(day: day), db: db)
+            }
         }
         if announce {
             let solvedMore = game.solvedCount > (announcedSolved ?? 0)

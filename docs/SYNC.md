@@ -114,6 +114,9 @@ Android notu (29.12):
   diyordu; iOS'ta da tek `.dailyPuzzleSummary` anahtarı var); test `theWidgetsPuzzleSummaryIsKeptPerLanguage`.
   Büyük sistem yazısında widget'ta Almanca kelime ve "Hangisi?" şıkları küçülür, kırpılmaz; sonuç kartında uzun kelime ve
   anlamı birlikte küçülür; Oyna kart başlıkları büyük yazıda küçülür.
+  - iOS (29.12): bulmaca özeti dile göre ayrı (`daily_puzzle_summary_de`; dil değişince artık silinmiyor), Oyna
+    başlıkları büyük yazıda 0.5'e kadar küçülür, paylaşım kartı ve liste/kurs satırlarında Almanca isim artikelle.
+    iOS widget yazıları sabit boyutlu, büyük sistem yazısından etkilenmez.
 
 ### 2026-12-25 · 1.4.4 ekleri: kampanya kartı, widget hatırlatması ve ödülü, YDS fiyatı (kullanıcı kararı)
 

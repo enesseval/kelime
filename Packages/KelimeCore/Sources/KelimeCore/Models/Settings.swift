@@ -31,6 +31,7 @@ public enum SettingKey: String, CaseIterable, Sendable {
     case widgetBannerDismissed = "widget_banner_dismissed"
     /// "YYYY-MM-DD|solved|total" for today's daily puzzle; the large widget shows it.
     case dailyPuzzleSummary = "daily_puzzle_summary"
+    case dailyPuzzleSummaryDE = "daily_puzzle_summary_de"
     /// Speech rate multiplier for pronunciation, e.g. "0.9".
     case speechRate = "speech_rate"
     /// Developer measurement mode: the widget gets one entry at a time and asks again at the

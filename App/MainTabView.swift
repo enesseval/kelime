@@ -373,7 +373,8 @@ struct PlayView: View {
                 Text(title)
                     .font(KelimeFont.english(23, relativeTo: .title2))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    // Large system text shrinks the title instead of cutting it.
+                    .minimumScaleFactor(0.5)
                 Text(subtitle)
                     .font(KelimeFont.ui(13, weight: highlight ? .semibold : .regular, relativeTo: .footnote))
                     .foregroundStyle(highlight ? Palette.amberInk : Palette.ink2)

@@ -31,6 +31,7 @@ enum DevTools {
         let day = clock.today.string
         try db.execute(sql: "DELETE FROM puzzle_progress WHERE puzzle_key LIKE ?", arguments: ["%-\(day)%"])
         try Settings.set(.dailyPuzzleSummary, nil as String?, in: db)
+        try Settings.set(.dailyPuzzleSummaryDE, nil as String?, in: db)
     }
 
     // MARK: - Widget check reminders

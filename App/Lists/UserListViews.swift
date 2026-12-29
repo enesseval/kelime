@@ -328,7 +328,7 @@ struct AddWordSheet: View {
                             Button { add(card) } label: {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(card.word).font(KelimeFont.english(19, relativeTo: .body)).foregroundStyle(Palette.ink)
+                                        card.wordText().font(KelimeFont.english(19, relativeTo: .body)).foregroundStyle(Palette.ink)
                                         Text(card.meaning).font(KelimeFont.ui(13, relativeTo: .footnote)).foregroundStyle(Palette.ink2)
                                     }
                                     Spacer()

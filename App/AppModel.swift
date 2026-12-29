@@ -497,8 +497,6 @@ final class AppModel {
         await write(rebuildQueue: true, replaceCurrent: true) { db in
             try LearningLanguage.set(language, db: db)
             if language.hasGerman { try Settings.set(.germanAsked, true, in: db) }
-            // The large widget's puzzle picture was the other language's.
-            try Settings.set(.dailyPuzzleSummary, nil as String?, in: db)
         }
         learning = language
         if signal { Analytics.signal("language.changed", ["to": language.rawValue]) }
@@ -509,7 +507,6 @@ final class AppModel {
         await write(rebuildQueue: false) { db in
             try LearningLanguage.setPlayCode(code, db: db)
             try GermanPuzzle.keepToday(clock: .system, db: db)
-            try Settings.set(.dailyPuzzleSummary, nil as String?, in: db)
         }
     }
 
