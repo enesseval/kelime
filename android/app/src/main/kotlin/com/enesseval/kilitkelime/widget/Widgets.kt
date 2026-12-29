@@ -310,7 +310,7 @@ class QuizWidget : GlanceAppWidget() {
                 Text(card.meaning, maxLines = 2, style = TextStyle(color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.Medium))
                 Spacer(GlanceModifier.defaultWeight())
                 Row(modifier = GlanceModifier.fillMaxWidth()) {
-                    val shownOptions = com.enesseval.kilitkelime.core.learning.OptionStyle.display(snapshot.quizOptions)
+                    val shownOptions = com.enesseval.kilitkelime.core.learning.OptionStyle.display(snapshot.quizOptions, changeCase = !card.isGerman)
                     snapshot.quizOptions.forEachIndexed { i, option ->
                         if (i > 0) Spacer(GlanceModifier.width(8.dp))
                         Box(
@@ -422,7 +422,7 @@ class LargeWidget : GlanceAppWidget() {
                     ) {
                         StateDot(LearningState.STRUGGLING)
                         Spacer(GlanceModifier.width(8.dp))
-                        Text(word.word, style = TextStyle(color = c.ink, fontSize = 17.sp, fontFamily = serif))
+                        Text(word.display, maxLines = 1, style = TextStyle(color = c.ink, fontSize = 17.sp, fontFamily = serif))
                         Spacer(GlanceModifier.width(8.dp))
                         Text(word.primaryMeaning, maxLines = 1, style = TextStyle(color = c.ink2, fontSize = 14.sp))
                     }

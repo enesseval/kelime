@@ -59,7 +59,7 @@ object Garden {
 
     fun plants(db: SqlDb, today: LocalDate): List<Plant> = order(
         db.query(
-            """SELECT c.id, c.word, s.state, s.correct_streak, s.last_answered_on
+            """SELECT c.id, c.word, c.article, s.state, s.correct_streak, s.last_answered_on
                FROM card_state s JOIN card c ON c.id = s.card_id WHERE s.state IN ('struggling', 'learned') AND ${Learning.LANGUAGE_C}""",
         ) { row ->
             val id = row.requireString("id")
@@ -68,7 +68,8 @@ object Garden {
             val last = row.localDate("last_answered_on")
             Plant(
                 cardID = id,
-                word = row.requireString("word"),
+                // A German noun carries its article here too.
+                word = listOfNotNull(row.string("article")?.takeIf { it.isNotEmpty() }, row.requireString("word")).joinToString(" "),
                 stage = stage(state, streak) ?: PlantStage.SEED,
                 thirsty = SpacedReview.isDue(CardState(id, state, streak, lastAnsweredOn = last), today),
                 lastAnswered = last,

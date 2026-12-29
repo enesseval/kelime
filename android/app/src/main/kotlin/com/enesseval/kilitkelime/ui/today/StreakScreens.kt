@@ -221,7 +221,7 @@ fun WeeklyScreen() {
             SurfaceCard(padding = 16.dp) {
                 Text("HAFTANIN KELİMESİ", style = KelimeType.ui(11.sp, FontWeight.SemiBold).copy(letterSpacing = 0.9.sp), color = c.ink2)
                 Gap(4.dp)
-                Text(w.word, style = KelimeType.english(34.sp), color = c.ink)
+                Text(com.enesseval.kilitkelime.ui.word.wordText(w), style = KelimeType.english(34.sp), color = c.ink)
                 Text("${w.pos.label} · ${w.meaning}", style = KelimeType.ui(15.sp), color = c.ink2)
                 Gap(4.dp)
                 Text("Önce zorlandın, sonunda öğrendin.", style = KelimeType.ui(13.sp), color = c.greenInk)

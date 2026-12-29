@@ -63,7 +63,7 @@ fun FeedbackScreen(cardID: String?) {
             return@PushedScreen
         }
         card?.let {
-            Text(it.word, style = KelimeType.english(30.sp), color = c.ink)
+            Text(com.enesseval.kilitkelime.ui.word.wordText(it), style = KelimeType.english(30.sp), color = c.ink)
             Text(it.meaning, style = KelimeType.ui(15.sp), color = c.ink2)
             Gap(12.dp)
         }

@@ -421,7 +421,7 @@ private fun Completion(
                 Text("Widget'ına eklenen kelimeler", style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = c.ink)
                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (card in helped) {
-                        Text(card.word, style = KelimeType.english(18.sp), color = c.ink, modifier = Modifier.clip(CircleShape).background(c.amberBackground).padding(vertical = 6.dp, horizontal = 12.dp))
+                        Text(card.display, style = KelimeType.english(18.sp), color = c.ink, modifier = Modifier.clip(CircleShape).background(c.amberBackground).padding(vertical = 6.dp, horizontal = 12.dp))
                     }
                 }
             }

@@ -195,7 +195,7 @@ fun WordHuntScreen() {
                                     style = KelimeType.ui(14.sp, FontWeight.Medium).copy(textDecoration = if (isFound) TextDecoration.LineThrough else null),
                                     color = if (isFound) c.ink2 else c.ink,
                                 )
-                                if (isFound) Text(w.card.word, style = KelimeType.english(15.sp), color = c.greenInk)
+                                if (isFound) Text(w.card.display, style = KelimeType.english(15.sp), color = c.greenInk)
                                 else Text("${w.answer.length} harf", style = KelimeType.ui(12.sp), color = c.ink2)
                             }
                         }
@@ -604,7 +604,7 @@ internal fun GameResult(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (card in words) {
                         Text(
-                            card.word, style = KelimeType.english(18.sp), color = c.ink,
+                            card.display, style = KelimeType.english(18.sp), color = c.ink,
                             modifier = Modifier.clip(CircleShape).background(c.surface2).padding(vertical = 6.dp, horizontal = 12.dp),
                         )
                     }

@@ -235,7 +235,7 @@ private fun Options(options: List<String>, q: ReviewQuestion, picked: String?, o
     val c = Palette.current
     val answered = picked != null
     // Every choice is written alike (ending punctuation, capitals), so the look never gives the answer away.
-    val shown = com.enesseval.kilitkelime.core.learning.OptionStyle.display(options)
+    val shown = com.enesseval.kilitkelime.core.learning.OptionStyle.display(options, changeCase = !q.card.isGerman)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         for ((index, option) in options.withIndex()) {
             val right = option == q.card.display

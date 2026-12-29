@@ -65,11 +65,13 @@ object OptionStyle {
      * are words or phrases). One word on its own is not changed. A choice that is already alike stays
      * as it is, so a normal word list is shown as written.
      */
-    fun display(options: List<String>, turkish: Boolean = false): List<String> {
+    fun display(options: List<String>, turkish: Boolean = false, changeCase: Boolean = true): List<String> {
         if (options.isEmpty()) return options
         val alike = endingsAlike(options)
         val sentences = options.any { sentenceLike(it) }
         val stripped = if (alike) options else options.map { stripEnding(it) }
+        // German keeps its own capitals (docs/V1_5_PLAN.md §2).
+        if (!changeCase) return stripped
         // Single words are left as written (a proper noun keeps its capital); only phrases and sentences are evened out.
         fun multi(text: String) = text.trim().any { it.isWhitespace() }
         val firstCases = stripped.filter { multi(it) }.mapNotNull { text -> text.firstOrNull { c -> c.isLetter() } }.map { it.isUpperCase() }.distinct()

@@ -300,6 +300,8 @@ fun PaywallScreen(trigger: PaywallTrigger) {
         // Small screens and large text: the phone picture shrinks first, then the page scrolls; nothing is cut.
         val tight = maxHeight < 760.dp || fontScale > 1.15f
         val stacked = fontScale > 1.3f || maxWidth < 340.dp
+        // 640 dp and the like: the picture gives up more, so the prices are on screen without scrolling.
+        val short = maxHeight < 700.dp
         val small: @Composable () -> Unit = {
             Text(legal, style = KelimeType.ui(11.sp), color = c.ink2, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             if (trigger == PaywallTrigger.TRIAL_ENDED) {
@@ -335,7 +337,7 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                         modifier = Modifier.fillMaxWidth().clip(CircleShape).background(c.accentSoft).padding(vertical = 6.dp, horizontal = 12.dp),
                     )
                 }
-                LockPreview(remember(german > 0, onlyGerman) { lockSamples(german > 0, onlyGerman) }, width = if (tight) 190.dp else 250.dp)
+                LockPreview(remember(german > 0, onlyGerman) { lockSamples(german > 0, onlyGerman) }, width = if (short) 120.dp else if (tight) 190.dp else 250.dp)
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     for (line in PaywallText.bullets(trigger, german, onlyGerman)) Bullet(line)
                 }

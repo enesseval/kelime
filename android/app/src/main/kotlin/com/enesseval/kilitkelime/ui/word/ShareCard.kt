@@ -170,7 +170,7 @@ object ShareCard {
                     val meaningPaint = paint(f.sans, 16f, look.ink2)
                     for (card in content.words.take(6)) {
                         val baseline = y - wordPaint.ascent()
-                        canvas.drawText(TextUtils.ellipsize(card.word, wordPaint, width * 0.55f, TextUtils.TruncateAt.END).toString(), PAD, baseline, wordPaint)
+                        canvas.drawText(TextUtils.ellipsize(card.display, wordPaint, width * 0.55f, TextUtils.TruncateAt.END).toString(), PAD, baseline, wordPaint)
                         val meaning = TextUtils.ellipsize(card.primaryMeaning, meaningPaint, width * 0.42f, TextUtils.TruncateAt.END).toString()
                         canvas.drawText(meaning, WIDTH - PAD - meaningPaint.measureText(meaning), baseline, meaningPaint)
                         y += wordPaint.fontSpacing + 8 * S
@@ -197,7 +197,7 @@ object ShareCard {
                 content.wordOfWeek?.let { w ->
                     y += 14 * S; rule(y); y += S + 24 * S
                     y = text("HAFTANIN KELİMESİ", paint(f.sans, 12f, look.ink2, 700, 1.2f), y)
-                    y = text(w.word, paint(f.serif, 40f, look.ink), y + 4 * S, maxLines = 1)
+                    y = text(w.display, paint(f.serif, 40f, look.ink), y + 4 * S, maxLines = 1)
                     text(w.meaning, paint(f.sans, 17f, look.ink2), y, maxLines = 2)
                 }
             }

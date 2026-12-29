@@ -54,6 +54,8 @@ data class ReviewQuestion(val card: Card, val kind: Kind) {
 
     /** What went wrong in a close typed answer, in Turkish; null when right, empty or not close. */
     fun mistakeHint(answer: String): String? {
+        // German is only asked with choices: letter-by-letter advice would compare two different words.
+        if (card.isGerman) return null
         val typed = asciiUpper(answer.trim())
         val word = asciiUpper(card.word)
         if (typed.isEmpty() || typed == word || typed.length != word.length) return null
