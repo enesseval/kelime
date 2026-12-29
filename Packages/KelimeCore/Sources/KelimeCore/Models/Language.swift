@@ -22,8 +22,6 @@ public struct Language: Sendable, Hashable {
     public var tag: String
     /// The voice of `AVSpeechSynthesizer`.
     public var speech: String
-    /// Without a `speech` voice on the device, any voice of this language ("ar").
-    public var anyVoice: String? = nil
     public var articles: [String]
     /// The article a noun's plural takes, by its singular one; empty where none is shown.
     public var pluralArticles: [String: String] = [:]
@@ -119,7 +117,7 @@ public struct Language: Sendable, Hashable {
 
     public static let arabic = Language(
         code: "ar", name: "Arapça", withForm: "Arapçayla", possessive: "Arapçası", dative: "Arapçaya",
-        also: "Arapça da", levels: "A1 ve A2", file: "arapca", deck: "ARAPCA", tag: "arapca", speech: "ar-SA", anyVoice: "ar",
+        also: "Arapça da", levels: "A1 ve A2", file: "arapca", deck: "ARAPCA", tag: "arapca", speech: "ar-SA",
         articles: [], hasPuzzle: false, rightToLeft: true,
         samples: [
             Card(id: "ar-sample-miftah", word: "مِفْتَاح", pos: .noun, level: .a1, tr: ["anahtar"], exampleEN: "أَيْنَ مِفْتَاحِي؟", exampleTR: "Anahtarım nerede?", lang: "ar"),

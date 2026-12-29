@@ -30,9 +30,11 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         func best(_ matching: (String) -> Bool) -> AVSpeechSynthesisVoice? {
             installed.filter { matching($0.language) }.max { $0.quality.rawValue < $1.quality.rawValue }
         }
+        // The asked voice, else another of the same language (es-ES → es-MX); else no "Dinle".
+        let base = language.speech.prefix { $0 != "-" }
         let found = best { $0 == language.speech }
             ?? AVSpeechSynthesisVoice(language: language.speech)
-            ?? language.anyVoice.flatMap { base in best { $0 == base || $0.hasPrefix(base + "-") } }
+            ?? best { $0.prefix { $0 != "-" } == base }
         voices[language.code] = .some(found)
         return found
     }

@@ -166,8 +166,8 @@ Android notu (dört dil: es, fr, ru, ar; testler `RealLanguageFilesTest`, dosya 
   Google da okuyamıyorsa "Dinle" görünmez.
 
 iOS notu (dört dil, 29.12): Android'in `names` ve `pluralArticles` listeleri aynen alındı; testler
-`LanguageFilesTests`. Fransızca œ/æ katlama, Boşluğu Doldur'da kesme/hareke kuralı Android'le aynı. Arapça seste ar-SA
-yoksa herhangi bir `ar` sesi (`anyVoice`; Android'de de bakılmalı).
+`LanguageFilesTests`. Fransızca œ/æ katlama, Boşluğu Doldur'da kesme/hareke kuralı Android'le aynı. Seste satırdaki yerel
+yoksa aynı dilin başka sesi, o da yoksa "Dinle" görünmez (Android 09cb4ea ile aynı).
 
 Android notu (madde 10): test `TrialEndsTest`. Yeni kurulum ilk açılışı `first_open` anahtarında; sebep `day3`.
 - 1.4'ten süren deneme bittiğinde de aynı 3. gün sayfası çıkar (eski "Denemen bitti" metinleri kalktı). N, ilk 72 saatte
