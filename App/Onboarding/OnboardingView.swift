@@ -450,10 +450,13 @@ struct LockScreenMockup: View {
                 Text("9:41")
                     .font(.system(size: 72, weight: .semibold, design: .rounded))
                     .opacity(0.92)
+                // One widget under the clock, on the left, as on a real lock screen.
                 RectangularWidgetView(entry: entry)
                     .padding(10)
                     .frame(width: 172, height: 76)
                     .background(.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 22)
                     .padding(.top, 10)
             }
             .foregroundStyle(.white)

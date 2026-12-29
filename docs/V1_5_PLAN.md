@@ -126,3 +126,8 @@ Neden: amacı Almanca olan kullanıcı İngilizce görmemeli. Almanca yalnız bi
   ekranının sabit açıklamaları dile bakamadığı için her dilde "Kelime ve örnek cümlesi" / "Örnek cümle ve Türkçesi".
 - Cümle Kur'da Almanca cümlenin yalnız küçük yazılan ilk sözcükleri (Ich, Der, Wo...) küçültülür; isimler büyük kalır.
 - Kelime Avı: Almanca turda dolgu harflerine Ä Ö Ü ß de girer.
+- Pro sayfası: metinler `PaywallText` (KelimeCore). Deneme varken düğme "7 gün ücretsiz dene", altında plan satırı,
+  onun altında bugünkü yasal not. Yer yetmezse önce telefon küçülür, küçük ekranda (iPhone SE) başlık tek satıra iner,
+  sonra içerik kayar; çok büyük yazıda plan kartları alt alta gelir ve düğme de kayar. Kilit ekranı kartı iOS duvar
+  kâğıdıyla (görünümdeki mor), widget'ın durum noktasıyla birlikte.
+- İlk açılış tanıtımı ve Yenilikler önizlemelerinde de widget saatin altında solda, tek sırada.

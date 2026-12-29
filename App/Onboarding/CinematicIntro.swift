@@ -325,17 +325,20 @@ struct LockScreenPhone<Overlay: View>: View {
                                     .font(KelimeFont.ui(14 * scale))
                                     .opacity(meaning.isEmpty ? 0 : 0.8)
                             }
-                            .frame(width: 190 * scale, alignment: .leading)
-                            .padding(12 * scale)
+                            .frame(width: 124 * scale, alignment: .leading)
+                            .padding(10 * scale)
                             .background(.ultraThinMaterial.opacity(0.9), in: RoundedRectangle(cornerRadius: 20 * scale, style: .continuous))
                             .environment(\.colorScheme, .dark)
                             .transition(.scale(scale: 0.8).combined(with: .opacity))
                         } else {
                             RoundedRectangle(cornerRadius: 20 * scale, style: .continuous)
                                 .strokeBorder(.white.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-                                .frame(width: 214 * scale, height: 68 * scale)
+                                .frame(width: 144 * scale, height: 64 * scale)
                         }
                     }
+                    // One rectangular widget takes half of the row, on the left.
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 20 * scale)
                     .padding(.top, 12 * scale)
                 }
                 .foregroundStyle(.white)

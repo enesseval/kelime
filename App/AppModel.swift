@@ -36,6 +36,8 @@ final class AppModel {
     private(set) var learning: LearningLanguage = .en {
         didSet { LearnedWording.learning = learning }
     }
+    /// German words in the build; 0 keeps everything German hidden.
+    private(set) var germanCount = 0
     /// A message for the main screen's toast, set by sheets that close right after an action.
     var pendingToast: String?
     /// True until the user finishes onboarding.
@@ -216,6 +218,7 @@ final class AppModel {
             // An update that changes the content model starts everyone over once.
             _ = try? await db.writer.write { db in try ProgressReset.resetIfNeeded(db: db) }
             learning = (try? await db.reader.read { db in try LearningLanguage.current(db: db) }) ?? .en
+            germanCount = (try? await db.reader.read { db in try German.count(db: db) }) ?? 0
             showOnboarding = !((try? await db.reader.read { db in try Settings.bool(.onboardingDone, in: db) }) ?? false)
             let earliest = try? await db.reader.read { db in try ShareMomentQueries.earliestDay(db: db) }
             ShareMoments.noteLaunch(today: clock.today, earliest: earliest ?? nil)

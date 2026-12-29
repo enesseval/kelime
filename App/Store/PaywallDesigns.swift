@@ -188,14 +188,19 @@ struct LegalLinksRow: View {
     let restore: () -> Void
 
     var body: some View {
-        HStack(spacing: 18) {
-            Button("Geri yükle", action: restore)
-            Button(termsTitle) { openURL(Legal.termsURL) }
-            Button("Gizlilik") { openURL(Legal.privacyURL) }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 18) { links }
+            VStack(spacing: 8) { links }
         }
         .font(KelimeFont.ui(12, weight: .semibold, relativeTo: .caption))
         .foregroundStyle(Palette.ink2)
         .frame(minHeight: 28)
+    }
+
+    @ViewBuilder private var links: some View {
+        Button("Geri yükle", action: restore).fixedSize()
+        Button(termsTitle) { openURL(Legal.termsURL) }.fixedSize()
+        Button("Gizlilik") { openURL(Legal.privacyURL) }.fixedSize()
     }
 }
 
@@ -209,35 +214,59 @@ struct PaywallFrame<Content: View>: View {
     @Environment(\.paywallSource) private var source
     @State private var contentHeight: CGFloat = 0
     @Binding var plan: PaywallPlan
-    /// Lays the content out on one screen without scrolling; a flexible part (the widget
-    /// preview) takes what is left. Very short screens still scroll.
-    var fitsScreen = false
-    @ViewBuilder let content: Content
+    /// Above 0, the page stands on one screen without scrolling: `content` is tried at each step
+    /// (0 the largest preview) and only if none fits does the content scroll. Nothing is cut.
+    var steps = 0
+    @ViewBuilder let content: (Int) -> Content
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var working = false
     @State private var toast: String?
+    @State private var step = 0
+    @State private var overflows = false
+
+    init(plan: Binding<PaywallPlan>, steps: Int, @ViewBuilder content: @escaping (Int) -> Content) {
+        _plan = plan
+        self.steps = steps
+        self.content = content
+    }
+
+    init(plan: Binding<PaywallPlan>, @ViewBuilder content: () -> Content) {
+        _plan = plan
+        let built = content()
+        self.content = { _ in built }
+    }
 
     private var purchases: PurchaseManager { app.purchases }
 
     var body: some View {
         Group {
-            if fitsScreen && !card {
-                GeometryReader { geo in
-                    if geo.size.height >= 560 {
-                        VStack(spacing: 14) { content }
-                            .padding(.horizontal, 20)
-                            .padding(.top, 46)
-                            .padding(.bottom, 10)
-                            .readableWidth(700)
-                            .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
-                    } else {
-                        scrolling
+            if steps == 0 {
+                scrolling.safeAreaInset(edge: .bottom, spacing: 0) { footer(divided: true) }
+            } else if typeSize.isAccessibilitySize {
+                // Very large text: the buy button scrolls with the rest, so the legal lines are never cut.
+                ScrollView {
+                    VStack(spacing: 0) {
+                        stack(steps - 2)
+                        footer(divided: false)
                     }
                 }
             } else {
-                scrolling
+                // Measured, not `ViewThatFits`: that builds its choices off the main thread while
+                // the preview animates, which traps.
+                VStack(spacing: 0) {
+                    GeometryReader { area in
+                        ScrollView {
+                            stack(step)
+                                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fit($0, in: area.size.height) }
+                        }
+                        .scrollIndicators(.hidden)
+                        .scrollBounceBehavior(.basedOnSize)
+                        .onChange(of: area.size.height) { _, height in fit(contentHeight, in: height) }
+                    }
+                    footer(divided: overflows)
+                }
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { footer }
         .overlay(alignment: .topTrailing) {
             Button { closePaywall() } label: {
                 Image(systemName: "xmark")
@@ -257,6 +286,36 @@ struct PaywallFrame<Content: View>: View {
         .task { await purchases.loadProducts() }
         .onChange(of: purchases.isPro) { _, pro in if pro { closePaywall() } }
         .onChange(of: plan) { _, new in Analytics.send(.paywallPlanSelected(plan: new.signalName, source: source)) }
+    }
+
+    private func stack(_ step: Int) -> some View {
+        VStack(spacing: compact(step) ? 8 : 14) { content(step) }
+            .padding(.horizontal, 20)
+            .padding(.top, compact(step) ? 40 : 46)
+            .padding(.bottom, 4)
+            .readableWidth(700)
+            .frame(maxWidth: .infinity)
+    }
+
+    /// The last step is the small-screen layout: everything a little tighter.
+    private func compact(_ step: Int) -> Bool { steps > 0 && step == steps - 1 }
+
+    /// Takes the next smaller preview while the content is taller than its room.
+    private func fit(_ content: CGFloat, in room: CGFloat) {
+        contentHeight = content
+        let tall = content > room + 1 && room > 0
+        if tall && step < steps - 1 { step += 1 } else { overflows = tall }
+    }
+
+    /// The chosen plan's price in words, right under the button.
+    private var billingLine: String? {
+        guard let price = purchases.price(plan) else { return nil }
+        let kind: PaywallText.Plan = switch plan {
+        case .monthly: .monthly
+        case .annual: .annual
+        case .lifetime: .lifetime
+        }
+        return PaywallText.billing(kind, price: price, intro: purchases.yearlyIntro)
     }
 
     /// Under the button: what is billed and when (App Store guideline 3.1.2), two lines for
@@ -281,7 +340,7 @@ struct PaywallFrame<Content: View>: View {
 
     private var scrolling: some View {
         ScrollView {
-            VStack(spacing: 20) { content }
+            VStack(spacing: 20) { content(0) }
                 .padding(.horizontal, 20)
                 .padding(.top, 56)
                 .padding(.bottom, 12)
@@ -294,24 +353,32 @@ struct PaywallFrame<Content: View>: View {
         .onPreferenceChange(PaywallContentHeightKey.self) { contentHeight = $0 }
     }
 
-    private var footer: some View {
-        VStack(spacing: 8) {
-            BuyButton(package: purchases.package(plan), title: purchases.ctaTitle(plan), working: working) { Task { await buy() } }
+    private func footer(divided: Bool) -> some View {
+        let tight = compact(step) && !typeSize.isAccessibilitySize
+        return VStack(spacing: tight ? 4 : 6) {
+            BuyButton(package: purchases.package(plan), title: steps > 0 && plan == .annual && purchases.offersTrial ? PaywallText.trialButton : purchases.ctaTitle(plan), height: tight ? 48 : 54, working: working) { Task { await buy() } }
+            if let billingLine {
+                Text(billingLine)
+                    .font(KelimeFont.ui(13.5, weight: .semibold, relativeTo: .footnote))
+                    .foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Text(legalNote)
                 .font(KelimeFont.ui(11, relativeTo: .caption2))
                 .foregroundStyle(Palette.ink2)
                 .multilineTextAlignment(.center)
-                .lineLimit(2, reservesSpace: true)
-                .minimumScaleFactor(0.9)
+                .lineLimit(2...)
+                .fixedSize(horizontal: false, vertical: true)
             YDSPlanLink(trigger: source)
             LegalLinksRow { Task { await restore() } }
         }
         .padding(.horizontal, 20)
-        .padding(.top, 12)
+        .padding(.top, divided ? 12 : 6)
         .padding(.bottom, 6)
         .readableWidth(700)
-        .background(Palette.background.opacity(0.97).ignoresSafeArea())
-        .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+        .background(divided ? Palette.background.opacity(0.97) : .clear, ignoresSafeAreaEdges: .all)
+        .overlay(alignment: .top) { if divided { Rectangle().fill(Palette.line).frame(height: 1) } }
     }
 
     private func buy() async {
@@ -391,17 +458,20 @@ private struct PlanList: View {
     }
 }
 
-/// Three plan tiles side by side.
-private struct PlanTiles: View {
+/// Three plan tiles side by side; one under the other at very large text.
+struct PlanTiles: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var plan: PaywallPlan
+    var compact = false
 
     var body: some View {
-        HStack(spacing: 8) {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 14)) : AnyLayout(HStackLayout(spacing: 8))
+        layout {
             ForEach(PaywallPlan.allCases, id: \.self) { option in
                 let selected = plan == option
                 Button { withAnimation(.snappy) { plan = option } } label: {
-                    VStack(spacing: 6) {
+                    VStack(spacing: compact ? 3 : 6) {
                         Text(option.title).font(KelimeFont.ui(13, weight: .semibold, relativeTo: .footnote)).foregroundStyle(Palette.ink2)
                         if option == .lifetime, app.purchases.campaignDiscounted, let campaign = app.purchases.campaign {
                             Text(app.purchases.lifetimeWasStoreText ?? campaign.lifetimeWas)
@@ -410,16 +480,16 @@ private struct PlanTiles: View {
                                 .foregroundStyle(Palette.ink2)
                         }
                         PriceText(price: app.purchases.price(option), size: 18)
-                        Text(app.purchases.note(option))
+                        Text(note(option))
                             .font(KelimeFont.ui(11, relativeTo: .caption2))
                             .foregroundStyle(Palette.ink2)
                             .multilineTextAlignment(.center)
-                            .lineLimit(2, reservesSpace: true)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .foregroundStyle(Palette.ink)
-                    .padding(.vertical, 14)
+                    .padding(.vertical, compact ? 8 : 14)
                     .padding(.horizontal, 6)
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(selected ? Palette.accentSoft : Palette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(selected ? Palette.accent : Palette.line, lineWidth: selected ? 2 : 1))
                     .overlay(alignment: .top) {
@@ -432,7 +502,18 @@ private struct PlanTiles: View {
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.top, 8)
+    }
+
+    private func note(_ plan: PaywallPlan) -> String {
+        switch plan {
+        case .monthly: "her ay"
+        case .annual:
+            YearlyPlanTexts.note(app.purchases.yearlyIntro)
+                ?? app.purchases.annual?.storeProduct.localizedPricePerMonth.map { "ayda \($0)" } ?? "her yıl"
+        case .lifetime: "tek ödeme"
+        }
     }
 }
 
@@ -476,7 +557,7 @@ private struct Kicker: View {
     }
 }
 
-private func subtitle(_ trigger: PaywallTrigger) -> String {
+func paywallSubtitle(_ trigger: PaywallTrigger) -> String {
     switch trigger {
     case .lists: "Ücretsizde bir listen var. Pro ile istediğin kadar liste oluştur."
     case .share: "Listeni linkle gönder ya da Keşfet'te herkese aç."
@@ -527,7 +608,7 @@ struct WordCardPaywall: View {
                 }
                 Rectangle().fill(Palette.line).frame(height: 1).padding(.vertical, 4)
                 Text("Every word sticks a little faster.").font(KelimeFont.english(21, relativeTo: .title3)).italic()
-                Text(subtitle(request.trigger)).font(KelimeFont.ui(14, relativeTo: .subheadline)).foregroundStyle(Palette.ink2)
+                Text(paywallSubtitle(request.trigger)).font(KelimeFont.ui(14, relativeTo: .subheadline)).foregroundStyle(Palette.ink2)
             }
             .foregroundStyle(Palette.ink)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -587,7 +668,7 @@ struct SettingsPaywall: View {
                 Text(request.trigger.headline(deck: request.deck))
                     .font(KelimeFont.ui(32, weight: .bold, relativeTo: .largeTitle))
                     .tracking(-0.6)
-                Text(subtitle(request.trigger)).font(KelimeFont.ui(15, relativeTo: .subheadline)).foregroundStyle(Palette.ink2)
+                Text(paywallSubtitle(request.trigger)).font(KelimeFont.ui(15, relativeTo: .subheadline)).foregroundStyle(Palette.ink2)
             }
             .foregroundStyle(Palette.ink)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -630,133 +711,6 @@ struct SettingsPaywall: View {
     }
 }
 
-// MARK: - 3. Widget önizlemesi
-
-/// A lock screen widget changing words, Normal against Çok sık.
-struct WidgetPaywall: View {
-    let request: AppRouter.PaywallRequest
-    @State private var plan: PaywallPlan
-    @Environment(AppModel.self) private var app
-
-    init(request: AppRouter.PaywallRequest) {
-        self.request = request
-        // The campaign opens with the lifetime plan chosen.
-        _plan = State(initialValue: request.trigger == .newyear ? .lifetime : .annual)
-    }
-    @State private var tick = 0
-    @Environment(\.paywallCard) private var card
-    private let words = [("resilient", "dayanıklı"), ("eager", "istekli"), ("thrive", "gelişmek"), ("subtle", "ince, belli belirsiz"), ("vivid", "canlı")]
-
-    var body: some View {
-        PaywallFrame(plan: $plan, fitsScreen: true) {
-            VStack(spacing: 6) {
-                if let campaign = app.purchases.campaign {
-                    Text(campaign.paywallStrip)
-                        .font(KelimeFont.ui(12, weight: .bold, relativeTo: .caption))
-                        .foregroundStyle(Palette.greenInk)
-                        .padding(.vertical, 5)
-                        .padding(.horizontal, 12)
-                        .background(Palette.greenBackground, in: Capsule())
-                }
-                Kicker()
-                Text(request.trigger.headline(deck: request.deck))
-                    .font(KelimeFont.english(32, relativeTo: .largeTitle))
-                    .tracking(-0.8)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Text(subtitle(request.trigger))
-                    .font(KelimeFont.ui(13, relativeTo: .subheadline))
-                    .foregroundStyle(Palette.ink2)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
-            }
-            .multilineTextAlignment(.center)
-            .foregroundStyle(Palette.ink)
-
-            // The lock screen preview gives way first: it takes whatever height is left.
-            VStack(spacing: 10) {
-                Spacer(minLength: 0)
-                Text("09:41")
-                    .font(.system(size: 54, weight: .semibold, design: .rounded))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.55)
-                    .foregroundStyle(Palette.ink)
-                let word = words[tick % words.count]
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(word.0).font(KelimeFont.english(22, relativeTo: .title2))
-                    Text(word.1).font(KelimeFont.ui(13, relativeTo: .footnote)).foregroundStyle(Palette.ink2)
-                }
-                .id(tick)
-                .transition(.push(from: .bottom).combined(with: .opacity))
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(12)
-                .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .padding(.horizontal, 16)
-                Spacer(minLength: 0)
-                HStack(spacing: 8) {
-                    rate("Normal", "günde 4'e kadar", pro: false)
-                    rate("Çok sık", "günde 24'e kadar", pro: true)
-                }
-                .padding(.horizontal, 12)
-            }
-            .foregroundStyle(Palette.ink)
-            .padding(.vertical, 14)
-            .frame(maxWidth: .infinity, minHeight: 190, maxHeight: card ? 230 : .infinity)
-            .frame(height: card ? 230 : nil)
-            .background(
-                LinearGradient(colors: [Palette.accentSoft, Palette.surface], startPoint: .top, endPoint: .bottom),
-                in: RoundedRectangle(cornerRadius: 28, style: .continuous)
-            )
-            .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Palette.line))
-            .clipped()
-            .task {
-                while !Task.isCancelled {
-                    try? await Task.sleep(for: .seconds(1.6))
-                    withAnimation(.snappy) { tick += 1 }
-                }
-            }
-
-            FlowChips(features: orderedFeatures(for: request.trigger), trigger: request.trigger)
-            PlanTiles(plan: $plan)
-        }
-    }
-
-    private func rate(_ title: String, _ detail: String, pro: Bool) -> some View {
-        VStack(spacing: 2) {
-            Text(title).font(KelimeFont.ui(13, weight: .semibold, relativeTo: .footnote))
-            Text(detail).font(KelimeFont.ui(11, relativeTo: .caption2)).foregroundStyle(Palette.ink2)
-        }
-        .frame(maxWidth: .infinity, minHeight: 50)
-        .background(pro ? Palette.surface : Palette.surface2.opacity(0.6), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(pro ? Palette.accent : .clear))
-        .proCornerTag(pro, radius: 12)
-    }
-}
-
-/// Features as wrapped chips.
-private struct FlowChips: View {
-    let features: [PaywallView.Feature]
-    let trigger: PaywallTrigger
-
-    var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8)], spacing: 8) {
-            ForEach(features) { feature in
-                let focus = isFocus(feature, trigger)
-                HStack(spacing: 8) {
-                    Image(systemName: feature.symbol).font(.system(size: 13, weight: .semibold))
-                    Text(feature.title).font(KelimeFont.ui(13, weight: .semibold, relativeTo: .footnote)).lineLimit(2).minimumScaleFactor(0.85)
-                    Spacer(minLength: 0)
-                }
-                .foregroundStyle(focus ? Palette.onAccent : Palette.ink)
-                .padding(.horizontal, 12)
-                .frame(minHeight: 40)
-                .background(focus ? Palette.accent : Palette.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(focus ? .clear : Palette.line))
-            }
-        }
-    }
-}
-
 // MARK: - 4. Ücretsiz / Pro tablosu
 
 /// What stays free and what Pro adds, side by side.
@@ -784,7 +738,7 @@ struct ComparePaywall: View {
                 Text(request.trigger.headline(deck: request.deck))
                     .font(KelimeFont.english(34, relativeTo: .largeTitle))
                     .tracking(-0.8)
-                Text(subtitle(request.trigger)).font(KelimeFont.ui(14, relativeTo: .subheadline)).foregroundStyle(Palette.ink2)
+                Text(paywallSubtitle(request.trigger)).font(KelimeFont.ui(14, relativeTo: .subheadline)).foregroundStyle(Palette.ink2)
             }
             .foregroundStyle(Palette.ink)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -867,7 +821,7 @@ struct PuzzlePaywall: View {
                         .font(KelimeFont.english(32, relativeTo: .largeTitle))
                         .tracking(-0.8)
                         .multilineTextAlignment(.center)
-                    Text(subtitle(request.trigger))
+                    Text(paywallSubtitle(request.trigger))
                         .font(KelimeFont.ui(14, relativeTo: .subheadline))
                         .foregroundStyle(Palette.ink2)
                         .multilineTextAlignment(.center)
