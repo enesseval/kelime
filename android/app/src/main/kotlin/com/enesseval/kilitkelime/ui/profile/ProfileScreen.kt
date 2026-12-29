@@ -276,8 +276,7 @@ fun ProfileScreen() {
                     Text("Kilit Kelime Pro", style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink)
                     Text(
                         if (trial.active) "Deneme: ${trial.daysLeft} gün kaldı"
-                        else if (!d.english) (d.open.singleOrNull()?.name ?: "Dillerindeki") + " kelimelerin tamamı, sana özel bulmaca ve daha fazlası"
-                        else "Sınırsız liste, sınav planı, sana özel bulmaca ve daha fazlası",
+                        else com.enesseval.kilitkelime.core.model.PaywallText.profileLine(d.open),
                         style = KelimeType.ui(13.sp, if (trial.active) FontWeight.SemiBold else FontWeight.Normal), color = if (trial.active) c.accent else c.ink2,
                     )
                 }

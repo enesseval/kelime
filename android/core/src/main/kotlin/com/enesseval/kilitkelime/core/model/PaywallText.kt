@@ -13,6 +13,8 @@ object PaywallText {
      */
     data class Words(val languages: List<Pair<Language, Int>> = emptyList(), val english: Boolean = true) {
         val total: Int get() = languages.sumOf { it.second }
+        /** False for someone learning only languages without crosswords: nothing promises them one. */
+        val hasPuzzle: Boolean get() = english || languages.isEmpty() || languages.any { it.first.puzzles }
     }
 
     private val general = setOf(PaywallTrigger.BASE, PaywallTrigger.MOMENT, PaywallTrigger.LANGUAGE)
@@ -41,12 +43,12 @@ object PaywallText {
         val one = words.languages.singleOrNull()
         val count = words.languages.size
         if (!words.english && count > 0) {
+            val garden = "Gece ve Sonbahar bahçe temaları"
             val all = listOf(
                 if (one != null) "${one.first.name} ${one.second} kelimenin tamamı" else "$count dilde ${words.total} kelimenin tamamı",
-                daily, "Bulmaca arşivinin tamamı",
+                daily, if (words.hasPuzzle) "Bulmaca arşivinin tamamı" else garden,
             )
-            val first = if (trigger == PaywallTrigger.GARDEN) "Gece ve Sonbahar bahçe temaları" else return all
-            return listOf(first) + all
+            return if (trigger == PaywallTrigger.GARDEN) listOf(garden) + (all - garden) else all
         }
         val languageLine = when {
             count == 0 -> null
@@ -74,6 +76,35 @@ object PaywallText {
     const val DAY3_SUBTITLE = "Ücretsiz olan her şey öyle kalır; Pro hepsini açar."
     const val DAY3_FREE = "Ücretsiz olan"
     const val DAY3_PRO = "Pro ile açılan"
+
+    /** "Ücretsiz olan". Own lists are English: not named to someone who does not learn it. */
+    fun day3Free(words: Words): List<String> = listOfNotNull(
+        "Kilit ekranı widget'ı",
+        "Günün Bulmacası".takeIf { words.hasPuzzle },
+        "Sınırsız oyunlar",
+        "Arşivden haftada 2 bulmaca".takeIf { words.hasPuzzle },
+        "İlk listen".takeIf { words.english },
+    )
+
+    /** "Pro ile açılan". */
+    fun day3Pro(words: Words): List<String> {
+        val english = listOf("Bulmaca arşivi sınırsız", "Sana Özel Bulmaca", "Sınav planı ve geri sayım", "Sınırsız liste")
+        val one = words.languages.singleOrNull()
+        val count = words.languages.size
+        if (count == 0) return english
+        if (words.english) return listOf(if (one != null) "${one.first.name} ${one.second} kelime" else "$count dil daha") + english
+        val all = if (one != null) "${one.first.name} ${one.second} kelimenin tamamı" else "$count dilde ${words.total} kelimenin tamamı"
+        return listOf(all) +
+            if (words.hasPuzzle) listOf("Bulmaca arşivi sınırsız", "Sana Özel Bulmaca")
+            else listOf("Günde 24'e kadar yeni kelime", "Gece ve Sonbahar bahçe temaları")
+    }
+
+    /** Profile's Pro row, for [open]: the languages being learned. */
+    fun profileLine(open: List<Language>): String {
+        if (open.any { it.code == Languages.EN }) return "Sınırsız liste, sınav planı, sana özel bulmaca ve daha fazlası"
+        val puzzle = if (open.any { it.puzzles }) ", sana özel bulmaca" else ""
+        return (open.singleOrNull()?.name ?: "Dillerindeki") + " kelimelerin tamamı$puzzle ve daha fazlası"
+    }
 
     fun day3Button(offer: Boolean): String = if (offer) "7 gün ücretsiz dene" else "Yıllık Pro'ya geç"
 

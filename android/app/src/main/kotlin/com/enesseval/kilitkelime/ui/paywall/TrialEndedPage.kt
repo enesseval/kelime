@@ -48,27 +48,11 @@ import com.enesseval.kilitkelime.ui.components.rememberReduceMotion
 import com.enesseval.kilitkelime.ui.theme.KelimeType
 import com.enesseval.kilitkelime.ui.theme.Palette
 
-private val staysFree = listOf("Kilit ekranı widget'ı", "Günün Bulmacası", "Sınırsız oyunlar", "Arşivden haftada 2 bulmaca", "İlk listen")
-/** Own lists and the exam plan are English: not named to someone learning only German. */
-private val staysFreeOthers = listOf("Kilit ekranı widget'ı", "Günün Bulmacası", "Sınırsız oyunlar", "Arşivden haftada 2 bulmaca")
-private val proOnly = listOf("Bulmaca arşivi sınırsız", "Sana Özel Bulmaca", "Sınav planı ve geri sayım", "Sınırsız liste")
-
 /**
  * The third day's offer (docs/V1_5_PLAN.md §10; laid out as docs/SYNC.md, 1.2 cihaz testi A): a big accent icon, number boxes
  * (zero counts left out), what stays free and what Pro opens. The content
  * scrolls; "Pro'ya geç" and "Ücretsiz devam et" stay at the bottom.
  */
-private fun proLines(words: PaywallText.Words): List<String> {
-    val one = words.languages.singleOrNull()
-    val count = words.languages.size
-    if (count == 0) return proOnly
-    if (words.english) {
-        return listOf(if (one != null) "${one.first.name} ${one.second} kelime" else "$count dil daha") + proOnly
-    }
-    val all = if (one != null) "${one.first.name} ${one.second} kelimenin tamamı" else "$count dilde ${words.total} kelimenin tamamı"
-    return listOf(all, "Bulmaca arşivi sınırsız", "Sana Özel Bulmaca")
-}
-
 @Composable
 fun TrialEndedPage(
     summary: FreeTrial.Summary,
@@ -121,10 +105,10 @@ fun TrialEndedPage(
                     }
                 }
 
-                SummaryList(PaywallText.DAY3_FREE, if (words.english) staysFree else staysFreeOthers, free = true)
+                SummaryList(PaywallText.DAY3_FREE, PaywallText.day3Free(words), free = true)
                 SummaryList(
                     PaywallText.DAY3_PRO,
-                    proLines(words),
+                    PaywallText.day3Pro(words),
                     free = false,
                 )
             }
