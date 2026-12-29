@@ -162,6 +162,8 @@ Android notu (dört dil: es, fr, ru, ar; testler `RealLanguageFilesTest`, dosya 
 - Kelime Avı, bulmacası olmayan dilde (ru, ar) Oyna'da görünmez.
 - Sağdan sola kelime duvar kâğıdında bloğun geri kalanıyla aynı tarafta durur. Ses: satırdaki yerel yoksa aynı
   dilin başka sesi kullanılır. A70'te (29.12) es, fr, ru sesi var, Arapça sesi yok; "Dinle" o zaman görünmüyor.
+- Yalnız Android: telefonun ses motoru bir dili okuyamıyorsa (A70'te Samsung, Arapça) o dil Google motoruyla okunur;
+  Google da okuyamıyorsa "Dinle" görünmez.
 
 iOS notu (dört dil, 29.12): Android'in `names` ve `pluralArticles` listeleri aynen alındı; testler
 `LanguageFilesTests`. Fransızca œ/æ katlama, Boşluğu Doldur'da kesme/hareke kuralı Android'le aynı. Arapça seste ar-SA
