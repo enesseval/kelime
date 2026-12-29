@@ -65,7 +65,7 @@ dokunulur.
 
 1.5'in ilk işi; Almanca ve Pro paketleri ayrıca kararlaştırılacak. Sürüm ve build numarası, kullanıcı build isteyene kadar değişmez.
 
-**1. Fiyat yüklenmediğinde ödeme düğmesi.** iOS [ ] Android [x]
+**1. Fiyat yüklenmediğinde ödeme düğmesi.** iOS [x] Android [x]
 Neden: fiyat gelmeyince düğme mavi duruyor ama basılmıyor; iOS'ta kullanılan sayfada (`WidgetPaywall`) "Tekrar dene" hiç yok.
 Pro sayfasında ve deneme bitiş sayfasındaki yıllık düğmesinde aynı üç durum:
 - **Fiyat var:** bugünkü gibi, değişiklik yok.
@@ -78,9 +78,13 @@ Pro sayfasında ve deneme bitiş sayfasındaki yıllık düğmesinde aynı üç 
 - Düğmenin boyu ve yeri durumlar arasında oynamaz. Ekran okuyucu durumu okur; yüklenirken "devre dışı" der.
 - Satın alma akışının kendisine (`purchase`, geri yükleme, kampanya metadata'sı) dokunulmaz.
 
-**2. Yeni sinyal** `paywall.pricesFailed` {`source`: açılış sebebi, `reason`: network / timeout / empty / other}. iOS [ ] Android [x]
+**2. Yeni sinyal** `paywall.pricesFailed` {`source`: açılış sebebi, `reason`: network / timeout / empty / other}. iOS [x] Android [x]
 Sayfa açıkken yükleme başarısız olursa, sayfa açılışı başına en çok bir kez. Uygulama açılışındaki arka plan yüklemesi göndermez;
 o yükleme zaten başarısız olduysa sayfa açılınca yeniden denenir ve sonuç ona göre sayılır.
+
+*iOS (29.12), 1-2:* kural `KelimeCore` `PriceLoad.swift` (`PriceLoadTests`), ortak düğme `App/Store/BuyButton.swift` (`WidgetPaywall` ve
+diğer `PaywallFrame` tasarımları, `PaywallView`, deneme bitiş). Gece zeminli `PaywallView`'da satır koyu tema `ink2` ile okunuyor;
+altlığı hata durumunda koyulaşır. Denemek için yalnız Debug'da `-devPrices fail|stuck|slow|nolifetime`.
 
 **3. Android: Büyük widget'taki küçük bulmaca** 5×5 görünüyor, 8 sütun × 10 satır olmalı. iOS — Android [x]
 Olası sebep: Glance `Row`/`Column` en çok 10 çocuk çizer; 8 hücre + 7 boşluk = 15. Boşluk ayrı öğe olmasın, hücrenin içinde olsun.
