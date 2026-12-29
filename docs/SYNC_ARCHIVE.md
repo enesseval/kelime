@@ -4,6 +4,52 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2026-12-29 · 1.5 düzeltmeleri: fiyat yüklenmezse Pro sayfası, büyük widget (kullanıcı kararı)
+
+1.5'in ilk işi; Almanca ve Pro paketleri ayrıca kararlaştırılacak. Sürüm ve build numarası, kullanıcı build isteyene kadar değişmez.
+
+**1. Fiyat yüklenmediğinde ödeme düğmesi.** iOS [x] Android [x]
+Neden: fiyat gelmeyince düğme mavi duruyor ama basılmıyor; iOS'ta kullanılan sayfada (`WidgetPaywall`) "Tekrar dene" hiç yok.
+Pro sayfasında ve deneme bitiş sayfasındaki yıllık düğmesinde aynı üç durum:
+- **Fiyat var:** bugünkü gibi, değişiklik yok.
+- **Yükleniyor:** düğme basılamaz ve öyle görünür: zemin `surface2`, yazı `ink2`, içinde dönen gösterge + **"Fiyatlar yükleniyor"**.
+- **Yüklenemedi:** düğme normal renginde ve basılabilir, yazısı **"Tekrar dene"**; hemen üstünde ortalı tek satır (büyük yazıda iki)
+  **"Fiyatlar yüklenemedi. İnternetini kontrol et."** (`ink2`, 13). Dokununca "Yükleniyor" durumuna geçer. Eski
+  "Fiyatlar yüklenemedi · Tekrar dene" yazısı kalkar.
+- Yalnız seçili planın fiyatı eksikse (diğerleri geldiyse) düğme basılamaz görünür (`surface2` / `ink2`), yazısı bugünkü gibi.
+- Yükleme 15 saniyede bitmezse "Yüklenemedi" sayılır. Sonuç sonradan gelirse sayfa kendiliğinden "Fiyat var" durumuna geçer.
+- Düğmenin boyu ve yeri durumlar arasında oynamaz. Ekran okuyucu durumu okur; yüklenirken "devre dışı" der.
+- Satın alma akışının kendisine (`purchase`, geri yükleme, kampanya metadata'sı) dokunulmaz.
+
+**2. Yeni sinyal** `paywall.pricesFailed` {`source`: açılış sebebi, `reason`: network / timeout / empty / other}. iOS [x] Android [x]
+Sayfa açıkken yükleme başarısız olursa, sayfa açılışı başına en çok bir kez. Uygulama açılışındaki arka plan yüklemesi göndermez;
+o yükleme zaten başarısız olduysa sayfa açılınca yeniden denenir ve sonuç ona göre sayılır.
+
+*iOS (29.12), 1-2:* kural `KelimeCore` `PriceLoad.swift` (`PriceLoadTests`), ortak düğme `App/Store/BuyButton.swift` (`WidgetPaywall` ve
+diğer `PaywallFrame` tasarımları, `PaywallView`, deneme bitiş). Gece zeminli `PaywallView`'da satır koyu tema `ink2` ile okunuyor;
+altlığı hata durumunda koyulaşır. Denemek için yalnız Debug'da `-devPrices fail|stuck|slow|nolifetime`.
+
+**3. Android: Büyük widget'taki küçük bulmaca** 5×5 görünüyor, 8 sütun × 10 satır olmalı. iOS — Android [x]
+Olası sebep: Glance `Row`/`Column` en çok 10 çocuk çizer; 8 hücre + 7 boşluk = 15. Boşluk ayrı öğe olmasın, hücrenin içinde olsun.
+`Widgets.kt`'deki diğer `Row`/`Column`'larda da 10'u aşan var mı bakılır.
+
+**4. Android: widget cevapları güncellemeden sonra geç yansıtıyor.** iOS — Android [x]
+Önce yeniden üretilir ve sebep yazılır; sebep bulunmadan tahminle değişiklik yapılmaz.
+
+Sebep (A70'te kayıtlarla görüldü): `provideGlance` veriyi `provideContent`'in dışında okuyordu. Widget'ın Glance oturumu
+açıkken (yaklaşık bir dakika) `updateAll` `provideGlance`'i yeniden çalıştırmıyor, ekranda eski veri kalıyordu. Geç kalmaktan
+kötüsü: güncellemeden hemen sonra verilen "Hangisi?" cevabının sonuç ekranı hiç görünmüyor, bir dakika sonra yeni soru
+geliyordu. Çözüm: `Widgets.revision` her güncellemede artar, açık oturum veriyi `provideContent` içinde yeniden okur.
+
+**Testler:** üç durum + eksik tek plan + 15 sn + geç gelen sonuç (saf kural olarak); sinyalin açılış başına bir kez gitmesi ve sebep eşlemesi.
+Cihaz/simülatör: internetsiz aç → "Tekrar dene" → internet aç → fiyatlar gelir; açık/koyu, büyük yazı.
+
+Android notu (29.12): kural `core/PriceLoad` (+ `PriceLoadTest`), düğme `ui/paywall/PriceButton.kt`. Düğmenin üstündeki
+satır koyu temanın `ink2`'siyle yazılıyor; iki sayfa da her temada gece göğü olduğu için açık temanın `ink2`'si okunmuyordu
+(iOS'ta da aynısına bakılmalı). A70, `.debug`: "Yüklenemedi" görünümü ve "Tekrar dene", 8×10 ızgara ve "Hangisi?" sonucu
+görüldü. Denenemedi: internet kesme, fiyatlı ve "yükleniyor" durumları (`.debug` paketine mağaza ürün vermiyor, hata anında
+dönüyor), deneme bitiş sayfası, büyük yazı, koyu tema.
+
 ### 2026-12-26 · Android: widget'ta yuvarlak nokta ve köşeler, "Kar yağdı" fiyat satırı
 
 iOS — Android [x]
