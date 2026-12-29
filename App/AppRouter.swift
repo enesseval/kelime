@@ -289,14 +289,15 @@ final class AppRouter {
         discoverPath = [.sharedList(id)]
     }
 
-    /// Handles `kelime://word/<id>` and `kelime://puzzle` from widgets, `kelime://list/<id>` and
+    /// Handles `kelime://word/<id>`, `kelime://puzzle` and `kelime://play` from widgets, `kelime://list/<id>` and
     /// the web link `…/liste.html?id=<id>` for shared lists.
     /// A link to somebody's shared word list (all of them are English).
     static func isListLink(_ url: URL) -> Bool {
         (url.scheme == "https" && url.path().hasSuffix("liste.html")) || (url.scheme == "kelime" && url.host() == "list")
     }
 
-    func handle(_ url: URL) {
+    /// `hasPuzzle` false (no learned language has crosswords): a puzzle link stays on Oyna.
+    func handle(_ url: URL, hasPuzzle: Bool) {
         if url.scheme == "https", url.path().hasSuffix("liste.html"),
            let id = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "id" })?.value {
             openSharedList(id.lowercased())
@@ -317,10 +318,10 @@ final class AppRouter {
             let id = url.lastPathComponent
             guard UUID(uuidString: id) != nil else { return }
             openSharedList(id.lowercased())
-        case "puzzle":
+        case "puzzle", "play":
             tab = .play
             playPath = []
-            openPuzzle()
+            if url.host() == "puzzle" && hasPuzzle { openPuzzle() }
         case "review":
             // Control Center and widget buttons: straight into a Quick Review round.
             if url.query?.contains("from=control") == true { Analytics.signal("control.quickReview") }

@@ -49,6 +49,7 @@ public enum WidgetTimelineBuilder {
         let states = Dictionary(uniqueKeysWithValues: try CardState.fetchAll(db, keys: ids).map { ($0.cardID, $0.state) })
         let struggling = try strugglingCards(db: db, limit: 3)
         let puzzle = try DailyPuzzleSummary.load(db: db)
+        let hasPuzzle = try LearningLanguage.current(db: db).hasPuzzle
         var reviewsByDay: [LocalDate: Int] = [:]
         func reviews(on date: Date) throws -> Int {
             let day = LocalDate(date, calendar: calendar)
@@ -79,7 +80,8 @@ public enum WidgetTimelineBuilder {
                     summary.day == LocalDate(entry.slotStart, calendar: calendar)
                         ? WidgetSnapshot.PuzzleCount(solved: summary.solved, total: summary.total, cells: summary.cells) : nil
                 },
-                theme: prefs.effectiveTheme
+                theme: prefs.effectiveTheme,
+                hasPuzzle: hasPuzzle
             )
             guard resolvedMode == .selfTest else {
                 snapshots.append(base)

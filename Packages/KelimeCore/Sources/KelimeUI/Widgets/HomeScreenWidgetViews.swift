@@ -23,6 +23,8 @@ public enum WidgetLink {
         return components.url!
     }
     public static let puzzle = URL(string: "kelime://puzzle")!
+    /// The Oyna tab.
+    public static let play = URL(string: "kelime://play")!
 }
 
 /// A tap target inside a widget.
@@ -381,11 +383,19 @@ public struct LargeWidgetView: View {
                     }
                 }
                 Spacer(minLength: 0)
-                makeButton(.open(WidgetLink.puzzle), AnyView(
+                makeButton(.open(entry.hasPuzzle ? WidgetLink.puzzle : WidgetLink.play), AnyView(
                     HStack(spacing: 12) {
-                        MiniGrid(cells: entry.puzzleProgress?.cells ?? [:])
-                        (Text("Günün Bulmacası").font(KelimeFont.ui(14, weight: .semibold)).foregroundStyle(c.ink)
-                            + Text(puzzleText).font(KelimeFont.ui(14, weight: .medium)).foregroundStyle(c.ink2))
+                        if entry.hasPuzzle {
+                            MiniGrid(cells: entry.puzzleProgress?.cells ?? [:])
+                            (Text("Günün Bulmacası").font(KelimeFont.ui(14, weight: .semibold)).foregroundStyle(c.ink)
+                                + Text(puzzleText).font(KelimeFont.ui(14, weight: .medium)).foregroundStyle(c.ink2))
+                        } else {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Oyunlar").font(KelimeFont.ui(14, weight: .semibold)).foregroundStyle(c.ink)
+                                Text("öğrendiğin kelimelerle").font(KelimeFont.ui(14, weight: .medium)).foregroundStyle(c.ink2)
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
                         Spacer(minLength: 0)
                     }
                     .padding(.vertical, 10)

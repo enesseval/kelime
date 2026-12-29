@@ -27,6 +27,27 @@ struct WidgetTimelineTests {
         return try db.writer.write { db in try WidgetTimelineBuilder.build(db: db, clock: c, mode: mode, using: &rng) }
     }
 
+    /// The large widget's bottom row: the crossword, or games without a language that has one.
+    @Test(arguments: [
+        (["ru"], false), (["ar"], false), (["ru", "ar"], false),
+        (["en"], true), (["es"], true), (["ru", "fr"], true),
+    ])
+    func largeWidgetRow(codes: [String], puzzle: Bool) async throws {
+        let db = try makeDatabase()
+        for code in codes where code != "en" {
+            let cards = (1...3).map { number in
+                var card = TestSupport.germanCard(number)
+                card.id = "\(code)-\(number)"
+                return card
+            }
+            try await ContentImporter.importLanguage(Languages.named(code)!, try TestSupport.germanJSON(cards), into: db)
+        }
+        try await db.writer.write { try LearningLanguage.set(LearningLanguage(codes), db: $0) }
+        let snapshots = try build(db)
+        #expect(!snapshots[0].isEmpty)
+        #expect(snapshots.allSatisfy { $0.hasPuzzle == puzzle })
+    }
+
     @Test func emptyDatabaseGivesTheEmptyState() throws {
         let snapshots = try build(try AppDatabase.inMemory())
         #expect(snapshots.count == 1)

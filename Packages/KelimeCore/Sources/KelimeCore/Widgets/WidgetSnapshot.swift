@@ -29,6 +29,8 @@ public struct WidgetSnapshot: Sendable, Equatable {
     public var puzzleProgress: PuzzleCount?
     /// Home-screen theme, already resolved for the user's entitlement.
     public var theme: WidgetThemeID
+    /// False for a learner of languages without crosswords: the large widget offers games instead.
+    public var hasPuzzle: Bool
 
     public struct PuzzleCount: Sendable, Equatable {
         public var solved: Int
@@ -55,7 +57,8 @@ public struct WidgetSnapshot: Sendable, Equatable {
         dailyTarget: Int = WidgetTimelineBuilder.dailyTarget,
         struggling: [Card] = [],
         puzzleProgress: PuzzleCount? = nil,
-        theme: WidgetThemeID = .paper
+        theme: WidgetThemeID = .paper,
+        hasPuzzle: Bool = true
     ) {
         self.date = date
         self.slotStart = slotStart ?? date
@@ -70,6 +73,7 @@ public struct WidgetSnapshot: Sendable, Equatable {
         self.struggling = struggling
         self.puzzleProgress = puzzleProgress
         self.theme = theme
+        self.hasPuzzle = hasPuzzle
     }
 
     public var isEmpty: Bool { card == nil }

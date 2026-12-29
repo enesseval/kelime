@@ -68,7 +68,7 @@ struct MainTabView: View {
             }
             model.openedByLink = true
             Task { await model.logWidgetOpen(url) }
-            router.handle(url)
+            router.handle(url, hasPuzzle: model.learning.hasPuzzle)
         }
         .toast($importMessage)
         .onChange(of: model.pendingToast) { _, message in
