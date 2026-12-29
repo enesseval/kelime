@@ -153,6 +153,14 @@ simülatörde uydurma dille bakıldı.
 Android notu (madde 11): testler `ClosedAndRtlTest`. Paylaşım kartındaki "öğrenilen" sayısı da artık yalnız açık
 dillerden. NFD yüzünden `ئ` = `ي`, `ؤ` = `و` de sayılır. Sağdan sola diziliş ekranda henüz gözle denenmedi.
 
+Android notu (dört dil: es, fr, ru, ar; testler `RealLanguageFilesTest`, dosya yoksa atlanır):
+- Kayıt satırına iki alan eklendi (iOS aynısını yapsın): `names` (cümle başında da büyük kalan özel adlar; es, fr, ru
+  listeleri `Language.kt` içinde) ve `pluralArticles` (çoğul satırının artikeli: el→los, la→las, le/la/l'→les,
+  der/die/das→die; Arapçada yok). Test, cümle içinde büyük harfli olup `names`te olmayan sözcük bırakmıyor.
+- Cümle Kur: tek başına duran işaret ("?", "!", "—") önceki sözcüğe yapışır; küçültme ve büyütme ilk harfe bakar
+  ("¿quieres" → "¿Quieres"). Boşluğu Doldur'da yabancı dilde kesme işareti sözcüğü ayırır ("l'eau"), hareke sözcüktendir.
+- Kelime Avı, bulmacası olmayan dilde (ru, ar) Oyna'da görünmez.
+
 
 Android notu (madde 10): test `TrialEndsTest`. Yeni kurulum ilk açılışı `first_open` anahtarında; sebep `day3`.
 - 1.4'ten süren deneme bittiğinde de aynı 3. gün sayfası çıkar (eski "Denemen bitti" metinleri kalktı). N, ilk 72 saatte

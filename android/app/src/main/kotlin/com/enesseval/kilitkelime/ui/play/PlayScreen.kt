@@ -146,7 +146,9 @@ fun PlayScreen() {
             if (mistakes == 0) Text("Zorlandığın kelimeler burada toplanır", style = KelimeType.ui(13.sp), color = c.ink2)
         }
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            GameCard("Kelime Avı", "Anlamından bul", modifier = Modifier.weight(1f), icon = { IconBox(Icons.Filled.Search) }, unlimited = true) { router.openWordHunt() }
+            // Letter games need the Latin alphabet: the same languages that have no puzzles.
+            val letters = d == null || com.enesseval.kilitkelime.core.model.Languages.of(d.gameLanguage)?.puzzles != false
+            if (letters) GameCard("Kelime Avı", "Anlamından bul", modifier = Modifier.weight(1f), icon = { IconBox(Icons.Filled.Search) }, unlimited = true) { router.openWordHunt() }
             GameCard(
                 "Eşleştir",
                 if ((d?.matchBest ?: 0) > 0) "60 saniye · en iyi ${d!!.matchBest}" else "60 saniye",

@@ -159,7 +159,10 @@ private fun Content(item: WordItem, canSpeak: Boolean, onSpeak: () -> Unit, onRe
         Text(wordText(card), style = KelimeType.english(if (card.isPhrase || card.display.length > 12) 38.sp else 56.sp).copy(letterSpacing = (-1).sp), color = c.ink)
         Reading(card)
         if (card.pluralOnly) Text("Yalnız çoğul", style = KelimeType.ui(15.sp), color = c.ink2)
-        else card.plural?.let { Text("Çoğulu: die $it", style = KelimeType.ui(15.sp), color = c.ink2) }
+        else card.plural?.let { plural ->
+            val article = com.enesseval.kilitkelime.core.model.Languages.of(card.lang)?.pluralArticles?.get(card.article)
+            Text("Çoğulu: " + com.enesseval.kilitkelime.core.model.Card.articleLead(article) + plural, style = KelimeType.ui(15.sp), color = c.ink2)
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             if (canSpeak) Row(
                 Modifier.clip(CircleShape).background(c.accentSoft).clickable(onClick = onSpeak).padding(horizontal = 14.dp, vertical = 8.dp)

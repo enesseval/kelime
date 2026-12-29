@@ -25,7 +25,7 @@ val copyContent by tasks.registering(Sync::class) {
     from(File(repoRoot, "Content/cards.json")) { into("content") }
     // The other languages' words: one line per row of core's Languages. Not in the repo (docs/V1_5_PLAN.md §1);
     // without its file a language is not there at all.
-    listOf("almanca.json").forEach { from(File(repoRoot, "Content/$it")) { into("content") } }
+    listOf("almanca.json", "ispanyolca.json", "fransizca.json", "rusca.json", "arapca.json").forEach { from(File(repoRoot, "Content/$it")) { into("content") } }
     from(File(repoRoot, "Content/puzzles")) {
         include("*.json")
         into("content/puzzles")

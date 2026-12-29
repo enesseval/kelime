@@ -37,6 +37,10 @@ data class Language(
     /** Its nouns are capitalised anywhere, so only [openers] lose the capital at a sentence's start. */
     val keepsCapitals: Boolean = false,
     val openers: Set<String> = emptySet(),
+    /** Proper names in its sentences: they keep their capital at a sentence's start too. */
+    val names: Set<String> = emptySet(),
+    /** The article a noun's plural takes, by its singular one; none where the language shows no article there. */
+    val pluralArticles: Map<String, String> = emptyMap(),
     /** Words the previews show: article (or ""), word, meaning. */
     val samples: List<Triple<String, String, String>> = emptyList(),
 )
@@ -51,6 +55,7 @@ object Languages {
         contentFile = "almanca.json", deckTag = "almanca", speech = "de-DE", articles = listOf("der", "die", "das"),
         spellings = listOf("ä" to "ae", "ö" to "oe", "ü" to "ue"), folds = listOf("ß" to "ss"), huntLetters = "ÄÖÜß",
         levels = "A1 ve A2", keepsCapitals = true,
+        pluralArticles = mapOf("der" to "die", "die" to "die", "das" to "die"),
         samples = listOf(Triple("der", "Schlüssel", "anahtar"), Triple("die", "Reise", "yolculuk"), Triple("das", "Geschenk", "hediye")),
         openers = setOf(
             "Der", "Die", "Das", "Ein", "Eine", "Ich", "Du", "Er", "Sie", "Es", "Wir", "Ihr", "Mein", "Meine", "Dein", "Unser",
@@ -58,8 +63,46 @@ object Languages {
         ),
     )
 
+    val spanish = Language(
+        "es", "İspanyolca", "İspanyolcayla", "İspanyolcaya", "İspanyolcası",
+        contentFile = "ispanyolca.json", deckTag = "ispanyolca", speech = "es-ES", articles = listOf("el", "la", "los", "las"),
+        huntLetters = "ÑÁÉÍÓÚ", levels = "A1 ve A2",
+        pluralArticles = mapOf("el" to "los", "la" to "las", "los" to "los", "las" to "las"),
+        names = setOf(
+            "Alemania", "Ana", "Ankara", "Deniz", "Elena", "España", "García", "Izmir", "López", "Luna", "Madrid", "Marta",
+            "Pablo", "Pedro", "Sevilla", "Turquía", "Valencia",
+        ),
+        samples = listOf(Triple("la", "llave", "anahtar"), Triple("el", "viaje", "yolculuk"), Triple("el", "regalo", "hediye")),
+    )
+
+    val french = Language(
+        "fr", "Fransızca", "Fransızcayla", "Fransızcaya", "Fransızcası",
+        contentFile = "fransizca.json", deckTag = "fransizca", speech = "fr-FR", articles = listOf("le", "la", "les", "l'"),
+        folds = listOf("œ" to "oe", "æ" to "ae"), huntLetters = "ÉÈÊÀÇ", levels = "A1 ve A2",
+        pluralArticles = mapOf("le" to "les", "la" to "les", "les" to "les", "l'" to "les"),
+        names = setOf("Allemagne", "Ankara", "Anne", "Claire", "Durand", "Izmir", "Lyon", "Minou", "Paris", "Paul", "Petit", "Turquie"),
+        samples = listOf(Triple("la", "clé", "anahtar"), Triple("le", "voyage", "yolculuk"), Triple("le", "cadeau", "hediye")),
+    )
+
+    val russian = Language(
+        "ru", "Rusça", "Rusçayla", "Rusçaya", "Rusçası",
+        contentFile = "rusca.json", deckTag = "rusca", speech = "ru-RU", folds = listOf("ё" to "е"), puzzles = false,
+        levels = "A1 ve A2",
+        names = setOf(
+            "Анкаре", "Анна", "Байкал", "Волга", "Германии", "Дениз", "Иван", "Измире", "Казань", "Лена", "Москве", "Москвы",
+            "Мурка", "Петровна", "России", "Стамбул",
+        ),
+        samples = listOf(Triple("", "ключ", "anahtar"), Triple("", "путешествие", "yolculuk"), Triple("", "подарок", "hediye")),
+    )
+
+    val arabic = Language(
+        "ar", "Arapça", "Arapçayla", "Arapçaya", "Arapçası",
+        contentFile = "arapca.json", deckTag = "arapca", speech = "ar-SA", puzzles = false, rtl = true, levels = "A1 ve A2",
+        samples = listOf(Triple("", "مِفْتَاح", "anahtar"), Triple("", "رِحْلَة", "gezi"), Triple("", "هَدِيَّة", "hediye")),
+    )
+
     /** The languages beside English, in the order they are listed. Tests put made-up ones here. */
-    @Volatile var extra: List<Language> = listOf(german)
+    @Volatile var extra: List<Language> = listOf(german, spanish, french, russian, arabic)
 
     val all: List<Language> get() = listOf(english) + extra
 

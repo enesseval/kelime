@@ -27,12 +27,13 @@ object SentenceTokens {
      */
     fun tokens(card: Card): List<String>? {
         if (card.exampleTR.isBlank()) return null
-        val words = card.exampleEN.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val words = words(card.exampleEN)
         if (words.size !in MIN_WORDS..MAX_WORDS) return null
         // Where nouns keep their capital (German), only the usual openers lose it.
         val language = Languages.of(card.lang)
         val tokens = words.mapIndexed { i, w ->
-            if (i == 0 && (language == null || !language.keepsCapitals || w in language.openers)) lowerFirst(w) else w
+            val lower = language == null || (w.trim { !it.isLetter() } !in language.names && (!language.keepsCapitals || w in language.openers))
+            if (i == 0 && lower) lowerFirst(w) else w
         }
         if (tokens.distinct().size < 2) return null
         return tokens
@@ -40,7 +41,30 @@ object SentenceTokens {
 
     fun usable(card: Card): Boolean = tokens(card) != null
 
+    /** A mark that stands alone ("Ça va ?", "Он — врач") stays on the word before it, the first one on the next. */
+    private fun words(sentence: String): List<String> {
+        val words = mutableListOf<String>()
+        var lead = ""
+        for (part in sentence.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }) {
+            when {
+                part.any { it.isLetterOrDigit() } -> { words += lead + part; lead = "" }
+                words.isEmpty() -> lead += "$part "
+                else -> words[words.lastIndex] = words.last() + " " + part
+            }
+        }
+        return words
+    }
+
+    /** Where the first letter is: "¿Dónde" starts at its D. */
+    private fun firstLetter(word: String): Int = word.indexOfFirst { it.isLetter() }
+
     private fun lowerFirst(word: String): String {
+        val at = firstLetter(word)
+        if (at < 0) return word
+        return word.substring(0, at) + lowered(word.substring(at))
+    }
+
+    private fun lowered(word: String): String {
         val first = word.first()
         if (!first.isUpperCase()) return word
         // "I", "I'm", "I'll": the pronoun is always capital.
@@ -51,8 +75,11 @@ object SentenceTokens {
     }
 
     /** What a card shows in row [position]: only the first place is capitalised. */
-    fun shown(token: String, position: Int): String =
-        if (position == 0 && token.first().isLowerCase()) token.first().uppercaseChar() + token.substring(1) else token
+    fun shown(token: String, position: Int): String {
+        val at = firstLetter(token)
+        if (position != 0 || at < 0 || !token[at].isLowerCase()) return token
+        return token.substring(0, at) + token[at].uppercaseChar() + token.substring(at + 1)
+    }
 
     /** The finished sentence as written: first word capital, the rest as is. */
     fun sentence(tokens: List<String>): String = tokens.mapIndexed { i, t -> shown(t, i) }.joinToString(" ")
@@ -190,13 +217,19 @@ object GapFill {
         val answer: String get() = options[answerIndex]
     }
 
-    private fun pattern(word: String) =
-        Regex("(?<![\\p{L}'’])" + Regex.escape(word) + "(?![\\p{L}'’])", RegexOption.IGNORE_CASE)
+    /**
+     * The word on its own. An apostrophe belongs to an English word ("don't"); in another language it only ties
+     * an article to it ("l'eau"), so it ends the word there. Harakat are part of the word.
+     */
+    private fun pattern(word: String, foreign: Boolean): Regex {
+        val inside = if (foreign) "[\\p{L}\\p{M}]" else "[\\p{L}'’]"
+        return Regex("(?<!$inside)" + Regex.escape(word) + "(?!$inside)", RegexOption.IGNORE_CASE)
+    }
 
     /** The sentence with every occurrence of the word blanked, or null when it does not occur as written. */
     fun blanked(card: Card): String? {
         if (card.word.isBlank() || card.exampleEN.isBlank()) return null
-        val re = pattern(card.word)
+        val re = pattern(card.word, card.isForeign)
         if (!re.containsMatchIn(card.exampleEN)) return null
         return re.replace(card.exampleEN, BLANK)
     }
@@ -221,7 +254,7 @@ object GapFill {
             val key = w.lowercase()
             if (key in taken || candidate.pos != card.pos || candidate.level != card.level) continue
             // A choice already visible in the sentence would be an odd one out.
-            if (pattern(w).containsMatchIn(sentenceLower)) continue
+            if (pattern(w, card.isForeign).containsMatchIn(sentenceLower)) continue
             taken += key
             wrong += w
             if (wrong.size == OPTIONS - 1) break
