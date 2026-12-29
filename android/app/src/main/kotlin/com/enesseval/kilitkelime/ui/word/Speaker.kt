@@ -21,12 +21,17 @@ class Speaker(context: Context) : TextToSpeech.OnInitListener {
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
-            voices = Languages.extra.filter { tts.isLanguageAvailable(voice(it.code)) >= TextToSpeech.LANG_AVAILABLE }.map { it.code }.toSet()
+            voices = Languages.extra.filter { available(voice(it.code)) != null }.map { it.code }.toSet()
             ready = true
             pending?.let { say(it.first, it.second) }
             pending = null
         }
     }
+
+    /** [locale], else any voice of its language (ar-SA → another Arabic one); null when the device has none. */
+    private fun available(locale: Locale): Locale? =
+        listOf(locale, Locale(locale.language)).firstOrNull { tts.isLanguageAvailable(it) >= TextToSpeech.LANG_AVAILABLE }
+            ?: runCatching { tts.voices?.firstOrNull { it.locale.language == locale.language }?.locale }.getOrNull()
 
     private fun voice(code: String): Locale = Locale.forLanguageTag(Languages.of(code)?.speech ?: Languages.english.speech)
 
@@ -41,7 +46,7 @@ class Speaker(context: Context) : TextToSpeech.OnInitListener {
     }
 
     private fun say(text: String, locale: Locale) {
-        if (tts.setLanguage(locale) < TextToSpeech.LANG_AVAILABLE) return
+        if (tts.setLanguage(available(locale) ?: return) < TextToSpeech.LANG_AVAILABLE) return
         tts.setSpeechRate(rate)
         tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "kelime")
     }

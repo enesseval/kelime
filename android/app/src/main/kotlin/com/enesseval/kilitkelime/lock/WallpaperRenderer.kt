@@ -117,7 +117,11 @@ class WallpaperRenderer(private val context: Context) {
 
     private fun layout(text: CharSequence, paint: TextPaint, width: Int, maxLines: Int): StaticLayout =
         StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
-            .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+            // A right-to-left word or sentence stays on the same side as the rest of the block.
+            .setAlignment(
+                if (java.text.Bidi(text.toString(), java.text.Bidi.DIRECTION_DEFAULT_LEFT_TO_RIGHT).baseIsLeftToRight()) Layout.Alignment.ALIGN_NORMAL
+                else Layout.Alignment.ALIGN_OPPOSITE,
+            )
             .setMaxLines(maxLines)
             .setEllipsize(TextUtils.TruncateAt.END)
             .setIncludePad(false)

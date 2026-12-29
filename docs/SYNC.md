@@ -160,6 +160,8 @@ Android notu (dört dil: es, fr, ru, ar; testler `RealLanguageFilesTest`, dosya 
 - Cümle Kur: tek başına duran işaret ("?", "!", "—") önceki sözcüğe yapışır; küçültme ve büyütme ilk harfe bakar
   ("¿quieres" → "¿Quieres"). Boşluğu Doldur'da yabancı dilde kesme işareti sözcüğü ayırır ("l'eau"), hareke sözcüktendir.
 - Kelime Avı, bulmacası olmayan dilde (ru, ar) Oyna'da görünmez.
+- Sağdan sola kelime duvar kâğıdında bloğun geri kalanıyla aynı tarafta durur. Ses: satırdaki yerel yoksa aynı
+  dilin başka sesi kullanılır. A70'te (29.12) es, fr, ru sesi var, Arapça sesi yok; "Dinle" o zaman görünmüyor.
 
 
 Android notu (madde 10): test `TrialEndsTest`. Yeni kurulum ilk açılışı `first_open` anahtarında; sebep `day3`.
