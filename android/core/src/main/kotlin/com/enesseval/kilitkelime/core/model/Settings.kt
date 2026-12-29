@@ -30,6 +30,7 @@ enum class SettingKey(val key: String) {
     GERMAN_LIMIT_SHOWN("germanLimitShown"),
     WIDGET_BANNER_DISMISSED("widget_banner_dismissed"),
     DAILY_PUZZLE_SUMMARY("daily_puzzle_summary"),
+    DAILY_PUZZLE_SUMMARY_DE("daily_puzzle_summary_de"),
     SPEECH_RATE("speech_rate"),
     WIDGET_PROBE("widget_probe"),
     UNITS_STARTED("units_started"),

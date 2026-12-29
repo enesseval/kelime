@@ -16,6 +16,7 @@ import com.enesseval.kilitkelime.core.model.CardLang
 import com.enesseval.kilitkelime.core.model.DeckID
 import com.enesseval.kilitkelime.core.model.Json
 import com.enesseval.kilitkelime.core.model.Preferences
+import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.core.model.PuzzleProgress
 import com.enesseval.kilitkelime.core.model.ReviewSource
 import com.enesseval.kilitkelime.core.model.SettingKey
@@ -273,9 +274,10 @@ object PuzzleStore {
 
 /** Today's puzzle progress, readable by widgets without the grid. */
 data class DailyPuzzleSummary(val day: LocalDate, val solved: Int, val total: Int, val cells: Map<Int, Boolean> = emptyMap()) {
-    fun save(db: SqlDb) {
+    /** The English and the German daily puzzle are kept apart, as their grids are. */
+    fun save(db: SqlDb, german: Boolean = false) {
         val grid = cells.keys.sorted().joinToString(",") { "$it:${if (cells[it] == true) 1 else 0}" }
-        Settings.set(db, SettingKey.DAILY_PUZZLE_SUMMARY, "$day|$solved|$total|$grid")
+        Settings.set(db, key(german), "$day|$solved|$total|$grid")
     }
 
     companion object {
@@ -294,8 +296,12 @@ data class DailyPuzzleSummary(val day: LocalDate, val solved: Int, val total: In
             return cells
         }
 
+        private fun key(german: Boolean) = if (german) SettingKey.DAILY_PUZZLE_SUMMARY_DE else SettingKey.DAILY_PUZZLE_SUMMARY
+
+        /** The summary of the puzzle in the language the puzzles are played in now. */
         fun load(db: SqlDb): DailyPuzzleSummary? {
-            val raw = Settings.string(db, SettingKey.DAILY_PUZZLE_SUMMARY) ?: return null
+            val german = Learning.gameLanguage(db) == CardLang.DE
+            val raw = Settings.string(db, key(german)) ?: return null
             val parts = raw.split("|")
             if (parts.size < 3) return null
             val day = LocalDates.parse(parts[0]) ?: return null

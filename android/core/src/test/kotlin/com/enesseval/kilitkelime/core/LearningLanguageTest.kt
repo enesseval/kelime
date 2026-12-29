@@ -8,6 +8,7 @@ import com.enesseval.kilitkelime.core.model.Goal
 import com.enesseval.kilitkelime.core.garden.Garden
 import com.enesseval.kilitkelime.core.content.ContentImporter
 import com.enesseval.kilitkelime.core.content.GermanImporter
+import com.enesseval.kilitkelime.core.crossword.DailyPuzzleSummary
 import com.enesseval.kilitkelime.core.crossword.GermanPuzzle
 import com.enesseval.kilitkelime.core.db.int
 import com.enesseval.kilitkelime.core.games.GameWords
@@ -47,6 +48,20 @@ class LearningLanguageTest {
         ContentImporter.importIfNeeded(TestSupport.cardsJSON(1, english.map { it to listOf(DeckTag.GENERAL) }), db)
         GermanImporter.importIfNeeded(germanText, db)
         Preferences(level = CEFRLevel.A1, enabledDecks = listOf(DeckID.A1)).save(db)
+    }
+
+    /** The large widget's "7/7" belongs to the language it was solved in. */
+    @Test fun theWidgetsPuzzleSummaryIsKeptPerLanguage() {
+        val db = db()
+        val day = LocalDate.of(2027, 1, 1)
+        DailyPuzzleSummary(day, 7, 7).save(db, german = true)
+        assertNull(DailyPuzzleSummary.load(db))
+        Learning.set(LearningLanguage.DE, db)
+        assertEquals(7, DailyPuzzleSummary.load(db)?.solved)
+        DailyPuzzleSummary(day, 1, 8).save(db)
+        assertEquals(7, DailyPuzzleSummary.load(db)?.solved)
+        Learning.set(LearningLanguage.EN, db)
+        assertEquals(1, DailyPuzzleSummary.load(db)?.solved)
     }
 
     private fun drawn(db: JdbcSqlDb) = CardQueries.candidates(Preferences.load(db).entitledDecks, db).map { it.cardID }

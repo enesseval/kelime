@@ -172,7 +172,7 @@ fun CrosswordScreen(dayText: String?, personal: Boolean) {
         val summary = DailyPuzzleSummary.of(app.model.clock.today, g)
         val body: (com.enesseval.kilitkelime.core.db.SqlDb) -> Unit = { db ->
             PuzzleStore.save(l.key, g, seconds, completedAt, db)
-            if (l.isDaily && l.day == summary.day) summary.save(db)
+            if (l.isDaily && l.day == summary.day) summary.save(db, german = l.key.startsWith(GermanPuzzle.DAILY))
         }
         if (announce) {
             announced = g.solvedCount

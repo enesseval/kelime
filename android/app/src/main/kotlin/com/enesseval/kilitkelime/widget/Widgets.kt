@@ -232,12 +232,21 @@ class CardWidget : GlanceAppWidget() {
 
 /**
  * A long German word gets smaller instead of being cut (docs/V1_5_PLAN.md §4): sized by its longest part
- * (the article may take its own line) against [width] dp. English cards keep [base].
+ * (the article may take its own line) against [width] dp. The text is in sp, so the system font size is
+ * divided out. English cards keep [base].
  */
+@Composable
 private fun germanSize(card: Card, width: Float, base: Int): Int {
     if (!card.isGerman) return base
     val longest = card.display.split(' ').maxOf { it.length }
-    return (width / (longest * 0.56f)).toInt().coerceIn(13, base)
+    return fitSize(longest, width, base)
+}
+
+/** The sp size at which [letters] serif letters fit in [width] dp, never above [base]. */
+@Composable
+private fun fitSize(letters: Int, width: Float, base: Int): Int {
+    val fontScale = androidx.glance.LocalContext.current.resources.configuration.fontScale
+    return (width / (letters * 0.56f * fontScale)).toInt().coerceIn(9, base)
 }
 
 @Composable
@@ -318,7 +327,10 @@ class QuizWidget : GlanceAppWidget() {
                                 .clickable(actionRunCallback<QuizAnswerAction>(actionParametersOf(QuizAnswerAction.card to card.id, QuizAnswerAction.option to option))),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(shownOptions[i], maxLines = 1, style = TextStyle(color = c.ink, fontSize = 19.sp, fontFamily = serif))
+                            // A German option keeps its article on the one line, so the whole of it has to fit half the widget.
+                            val optionWidth = (androidx.glance.LocalSize.current.width.value - 40) / 2 - 8
+                            val optionSize = if (card.isGerman) fitSize(shownOptions[i].length, optionWidth, 19) else 19
+                            Text(shownOptions[i], maxLines = 1, style = TextStyle(color = c.ink, fontSize = optionSize.sp, fontFamily = serif))
                         }
                     }
                 }

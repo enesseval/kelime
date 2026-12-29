@@ -32,6 +32,9 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.automirrored.filled.Sort
@@ -218,7 +221,12 @@ private fun GameCard(title: String, subtitle: String, modifier: Modifier, strong
             )
         }
         Box(Modifier.weight(1f))
-        Text(title, style = KelimeType.english(23.sp), color = c.ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        // With a large system font the title gets smaller instead of being cut.
+        var titleSize by remember(title) { mutableFloatStateOf(23f) }
+        Text(
+            title, style = KelimeType.english(titleSize.sp), color = c.ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+            onTextLayout = { if (it.hasVisualOverflow && titleSize > 14f) titleSize -= 1f },
+        )
         Text(
             subtitle, maxLines = 2, overflow = TextOverflow.Ellipsis,
             style = KelimeType.ui(13.sp, if (strong) FontWeight.SemiBold else FontWeight.Normal),

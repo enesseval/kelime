@@ -108,6 +108,12 @@ Android notu (29.12):
   şıkla karşılaştırılır (iOS'ta "der …" doğru seçilince yanlış sayılıyordu); Eşleştir kutuları Almanca ismi artikelle
   ve büyük-küçük harfe dokunmadan gösterir. Test: `germanNounsAreAnsweredAndShownWithTheirArticle`. Kilit ekranı
   önizlemelerinde tarih gerçek iPhone'daki gibi virgülsüz ("29 Aralık Salı"; yalnız iOS).
+  - Android: ikisi de doğru (A70'te widget testinde "das Salz" doğru sayıldı, Eşleştir artikelli).
+- Android cihaz testi (29.12, A70, Play'den 1.5 (18)): aşağıdakiler düzeltildi, telefonda henüz görülmedi. **iOS'ta da
+  bakılmalı:** günlük bulmaca özeti dile göre ayrı tutulur (Almanca bulmaca çözülünce İngilizce büyük widget "7/7"
+  diyordu; iOS'ta da tek `.dailyPuzzleSummary` anahtarı var); test `theWidgetsPuzzleSummaryIsKeptPerLanguage`.
+  Büyük sistem yazısında widget'ta Almanca kelime ve "Hangisi?" şıkları küçülür, kırpılmaz; sonuç kartında uzun kelime ve
+  anlamı birlikte küçülür; Oyna kart başlıkları büyük yazıda küçülür.
 
 ### 2026-12-25 · 1.4.4 ekleri: kampanya kartı, widget hatırlatması ve ödülü, YDS fiyatı (kullanıcı kararı)
 

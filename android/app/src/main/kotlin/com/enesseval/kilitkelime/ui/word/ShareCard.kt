@@ -170,9 +170,16 @@ object ShareCard {
                     val meaningPaint = paint(f.sans, 16f, look.ink2)
                     for (card in content.words.take(6)) {
                         val baseline = y - wordPaint.ascent()
-                        canvas.drawText(TextUtils.ellipsize(card.display, wordPaint, width * 0.55f, TextUtils.TruncateAt.END).toString(), PAD, baseline, wordPaint)
-                        val meaning = TextUtils.ellipsize(card.primaryMeaning, meaningPaint, width * 0.42f, TextUtils.TruncateAt.END).toString()
-                        canvas.drawText(meaning, WIDTH - PAD - meaningPaint.measureText(meaning), baseline, meaningPaint)
+                        // A long word and its meaning get smaller together before either is cut.
+                        val gap = 12 * S
+                        val both = wordPaint.measureText(card.display) + meaningPaint.measureText(card.primaryMeaning)
+                        val fit = ((width - gap) / both).coerceIn(0.7f, 1f)
+                        val rowWord = TextPaint(wordPaint).apply { textSize *= fit }
+                        val rowMeaning = TextPaint(meaningPaint).apply { textSize *= fit }
+                        val word = TextUtils.ellipsize(card.display, rowWord, maxOf(width * 0.55f, width - gap - rowMeaning.measureText(card.primaryMeaning)), TextUtils.TruncateAt.END).toString()
+                        canvas.drawText(word, PAD, baseline, rowWord)
+                        val meaning = TextUtils.ellipsize(card.primaryMeaning, rowMeaning, width - gap - rowWord.measureText(word), TextUtils.TruncateAt.END).toString()
+                        canvas.drawText(meaning, WIDTH - PAD - rowMeaning.measureText(meaning), baseline, rowMeaning)
                         y += wordPaint.fontSpacing + 8 * S
                     }
                 }
