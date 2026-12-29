@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -59,6 +60,7 @@ fun TrialEndedPage(
     summary: FreeTrial.Summary,
     /** "7 gün ücretsiz dene" or "Yıllık Pro'ya geç": it starts the yearly purchase itself. */
     buyTitle: String, priceLine: String?, working: Boolean,
+    button: com.enesseval.kilitkelime.core.model.PriceLoad.Button, onRetry: () -> Unit,
     onBuy: () -> Unit, onPlans: () -> Unit, onContinue: () -> Unit,
     /** "Geri yükle", the same restore as the paywall's. */
     onRestore: () -> Unit = {}, onTerms: () -> Unit = {}, onPrivacy: () -> Unit = {},
@@ -113,14 +115,13 @@ fun TrialEndedPage(
                     .navigationBarsPadding().padding(horizontal = 20.dp).padding(top = 24.dp, bottom = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Box(
-                    Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(14.dp)).background(c.accent).clickable(enabled = !working, onClick = onBuy),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (working) androidx.compose.material3.CircularProgressIndicator(color = c.onAccent, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
-                    else Text(buyTitle, style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = c.onAccent)
-                }
-                priceLine?.let { Text(it, style = KelimeType.ui(12.sp), color = white.copy(alpha = 0.65f), textAlign = TextAlign.Center) }
+                PriceButton(button, buyTitle, working, onBuy, onRetry)
+                // Holds its room without a price too, so the button does not move when the price comes.
+                Text(
+                    priceLine ?: "Sonra yıllık ₺000,00 (ayda ₺00,00). İstediğin zaman iptal.", style = KelimeType.ui(12.sp),
+                    color = white.copy(alpha = 0.65f), textAlign = TextAlign.Center,
+                    modifier = if (priceLine != null) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
+                )
                 Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(onClick = onPlans), contentAlignment = Alignment.Center) {
                     Text("Diğer planlar", style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = c.accent)
                 }

@@ -11,6 +11,7 @@ import com.enesseval.kilitkelime.BuildConfig
 import com.enesseval.kilitkelime.analytics.Analytics
 import com.enesseval.kilitkelime.core.model.PaywallSignals
 import com.enesseval.kilitkelime.core.model.PaywallTrigger
+import com.enesseval.kilitkelime.core.model.PriceLoad
 import com.enesseval.kilitkelime.core.model.ProEntitlement
 import com.enesseval.kilitkelime.data.AppModel
 import com.revenuecat.purchases.CustomerInfo
@@ -31,7 +32,7 @@ import com.revenuecat.purchases.awaitOfferings
 import com.revenuecat.purchases.awaitPurchase
 import com.revenuecat.purchases.awaitRestore
 import com.revenuecat.purchases.interfaces.UpdatedCustomerInfoListener
-import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -53,6 +54,8 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
         val campaign: Campaign? = null,
         /** The YDS plan's package; null until the store has the product. */
         val plan: Package? = null,
+        /** Why there are no prices ([PriceLoad] reasons); null while loading and once they are here. */
+        val failure: String? = null,
     ) {
         val monthly get() = packages.firstOrNull { it.packageType == PackageType.MONTHLY }
         val annual get() = packages.firstOrNull { it.packageType == PackageType.ANNUAL }
@@ -69,6 +72,8 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
                 return saving.takeIf { it > 0 }
             }
     }
+
+    private var priceLoad = PriceLoad.State()
 
     private val _state = MutableStateFlow(State())
     val state: StateFlow<State> = _state.asStateFlow()
@@ -108,9 +113,50 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
         if (BuildConfig.DEBUG) _state.value = State(packages, false, null, campaign)
     }
 
-    suspend fun loadProducts() {
-        if (_state.value.packages.isNotEmpty() || _state.value.loading || !configure()) return
-        _state.value = _state.value.copy(loading = true, error = null)
+    /**
+     * Starts loading unless a load is running. Returns at once: the request runs on the app's scope, so
+     * neither leaving the page nor the 15 s limit throws its answer away.
+     */
+    @Synchronized
+    fun loadProducts() {
+        if (_state.value.packages.isNotEmpty() || priceLoad.loading) return
+        if (!configure()) {
+            _state.value = _state.value.copy(failure = PriceLoad.OTHER)
+            return
+        }
+        priceLoad = priceLoad.start()
+        val attempt = priceLoad.attempt
+        _state.value = _state.value.copy(loading = true, error = null, failure = null)
+        model.scope.launch { fetchProducts(attempt) }
+        model.scope.launch {
+            delay(PriceLoad.TIMEOUT_MS)
+            expire(attempt)
+        }
+    }
+
+    @Synchronized
+    private fun expire(attempt: Int) {
+        val next = priceLoad.timedOut(attempt)
+        if (next == priceLoad) return
+        priceLoad = next
+        _state.value = _state.value.copy(loading = false, error = "Ürünler yüklenemedi", failure = next.failure)
+    }
+
+    @Synchronized
+    private fun loaded(state: State) {
+        // No packages is a failure of its own request only; prices are good from any request.
+        priceLoad = priceLoad.succeeded()
+        _state.value = state
+    }
+
+    @Synchronized
+    private fun failed(attempt: Int, reason: String) {
+        if (attempt != priceLoad.attempt || _state.value.packages.isNotEmpty()) return
+        priceLoad = priceLoad.failed(attempt, reason)
+        _state.value = _state.value.copy(loading = false, error = "Ürünler yüklenemedi", failure = reason)
+    }
+
+    private suspend fun fetchProducts(attempt: Int) {
         try {
             val order = listOf(PackageType.MONTHLY, PackageType.ANNUAL, PackageType.LIFETIME)
             val offerings = Purchases.sharedInstance.awaitOfferings()
@@ -122,13 +168,15 @@ class PurchaseManager(private val context: Context, private val model: AppModel)
             val packages = offering?.availablePackages.orEmpty()
                 .sortedBy { order.indexOf(it.packageType).let { i -> if (i < 0) 9 else i } }
             val campaign = offering?.let { Campaign.parse(it.metadata, model.clock.now) }
-            _state.value = State(packages, false, if (packages.isEmpty()) "Ürünler yüklenemedi" else null, campaign, plan)
-        } catch (e: CancellationException) {
-            // The screen was left: the next one loads again.
-            _state.value = _state.value.copy(loading = false)
-            throw e
+            if (packages.isEmpty()) {
+                // The campaign and the plan came all the same.
+                synchronized(this) { if (attempt == priceLoad.attempt) _state.value = _state.value.copy(campaign = campaign, plan = plan) }
+                failed(attempt, PriceLoad.EMPTY)
+            } else {
+                loaded(State(packages, false, null, campaign, plan))
+            }
         } catch (e: Exception) {
-            _state.value = State(emptyList(), false, "Ürünler yüklenemedi")
+            failed(attempt, PriceLoad.reason((e as? PurchasesException)?.code?.name))
         }
     }
 

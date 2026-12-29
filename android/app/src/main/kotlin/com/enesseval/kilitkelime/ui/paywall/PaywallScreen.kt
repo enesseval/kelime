@@ -81,6 +81,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.enesseval.kilitkelime.core.model.PaywallTrigger
+import com.enesseval.kilitkelime.core.model.PriceLoad
 import com.enesseval.kilitkelime.store.PurchaseManager
 import com.enesseval.kilitkelime.ui.LocalActivity
 import com.enesseval.kilitkelime.ui.LocalApp
@@ -202,7 +203,19 @@ fun PaywallScreen(trigger: PaywallTrigger) {
     val planOffer = com.enesseval.kilitkelime.ui.plan.rememberPlanOffer()
     var appeared by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) { appeared = true; app.purchases.loadProducts() }
+    // Sent at most once for one opening of the page, and only while it is open.
+    var pricesFailedSent by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        appeared = true
+        // Loads again if the launch's load failed, so the old failure is gone before this listens.
+        app.purchases.loadProducts()
+        app.purchases.state.collect { loaded ->
+            PriceLoad.toReport(loaded.failure, pricesFailedSent)?.let { reason ->
+                pricesFailedSent = true
+                Analytics.signal(Analytics.Signal.PRICES_FAILED, mapOf("source" to trigger.raw, "reason" to reason))
+            }
+        }
+    }
     LaunchedEffect(purchased) { if (purchased) router.back() }
     val openedAt = androidx.compose.runtime.saveable.rememberSaveable { android.os.SystemClock.elapsedRealtime() }
     androidx.compose.runtime.DisposableEffect(Unit) {
@@ -234,9 +247,10 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                 buyTitle = if (annual?.hasTrial() == true) "7 gün ücretsiz dene" else "Yıllık Pro'ya geç",
                 priceLine = annual?.let { p -> p.perMonth()?.let { "Sonra yıllık ${p.price()} (ayda $it). İstediğin zaman iptal." } },
                 working = working,
-                // Without the store's products there is nothing to buy yet: the plans page says why.
+                button = PriceLoad.button(annual != null, state.packages.isNotEmpty(), state.failure != null),
+                onRetry = { app.purchases.loadProducts() },
                 onBuy = {
-                    if (annual == null) plansOpen = true else {
+                    if (annual != null) {
                         working = true
                         scope.launch {
                             when (app.purchases.purchase(activity, annual, trigger)) {
@@ -343,12 +357,6 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                         textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { router.showPlan("paywall") }.wrapContentHeight(),
                     )
                 }
-                if (state.packages.isEmpty() && !state.loading) {
-                    Text(
-                        "Fiyatlar yüklenemedi · Tekrar dene", style = KelimeType.ui(13.sp, FontWeight.SemiBold), color = c.accent, textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 32.dp).clickable { scope.launch { app.purchases.loadProducts() } }.wrapContentHeight(),
-                    )
-                }
             }
             // Footer: the button, the billing line, and Geri yükle · Koşullar · Gizlilik.
             Column(
@@ -356,10 +364,10 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                     .navigationBarsPadding().padding(horizontal = 20.dp).padding(top = 24.dp, bottom = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Box(
-                    Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(14.dp)).background(c.accent).alpha(if (selected == null) 0.6f else 1f)
-                        .clickable(enabled = selected != null && !working) {
-                            val p = selected ?: return@clickable
+                PriceButton(
+                    PriceLoad.button(selected != null, state.packages.isNotEmpty(), state.failure != null), cta, working,
+                    onBuy = {
+                        selected?.let { p ->
                             working = true
                             scope.launch {
                                 when (app.purchases.purchase(activity, p, trigger)) {
@@ -369,12 +377,10 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                                 }
                                 working = false
                             }
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (working) CircularProgressIndicator(color = c.onAccent, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
-                    else Text(cta, style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = c.onAccent)
-                }
+                        }
+                    },
+                    onRetry = { app.purchases.loadProducts() },
+                )
                 Text(legal, style = KelimeType.ui(11.sp), color = white.copy(alpha = 0.6f), textAlign = TextAlign.Center, minLines = 2, maxLines = 3)
                 if (trigger == PaywallTrigger.TRIAL_ENDED) {
                     Text(

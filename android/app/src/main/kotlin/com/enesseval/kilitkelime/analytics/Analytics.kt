@@ -75,6 +75,8 @@ object Analytics {
         const val PURCHASE_CANCELLED = "paywall.purchaseCancelled"
         const val PURCHASE_FAILED = "paywall.purchaseFailed"
         const val PAYWALL_DISMISSED = "paywall.dismissed"
+        // 1.5 (docs/SYNC.md, 2026-12-29)
+        const val PRICES_FAILED = "paywall.pricesFailed"
         const val REMINDER_PERMISSION = "reminder.permission"
         const val APP_CRASHED = "app.crashed"
         const val GARDEN_OPENED = "garden.opened"

@@ -5,6 +5,12 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -66,13 +72,24 @@ import com.enesseval.kilitkelime.core.widgets.WidgetLogEntry
 import com.enesseval.kilitkelime.core.widgets.WidgetSnapshot
 import com.enesseval.kilitkelime.core.widgets.WidgetTimelineBuilder
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 
 /** Updates every Glance widget; called by LockScreenUpdater after each change and slot. */
 object Widgets {
+    /** Goes up before every update: a widget whose Glance session is still alive reads its data again. */
+    internal val revision = MutableStateFlow(0)
+
     suspend fun updateAll(context: Context) {
+        revision.update { it + 1 }
         runCatching { CardWidget().updateAll(context) }
         runCatching { QuizWidget().updateAll(context) }
         runCatching { LargeWidget().updateAll(context) }
+    }
+
+    suspend fun updateQuiz(context: Context) {
+        revision.update { it + 1 }
+        QuizWidget().updateAll(context)
     }
 }
 
@@ -109,6 +126,19 @@ internal fun openApp(context: Context) = actionStartActivity(Intent(context, Mai
 private suspend fun load(context: Context, mode: WidgetMode? = null): WidgetSnapshot? {
     val app = context.applicationContext as KilitKelimeApp
     return runCatching { app.model.read { db -> WidgetTimelineBuilder.current(db, app.model.clock, SystemRandom(), mode) } }.getOrNull()
+}
+
+/**
+ * The data on screen. `updateAll` does not run `provideGlance` again while the widget's session is
+ * alive (about a minute), so what was read there would stay: an answer or a mark showed up late or
+ * never. [loadedAt] is [Widgets.revision] from before [initial] was read.
+ */
+@Composable
+private fun live(initial: WidgetSnapshot?, loadedAt: Int, load: suspend () -> WidgetSnapshot?): WidgetSnapshot? {
+    val revision by Widgets.revision.collectAsState()
+    var snapshot by remember { mutableStateOf(initial) }
+    LaunchedEffect(revision) { if (revision != loadedAt) load()?.let { snapshot = it } }
+    return snapshot
 }
 
 @Composable
@@ -150,8 +180,9 @@ class CardWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val loadedAt = Widgets.revision.value
         val snapshot = load(context, WidgetMode.CARD)
-        provideContent { CardContent(context, snapshot) }
+        provideContent { CardContent(context, live(snapshot, loadedAt) { load(context, WidgetMode.CARD) }) }
     }
 
     @Composable
@@ -243,14 +274,19 @@ class QuizWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Single
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val loadedAt = Widgets.revision.value
+        val snapshot = loadQuiz(context)
+        provideContent { QuizContent(context, live(snapshot, loadedAt) { loadQuiz(context) }) }
+    }
+
+    private suspend fun loadQuiz(context: Context): WidgetSnapshot? {
         val app = context.applicationContext as KilitKelimeApp
-        val snapshot = runCatching {
+        return runCatching {
             app.model.read { db ->
                 val all = WidgetTimelineBuilder.quiz(db, app.model.clock, SystemRandom())
                 all.lastOrNull { it.date <= app.model.clock.now } ?: all.firstOrNull()
             }
         }.getOrNull()
-        provideContent { QuizContent(context, snapshot) }
     }
 
     @Composable
@@ -330,7 +366,7 @@ class QuizAnswerAction : ActionCallback {
 
 class QuizNextWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        QuizWidget().updateAll(applicationContext)
+        Widgets.updateQuiz(applicationContext)
         return Result.success()
     }
 }
@@ -342,8 +378,9 @@ class LargeWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Single
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val loadedAt = Widgets.revision.value
         val snapshot = load(context, WidgetMode.CARD)
-        provideContent { LargeContent(context, snapshot) }
+        provideContent { LargeContent(context, live(snapshot, loadedAt) { load(context, WidgetMode.CARD) }) }
     }
 
     @Composable
@@ -406,11 +443,12 @@ class LargeWidget : GlanceAppWidget() {
                             false -> c.chip
                             true -> green
                         }
-                        Box(modifier = GlanceModifier.size(5.dp).background(color)) {}
-                        if (col < 7) Spacer(GlanceModifier.width(1.dp))
+                        // The gap is part of the cell: Glance draws at most 10 children of a Row or Column.
+                        Box(modifier = GlanceModifier.padding(end = if (col < 7) 1.dp else 0.dp, bottom = if (row < 9) 1.dp else 0.dp)) {
+                            Box(modifier = GlanceModifier.size(5.dp).background(color)) {}
+                        }
                     }
                 }
-                if (row < 9) Spacer(GlanceModifier.height(1.dp))
             }
         }
     }

@@ -65,7 +65,7 @@ dokunulur.
 
 1.5'in ilk işi; Almanca ve Pro paketleri ayrıca kararlaştırılacak. Sürüm ve build numarası, kullanıcı build isteyene kadar değişmez.
 
-**1. Fiyat yüklenmediğinde ödeme düğmesi.** iOS [ ] Android [ ]
+**1. Fiyat yüklenmediğinde ödeme düğmesi.** iOS [ ] Android [x]
 Neden: fiyat gelmeyince düğme mavi duruyor ama basılmıyor; iOS'ta kullanılan sayfada (`WidgetPaywall`) "Tekrar dene" hiç yok.
 Pro sayfasında ve deneme bitiş sayfasındaki yıllık düğmesinde aynı üç durum:
 - **Fiyat var:** bugünkü gibi, değişiklik yok.
@@ -78,19 +78,30 @@ Pro sayfasında ve deneme bitiş sayfasındaki yıllık düğmesinde aynı üç 
 - Düğmenin boyu ve yeri durumlar arasında oynamaz. Ekran okuyucu durumu okur; yüklenirken "devre dışı" der.
 - Satın alma akışının kendisine (`purchase`, geri yükleme, kampanya metadata'sı) dokunulmaz.
 
-**2. Yeni sinyal** `paywall.pricesFailed` {`source`: açılış sebebi, `reason`: network / timeout / empty / other}. iOS [ ] Android [ ]
+**2. Yeni sinyal** `paywall.pricesFailed` {`source`: açılış sebebi, `reason`: network / timeout / empty / other}. iOS [ ] Android [x]
 Sayfa açıkken yükleme başarısız olursa, sayfa açılışı başına en çok bir kez. Uygulama açılışındaki arka plan yüklemesi göndermez;
 o yükleme zaten başarısız olduysa sayfa açılınca yeniden denenir ve sonuç ona göre sayılır.
 
-**3. Android: Büyük widget'taki küçük bulmaca** 5×5 görünüyor, 8 sütun × 10 satır olmalı. iOS — Android [ ]
+**3. Android: Büyük widget'taki küçük bulmaca** 5×5 görünüyor, 8 sütun × 10 satır olmalı. iOS — Android [x]
 Olası sebep: Glance `Row`/`Column` en çok 10 çocuk çizer; 8 hücre + 7 boşluk = 15. Boşluk ayrı öğe olmasın, hücrenin içinde olsun.
 `Widgets.kt`'deki diğer `Row`/`Column`'larda da 10'u aşan var mı bakılır.
 
-**4. Android: widget cevapları güncellemeden sonra geç yansıtıyor.** iOS — Android [ ]
+**4. Android: widget cevapları güncellemeden sonra geç yansıtıyor.** iOS — Android [x]
 Önce yeniden üretilir ve sebep yazılır; sebep bulunmadan tahminle değişiklik yapılmaz.
+
+Sebep (A70'te kayıtlarla görüldü): `provideGlance` veriyi `provideContent`'in dışında okuyordu. Widget'ın Glance oturumu
+açıkken (yaklaşık bir dakika) `updateAll` `provideGlance`'i yeniden çalıştırmıyor, ekranda eski veri kalıyordu. Geç kalmaktan
+kötüsü: güncellemeden hemen sonra verilen "Hangisi?" cevabının sonuç ekranı hiç görünmüyor, bir dakika sonra yeni soru
+geliyordu. Çözüm: `Widgets.revision` her güncellemede artar, açık oturum veriyi `provideContent` içinde yeniden okur.
 
 **Testler:** üç durum + eksik tek plan + 15 sn + geç gelen sonuç (saf kural olarak); sinyalin açılış başına bir kez gitmesi ve sebep eşlemesi.
 Cihaz/simülatör: internetsiz aç → "Tekrar dene" → internet aç → fiyatlar gelir; açık/koyu, büyük yazı.
+
+Android notu (29.12): kural `core/PriceLoad` (+ `PriceLoadTest`), düğme `ui/paywall/PriceButton.kt`. Düğmenin üstündeki
+satır koyu temanın `ink2`'siyle yazılıyor; iki sayfa da her temada gece göğü olduğu için açık temanın `ink2`'si okunmuyordu
+(iOS'ta da aynısına bakılmalı). A70, `.debug`: "Yüklenemedi" görünümü ve "Tekrar dene", 8×10 ızgara ve "Hangisi?" sonucu
+görüldü. Denenemedi: internet kesme, fiyatlı ve "yükleniyor" durumları (`.debug` paketine mağaza ürün vermiyor, hata anında
+dönüyor), deneme bitiş sayfası, büyük yazı, koyu tema.
 
 ### 2026-12-25 · 1.4.4 ekleri: kampanya kartı, widget hatırlatması ve ödülü, YDS fiyatı (kullanıcı kararı)
 
