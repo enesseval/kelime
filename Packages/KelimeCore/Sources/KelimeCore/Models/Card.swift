@@ -141,8 +141,10 @@ public struct Card: Codable, Sendable, Hashable, Identifiable {
         article.hasSuffix("'") || article.hasSuffix("’") ? "" : " "
     }
 
+    public var isRightToLeft: Bool { language?.rightToLeft == true }
+
     /// `text` of this card's language as it is drawn: isolated right to left where it reads so.
-    public func directed(_ text: String) -> String { Card.directed(text, rightToLeft: language?.rightToLeft == true) }
+    public func directed(_ text: String) -> String { Card.directed(text, rightToLeft: isRightToLeft) }
 
     static func directed(_ text: String, rightToLeft: Bool) -> String {
         rightToLeft ? "\u{2067}\(text)\u{2069}" : text

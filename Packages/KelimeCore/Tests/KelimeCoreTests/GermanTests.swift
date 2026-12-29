@@ -342,7 +342,7 @@ struct GermanTests {
     }
 
     @Test func searchInKelimelerFindsAllGermanAndShowsLocks() async throws {
-        let db = try await makeDatabase()
+        let db = try await makeDatabase(.both)
         try await db.reader.read { db throws in
             let found = try WordQueries.list(segment: .all, search: "testwort", db: db)
             #expect(found.count == german.count)

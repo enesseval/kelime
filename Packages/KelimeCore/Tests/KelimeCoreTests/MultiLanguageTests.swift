@@ -120,6 +120,48 @@ struct MultiLanguageTests {
         #expect(WordSegment.learned.emptyText(search: "", filter: filtered) == WordSegment.learned.emptyText)
     }
 
+    /// Lists, search and the weekly numbers take only the learned languages, English or not.
+    @Test func onlyLearnedLanguagesAreListedAndCounted() async throws {
+        let db = try await makeDatabase(learning: ["en", "xa", "xb"])
+        try await db.writer.write { db throws in
+            try CardState(cardID: "xa-0", state: .struggling, favorite: true).insert(db)
+            try CardState(cardID: "xb-0", state: .learned, favorite: true).insert(db)
+            func ids(_ segment: WordSegment, _ search: String = "") throws -> Set<String> {
+                Set(try WordQueries.list(segment: segment, search: search, db: db).map(\.id))
+            }
+            #expect(try ids(.favorites) == ["xa-0", "xb-0"])
+            for closed in [["en"], ["en", "xc"], ["xc"]] {
+                try LearningLanguage.set(LearningLanguage(closed), db: db)
+                for segment in [WordSegment.all, .favorites, .struggling, .learned] {
+                    for search in ["", "anlam"] {
+                        #expect(try ids(segment, search).allSatisfy { !$0.hasPrefix("xa-") && !$0.hasPrefix("xb-") })
+                    }
+                }
+                #expect(try Mistakes.count(db: db) == 0)
+            }
+            try LearningLanguage.set(LearningLanguage(["xa", "xb"]), db: db)
+            #expect(try ids(.favorites) == ["xa-0", "xb-0"])
+            #expect(try ids(.all, "x").count == 32)
+            #expect(try ids(.struggling) == ["xa-0"])
+        }
+    }
+
+    @Test func searchIgnoresHarakatAndLetterForms() {
+        var card = TestSupport.card("مَدْرَسَة", level: .a1, pos: .noun, tr: ["okul"])
+        for typed in ["مدرسه", "مدرسة", "مَدْرَسَة", "مـدرس"] {
+            #expect(WordQueries.matches(card, needle: WordQueries.normalize(typed)), "\(typed)")
+        }
+        card.word = "أَعْلَى"
+        for typed in ["اعلي", "أعلى", "إعلى", "آعلي", "ٱعلى"] {
+            #expect(WordQueries.matches(card, needle: WordQueries.normalize(typed)), "\(typed)")
+        }
+    }
+
+    @Test func hamzaCarriersAreTheirLetters() {
+        #expect(WordQueries.normalize("ئ") == WordQueries.normalize("ي"))
+        #expect(WordQueries.normalize("ؤ") == WordQueries.normalize("و"))
+    }
+
     @Test func readingArticleAndDirection() throws {
         var card = TestSupport.card("eau", level: .a1, pos: .noun, tr: ["su"])
         card.article = "l'"

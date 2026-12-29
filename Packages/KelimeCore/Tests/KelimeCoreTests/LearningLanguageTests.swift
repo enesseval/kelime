@@ -61,19 +61,23 @@ struct LearningLanguageTests {
         }
     }
 
-    /// In `en` the counters, the struggling list and the garden are English; a German word shows
-    /// only in a search and among the favorites.
-    @Test func germanStaysInSearchAndFavoritesForAnEnglishLearner() async throws {
+    /// A closed language is in no list, search or count; its star and progress wait for it.
+    @Test func closedGermanIsNowhereUntilItOpensAgain() async throws {
         let db = try await makeDatabase()
         try await db.writer.write { db throws in
+            try LearningLanguage.set(.en, db: db)
             try CardState(cardID: "de-a1-abc", state: .struggling, favorite: true).insert(db)
-            #expect(try WordQueries.list(segment: .favorites, db: db).map(\.id) == ["de-a1-abc"])
-            #expect(try WordQueries.list(segment: .all, search: "abc", db: db).map(\.id) == ["de-a1-abc"])
-            #expect(try WordQueries.list(segment: .all, db: db).allSatisfy { !$0.card.isGerman })
-            #expect(try WordQueries.list(segment: .struggling, db: db).isEmpty)
+            for segment in [WordSegment.all, .favorites, .struggling, .learned] {
+                #expect(try WordQueries.list(segment: segment, db: db).allSatisfy { !$0.card.isGerman })
+                #expect(try WordQueries.list(segment: segment, search: "abc", db: db).allSatisfy { !$0.card.isGerman })
+            }
             #expect(try Mistakes.count(db: db) == 0)
             #expect(try Garden.plants(db: db, today: AppClock.system.today).isEmpty)
             #expect(try StatsQueries.week(db: db, clock: .system).strugglingNow == 0)
+            try LearningLanguage.set(.both, db: db)
+            #expect(try WordQueries.list(segment: .favorites, db: db).map(\.id) == ["de-a1-abc"])
+            #expect(try WordQueries.list(segment: .all, search: "abc", db: db).map(\.id).contains("de-a1-abc"))
+            #expect(try Mistakes.count(db: db) == 1)
         }
     }
 

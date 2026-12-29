@@ -72,16 +72,17 @@ struct SentenceView: View {
                             ForEach(Array(item.tileOrder.indices), id: \.self) { tile in
                                 if game.placed(tile) {
                                     // Same-size empty slot: the other cards never shift.
-                                    tileView(item.tileText(tile), tint: .plain) {}
+                                    tileView(item.card.directed(item.tileText(tile)), tint: .plain) {}
                                         .hidden()
                                         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                                             .strokeBorder(Palette.line, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
                                         .accessibilityHidden(true)
                                 } else {
-                                    tileView(item.tileText(tile), tint: .plain) { place(tile) }
+                                    tileView(item.card.directed(item.tileText(tile)), tint: .plain) { place(tile) }
                                 }
                             }
                         }
+                        .reading(rightToLeft: item.card.isRightToLeft)
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 12)
@@ -111,15 +112,17 @@ struct SentenceView: View {
         VStack(alignment: .leading, spacing: 4) {
             if game.revealed {
                 Text("Doğrusu").font(KelimeFont.ui(12, weight: .semibold, relativeTo: .caption)).foregroundStyle(Palette.amberInk)
-                Text(item.sentence).font(KelimeFont.english(22, relativeTo: .title3))
+                Text(item.card.directed(item.sentence)).font(KelimeFont.english(22, relativeTo: .title3))
+                    .reading(rightToLeft: item.card.isRightToLeft)
             } else {
                 FlowLayout(spacing: 8) {
                     ForEach(Array(game.row.enumerated()), id: \.element) { place, tile in
                         let tint: TileTint = game.solved ? .right : wrongPlaces.contains(place) ? .wrong : .picked
-                        tileView(SentenceTokens.shown(item.tileText(tile), position: place), tint: tint) { remove(place) }
+                        tileView(item.card.directed(SentenceTokens.shown(item.tileText(tile), position: place)), tint: tint) { remove(place) }
                             .modifier(RowShake(amount: wrongPlaces.contains(place) ? 7 : 0, shakes: CGFloat(shakes)))
                     }
                 }
+                .reading(rightToLeft: item.card.isRightToLeft)
                 if game.row.isEmpty {
                     Text("Kartlara dokunarak cümleyi kur").font(KelimeFont.ui(14, relativeTo: .subheadline)).foregroundStyle(Palette.ink2)
                 }
@@ -139,7 +142,7 @@ struct SentenceView: View {
             stats: [("süre", Self.time(seconds)), ("zorlandığın", "\(game.failedCards.count)")],
             words: game.failedCards,
             wordsTitle: "Widget'ında daha sık görünecek",
-            sentences: game.items.map { ($0.card.id, $0.sentence, $0.card.exampleTR) },
+            sentences: game.items.map { ($0.card.id, $0.card.directed($0.sentence), $0.card.exampleTR) },
             onAgain: { Task { await restart() } },
             onClose: { dismiss() },
             share: { style in
@@ -532,5 +535,14 @@ private struct RowShake: GeometryEffect {
 
     func effectValue(size: CGSize) -> ProjectionTransform {
         ProjectionTransform(CGAffineTransform(translationX: amount * sin(shakes * .pi * 4), y: 0))
+    }
+}
+
+private extension View {
+    /// Words of a right-to-left language start at the right and wrap to the right of the next
+    /// line; the rest of the screen stays as it is.
+    func reading(rightToLeft: Bool) -> some View {
+        frame(maxWidth: .infinity, alignment: .leading)
+            .environment(\.layoutDirection, rightToLeft ? .rightToLeft : .leftToRight)
     }
 }

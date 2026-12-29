@@ -35,21 +35,24 @@ extension WeeklySummary {
 
     public static func week(starting start: LocalDate, db: Database, clock: AppClock) throws -> WeeklySummary {
         let end = start.adding(days: 6)
-        let code = try LearningLanguage.current(db: db).countCode
+        let learning = try LearningLanguage.current(db: db)
+        let code = learning.countCode
+        // Nothing from a closed language is counted.
+        let closed: SQL = "card_id NOT IN (SELECT id FROM card WHERE lang NOT IN \(learning.codes))"
         let learned = try Int.fetchOne(db, sql: """
             SELECT COUNT(*) FROM card_state WHERE state = ? AND last_answered_on BETWEEN ? AND ?
               AND card_id NOT IN (SELECT id FROM card WHERE lang <> ?)
             """, arguments: [LearningState.learned, start, end, code]) ?? 0
-        let struggling = try Int.fetchOne(db, sql: """
-            SELECT COUNT(DISTINCT card_id) FROM review_log WHERE correct = 0 AND answered_on BETWEEN ? AND ?
-            """, arguments: [start, end]) ?? 0
-        let widgetWords = try Int.fetchOne(db, sql: """
-            SELECT COUNT(DISTINCT card_id) FROM shown_log WHERE day BETWEEN ? AND ?
-            """, arguments: [start, end]) ?? 0
-        let row = try Row.fetchOne(db, sql: """
+        let struggling = try Int.fetchOne(db, SQLRequest<Int>("""
+            SELECT COUNT(DISTINCT card_id) FROM review_log WHERE correct = 0 AND answered_on BETWEEN \(start) AND \(end) AND \(closed)
+            """)) ?? 0
+        let widgetWords = try Int.fetchOne(db, SQLRequest<Int>("""
+            SELECT COUNT(DISTINCT card_id) FROM shown_log WHERE day BETWEEN \(start) AND \(end) AND \(closed)
+            """)) ?? 0
+        let row = try Row.fetchOne(db, SQLRequest<Row>("""
             SELECT COUNT(*) AS answers, COALESCE(SUM(correct), 0) AS correct FROM review_log
-            WHERE source = ? AND answered_on BETWEEN ? AND ?
-            """, arguments: [ReviewSource.quickReview, start, end])
+            WHERE source = \(ReviewSource.quickReview) AND answered_on BETWEEN \(start) AND \(end) AND \(closed)
+            """))
         let wordID = try String.fetchOne(db, sql: """
             SELECT r.card_id FROM review_log r JOIN card_state s ON s.card_id = r.card_id
             WHERE r.correct = 0 AND r.answered_on <= ? AND s.state = ? AND s.last_answered_on BETWEEN ? AND ?

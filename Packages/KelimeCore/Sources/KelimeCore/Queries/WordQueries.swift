@@ -168,6 +168,7 @@ public enum WordQueries {
         sort: WordSort = .alphabetical,
         db: Database
     ) throws -> [WordItem] {
+        let learning = try LearningLanguage.current(db: db)
         var conditions: [String] = []
         var arguments: [any DatabaseValueConvertible] = []
         switch segment {
@@ -178,8 +179,9 @@ public enum WordQueries {
             let level = try Preferences.load(db).level
             let saved = (try Settings.string(.unitsStarted, in: db) ?? "").split(separator: ",").map(String.init)
             let units = saved + (try String.fetchAll(db, sql: "SELECT id FROM unit WHERE placement = ? AND level = ?", arguments: [UnitPlacement.first, level]))
-            // A search also looks through the whole of the other languages, met or not.
-            let others = search.trimmingCharacters(in: .whitespaces).isEmpty ? "" : "OR c.lang <> 'en'"
+            // A search also looks through the whole of the learned languages with their own file, met or not.
+            let others = search.trimmingCharacters(in: .whitespaces).isEmpty
+                ? "" : "OR c.lang IN (\(learning.extras.map { "'\($0.code)'" }.joined(separator: ",")))"
             let marks = units.isEmpty ? "NULL" : Array(repeating: "?", count: units.count).joined(separator: ",")
             conditions.append("""
                 (EXISTS (SELECT 1 FROM unit_card uc WHERE uc.card_id = c.id AND uc.unit_id IN (\(marks)))
@@ -204,13 +206,9 @@ public enum WordQueries {
             arguments += poses
         }
         if filter.mistakesOnly { conditions.append("c.id IN (SELECT card_id FROM mistake)") }
-        // The learned languages; a search and the favorites also show the others to someone
-        // learning English.
-        let learning = try LearningLanguage.current(db: db)
-        var codes = learning.codes
-        let widened = segment == .favorites || !search.trimmingCharacters(in: .whitespaces).isEmpty
-        if widened && learning.hasEnglish { codes += try LanguageDeck.available(db: db).map(\.code).filter { !codes.contains($0) } }
-        conditions.append("c.lang IN (\(codes.map { "'\($0)'" }.joined(separator: ",")))")
+        // Only the learned languages, in every segment and in a search. A closed language keeps its
+        // stars and progress; they show again when it is turned back on.
+        conditions.append("c.lang IN (\(learning.codes.map { "'\($0)'" }.joined(separator: ",")))")
         let sql = """
             SELECT c.*, COALESCE(s.state, 'new') AS user_state, COALESCE(s.favorite, 0) AS user_favorite,
                 (SELECT MAX(r.answered_at) FROM review_log r WHERE r.card_id = c.id) AS last_studied,
@@ -255,9 +253,26 @@ public enum WordQueries {
             || normalize(word).contains(replaced(needle, language.foldings))
     }
 
+    /// Arabic script as it is often typed: no harakat or tatweel, and the letter forms that are
+    /// mixed up taken as one (أ إ آ ٱ = ا, ى = ي, ة = ه). Only for searching.
+    private static func plainArabic(_ text: String) -> String {
+        var out = String.UnicodeScalarView()
+        for scalar in text.unicodeScalars {
+            switch scalar.value {
+            case 0x0640, 0x064B...0x065F, 0x0670, 0x06D6...0x06ED: continue
+            case 0x0622, 0x0623, 0x0625, 0x0671: out.append("\u{0627}")
+            case 0x0649, 0x0626: out.append("\u{064A}")
+            case 0x0624: out.append("\u{0648}")
+            case 0x0629: out.append("\u{0647}")
+            default: out.append(scalar)
+            }
+        }
+        return String(out)
+    }
+
     /// Lowercases with Turkish rules and strips diacritics, so "IŞIK", "ışık" and "isik" match.
     static func normalize(_ text: String) -> String {
-        text.trimmingCharacters(in: .whitespacesAndNewlines)
+        plainArabic(text).trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased(with: Locale(identifier: "tr_TR"))
             .folding(options: [.diacriticInsensitive], locale: Locale(identifier: "tr_TR"))
             .replacingOccurrences(of: "ı", with: "i")
