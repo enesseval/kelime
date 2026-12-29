@@ -126,7 +126,7 @@ object PersonalPuzzle {
         val struggling = WidgetTimelineBuilder.strugglingCards(db, 12).filter { it.isSingleWord && it.word.length in usableLength && it.id !in excluded }
         val seeds = struggling.take(4).map(CrosswordGenerator::Word)
         val decks = prefs.entitledDecks + DeckID.forLevel(prefs.level)
-        val ids = CardQueries.candidates(decks, db).map { it.cardID }
+        val ids = CardQueries.candidates(decks, db, englishOnly = true).map { it.cardID }
         val usable = CardQueries.cards(ids, db).filter { it.isSingleWord && it.word.length in usableLength && it.id !in excluded }
         val learnedIDs = db.strings("SELECT card_id FROM card_state WHERE state = 'learned'").toSet()
         val learned = usable.filter { it.id in learnedIDs }

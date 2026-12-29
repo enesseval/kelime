@@ -64,7 +64,7 @@ object ListImport {
 
     /** The app's cards by lowercased word, for [preview]. */
     fun index(db: SqlDb): Map<String, List<Card>> =
-        db.query("SELECT * FROM card WHERE id NOT LIKE ? ORDER BY level, id", listOf("${UserLists.CUSTOM_PREFIX}%"), Card::from)
+        db.query("SELECT * FROM card WHERE id NOT LIKE ? AND ${com.enesseval.kilitkelime.core.model.CardLang.ENGLISH} ORDER BY level, id", listOf("${UserLists.CUSTOM_PREFIX}%"), Card::from)
             .groupBy { it.word.trim().lowercase() }
 
     fun preview(text: String, level: CEFRLevel, index: Map<String, List<Card>>): Preview {

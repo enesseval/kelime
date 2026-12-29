@@ -312,9 +312,9 @@ class QuizWidget : GlanceAppWidget() {
                         }
                     }
                 }
-            } else if (answer == card.word) {
+            } else if (answer == card.display) {
                 Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(card.word, style = TextStyle(color = c.word, fontSize = 30.sp, fontFamily = serif))
+                    Text(card.display, style = TextStyle(color = c.word, fontSize = 30.sp, fontFamily = serif))
                     Spacer(GlanceModifier.defaultWeight())
                     Text("✓ Doğru", style = TextStyle(color = greenInk, fontSize = 13.sp, fontWeight = FontWeight.Bold))
                 }
@@ -324,7 +324,7 @@ class QuizWidget : GlanceAppWidget() {
                 Text(card.exampleTR, maxLines = 1, style = TextStyle(color = c.ink2, fontSize = 12.sp))
             } else {
                 Text("Doğru cevap", style = TextStyle(color = amberInk, fontSize = 13.sp, fontWeight = FontWeight.Medium))
-                Text(card.word, style = TextStyle(color = c.word, fontSize = 30.sp, fontFamily = serif))
+                Text(card.display, style = TextStyle(color = c.word, fontSize = 30.sp, fontFamily = serif))
                 Text("${card.meaning} · $answer", maxLines = 1, style = TextStyle(color = c.ink2, fontSize = 14.sp))
                 Spacer(GlanceModifier.defaultWeight())
                 Text("Bu kelime sık gelecek", style = TextStyle(color = amberInk, fontSize = 14.sp, fontWeight = FontWeight.Medium))

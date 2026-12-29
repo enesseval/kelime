@@ -53,7 +53,7 @@ data class WidgetSnapshot(
     val isEmpty: Boolean get() = card == null
 
     /** Quiz result: null until answered. */
-    val quizCorrect: Boolean? get() = quizAnswer?.let { a -> card?.let { a == it.word } }
+    val quizCorrect: Boolean? get() = quizAnswer?.let { a -> card?.let { a == it.display } }
 
     companion object {
         fun empty(at: Instant) = WidgetSnapshot(date = at, card = null)
@@ -194,7 +194,7 @@ object WidgetTimelineBuilder {
         val now = clock.now
         val today = clock.today
         val midnight = today.addingDays(1).startInstant(clock.zone)
-        val card = db.query("SELECT * FROM card LIMIT 1", emptyList(), Card::from).firstOrNull()
+        val card = db.query("SELECT * FROM card WHERE lang = 'en' LIMIT 1", emptyList(), Card::from).firstOrNull()
         return listOf(
             WidgetSnapshot(date = now, card = card, reviewedToday = reviewCount(today, db)),
             WidgetSnapshot(date = midnight, card = card, reviewedToday = 0),
@@ -221,7 +221,7 @@ object WidgetActions {
         ).firstOrNull() ?: return@transaction null
         if (entry.quizAnswer != null) return@transaction null
         val card = CardQueries.card(cardID, db) ?: return@transaction null
-        val correct = option == card.word
+        val correct = option == card.display
         WidgetQueue.recordQuizAnswer(option, entry.slotStart, db)
         Settings.set(db, SettingKey.QUIZ_ANSWERED_AT, (clock.now.toEpochMilli() / 1000.0).toString())
         LearningStore.record(LearningEvent.Answered(correct), cardID, ReviewSource.WIDGET, clock, db)

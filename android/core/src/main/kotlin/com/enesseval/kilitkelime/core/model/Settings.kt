@@ -21,6 +21,9 @@ enum class SettingKey(val key: String) {
     IS_PRO("is_pro"),
     ONBOARDING_DONE("onboarding_done"),
     CONTENT_VERSION("content_version"),
+    /** 1.5: the German file has its own version; its first `germanFreeCount` words are free. */
+    CONTENT_VERSION_DE("contentVersionDE"),
+    GERMAN_FREE_COUNT("germanFreeCount"),
     WIDGET_BANNER_DISMISSED("widget_banner_dismissed"),
     DAILY_PUZZLE_SUMMARY("daily_puzzle_summary"),
     SPEECH_RATE("speech_rate"),

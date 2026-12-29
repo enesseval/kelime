@@ -276,7 +276,7 @@ object UserLists {
     fun suggestions(search: String, db: SqlDb, limit: Int = 30): List<Card> {
         val needle = WordQueries.normalize(search)
         if (needle.isEmpty()) return emptyList()
-        val cards = db.query("SELECT * FROM card WHERE id NOT LIKE ? ORDER BY word", listOf("$CUSTOM_PREFIX%"), Card::from)
+        val cards = db.query("SELECT * FROM card WHERE id NOT LIKE ? AND ${com.enesseval.kilitkelime.core.model.CardLang.ENGLISH} ORDER BY word", listOf("$CUSTOM_PREFIX%"), Card::from)
         val starts = cards.filter { WordQueries.normalize(it.word).startsWith(needle) }
         val rest = cards.filter { card ->
             val w = WordQueries.normalize(card.word)

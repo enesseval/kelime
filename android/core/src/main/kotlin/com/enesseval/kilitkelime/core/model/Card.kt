@@ -17,7 +17,9 @@ enum class PartOfSpeech(override val raw: String) : RawValue {
     @SerialName("prep") PREPOSITION("prep"),
     @SerialName("conj") CONJUNCTION("conj"),
     /** A phrase card ("How much is it?"), not a single word. */
-    @SerialName("phrase") PHRASE("phrase");
+    @SerialName("phrase") PHRASE("phrase"),
+    /** German content only (1.5). */
+    @SerialName("pron") PRONOUN("pron");
 
     /** The Turkish name shown on cards and widgets. */
     val label: String
@@ -29,6 +31,7 @@ enum class PartOfSpeech(override val raw: String) : RawValue {
             PREPOSITION -> "edat"
             CONJUNCTION -> "bağlaç"
             PHRASE -> "kalıp"
+            PRONOUN -> "zamir"
         }
 
     companion object {
@@ -56,7 +59,9 @@ enum class DeckTag(override val raw: String) : RawValue {
     @SerialName("general") GENERAL("general"),
     @SerialName("yds") YDS("yds"),
     @SerialName("yokdil") YOKDIL("yokdil"),
-    @SerialName("ielts") IELTS("ielts");
+    @SerialName("ielts") IELTS("ielts"),
+    /** Every German card carries only this tag (docs/V1_5_PLAN.md §2). */
+    @SerialName("almanca") ALMANCA("almanca");
 
     companion object {
         fun fromRaw(raw: String?): DeckTag? = entries.firstOrNull { it.raw == raw }
@@ -74,6 +79,19 @@ data class CardSense(
     val meaning: String get() = tr.joinToString(", ")
 }
 
+/**
+ * A card's language. Level decks, the course, puzzles, games and exam lists work with English cards
+ * only (docs/V1_5_PLAN.md §2); their queries use the conditions here so none is missed.
+ */
+object CardLang {
+    const val EN = "en"
+    const val DE = "de"
+    /** On `card c`. */
+    const val ENGLISH_C = "c.lang = 'en'"
+    /** On an unaliased `card`. */
+    const val ENGLISH = "lang = 'en'"
+}
+
 /** One vocabulary card. Content from `Content/cards.json`, or a word the learner typed ("user-…"). */
 @Serializable
 data class Card(
@@ -86,14 +104,25 @@ data class Card(
     @SerialName("example_tr") val exampleTR: String,
     val note: String? = null,
     val senses: List<CardSense>? = null,
+    val lang: String = CardLang.EN,
+    /** "der", "die" or "das"; German nouns only. [word] never holds it. */
+    val article: String? = null,
+    val plural: String? = null,
+    val pluralOnly: Boolean = false,
+    val topic: String? = null,
 ) {
+    val isGerman: Boolean get() = lang == CardLang.DE
+
+    /** The word as it is shown and offered as a choice: "der Schlüssel". English words as they are. */
+    val display: String get() = if (article.isNullOrEmpty()) word else "$article $word"
+
     /** Meanings joined for display: "isteksiz, gönülsüz". */
     val meaning: String get() = tr.joinToString(", ")
     val isPhrase: Boolean get() = pos == PartOfSpeech.PHRASE
 
-    /** One word of plain A–Z letters, so it fits a crossword or letter boxes. */
+    /** One English word of plain A–Z letters, so it fits a crossword or letter boxes. */
     val isSingleWord: Boolean
-        get() = !isPhrase && word.isNotEmpty() && word.all { it in 'a'..'z' || it in 'A'..'Z' }
+        get() = !isGerman && !isPhrase && word.isNotEmpty() && word.all { it in 'a'..'z' || it in 'A'..'Z' }
 
     /** First Turkish meaning, for compact places. */
     val primaryMeaning: String get() = tr.firstOrNull() ?: ""
@@ -128,6 +157,11 @@ data class Card(
             exampleTR = row.string("example_tr") ?: "",
             note = row.string("note"),
             senses = row.string("senses")?.let { Json.decodeFromString(ListSerializer(CardSense.serializer()), it) },
+            lang = if (row.has("lang")) row.string("lang") ?: CardLang.EN else CardLang.EN,
+            article = if (row.has("article")) row.string("article") else null,
+            plural = if (row.has("plural")) row.string("plural") else null,
+            pluralOnly = row.has("plural_only") && (row.long("plural_only") ?: 0L) != 0L,
+            topic = if (row.has("topic")) row.string("topic") else null,
         )
     }
 }

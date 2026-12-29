@@ -49,7 +49,7 @@ object GameWords {
 
     fun pickAvoiding(db: SqlDb, rng: RandomSource, count: Int, today: java.time.LocalDate?, avoid: Set<String>, filter: (Card) -> Boolean): List<Card> {
         val prefs = Preferences.load(db)
-        val candidates = CardQueries.candidates(prefs.entitledDecks, db, today)
+        val candidates = CardQueries.candidates(prefs.entitledDecks, db, today, englishOnly = true)
         // §10.2: 70 % of the lowest scores, 30 % of the higher ones.
         val ordered = RoundPicker.ranked(RoundPicker.entries(db, candidates.map { it.cardID }), avoid, rng)
         val result = mutableListOf<Card>()

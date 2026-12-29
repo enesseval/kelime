@@ -4,6 +4,7 @@ import android.content.Context
 import com.enesseval.kilitkelime.core.content.ContentImporter
 import com.enesseval.kilitkelime.core.content.ContentUpdater
 import com.enesseval.kilitkelime.core.content.Curriculum
+import com.enesseval.kilitkelime.core.content.GermanImporter
 import com.enesseval.kilitkelime.core.crossword.CoursePuzzle
 import com.enesseval.kilitkelime.core.dates.AppClock
 import com.enesseval.kilitkelime.core.db.SqlDb
@@ -115,6 +116,10 @@ class AppModel(private val context: Context) {
             val downloaded = downloadedFile.takeIf { it.exists() }?.readText()
             val text = ContentUpdater.newest(bundled, downloaded)
             ContentImporter.importIfNeeded(text, database) { _startup.value = StartupStep.IMPORT_CONTENT to it }
+            // German is bundled only (no remote updates in 1.5). A broken file must not stop the app.
+            val german = runCatching { context.assets.open("content/almanca.json").bufferedReader().use { it.readText() } }.getOrNull()
+            runCatching { GermanImporter.importIfNeeded(german, database) }
+                .onFailure { android.util.Log.e("Kelime", "German content import failed", it) }
             database.transaction {
                 ProgressReset.resetIfNeeded(database)
                 Curriculum.advance(database)

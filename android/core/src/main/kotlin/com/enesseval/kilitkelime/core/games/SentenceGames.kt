@@ -201,7 +201,7 @@ object GapFill {
     /** Cards that could be this card's wrong choices: same part of speech and level, other words. */
     fun distractorPool(card: Card, db: SqlDb): List<Card> =
         db.query(
-            "SELECT * FROM card WHERE pos = ? AND level = ? AND id <> ? AND id NOT LIKE 'user-%'",
+            "SELECT * FROM card WHERE pos = ? AND level = ? AND id <> ? AND id NOT LIKE 'user-%' AND lang = 'en'",
             listOf(card.pos.raw, card.level.raw, card.id), Card::from,
         )
 

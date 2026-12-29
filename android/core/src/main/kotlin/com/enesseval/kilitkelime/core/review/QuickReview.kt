@@ -32,7 +32,11 @@ data class ReviewQuestion(val card: Card, val kind: Kind) {
 
     val id: String get() = card.id
 
-    val kicker: String get() = if (kind is Kind.Write) "KELİMEYİ YAZ" else "BU KELİMENİN İNGİLİZCESİ"
+    val kicker: String get() = when {
+        kind is Kind.Write -> "KELİMEYİ YAZ"
+        card.isGerman -> "BU KELİMENİN ALMANCASI"
+        else -> "BU KELİMENİN İNGİLİZCESİ"
+    }
 
     /** The example sentence with the word replaced by a blank. */
     val blankedSentence: String

@@ -65,12 +65,20 @@ dokunulur.
 
 Kuralların tamamı `docs/V1_5_PLAN.md`; burada yalnız durum tutulur. Kelime dosyası `almanca.json` repoya girmez.
 
-- 1. İçerik dosyası, migration, aktarım (plan 1). iOS [ ] Android [ ]
+- 1. İçerik dosyası, migration, aktarım (plan 1). iOS [ ] Android [x]
 - 2. Deste ve dil ayrımı (plan 2). iOS [ ] Android [ ]
 - 3. İlk 100 ücretsiz, kalan Pro (plan 3). iOS [ ] Android [ ]
 - 4. Ekranlar, seslendirme, arama, Yenilikler (plan 4). iOS [ ] Android [ ]
 - 5. Pro sayfası (plan 5). iOS [ ] Android [ ]
 - 6. Ölçüm (plan 6). iOS [ ] Android [ ]
+
+Android notu (29.12):
+- 1 gerçek dosyayla henüz denenmedi (dosya Windows'ta yok); testler uydurma kelimelerle. `tr` metin ya da liste olabilir.
+- 2'nin veri kısmı hazır (bütün İngilizce havuzları, aynı dilden ve aynı türden şık, isimde artikelli şık); liste/paylaşım
+  düğmeleri ekranlarla birlikte yapılacak, kutu o yüzden açık.
+- Hızlı Tekrar'da Almanca kartlara "kelimeyi yaz" sorusu gelmez, hep şıklı (klavyede ve harf kutularında umlaut yok).
+  iOS da aynısını yapmalı; yapmayacaksa lead söylesin.
+- Dosyasız bir build, cihazdaki Almanca kartları siler ve Almanca destesini kapatır; ilerleme (`card_state`) kalır.
 
 ### 2026-12-25 · 1.4.4 ekleri: kampanya kartı, widget hatırlatması ve ödülü, YDS fiyatı (kullanıcı kararı)
 

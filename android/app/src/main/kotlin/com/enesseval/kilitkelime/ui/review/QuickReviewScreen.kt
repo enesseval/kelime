@@ -237,7 +237,7 @@ private fun Options(options: List<String>, q: ReviewQuestion, picked: String?, o
     val shown = com.enesseval.kilitkelime.core.learning.OptionStyle.display(options)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         for ((index, option) in options.withIndex()) {
-            val right = option == q.card.word
+            val right = option == q.card.display
             val chosen = option == picked
             val (bg, border) = when {
                 answered && right -> c.greenBackground to c.green
@@ -303,7 +303,7 @@ private fun Feedback(q: ReviewQuestion, correct: Boolean, answer: String, onNext
             .background(if (correct) c.greenBackground else c.amberBackground).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(if (correct) "Doğru" else "Doğru cevap: ${q.card.word}", style = KelimeType.ui(20.sp, FontWeight.Bold), color = if (correct) c.greenInk else c.amberInk)
+        Text(if (correct) "Doğru" else "Doğru cevap: ${q.card.display}", style = KelimeType.ui(20.sp, FontWeight.Bold), color = if (correct) c.greenInk else c.amberInk)
         val hint = if (!correct) q.mistakeHint(answer) else null
         if (hint != null) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

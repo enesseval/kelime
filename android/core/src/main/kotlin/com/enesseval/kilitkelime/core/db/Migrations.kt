@@ -146,6 +146,15 @@ object Migrations {
                  WHEN 'learned' THEN MIN(10, 5 + correct_streak)
                  ELSE 1 END""",
         ),
+        // v9 (1.5): the German deck. Cards say their language; English ones stay as they were.
+        listOf(
+            "ALTER TABLE card ADD COLUMN lang TEXT NOT NULL DEFAULT 'en'",
+            "ALTER TABLE card ADD COLUMN article TEXT",
+            "ALTER TABLE card ADD COLUMN plural TEXT",
+            "ALTER TABLE card ADD COLUMN plural_only INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE card ADD COLUMN topic TEXT",
+            "ALTER TABLE card ADD COLUMN position INTEGER",
+        ),
     )
 
     val latest: Int get() = all.size

@@ -5,6 +5,7 @@ import com.enesseval.kilitkelime.core.db.Sql
 import com.enesseval.kilitkelime.core.db.SqlDb
 import com.enesseval.kilitkelime.core.db.query
 import com.enesseval.kilitkelime.core.model.Card
+import com.enesseval.kilitkelime.core.model.CardLang
 import com.enesseval.kilitkelime.core.model.CardState
 import com.enesseval.kilitkelime.core.model.DeckID
 import com.enesseval.kilitkelime.core.model.DeckTag
@@ -20,8 +21,15 @@ object CardQueries {
      * Cards in any of [decks] with their learning state. Course cards count only once their unit
      * is started. [day] marks learned words due for review; [content] keeps words or phrases.
      */
-    fun candidates(decks: List<DeckID>, db: SqlDb, day: LocalDate? = null, content: WidgetContent = WidgetContent.ALL): List<SchedulerCandidate> {
-        var filter = sourceFilter(decks, db) ?: return emptyList()
+    fun candidates(
+        decks: List<DeckID>,
+        db: SqlDb,
+        day: LocalDate? = null,
+        content: WidgetContent = WidgetContent.ALL,
+        englishOnly: Boolean = false,
+    ): List<SchedulerCandidate> {
+        var filter = sourceFilter(if (englishOnly) DeckID.english(decks) else decks, db) ?: return emptyList()
+        if (englishOnly) filter = filter + " AND " + CardLang.ENGLISH_C
         content.condition?.let { filter = filter + " AND " + it }
         val sql = Sql(
             """SELECT c.id, COALESCE(s.state, 'new') AS state, s.last_shown_at,
@@ -60,7 +68,7 @@ object CardQueries {
         val tags = decks.mapNotNull { it.tag }
         val clauses = mutableListOf<Sql>()
         if (levels.isNotEmpty()) {
-            clauses += Sql("(c.level IN ") + Sql.list(levels) +
+            clauses += Sql("(${CardLang.ENGLISH_C} AND c.level IN ") + Sql.list(levels) +
                 Sql(" AND EXISTS (SELECT 1 FROM card_deck d WHERE d.card_id = c.id AND d.deck = ?) AND ", listOf(DeckTag.GENERAL)) +
                 started + ")"
         }
@@ -71,20 +79,28 @@ object CardQueries {
     }
 
     /**
-     * Up to [count] distinct English words to use as wrong options for [card]: same level and part
-     * of speech first, then same part of speech, then anything. Never a word sharing a meaning.
+     * Up to [count] distinct words to use as wrong options for [card], from cards of its own language:
+     * same level and part of speech first, then same part of speech, then anything. Never a word sharing
+     * a meaning. German: a noun only among nouns (every choice then has its article), other words never
+     * among nouns, so the article does not give the answer away. Returned as shown ([Card.display]).
      */
     fun distractors(card: Card, count: Int, db: SqlDb, rng: RandomSource): List<String> {
         val phrase = PartOfSpeech.PHRASE.raw
-        val tiers = listOf(
+        val rest = when {
+            card.isPhrase -> Sql("pos = ?", listOf(phrase))
+            !card.isGerman -> Sql("pos <> ?", listOf(phrase))
+            card.pos == PartOfSpeech.NOUN -> null
+            else -> Sql("pos <> ? AND pos <> ?", listOf(phrase, PartOfSpeech.NOUN.raw))
+        }
+        val tiers = listOfNotNull(
             Sql("level = ? AND pos = ?", listOf(card.level, card.pos)),
             Sql("pos = ?", listOf(card.pos)),
-            if (card.isPhrase) Sql("pos = ?", listOf(phrase)) else Sql("pos <> ?", listOf(phrase)),
+            rest,
         )
         // The choices come from the answer's own sentence type ("?", "!" or plain). Too few of them:
         // the pool opens up and the screen then shows every choice without its ending punctuation.
         val pools = tiers.map { tier -> lazy {
-            db.query(Sql("SELECT * FROM card WHERE ") + tier + Sql(" AND id <> ? ORDER BY id", listOf(card.id)), Card::from) }
+            db.query(Sql("SELECT * FROM card WHERE lang = ? AND ", listOf(card.lang)) + tier + Sql(" AND id <> ? ORDER BY id", listOf(card.id)), Card::from) }
         }
         val sameType = pick(card, count, pools, rng, OptionStyle.ending(card.word))
         if (sameType.size >= count) return sameType
@@ -99,10 +115,10 @@ object CardQueries {
             if (chosen.size >= count) break
             for (other in cards.value.shuffledWith(rng)) {
                 if (chosen.size >= count) break
-                if (other.word in seen) continue
+                if (other.word in seen || other.display in seen) continue
                 if (ending != null && OptionStyle.ending(other.word) != ending) continue
                 if (Card.normalizedMeanings(other.tr).intersect(meanings).isNotEmpty()) continue
-                chosen += other.word
+                chosen += other.display
                 seen += other.word
             }
         }
@@ -112,7 +128,7 @@ object CardQueries {
     /** The answer plus distractors, shuffled. */
     fun quizOptions(card: Card, optionCount: Int, db: SqlDb, rng: RandomSource): List<String> {
         val wrong = distractors(card, optionCount - 1, db, rng)
-        return (listOf(card.word) + wrong).shuffledWith(rng)
+        return (listOf(card.display) + wrong).shuffledWith(rng)
     }
 
     fun card(id: String, db: SqlDb): Card? = db.query("SELECT * FROM card WHERE id = ?", listOf(id), Card::from).firstOrNull()

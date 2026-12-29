@@ -150,6 +150,8 @@ class ProgressResetTest {
         val db = JdbcSqlDb(java.sql.DriverManager.getConnection("jdbc:sqlite::memory:"))
         Migrations.migrate(db, 0)
         db.execute("DELETE FROM streak_day")
+        // v9 runs again below, so its columns go too.
+        for (column in listOf("lang", "article", "plural", "plural_only", "topic", "position")) db.execute("ALTER TABLE card DROP COLUMN $column")
         db.execute("PRAGMA user_version = 6")
         db.execute("DROP TABLE streak_day")
         db.execute("DROP TABLE game_result")

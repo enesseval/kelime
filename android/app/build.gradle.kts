@@ -19,9 +19,12 @@ val repoRoot = rootProject.projectDir.parentFile
 val generatedAssets = layout.buildDirectory.dir("generated/kelime/assets")
 val generatedRes = layout.buildDirectory.dir("generated/kelime/res")
 
-val copyContent by tasks.registering(Copy::class) {
-    description = "Copies Content/cards.json (and Content/puzzles if present) into the app assets."
+// Sync, not Copy: a file that is gone from Content/ must not stay in the assets.
+val copyContent by tasks.registering(Sync::class) {
+    description = "Copies Content/cards.json (and almanca.json and puzzles if present) into the app assets."
     from(File(repoRoot, "Content/cards.json")) { into("content") }
+    // Not in the repo (docs/V1_5_PLAN.md §1); without it the app has no German at all.
+    from(File(repoRoot, "Content/almanca.json")) { into("content") }
     from(File(repoRoot, "Content/puzzles")) {
         include("*.json")
         into("content/puzzles")

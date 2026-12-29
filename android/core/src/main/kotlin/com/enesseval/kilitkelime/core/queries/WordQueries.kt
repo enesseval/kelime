@@ -64,7 +64,7 @@ enum class WordKind(val label: String, val partsOfSpeech: List<PartOfSpeech>) {
     ADJECTIVE("Sıfat", listOf(PartOfSpeech.ADJECTIVE)),
     ADVERB("Zarf", listOf(PartOfSpeech.ADVERB)),
     PHRASE("Kalıp", listOf(PartOfSpeech.PHRASE)),
-    OTHER("Diğer", listOf(PartOfSpeech.PREPOSITION, PartOfSpeech.CONJUNCTION)),
+    OTHER("Diğer", listOf(PartOfSpeech.PREPOSITION, PartOfSpeech.CONJUNCTION, PartOfSpeech.PRONOUN)),
 }
 
 data class WordFilter(
@@ -149,7 +149,8 @@ data class DeckProgress(val deck: DeckID, val total: Int, val learned: Int, val 
 object DeckQueries {
     fun progress(db: SqlDb): List<DeckProgress> {
         val prefs = Preferences.load(db)
-        return DeckID.entries.map { deck ->
+        // Almanca has its own row and page, not a card among the decks.
+        return (DeckID.entries - DeckID.ALMANCA).map { deck ->
             val filter = CardQueries.deckFilter(listOf(deck)) ?: return@map DeckProgress(deck, 0, 0, false)
             db.query(
                 Sql(

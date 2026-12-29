@@ -6,6 +6,7 @@ import com.enesseval.kilitkelime.core.db.strings
 import com.enesseval.kilitkelime.core.learning.UserLists
 import com.enesseval.kilitkelime.core.model.CEFRLevel
 import com.enesseval.kilitkelime.core.model.Card
+import com.enesseval.kilitkelime.core.model.CardLang
 import com.enesseval.kilitkelime.core.model.CardSense
 import com.enesseval.kilitkelime.core.model.DeckTag
 import com.enesseval.kilitkelime.core.model.Json
@@ -78,7 +79,7 @@ object ContentImporter {
 
     fun encode(file: CardsFile): String = Json.encodeToString(CardsFile.serializer(), file)
 
-    fun hasContent(db: SqlDb): Boolean = db.int("SELECT COUNT(*) FROM card") > 0
+    fun hasContent(db: SqlDb): Boolean = db.int("SELECT COUNT(*) FROM card WHERE ${CardLang.ENGLISH}") > 0
 
     fun importIfNeeded(text: String, db: SqlDb, progress: (Double) -> Unit = {}): ImportResult {
         val file = decode(text)
@@ -94,7 +95,8 @@ object ContentImporter {
 
     internal fun apply(file: CardsFile, db: SqlDb, progress: (Double) -> Unit) {
         val incoming = file.cards.map { it.id }.toSet()
-        val existing = db.strings("SELECT id FROM card").toSet()
+        // English cards only: the German ones come from their own file (GermanImporter).
+        val existing = db.strings("SELECT id FROM card WHERE ${CardLang.ENGLISH}").toSet()
         // Dropped cards leave the rotation; their progress stays. Own words always stay.
         val removed = (existing - incoming).filter { !it.startsWith(UserLists.CUSTOM_PREFIX) }
         for (chunk in removed.chunked(500)) {

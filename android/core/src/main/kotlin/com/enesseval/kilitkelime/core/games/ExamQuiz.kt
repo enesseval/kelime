@@ -37,7 +37,7 @@ object ExamQuiz {
         val pools = HashMap<String, List<Card>>()
         return chosen.shuffledWith(rng).mapNotNull { id ->
             val card = cards[id] ?: return@mapNotNull null
-            val pool = pools.getOrPut(card.pos.raw) { db.query("SELECT * FROM card WHERE pos = ? ORDER BY id", listOf(card.pos), Card::from) }
+            val pool = pools.getOrPut(card.pos.raw) { db.query("SELECT * FROM card WHERE pos = ? AND ${com.enesseval.kilitkelime.core.model.CardLang.ENGLISH} ORDER BY id", listOf(card.pos), Card::from) }
             question(card, pool, rng)
         }
     }
