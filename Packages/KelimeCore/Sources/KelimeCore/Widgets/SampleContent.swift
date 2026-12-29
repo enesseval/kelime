@@ -12,6 +12,11 @@ public enum SampleContent {
     public static let coffee = Card(id: "a1-coffee", word: "coffee", pos: .noun, level: .a1, tr: ["kahve"], exampleEN: "I'd like a coffee, please.", exampleTR: "Bir kahve alayım, lütfen.")
     public static let friend = Card(id: "a1-friend", word: "friend", pos: .noun, level: .a1, tr: ["arkadaş"], exampleEN: "This is my friend.", exampleTR: "Bu benim arkadaşım.")
     public static let hungry = Card(id: "a1-hungry", word: "hungry", pos: .adjective, level: .a1, tr: ["aç"], exampleEN: "Are you hungry? Let's eat.", exampleTR: "Aç mısın? Hadi yiyelim.")
+    /// German samples for the previews (the words named in docs/V1_5_PLAN.md).
+    public static let schluessel = Card(id: "de-sample-schluessel", word: "Schlüssel", pos: .noun, level: .a1, tr: ["anahtar"], exampleEN: "Wo ist mein Schlüssel?", exampleTR: "Anahtarım nerede?", lang: "de", article: "der")
+    public static let reise = Card(id: "de-sample-reise", word: "Reise", pos: .noun, level: .a1, tr: ["yolculuk"], exampleEN: "Die Reise war schön.", exampleTR: "Yolculuk güzeldi.", lang: "de", article: "die")
+    public static let geschenk = Card(id: "de-sample-geschenk", word: "Geschenk", pos: .noun, level: .a1, tr: ["hediye"], exampleEN: "Das Geschenk ist für dich.", exampleTR: "Hediye senin için.", lang: "de", article: "das")
+
     /// Longest-content edge case: 16 + 26 + 52 characters.
     /// The longest A1 phrase card, for checking that phrases fit the widgets.
     public static let phrase = Card(id: "a1-p-at-home", word: "Make yourself at home.", pos: .phrase, level: .a1, tr: ["Kendi evin gibi rahat et."], exampleEN: "Come in! Make yourself at home.", exampleTR: "Buyurun! Kendi eviniz gibi rahat edin.")

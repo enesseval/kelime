@@ -502,7 +502,7 @@ struct SettingsView: View {
             Divider().overlay(Palette.line)
             devButton("Deneme bitiş ekranını aç") { await app.devShowTrialSummary() }
             Divider().overlay(Palette.line)
-            devButton("Kar yağdı ekranını aç") { await app.devShowWhatsNew(winter: true) }
+            devButton("Almanca geldi ekranını aç") { await app.devShowWhatsNew(german: true) }
             Divider().overlay(Palette.line)
             devButton("Yenilikler (1.4.0)") { await app.devShowWhatsNew() }
             Divider().overlay(Palette.line)

@@ -401,7 +401,7 @@ struct LockScreenMockup: View {
         .frame(maxWidth: 260)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Kilit ekranında \(entry.card?.word ?? "") kelimesi"))
+        .accessibilityLabel(Text("Kilit ekranında \(entry.card?.displayWord ?? "") kelimesi"))
     }
 }
 

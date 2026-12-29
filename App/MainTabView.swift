@@ -95,8 +95,8 @@ struct MainTabView: View {
             PaywallDesignView(design: design, request: AppRouter.PaywallRequest(trigger: .base)).environment(model)
         }
         .fullScreenCover(item: $router.whatsNew, onDismiss: { model.welcomeClosed() }) { request in
-            if request.winter {
-                WinterWelcomeView(request: request).environment(model)
+            if request.german {
+                GermanWelcomeView(request: request).environment(model)
             } else {
                 WhatsNewView(request: request).environment(model)
             }
@@ -197,6 +197,7 @@ extension View {
         navigationDestination(for: Route.self) { route in
             switch route {
             case .word(let id): WordDetailView(cardID: id)
+            case .german: GermanView()
             case .puzzleArchive: PuzzleArchiveView()
             case .widgetMode: WidgetModePickerView()
             case .widgetLog: WidgetLogView()

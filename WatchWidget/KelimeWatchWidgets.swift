@@ -87,7 +87,7 @@ struct WatchWordView: View {
             .widgetAccentable()
             .widgetLabel {
                 if let card = entry.card {
-                    Text(wristDown ? card.word : card.primaryMeaning)
+                    Text(wristDown ? card.displayWord : card.primaryMeaning)
                 } else {
                     Text("iPhone'u aç")
                 }

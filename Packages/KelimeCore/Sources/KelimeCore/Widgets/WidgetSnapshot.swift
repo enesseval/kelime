@@ -89,7 +89,9 @@ extension Card {
     /// Self-test prompt: the first letter, then one blank per remaining letter ("r________").
     public var selfTestPattern: (first: String, blanks: String) {
         guard isPhrase, let space = word.firstIndex(of: " ") else {
-            return (String(word.prefix(1)), String(repeating: "_", count: max(word.count - 1, 0)))
+            // A German noun keeps its article in front of the first letter.
+            let first = String(word.prefix(1))
+            return (article.map { "\($0) \(first)" } ?? first, String(repeating: "_", count: max(word.count - 1, 0)))
         }
         // Phrases keep their first word and their shape: "Make ________ __ _____."
         let rest = word[space...].map { $0.isLetter ? "_" : String($0) }.joined()

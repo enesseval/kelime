@@ -50,8 +50,8 @@ final class AppModel {
     /// celebration do not open by themselves.
     var welcomeThisLaunch = false
     @ObservationIgnored var presentingWelcome = false
-    /// "İncele ›" on "Kar yağdı": the paywall opens once that screen is gone.
-    var campaignAfterWelcome = false
+    /// "Almancaya bak" on "Almanca geldi": the German page opens once that screen is gone.
+    var germanAfterWelcome = false
 
     /// This launch came from a widget, a link or a notification: Yenilikler waits for a normal one.
     var openedByLink = false
@@ -96,7 +96,7 @@ final class AppModel {
         router.trialSummary = request
     }
 
-    /// The "Kar yağdı" screen, once, after the home screen has loaded. A launch by widget, link or
+    /// The "Almanca geldi" screen, once, after the home screen has loaded. A launch by widget, link or
     /// notification, a pending end-of-trial summary and any other full-screen page push it to a later launch.
     func presentWhatsNewIfDue() async {
         guard database != nil, !showOnboarding, !DevScreen.isShots, !presentingWelcome else { return }
@@ -120,22 +120,23 @@ final class AppModel {
         }
         try? await database?.writer.write { db in try WhatsNew.markSeen(db: db) }
         welcomeThisLaunch = true
-        router.whatsNew = WhatsNewRequest(plants: [], winter: true)
+        router.whatsNew = WhatsNewRequest(plants: [], german: true)
     }
 
-    /// Geliştirici: "Kar yağdı" or the 1.4.0 pages for a look; writes nothing, sends no signal.
-    func devShowWhatsNew(winter: Bool = false) async {
+    /// Geliştirici: "Almanca geldi" or the 1.4.0 pages for a look; writes nothing, sends no signal.
+    func devShowWhatsNew(german: Bool = false) async {
         guard DevTools.isAvailable, router.whatsNew == nil else { return }
         let clock = clock
         let plants = await read { db in try Garden.plants(db: db, today: clock.today) } ?? []
-        router.whatsNew = WhatsNewRequest(plants: plants, preview: true, winter: winter)
+        router.whatsNew = WhatsNewRequest(plants: plants, preview: true, german: german)
     }
 
-    /// After "Kar yağdı" has closed.
+    /// After "Almanca geldi" has closed.
     func welcomeClosed() {
-        guard campaignAfterWelcome else { return }
-        campaignAfterWelcome = false
-        router.showPaywall(.newyear)
+        guard germanAfterWelcome else { return }
+        germanAfterWelcome = false
+        Analytics.signal("german.opened", ["source": "whatsnew"])
+        router.openGerman()
     }
 
     /// "Bahçeme git": the Bahçe screen on Bugün.
@@ -235,7 +236,7 @@ final class AppModel {
                 Task { try? await Task.sleep(for: .seconds(3)); await devShowTrialSummary() }
             }
             if UserDefaults.standard.bool(forKey: "showWelcome") {
-                Task { try? await Task.sleep(for: .seconds(3)); await devShowWhatsNew(winter: true) }
+                Task { try? await Task.sleep(for: .seconds(3)); await devShowWhatsNew(german: true) }
             }
             if UserDefaults.standard.object(forKey: "showWhatsNew") != nil {
                 Task { try? await Task.sleep(for: .seconds(3)); await devShowWhatsNew() }
@@ -465,6 +466,20 @@ final class AppModel {
     func setDeck(_ deck: DeckID, enabled: Bool) async {
         await write(rebuildQueue: true, replaceCurrent: true) { db in
             try DeckQueries.setEnabled(enabled, deck: deck, db: db)
+        }
+    }
+
+    // MARK: - German
+
+    /// The German page's "Widget'ımda göster" switch.
+    func setGermanShown(_ shown: Bool, onlyGerman: Bool = false) async {
+        await write(rebuildQueue: true, replaceCurrent: true) { db in
+            try German.setShown(shown, onlyGerman: onlyGerman, db: db)
+        }
+        if shown {
+            Analytics.signal("german.enabled", ["mode": onlyGerman ? "only" : "both"])
+        } else {
+            Analytics.signal("german.disabled")
         }
     }
 

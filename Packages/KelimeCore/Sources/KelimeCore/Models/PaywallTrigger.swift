@@ -24,6 +24,8 @@ public enum PaywallTrigger: String, Sendable, CaseIterable, Identifiable {
     case ydsplan
     /// The card after the exam, for a plan owner without Pro.
     case afterExam
+    /// A locked German word, or "Pro'ya bak" on the German page.
+    case german
 
     public var id: String { rawValue }
 
@@ -42,6 +44,7 @@ public enum PaywallTrigger: String, Sendable, CaseIterable, Identifiable {
         case .garden: "Bahçe temaları"
         case .mistakes: "Zorlandığın kelimelerin hepsi"
         case .newyear: "Yılbaşına özel"
+        case .german: "Telefonuna baktıkça öğren"
         case .ydsplan, .afterExam: Self.base.headline(deck: deck)
         }
     }

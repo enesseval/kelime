@@ -305,6 +305,60 @@ struct GermanTests {
         }
     }
 
+    // MARK: The page
+
+    @Test func pageListsTopicsInFileOrderWithLocks() async throws {
+        var words = german
+        for index in words.indices { words[index].topic = index < 20 ? "Zaman" : "Ev" }
+        let ordered = words.map(\.id)
+        let db = try await makeDatabase(german: words)
+        try await db.reader.read { db throws in
+            let topics = try German.topics(db: db)
+            #expect(topics.map(\.name) == ["Zaman", "Ev"])
+            #expect(topics[0].items.map(\.id) == Array(ordered.prefix(20)))
+            #expect(topics.flatMap(\.items).filter(\.locked).count == ordered.count - free)
+        }
+    }
+
+    @Test func switchAsksOnceAndGoesBackToEnglish() async throws {
+        let db = try await makeDatabase(.en)
+        try await db.writer.write { db in
+            #expect(try German.shouldAsk(db: db))
+            try German.setShown(true, onlyGerman: true, db: db)
+            #expect(try LearningLanguage.current(db: db) == .de)
+            try German.setShown(false, db: db)
+            #expect(try LearningLanguage.current(db: db) == .en)
+            #expect(try !German.shouldAsk(db: db))
+            try German.setShown(true, db: db)
+            #expect(try LearningLanguage.current(db: db) == .both)
+        }
+    }
+
+    @Test func limitCardComesAfterEveryFreeWordAndOnlyOnce() async throws {
+        let db = try await makeDatabase(.de)
+        try await db.writer.write { db in
+            #expect(try German.limitCard(db: db) == nil)
+            for card in german.prefix(free - 1) { try CardState(cardID: card.id, lastShownAt: .now).insert(db) }
+            #expect(try German.limitCard(db: db) == nil)
+            try CardState(cardID: german[free - 1].id, state: .learned, lastAnsweredOn: LocalDate(year: 2026, month: 1, day: 1)).insert(db)
+            #expect(try German.limitCard(db: db) == german.count - free)
+            try pro(true, db)
+            #expect(try German.limitCard(db: db) == nil)
+            try pro(false, db)
+            try German.dismissLimitCard(db: db)
+            #expect(try German.limitCard(db: db) == nil)
+        }
+    }
+
+    @Test func texts() {
+        #expect(German.limitTitle == "İlk 100 kelime tamam")
+        #expect(German.limitText(475) == "Kalan 475 kelime Pro'da.")
+        #expect(German.rowSubtitle(575) == "A1 ve A2 · 575 kelime")
+        #expect(German.lockedText == "Bu kelime Pro'da." && German.proButton == "Pro'ya bak")
+        #expect(German.pluralLine("die Testworte") == "Çoğulu: die Testworte" && German.pluralOnlyLine == "Yalnız çoğul")
+        #expect(PaywallTrigger.german.headline() == "Telefonuna baktıkça öğren")
+    }
+
     // MARK: Files
 
     @Test func englishCardsAreWrittenAsBefore() throws {

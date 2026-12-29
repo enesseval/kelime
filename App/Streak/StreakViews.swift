@@ -212,7 +212,7 @@ struct WeeklySummaryView: View {
                                     .font(KelimeFont.ui(11, weight: .semibold, relativeTo: .caption2))
                                     .tracking(0.9)
                                     .foregroundStyle(Palette.ink2)
-                                Text(word.word).font(KelimeFont.english(34, relativeTo: .title))
+                                word.wordText(article: Palette.accent).font(KelimeFont.english(34, relativeTo: .title))
                                 Text("\(word.pos.label) · \(word.meaning)").font(KelimeFont.ui(15, relativeTo: .subheadline)).foregroundStyle(Palette.ink2)
                                 Text("Önce zorlandın, sonunda öğrendin.").font(KelimeFont.ui(13, relativeTo: .footnote)).foregroundStyle(Palette.greenInk)
                             }
@@ -338,7 +338,7 @@ struct WeeklyShareCard: View {
             if let word = summary.wordOfTheWeek {
                 Rectangle().fill(Palette.line).frame(height: 1).padding(.vertical, 24)
                 Text("HAFTANIN KELİMESİ").font(KelimeFont.ui(12, weight: .bold)).tracking(1.2).foregroundStyle(Palette.ink2)
-                Text(word.word).font(KelimeFont.english(40)).padding(.top, 4)
+                word.wordText().font(KelimeFont.english(40)).padding(.top, 4)
                 Text(word.meaning).font(KelimeFont.ui(17)).foregroundStyle(Palette.ink2)
             }
         }

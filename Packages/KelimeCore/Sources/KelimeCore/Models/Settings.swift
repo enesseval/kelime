@@ -25,6 +25,9 @@ public enum SettingKey: String, CaseIterable, Sendable {
     /// `LearningLanguage`, and the language picked in Oyna when both are learned.
     case learningLanguage = "learning_language"
     case playLanguage = "play_language"
+    /// "İngilizce de kalsın mı?" was answered; the card after the free words was closed.
+    case germanAsked = "german_asked"
+    case germanLimitDismissed = "german_limit_dismissed"
     case widgetBannerDismissed = "widget_banner_dismissed"
     /// "YYYY-MM-DD|solved|total" for today's daily puzzle; the large widget shows it.
     case dailyPuzzleSummary = "daily_puzzle_summary"

@@ -1,6 +1,7 @@
 import AVFoundation
+import KelimeCore
 
-/// Offline en-US pronunciation with `AVSpeechSynthesizer`. No network, no audio files.
+/// Offline pronunciation (en-US, or de-DE for German words) with `AVSpeechSynthesizer`. No network, no audio files.
 @MainActor
 final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     static let shared = Speaker()
@@ -19,6 +20,26 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         .max { $0.quality.rawValue < $1.quality.rawValue }
         ?? AVSpeechSynthesisVoice(language: "en-US")
 
+    /// German words are only ever read by a German voice; without one there is no button.
+    private lazy var germanVoice: AVSpeechSynthesisVoice? = AVSpeechSynthesisVoice.speechVoices()
+        .filter { $0.language == "de-DE" }
+        .max { $0.quality.rawValue < $1.quality.rawValue }
+        ?? AVSpeechSynthesisVoice(language: "de-DE")
+
+    func canSpeak(_ card: Card) -> Bool {
+        #if DEBUG
+        // `-devNoGermanVoice 1`: the screens of a device without a German voice.
+        if card.isGerman && UserDefaults.standard.bool(forKey: "devNoGermanVoice") { return false }
+        #endif
+        return !card.isGerman || germanVoice != nil
+    }
+
+    /// The card's word, a German noun with its article.
+    func speak(_ card: Card) {
+        guard canSpeak(card) else { return }
+        speak(card.displayWord, voice: card.isGerman ? germanVoice : voice)
+    }
+
     /// Speech rate multiplier (Ayarlar › Ses ve hız); 1 is the system default.
     var rateMultiplier: Float = 0.9
 
@@ -34,7 +55,9 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         synthesizer.write(warmUp) { _ in }
     }
 
-    func speak(_ text: String) {
+    func speak(_ text: String) { speak(text, voice: voice) }
+
+    private func speak(_ text: String, voice: AVSpeechSynthesisVoice?) {
         prepare()
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)

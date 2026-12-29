@@ -33,7 +33,7 @@ struct FeedbackForm: View {
                 VStack(alignment: .leading, spacing: 20) {
                     if let card {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(card.word).font(KelimeFont.english(26, relativeTo: .title2))
+                            card.wordText(article: Palette.accent).font(KelimeFont.english(26, relativeTo: .title2))
                             Text(card.meaning).font(KelimeFont.ui(15, relativeTo: .subheadline)).foregroundStyle(Palette.ink2)
                         }
                         .padding(14)

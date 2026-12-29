@@ -15,7 +15,7 @@ struct WordDetailView: View {
     var body: some View {
         Group {
             if let item {
-                content(item)
+                if item.locked { locked(item) } else { content(item) }
             } else if missing {
                 ContentUnavailableView("Kelime bulunamadı", systemImage: "text.magnifyingglass")
             } else {
@@ -35,8 +35,11 @@ struct WordDetailView: View {
                             .foregroundStyle(item.favorite ? Palette.amber : Palette.ink2)
                     }
                     .accessibilityLabel(item.favorite ? "Favorilerden çıkar" : "Favorilere ekle")
-                    Button { sharing = true } label: {
-                        Text("Paylaş").font(KelimeFont.ui(14, weight: .semibold, relativeTo: .subheadline))
+                    // German words are not shared in 1.5.
+                    if !item.card.isGerman {
+                        Button { sharing = true } label: {
+                            Text("Paylaş").font(KelimeFont.ui(14, weight: .semibold, relativeTo: .subheadline))
+                        }
                     }
                 }
             }
@@ -77,24 +80,26 @@ struct WordDetailView: View {
                             .padding(.horizontal, 8)
                             .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Palette.line))
                     }
-                    Text(item.card.word)
-                        .font(KelimeFont.english(64, relativeTo: .largeTitle))
-                        .tracking(-1.6)
-                        .minimumScaleFactor(0.5)
-                        .lineLimit(2)
-                        .accessibilityAddTraits(.isHeader)
+                    wordTitle(item)
+                    if item.card.pluralOnly == true {
+                        pluralLine(German.pluralOnlyLine)
+                    } else if let plural = item.card.displayPlural {
+                        pluralLine(German.pluralLine(plural))
+                    }
                     HStack(spacing: 12) {
-                        Button {
-                            Speaker.shared.speak(item.card.word)
-                        } label: {
-                            Label("Dinle", systemImage: "play.fill")
-                                .font(KelimeFont.ui(14, weight: .semibold, relativeTo: .subheadline))
-                                .foregroundStyle(Palette.ink)
-                                .padding(.horizontal, 16)
-                                .frame(minHeight: 44)
-                                .background(Palette.surface2, in: Capsule())
+                        if Speaker.shared.canSpeak(item.card) {
+                            Button {
+                                Speaker.shared.speak(item.card)
+                            } label: {
+                                Label("Dinle", systemImage: "play.fill")
+                                    .font(KelimeFont.ui(14, weight: .semibold, relativeTo: .subheadline))
+                                    .foregroundStyle(Palette.ink)
+                                    .padding(.horizontal, 16)
+                                    .frame(minHeight: 44)
+                                    .background(Palette.surface2, in: Capsule())
+                            }
+                            .accessibilityLabel("Telaffuzu dinle")
                         }
-                        .accessibilityLabel("Telaffuzu dinle")
                         Text(item.card.pos.label)
                             .font(KelimeFont.english(18, relativeTo: .body, italic: true))
                             .foregroundStyle(Palette.ink2)
@@ -157,6 +162,44 @@ struct WordDetailView: View {
         // in its actions instead of stopping halfway down.
         .safeAreaInset(edge: .bottom, spacing: 0) {
             actions(item)
+        }
+    }
+
+    private func wordTitle(_ item: WordItem) -> some View {
+        item.card.wordText(article: Palette.accent)
+            .font(KelimeFont.english(64, relativeTo: .largeTitle))
+            .tracking(-1.6)
+            .minimumScaleFactor(0.5)
+            .lineLimit(2)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func pluralLine(_ text: String) -> some View {
+        Text(text)
+            .font(KelimeFont.ui(16, relativeTo: .body))
+            .foregroundStyle(Palette.ink2)
+    }
+
+    /// A German word past the free ones: the word, no meaning, example or note.
+    private func locked(_ item: WordItem) -> some View {
+        ReadableScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                HStack(spacing: 6) {
+                    LevelChip(item.card.level, size: 12)
+                    Text(item.deckLabel)
+                        .font(KelimeFont.ui(12, weight: .semibold))
+                        .foregroundStyle(Palette.ink2)
+                }
+                wordTitle(item)
+                Label(German.lockedText, systemImage: "lock.fill")
+                    .font(KelimeFont.ui(17, relativeTo: .body))
+                    .foregroundStyle(Palette.ink2)
+                Button(German.proButton) { model.router.showPaywall(.german) }
+                    .buttonStyle(PrimaryButtonStyle(height: 52))
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
         }
     }
 

@@ -14,6 +14,15 @@ public struct WordItem: Sendable, Equatable, Identifiable {
 
     public var id: String { card.id }
 
+    public init(card: Card, state: LearningState, favorite: Bool, tags: [DeckTag], nextReview: LocalDate? = nil, locked: Bool = false) {
+        self.card = card
+        self.state = state
+        self.favorite = favorite
+        self.tags = tags
+        self.nextReview = nextReview
+        self.locked = locked
+    }
+
     /// Deck chip on the word detail screen: the first exam deck, else "Genel".
     public var deckLabel: String {
         if card.id.hasPrefix(UserLists.customPrefix) { return "Kendi kelimen" }

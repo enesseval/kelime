@@ -10,6 +10,8 @@ enum AppTab: Hashable {
 /// Screens pushed onto a tab's navigation stack.
 enum Route: Hashable {
     case word(String)
+    /// The German deck's page.
+    case german
     case puzzleArchive
     case widgetMode
     case rotation
@@ -28,6 +30,7 @@ enum Route: Hashable {
     var screenName: String {
         switch self {
         case .word: "word"
+        case .german: "german"
         case .puzzleArchive: "puzzleArchive"
         case .widgetMode: "widgetMode"
         case .rotation: "rotation"
@@ -181,6 +184,12 @@ final class AppRouter {
         tab = .words
         wordsPath = []
         listsRequested = true
+    }
+
+    /// The German page, in Kelimeler.
+    func openGerman() {
+        tab = .words
+        wordsPath = [.german]
     }
 
     func openWord(_ id: String) {

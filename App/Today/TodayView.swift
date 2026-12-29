@@ -42,7 +42,7 @@ struct TodayData: Sendable {
         let lists = try UserLists.summaries(db: db).filter { $0.list.enabled && $0.total > 0 }.map(\.list.title)
         let decks = prefs.enabledDecks.isEmpty && !lists.isEmpty ? [] : prefs.entitledDecks
         let sources = decks.map { deck in
-            deck.level.map { courses.contains($0) ? "\($0.rawValue) kursu" : $0.rawValue } ?? deck.rawValue
+            deck.level.map { courses.contains($0) ? "\($0.rawValue) kursu" : $0.rawValue } ?? deck.title
         } + lists
         return TodayData(
             hero: try heroID.flatMap { try WordQueries.item(id: $0, db: db) },
@@ -235,7 +235,7 @@ struct HeroCard: View {
                 LevelChip(item.card.level)
                 StateDot(item.state, size: 10)
             }
-            Text(item.card.word)
+            item.card.wordText(article: Palette.accent)
                 .font(KelimeFont.english(58, relativeTo: .largeTitle))
                 .tracking(-1.4)
                 .lineLimit(1)

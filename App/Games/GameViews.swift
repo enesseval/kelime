@@ -184,7 +184,7 @@ struct WordSearchView: View {
                         .foregroundStyle(done ? Palette.ink2 : Palette.ink)
                         .strikethrough(done)
                         .lineLimit(1)
-                    Text(done ? p.card.word : "\(p.letters.count) harf")
+                    Text(done ? p.card.displayWord : "\(p.letters.count) harf")
                         .font(done ? KelimeFont.english(15, relativeTo: .subheadline) : KelimeFont.ui(12, relativeTo: .caption))
                         .foregroundStyle(done ? Palette.greenInk : Palette.ink2)
                 }
@@ -607,7 +607,7 @@ struct GameResultView<ShareCard: View>: View {
                     Text(wordsTitle).font(KelimeFont.ui(14, weight: .semibold, relativeTo: .subheadline))
                     FlowLayout(spacing: 6) {
                         ForEach(words, id: \.id) { card in
-                            Text(card.word)
+                            card.wordText(article: Palette.accent)
                                 .font(KelimeFont.english(18, relativeTo: .body))
                                 .padding(.vertical, 6)
                                 .padding(.horizontal, 12)
@@ -674,7 +674,7 @@ struct GameShareCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(words.prefix(6), id: \.id) { card in
                         HStack(alignment: .firstTextBaseline) {
-                            Text(card.word).font(KelimeFont.english(24))
+                            card.wordText(article: Palette.accent).font(KelimeFont.english(24))
                             Spacer()
                             Text(card.primaryMeaning).font(KelimeFont.ui(16)).foregroundStyle(Palette.ink2)
                         }

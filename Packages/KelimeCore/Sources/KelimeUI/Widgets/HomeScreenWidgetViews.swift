@@ -99,12 +99,13 @@ public struct SmallWidgetView: View {
                     StateDot(entry.state, size: 10).widgetAccentable()
                 }
                 Spacer(minLength: 4)
-                Text(card.word)
-                    .font(entry.theme.wordFont(card.isPhrase ? 21 : Self.wordSize(for: card.word)))
+                card.wordText(article: entry.theme.articleColor)
+                    .font(entry.theme.wordFont(card.isPhrase ? 21 : Self.wordSize(for: card.displayWord)))
                     .foregroundStyle(c.word)
                     // Phrases ("Make yourself at home.") take two lines instead of a cut.
                     .lineLimit(card.isPhrase ? 2 : 1)
-                    .minimumScaleFactor(0.8)
+                    // A long German word gets smaller instead of being cut.
+                    .minimumScaleFactor(card.isGerman ? 0.5 : 0.8)
                     .widgetAccentable()
                 Text(card.meaning)
                     .font(KelimeFont.ui(14))
@@ -143,11 +144,11 @@ public struct CardHeader: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text(card.word)
+                card.wordText(article: theme.articleColor)
                     .font(theme.wordFont(wordSize))
                     .foregroundStyle(c.word)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(card.isGerman ? 0.45 : 0.7)
                     .widgetAccentable()
                 Spacer(minLength: 8)
                 if showLevel {
@@ -260,7 +261,8 @@ public struct MediumQuizWidgetView: View {
                 .minimumScaleFactor(0.7)
             Spacer(minLength: 0)
             HStack(spacing: 8) {
-                let shown = OptionStyle.display(entry.quizOptions)
+                // German nouns keep their capitals.
+                let shown = OptionStyle.display(entry.quizOptions, changeCase: !card.isGerman)
                 ForEach(Array(entry.quizOptions.enumerated()), id: \.element) { index, option in
                     makeButton(.answer(cardID: card.id, option: option), AnyView(
                         Text(shown[index])
@@ -280,9 +282,11 @@ public struct MediumQuizWidgetView: View {
     private func correct(_ card: Card) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text(card.word)
+                card.wordText(article: entry.theme.articleColor)
                     .font(entry.theme.wordFont(32))
                     .foregroundStyle(c.word)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .widgetAccentable()
                 Spacer()
                 Text("✓ Doğru")
@@ -311,9 +315,11 @@ public struct MediumQuizWidgetView: View {
             Text("Doğru cevap")
                 .font(KelimeFont.ui(13, weight: .semibold))
                 .foregroundStyle(Palette.amberInk)
-            Text(card.word)
+            card.wordText(article: entry.theme.articleColor)
                 .font(KelimeFont.english(32))
                 .foregroundStyle(c.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .widgetAccentable()
             (Text(card.meaning + " · ") + Text(entry.quizAnswer ?? "").strikethrough())
                 .font(KelimeFont.ui(14))
@@ -363,7 +369,7 @@ public struct LargeWidgetView: View {
                         ForEach(entry.struggling, id: \.id) { word in
                             makeButton(.open(WidgetLink.word(word)), AnyView(
                                 HStack(alignment: .firstTextBaseline) {
-                                    Text(word.word).font(KelimeFont.english(18)).foregroundStyle(c.ink)
+                                    word.wordText(article: entry.theme.articleColor).font(KelimeFont.english(18)).foregroundStyle(c.ink)
                                     Spacer()
                                     Text(word.primaryMeaning).font(KelimeFont.ui(14)).foregroundStyle(c.ink2)
                                 }

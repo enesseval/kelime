@@ -18,7 +18,7 @@ struct WatchWordPage: View {
                         .font(KelimeFont.ui(12, weight: .semibold))
                         .foregroundStyle(Palette.ink2)
                 }
-                Text(card.word)
+                card.wordText(article: Palette.accent)
                     .font(KelimeFont.english(32))
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
@@ -83,15 +83,15 @@ struct WatchReviewPage: View {
     }
 
     private func question(_ slot: WatchPayload.Slot, number: Int, total: Int) -> some View {
-        let options = slot.quizOptions.isEmpty ? [slot.card.word] : slot.quizOptions
+        let options = slot.quizOptions.isEmpty ? [slot.card.displayWord] : slot.quizOptions
         return ScrollView {
             VStack(alignment: .leading, spacing: 6) {
-                Text("\(number)/\(total) · İngilizcesi?")
+                Text("\(number)/\(total) · \(slot.card.isGerman ? "Almancası" : "İngilizcesi")?")
                     .font(KelimeFont.ui(12, weight: .semibold))
                     .foregroundStyle(Palette.ink2)
                 Text(slot.card.meaning)
                     .font(KelimeFont.ui(17, weight: .semibold))
-                let shown = OptionStyle.display(options)
+                let shown = OptionStyle.display(options, changeCase: !slot.card.isGerman)
                 ForEach(Array(options.enumerated()), id: \.element) { index, option in
                     Button {
                         answer(option, for: slot)
@@ -99,7 +99,7 @@ struct WatchReviewPage: View {
                         HStack {
                             Text(shown[index]).font(KelimeFont.english(19))
                             Spacer()
-                            if chosen != nil && option == slot.card.word { Image(systemName: "checkmark") }
+                            if chosen != nil && option == slot.card.displayWord { Image(systemName: "checkmark") }
                         }
                     }
                     .tint(tint(option, slot: slot))
@@ -116,13 +116,13 @@ struct WatchReviewPage: View {
 
     private func tint(_ option: String, slot: WatchPayload.Slot) -> Color? {
         guard let chosen else { return nil }
-        if option == slot.card.word { return Palette.green }
+        if option == slot.card.displayWord { return Palette.green }
         return option == chosen ? Palette.amber : nil
     }
 
     private func answer(_ option: String, for slot: WatchPayload.Slot) {
         chosen = option
-        let correct = option == slot.card.word
+        let correct = option == slot.card.displayWord
         if correct { score += 1 }
         WatchSession.shared.send(.practice(cardID: slot.card.id, correct: correct))
         WKInterfaceDeviceHaptic.play(correct ? .success : .failure)
@@ -148,7 +148,7 @@ struct WatchUpcomingPage: View {
                         Text(slot.start.formatted(date: .omitted, time: .shortened))
                             .font(KelimeFont.ui(11, weight: .semibold))
                             .foregroundStyle(Palette.ink2)
-                        Text(slot.card.word).font(KelimeFont.english(19))
+                        slot.card.wordText(article: Palette.accent).font(KelimeFont.english(19))
                         Text(slot.card.meaning).font(KelimeFont.ui(12)).foregroundStyle(Palette.ink2)
                     }
                 }

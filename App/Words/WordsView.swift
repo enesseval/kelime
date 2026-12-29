@@ -26,6 +26,8 @@ struct WordsView: View {
     @State private var stats: WeekStats?
     @State private var decks: [DeckProgress] = []
     @State private var ownLists: [UserListSummary] = []
+    /// German words in this build; 0 hides every trace of German.
+    @State private var germanCount = 0
     @State private var course: CourseState?
     @State private var openRow: String?
     private let swipeTip = SwipeTip()
@@ -112,12 +114,14 @@ struct WordsView: View {
                     .font(KelimeFont.ui(12, relativeTo: .caption))
                     .foregroundStyle(Palette.ink2)
                 UnitList(course: course)
+                if germanCount > 0 { GermanRow(count: germanCount) }
                 let exams = decks.filter { $0.deck.tag != nil }
                 if !exams.isEmpty {
                     caption("SINAV LİSTELERİ")
                     DecksGrid(decks: exams, keepOn: { $0.enabled && onCount == 1 })
                 }
             } else {
+                if germanCount > 0 { GermanRow(count: germanCount) }
                 DecksGrid(decks: decks, keepOn: { $0.enabled && onCount == 1 })
             }
         }
@@ -156,10 +160,13 @@ struct WordsView: View {
                         .buttonStyle(.plain)
                         .id(item.id)
                     } else {
-                        SwipeRow(id: item.id, actions: actions(for: item), openRow: $openRow) {
+                        SwipeRow(id: item.id, actions: item.locked ? [] : actions(for: item), openRow: $openRow) {
+                            if item.card.isGerman && !search.isEmpty {
+                                Analytics.signal("german.opened", ["source": "search"])
+                            }
                             model.router.openWord(item.id)
                         } content: {
-                            WordRow(item: item)
+                            WordRow(item: item, showsLanguage: !search.isEmpty)
                         }
                         .id(item.id)
                     }
@@ -211,6 +218,7 @@ struct WordsView: View {
         if showDecks {
             decks = await model.read { db in try DeckQueries.progress(db: db) } ?? []
             ownLists = await model.read { db in try UserLists.summaries(db: db) } ?? []
+            germanCount = await model.read { db in try German.count(db: db) } ?? 0
         } else {
             let segment = segment, search = search, sort = sort
             let filter = segment == .all ? filter : WordFilter()
@@ -300,18 +308,39 @@ struct WordsView: View {
 
 struct WordRow: View {
     let item: WordItem
+    /// Search results mark German words with "DE".
+    var showsLanguage = false
 
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.card.word).font(KelimeFont.english(22, relativeTo: .title3))
-                Text(item.card.meaning)
-                    .font(KelimeFont.ui(14, relativeTo: .subheadline))
-                    .foregroundStyle(Palette.ink2)
-                    .lineLimit(1)
+                HStack(spacing: 6) {
+                    item.card.wordText(article: Palette.accent).font(KelimeFont.english(22, relativeTo: .title3))
+                    if showsLanguage && item.card.isGerman {
+                        Text("DE")
+                            .font(KelimeFont.ui(10, weight: .bold, relativeTo: .caption2))
+                            .foregroundStyle(Palette.ink2)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2)
+                            .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Palette.line))
+                            .accessibilityLabel("Almanca")
+                    }
+                }
+                if !item.locked {
+                    Text(item.card.meaning)
+                        .font(KelimeFont.ui(14, relativeTo: .subheadline))
+                        .foregroundStyle(Palette.ink2)
+                        .lineLimit(1)
+                }
             }
             Spacer(minLength: 8)
-            StateChip(item.state)
+            if item.locked {
+                Image(systemName: "lock.fill")
+                    .foregroundStyle(Palette.ink2)
+                    .accessibilityLabel("Pro'da")
+            } else {
+                StateChip(item.state)
+            }
             LevelChip(item.card.level)
         }
         .foregroundStyle(Palette.ink)

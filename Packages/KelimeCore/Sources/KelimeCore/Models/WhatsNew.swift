@@ -2,16 +2,16 @@ import Foundation
 import GRDB
 
 /// The "Yenilikler" screen, shown once to someone who finished onboarding in an earlier version. Since
-/// 1.4.4 that is the one-page "Kar yağdı" (docs/SYNC.md, 1.4.4 ekleri, madde 7); the three 1.4.0 pages
+/// 1.5 that is the one-page "Almanca geldi" (docs/V1_5_PLAN.md §4); the three 1.4.0 pages
 /// (docs/V1_4_PLAN.md §10) stay for Geliştirici only.
 public enum WhatsNew {
-    public static let version = "1.4.4"
-    /// "Kar yağdı" never comes after this day.
+    public static let version = "1.5"
+    /// "Almanca geldi" never comes after this day.
     public static let lastDay = LocalDate(year: 2027, month: 2, day: 28)
     public static let pageCount = 3
 
     /// Due when the learner finished onboarding before this version (nothing or an earlier version
-    /// recorded, since a new install records it when onboarding ends), the winter is not over, and nothing else claims the screen: a pending
+    /// recorded, since a new install records it when onboarding ends), the last day has not passed, and nothing else claims the screen: a pending
     /// end-of-trial summary goes first, and a link / widget / notification launch or any other
     /// full-screen page waits for the next normal launch.
     public static func isDue(
@@ -26,7 +26,9 @@ public enum WhatsNew {
     }
 
     public static func isDue(db: Database, today: LocalDate, trialSummaryPending: Bool, otherScreenUp: Bool, openedByLink: Bool) throws -> Bool {
-        isDue(
+        // A build without the German file has nothing to announce.
+        guard try German.isAvailable(db: db) else { return false }
+        return isDue(
             onboardingDone: try Settings.bool(.onboardingDone, in: db),
             seen: try Settings.string(.whatsNewSeen, in: db), today: today,
             trialSummaryPending: trialSummaryPending, otherScreenUp: otherScreenUp, openedByLink: openedByLink)
@@ -59,14 +61,10 @@ public enum WhatsNew {
         }
     }
 
-    // MARK: "Kar yağdı" texts
+    // MARK: "Almanca geldi" texts
 
-    public static let winterTitle = "Kar yağdı"
-    public static let winterText = "Kartların üstünde kar birikti. Parmağınla süpür, biraz bekle, yine yağar."
-    public static let sampleWord = "snowflake"
-    public static let sampleMeaning = "kar tanesi"
-    public static let winterContinue = "Devam"
-    public static let winterTurnOn = "Kış temasını aç"
-    public static let winterLater = "Şimdi değil"
-    public static let winterNote = "Açınca uygulama koyu görünür. Profil'den kapatabilirsin."
+    public static let germanTitle = "Almanca geldi"
+    public static let germanText = "Kilit ekranında artık Almanca kelimeler de görebilirsin. İlk 100 kelime ücretsiz."
+    public static let germanOpen = "Almancaya bak"
+    public static let germanLater = "Sonra"
 }

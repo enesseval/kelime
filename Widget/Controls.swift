@@ -60,7 +60,7 @@ struct CurrentWordControl: ControlWidget {
                 return try Card.fetchOne(db, key: entry.cardID)
             }
             guard let card = card ?? nil else { return Value(word: "Kilit Kelime", cardID: nil) }
-            return Value(word: card.word, cardID: card.id)
+            return Value(word: card.displayWord, cardID: card.id)
         }
     }
 
@@ -83,10 +83,10 @@ struct StandByWordView: View {
     var body: some View {
         if let card = entry.card {
             VStack(alignment: .leading, spacing: 6) {
-                Text(card.word)
-                    .font(KelimeFont.english(card.word.count > 10 ? 30 : 38))
+                card.wordText()
+                    .font(KelimeFont.english(card.displayWord.count > 10 ? 30 : 38))
                     .lineLimit(card.isPhrase ? 2 : 1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(card.isGerman ? 0.45 : 0.6)
                     .widgetAccentable()
                 Text(card.meaning)
                     .font(KelimeFont.ui(16, weight: .medium))

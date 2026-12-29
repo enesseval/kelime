@@ -181,11 +181,11 @@ struct QuickReviewView: View {
     }
 
     private func options_(_ options: [String], question: ReviewQuestion) -> some View {
-        let shown = OptionStyle.display(options)
+        let shown = OptionStyle.display(options, changeCase: !question.card.isGerman)
         return VStack(spacing: 10) {
             ForEach(Array(options.enumerated()), id: \.element) { index, option in
                 let answered = picked != nil
-                let right = option == question.card.word
+                let right = option == question.card.displayWord
                 let chosen = option == picked
                 Button {
                     guard picked == nil, !isSaving else { return }
@@ -266,7 +266,7 @@ struct QuickReviewView: View {
 
     private func feedback(_ question: ReviewQuestion, correct: Bool, answer: String) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(correct ? "Doğru" : "Doğru cevap: \(question.card.word)")
+            Text(correct ? "Doğru" : "Doğru cevap: \(question.card.displayWord)")
                 .font(KelimeFont.ui(20, weight: .bold, relativeTo: .title3))
                 .foregroundStyle(correct ? Palette.greenInk : Palette.amberInk)
             if !correct, let hint = question.mistakeHint(answer) {
@@ -417,7 +417,7 @@ struct ReviewSummaryView: View {
             Text(title).font(KelimeFont.ui(14, weight: .semibold, relativeTo: .subheadline)).foregroundStyle(ink)
             FlowLayout(spacing: 6) {
                 ForEach(words, id: \.id) { card in
-                    Text(card.word)
+                    card.wordText(article: Palette.accent)
                         .font(KelimeFont.english(18, relativeTo: .body))
                         .padding(.vertical, 6)
                         .padding(.horizontal, 12)

@@ -66,6 +66,19 @@ struct WidgetRenderTests {
         return image
     }
 
+    /// A German noun with its article, as long as the longest of the file (20 characters): it shrinks, it is not cut.
+    @Test func germanWords() throws {
+        let long = Card(id: "de-a2-testlong", word: "Testwortsammlung", pos: .noun, level: .a2, tr: ["deneme sözcüğü"],
+                        exampleEN: "Das ist ein Test.", exampleTR: "Bu bir deneme.", lang: "de", article: "die")
+        let rect = CGSize(width: 172, height: 76)
+        for (name, card) in [("german", s.schluessel), ("german-long", long)] {
+            try render("small-\(name)", SmallWidgetView(entry: s.snapshot(card, state: .new)), size: CGSize(width: 170, height: 170))
+            try render("medium-\(name)", MediumCardWidgetView(entry: s.snapshot(card)), size: CGSize(width: 364, height: 170))
+            try render("lock-rect-\(name)", RectangularWidgetView(entry: s.snapshot(card, mode: .card)), size: rect, surface: .lock)
+            try render("lock-inline-\(name)", InlineWidgetView(entry: s.snapshot(card)), size: CGSize(width: 260, height: 24), surface: .lock)
+        }
+    }
+
     @Test func lockScreen() throws {
         let rect = CGSize(width: 172, height: 76)
         try render("lock-inline", InlineWidgetView(entry: s.snapshot()), size: CGSize(width: 260, height: 24), surface: .lock)

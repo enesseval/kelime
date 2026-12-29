@@ -30,7 +30,7 @@ struct PuzzleCompletionView: View {
                         Text("Widget'ına eklenen kelimeler").font(KelimeFont.ui(14, weight: .semibold, relativeTo: .subheadline))
                         FlowLayout(spacing: 6) {
                             ForEach(model.helpedWords, id: \.id) { card in
-                                Text(card.word)
+                                card.wordText(article: Palette.accent)
                                     .font(KelimeFont.english(18, relativeTo: .body))
                                     .padding(.vertical, 6)
                                     .padding(.horizontal, 12)

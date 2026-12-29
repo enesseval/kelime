@@ -15,7 +15,7 @@ public struct InlineWidgetView: View {
 
     public var body: some View {
         if let card = entry.card {
-            Text("\(card.word) · \(card.primaryMeaning)")
+            Text("\(card.displayWord) · \(card.primaryMeaning)")
                 .widgetURL(WidgetLink.shown(entry, card: card, source: "lock"))
         } else {
             Text("Kilit Kelime'yi aç")
@@ -63,7 +63,8 @@ public struct RectangularWidgetView: View {
     /// "INEFFABLE (sıfat)" over the meaning, no plate behind it.
     private func dictionaryMode(_ card: Card) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            (Text(ReviewQuestion.asciiUpper(card.word)).font(KelimeFont.ui(17, weight: .bold))
+            // German keeps its capitals (and ä, ö, ü, ß).
+            (Text(card.isGerman ? card.displayWord : ReviewQuestion.asciiUpper(card.word)).font(KelimeFont.ui(17, weight: .bold))
                 + Text(card.isPhrase ? "" : " (\(card.pos.label))").font(KelimeFont.ui(15, weight: .semibold)))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -80,7 +81,7 @@ public struct RectangularWidgetView: View {
 
     private func wordAndSentenceMode(_ card: Card) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(card.word)
+            card.wordText()
                 .font(KelimeFont.english(22))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -96,10 +97,10 @@ public struct RectangularWidgetView: View {
 
     private func cardMode(_ card: Card) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(card.word)
+            card.wordText()
                 .font(KelimeFont.english(26))
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(card.isGerman ? 0.45 : 0.6)
                 .widgetAccentable()
             Text("\(card.pos.label) · \(card.meaning)")
                 .font(KelimeFont.ui(11.5))
@@ -161,10 +162,10 @@ public struct RectangularWidgetView: View {
 
     private func answerMode(_ card: Card) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(card.word)
+            card.wordText()
                 .font(KelimeFont.english(26))
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(card.isGerman ? 0.45 : 0.6)
                 .widgetAccentable()
             Text(card.meaning)
                 .font(KelimeFont.ui(11))
