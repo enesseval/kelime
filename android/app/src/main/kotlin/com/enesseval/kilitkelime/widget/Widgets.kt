@@ -206,6 +206,8 @@ class CardWidget : GlanceAppWidget() {
                 maxLines = if (card.isPhrase || card.isForeign) 2 else 1,
                 style = TextStyle(color = c.word, fontSize = (if (card.isForeign) foreignSize(card, size.width.value - 32, 32) else wordSize(card)).sp, fontFamily = serif),
             )
+            val reading = card.reading?.takeIf { it.isNotEmpty() }
+            if (medium && reading != null) Text(reading, maxLines = 1, style = TextStyle(color = c.ink2, fontSize = 12.sp))
             Text(
                 if (medium) "${card.pos.label}  ${card.meaning}" else card.meaning,
                 maxLines = 2,
@@ -418,6 +420,7 @@ class LargeWidget : GlanceAppWidget() {
                     Spacer(GlanceModifier.width(8.dp))
                     StateDot(snapshot.state)
                 }
+                card.reading?.takeIf { it.isNotEmpty() }?.let { Text(it, maxLines = 1, style = TextStyle(color = c.ink2, fontSize = 12.sp)) }
                 Text("${card.pos.label}  ${card.meaning}", maxLines = 2, style = TextStyle(color = c.ink, fontSize = 14.sp))
                 Text(card.exampleEN, maxLines = 2, style = TextStyle(color = c.ink, fontSize = 14.sp, fontFamily = serif, fontStyle = FontStyle.Italic))
             }

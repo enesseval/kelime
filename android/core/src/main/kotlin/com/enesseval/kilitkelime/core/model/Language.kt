@@ -30,6 +30,8 @@ data class Language(
     /** Word search letters beyond A–Z, uppercase. */
     val huntLetters: String = "",
     val puzzles: Boolean = true,
+    /** Written right to left: only its words and sentences are drawn that way. */
+    val rtl: Boolean = false,
     /** Under its row in the first run. */
     val levels: String? = null,
     /** Its nouns are capitalised anywhere, so only [openers] lose the capital at a sentence's start. */

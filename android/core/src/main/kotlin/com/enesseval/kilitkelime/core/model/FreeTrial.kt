@@ -145,8 +145,8 @@ object FreeTrial {
 
         /** The number boxes in order; a zero box is left out, except the first two, which always show. */
         fun tiles(): List<Tile> = buildList {
-            add(Tile("$studiedWords", "Çalışılan kelime"))
-            add(Tile("$streak", "Gün seri"))
+            if (studiedWords > 0) add(Tile("$studiedWords", "Çalışılan kelime"))
+            if (streak > 0) add(Tile("$streak", "Gün seri"))
             if (plants > 0) add(Tile("$plants", "Bahçendeki bitki"))
             if (archivePuzzles > 0) add(Tile("$archivePuzzles", "Arşivden bulmaca"))
             if (personalPuzzles > 0) add(Tile("$personalPuzzles", "Sana Özel Bulmaca"))

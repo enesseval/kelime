@@ -107,12 +107,17 @@ data class Card(
     val plural: String? = null,
     val pluralOnly: Boolean = false,
     val topic: String? = null,
+    /** How the word is read, in Turkish letters; languages without Latin letters. */
+    val reading: String? = null,
 ) {
     /** A word of a language beside English. */
     val isForeign: Boolean get() = lang != CardLang.EN
 
     /** The word as it is shown and offered as a choice: "der Schlüssel". English words as they are. */
-    val display: String get() = if (article.isNullOrEmpty()) word else "$article $word"
+    val display: String get() = articleLead + word
+
+    /** The article and what parts it from the word: "die " but "l'". */
+    val articleLead: String get() = articleLead(article)
 
     /** Meanings joined for display: "isteksiz, gönülsüz". */
     val meaning: String get() = tr.joinToString(", ")
@@ -131,8 +136,7 @@ data class Card(
             val space = word.indexOf(' ')
             if (!isPhrase || space < 0) {
                 // A noun with an article keeps it: the blanks are only for the word.
-                val lead = if (article.isNullOrEmpty()) "" else "$article "
-                return lead + word.take(1) to "_".repeat(maxOf(word.length - 1, 0))
+                return articleLead + word.take(1) to "_".repeat(maxOf(word.length - 1, 0))
             }
             // Phrases keep their first word and their shape: "Make ________ __ _____."
             val rest = word.substring(space).map { if (it.isLetter()) "_" else it.toString() }.joinToString("")
@@ -140,6 +144,9 @@ data class Card(
         }
 
     companion object {
+        fun articleLead(article: String?): String =
+            article.orEmpty().let { if (it.isEmpty() || it.endsWith('\'') || it.endsWith('’')) it else "$it " }
+
         private val trLocale = Locale.forLanguageTag("tr-TR")
 
         /** Meanings lowercased with Turkish rules, to spot cards that would share a clue. */
@@ -162,6 +169,7 @@ data class Card(
             plural = if (row.has("plural")) row.string("plural") else null,
             pluralOnly = row.has("plural_only") && (row.long("plural_only") ?: 0L) != 0L,
             topic = if (row.has("topic")) row.string("topic") else null,
+            reading = if (row.has("reading")) row.string("reading") else null,
         )
     }
 }

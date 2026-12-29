@@ -208,6 +208,7 @@ internal fun LanguageWordRow(item: Extra.Item, onClick: () -> Unit) {
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(wordText(item.card), style = KelimeType.english(21.sp), color = c.ink)
+                com.enesseval.kilitkelime.ui.word.Reading(item.card)
                 if (!item.locked) Text(item.card.meaning, style = KelimeType.ui(14.sp), color = c.ink2)
             }
             if (item.locked) Icon(Icons.Default.Lock, contentDescription = "Pro", tint = c.ink2, modifier = Modifier.size(18.dp))

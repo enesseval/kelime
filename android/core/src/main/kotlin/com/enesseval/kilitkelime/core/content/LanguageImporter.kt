@@ -42,11 +42,12 @@ data class LanguageCard(
     @SerialName("example_en") val exampleEN: String,
     @SerialName("example_tr") val exampleTR: String,
     val note: String? = null,
+    val reading: String? = null,
 ) {
     fun card(lang: String) =
         Card(
             id, word, pos, level, tr, exampleEN, exampleTR, note,
-            lang = lang, article = article, plural = plural, pluralOnly = pluralOnly, topic = topic,
+            lang = lang, article = article, plural = plural, pluralOnly = pluralOnly, topic = topic, reading = reading,
         )
 }
 
@@ -83,8 +84,8 @@ object LanguageImporter {
                 val card = item.card(code)
                 ContentImporter.upsert(card, db)
                 db.execute(
-                    "UPDATE card SET lang = ?, article = ?, plural = ?, plural_only = ?, topic = ?, position = ? WHERE id = ?",
-                    listOf(code, card.article, card.plural, if (card.pluralOnly) 1 else 0, card.topic, index + 1, card.id),
+                    "UPDATE card SET lang = ?, article = ?, plural = ?, plural_only = ?, topic = ?, reading = ?, position = ? WHERE id = ?",
+                    listOf(code, card.article, card.plural, if (card.pluralOnly) 1 else 0, card.topic, card.reading, index + 1, card.id),
                 )
                 db.execute("DELETE FROM card_deck WHERE card_id = ?", listOf(card.id))
                 db.execute("INSERT INTO card_deck (card_id, deck) VALUES (?, ?)", listOf(card.id, language.deckTag))

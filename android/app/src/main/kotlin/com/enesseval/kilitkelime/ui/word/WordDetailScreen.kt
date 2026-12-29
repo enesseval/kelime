@@ -140,6 +140,7 @@ private fun Locked(item: WordItem, onPro: () -> Unit) {
             Text(item.deckLabel, style = KelimeType.ui(12.sp, FontWeight.SemiBold), color = c.ink2)
         }
         Text(wordText(item.card), style = KelimeType.english(44.sp), color = c.ink)
+        Reading(item.card)
         Text("Bu kelime Pro'da.", style = KelimeType.ui(17.sp), color = c.ink2)
         TintedButton("Pro'ya bak", ink = c.accent, background = c.accentSoft, height = 52.dp, onClick = onPro)
     }
@@ -156,6 +157,7 @@ private fun Content(item: WordItem, canSpeak: Boolean, onSpeak: () -> Unit, onRe
             StateChip(item.state)
         }
         Text(wordText(card), style = KelimeType.english(if (card.isPhrase || card.display.length > 12) 38.sp else 56.sp).copy(letterSpacing = (-1).sp), color = c.ink)
+        Reading(card)
         if (card.pluralOnly) Text("Yalnız çoğul", style = KelimeType.ui(15.sp), color = c.ink2)
         else card.plural?.let { Text("Çoğulu: die $it", style = KelimeType.ui(15.sp), color = c.ink2) }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -173,7 +175,7 @@ private fun Content(item: WordItem, canSpeak: Boolean, onSpeak: () -> Unit, onRe
         Text(card.meaning, style = KelimeType.ui(22.sp, FontWeight.Medium), color = c.ink)
         if (card.exampleEN.isNotEmpty()) {
             Section("ÖRNEK") {
-                Text(card.exampleEN, style = KelimeType.english(22.sp, italic = true), color = c.ink)
+                Text(card.exampleEN, style = KelimeType.english(22.sp, italic = true).directed(card), color = c.ink)
                 Text(card.exampleTR, style = KelimeType.ui(15.sp), color = c.ink2)
             }
         }

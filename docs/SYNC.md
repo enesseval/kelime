@@ -133,6 +133,14 @@ Android notu (madde 9, 29.12): kurallar plan 9 ve "Netleşenler". Test `ManyLang
   - Profil bölüm başlığı "ÖĞRENDİĞİM DİLLER"; Geliştirici satırı "Yeni dil sayfası (1.5)".
 - Telefonda denenmedi (build ve kurulum istenmedi).
 
+Android notu (madde 9 eki: okunuş, artikel, sağdan sola; plan e427696): test `ReadingTest`.
+- İçerik alanı `reading`, veritabanı sütunu `card.reading` (v10). Okunuş Bugün kartı, detay, Hızlı Tekrar cevap
+  şeridi, listeler, haftanın kelimesi ve orta/büyük widget'ta; şıklarda yok. Arama okunuşu da bulur.
+- Artikel `'` veya `’` ile bitiyorsa boşluksuz birleşir. Kayıt alanı `rtl`: yalnız kelime ve örnek sağdan sola.
+  Cümle Kur'un karışık kelime sırası sağdan sola dile göre ayarlanmadı (dil kesinleşince bakılacak).
+- "Ses ve hız" alt satırı: "İngilizce, Almanca · 0,9×". 3. gün sayfasında değeri 0 olan hiçbir kutu çizilmez.
+
+
 Android notu (madde 10): test `TrialEndsTest`. Yeni kurulum ilk açılışı `first_open` anahtarında; sebep `day3`.
 - 1.4'ten süren deneme bittiğinde de aynı 3. gün sayfası çıkar (eski "Denemen bitti" metinleri kalktı). N, ilk 72 saatte
   cevaplanan farklı kelimedir. Süren denemede Profil'deki "Deneme: N gün kaldı" kalır.

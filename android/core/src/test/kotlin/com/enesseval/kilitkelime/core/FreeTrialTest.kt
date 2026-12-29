@@ -100,7 +100,7 @@ class FreeTrialTest {
 
     @Test fun titleAndGardenTile() {
         val none = FreeTrial.Summary(0, 0, 0, null)
-        assertEquals(2, none.tiles().size)
+        assertEquals("a zero is not drawn", 0, none.tiles().size)
         val some = FreeTrial.Summary(1, 0, 0, null, studiedWords = 12, streak = 3, plants = 9)
         assertEquals("3 günde 12 kelime çalıştın.", some.title)
         assertEquals(listOf("Çalışılan kelime", "Gün seri", "Bahçendeki bitki", "Arşivden bulmaca"), some.tiles().map { it.label })
@@ -129,17 +129,16 @@ class FreeTrialTest {
         assertEquals(null, summary.examPercent)
     }
 
-    @Test fun summaryTilesHideZerosButKeepTheFirstTwo() {
+    @Test fun summaryTilesHideZeros() {
         val empty = FreeTrial.Summary(0, 0, 0, null)
-        assertEquals(listOf("Çalışılan kelime", "Gün seri"), empty.tiles().map { it.label })
-        assertEquals(listOf("0", "0"), empty.tiles().map { it.value })
+        assertEquals(emptyList<String>(), empty.tiles().map { it.label })
         val full = FreeTrial.Summary(2, 1, 3, 40, studiedWords = 57, streak = 3)
         assertEquals(
             listOf("Çalışılan kelime", "Gün seri", "Arşivden bulmaca", "Sana Özel Bulmaca", "Kendi listen", "Sınav listesi tamamlandı"),
             full.tiles().map { it.label },
         )
         assertEquals(listOf("57", "3", "2", "1", "3", "%40"), full.tiles().map { it.value })
-        assertEquals(listOf("Çalışılan kelime", "Gün seri", "Kendi listen"), FreeTrial.Summary(0, 0, 1, 0, 5, 1).tiles().map { it.label })
+        assertEquals(listOf("Çalışılan kelime", "Gün seri", "Kendi listen"), FreeTrial.Summary(0, 0, 1, 0, studiedWords = 5, streak = 1).tiles().map { it.label })
     }
 
     @Test fun progressResetKeepsTheTrial() {

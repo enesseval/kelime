@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.ui.review
 
+import com.enesseval.kilitkelime.ui.word.directed
 import com.enesseval.kilitkelime.core.learning.Mistakes
 import com.enesseval.kilitkelime.core.review.ShareProgress
 import com.enesseval.kilitkelime.ui.share.SharePromptCard
@@ -305,6 +306,7 @@ private fun Feedback(q: ReviewQuestion, correct: Boolean, answer: String, onNext
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(if (correct) "Doğru" else "Doğru cevap: ${q.card.display}", style = KelimeType.ui(20.sp, FontWeight.Bold), color = if (correct) c.greenInk else c.amberInk)
+        com.enesseval.kilitkelime.ui.word.Reading(q.card)
         val hint = if (!correct) q.mistakeHint(answer) else null
         if (hint != null) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -329,7 +331,7 @@ private fun Feedback(q: ReviewQuestion, correct: Boolean, answer: String, onNext
         }
         if (q.card.exampleEN.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(q.card.exampleEN, style = KelimeType.english(23.sp, italic = true), color = c.ink)
+                Text(q.card.exampleEN, style = KelimeType.english(23.sp, italic = true).directed(q.card), color = c.ink)
                 Text(q.card.exampleTR, style = KelimeType.ui(17.sp), color = c.ink.copy(alpha = 0.75f))
             }
         }

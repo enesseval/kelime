@@ -58,7 +58,7 @@ class RoundPickerTest {
         com.enesseval.kilitkelime.core.db.Migrations.migrate(db, 0)
         for (column in listOf("score", "score_day", "score_gain")) db.execute("ALTER TABLE card_state DROP COLUMN $column")
         // v9 runs again below, so its columns go too.
-        for (column in listOf("lang", "article", "plural", "plural_only", "topic", "position")) db.execute("ALTER TABLE card DROP COLUMN $column")
+        for (column in listOf("lang", "article", "plural", "plural_only", "topic", "position", "reading")) db.execute("ALTER TABLE card DROP COLUMN $column")
         db.execute("PRAGMA user_version = 7")
         db.execute("INSERT INTO card_state (card_id, state, correct_streak) VALUES ('n', 'new', 0), ('s', 'struggling', 1), ('l', 'learned', 2), ('l9', 'learned', 9)")
         com.enesseval.kilitkelime.core.db.Migrations.migrate(db)

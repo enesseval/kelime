@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.ui.today
 
+import com.enesseval.kilitkelime.ui.word.directed
 import com.enesseval.kilitkelime.core.learning.Extra
 import com.enesseval.kilitkelime.core.model.LearningState
 import com.enesseval.kilitkelime.core.learning.Learning
@@ -347,6 +348,7 @@ fun HeroCard(item: WordItem, previous: Card?, onClick: () -> Unit) {
         }
         // A long German word goes to a second line rather than being cut.
         Text(com.enesseval.kilitkelime.ui.word.wordText(card), style = KelimeType.english(wordSize).copy(letterSpacing = (-1.4).sp), color = c.ink, maxLines = if (card.isForeign) 2 else 1, overflow = TextOverflow.Ellipsis)
+        com.enesseval.kilitkelime.ui.word.Reading(card)
         Text(
             buildAnnotatedString {
                 withStyle(SpanStyle(fontFamily = com.enesseval.kilitkelime.ui.theme.KelimeFonts.english, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, color = c.ink2)) { append(card.pos.label) }
@@ -359,7 +361,7 @@ fun HeroCard(item: WordItem, previous: Card?, onClick: () -> Unit) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
         Gap(12.dp)
         if (card.exampleEN.isNotEmpty()) {
-            Text(card.exampleEN, style = KelimeType.english(19.sp, italic = true), color = c.ink)
+            Text(card.exampleEN, style = KelimeType.english(19.sp, italic = true).directed(card), color = c.ink)
             Text(card.exampleTR, style = KelimeType.ui(14.sp), color = c.ink2)
         }
         previous?.let {

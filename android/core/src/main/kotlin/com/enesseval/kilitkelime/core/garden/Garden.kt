@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.core.garden
 
+import com.enesseval.kilitkelime.core.model.Card
 import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.core.db.SqlDb
 import com.enesseval.kilitkelime.core.db.query
@@ -69,7 +70,7 @@ object Garden {
             Plant(
                 cardID = id,
                 // A German noun carries its article here too.
-                word = listOfNotNull(row.string("article")?.takeIf { it.isNotEmpty() }, row.requireString("word")).joinToString(" "),
+                word = Card.articleLead(row.string("article")) + row.requireString("word"),
                 stage = stage(state, streak) ?: PlantStage.SEED,
                 thirsty = SpacedReview.isDue(CardState(id, state, streak, lastAnsweredOn = last), today),
                 lastAnswered = last,

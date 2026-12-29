@@ -155,6 +155,8 @@ object Migrations {
             "ALTER TABLE card ADD COLUMN topic TEXT",
             "ALTER TABLE card ADD COLUMN position INTEGER",
         ),
+        // v10 (1.5): how a word is read, for languages without Latin letters.
+        listOf("ALTER TABLE card ADD COLUMN reading TEXT"),
     )
 
     val latest: Int get() = all.size

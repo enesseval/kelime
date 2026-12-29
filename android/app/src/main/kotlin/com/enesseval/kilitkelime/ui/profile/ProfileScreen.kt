@@ -399,7 +399,7 @@ fun ProfileScreen() {
                 }
             }
             Divider()
-            SettingsRow("Ses ve hız", "en-US · %.1f×".format(d.speechRate), onClick = { picker = "speech" })
+            SettingsRow("Ses ve hız", d.open.joinToString(", ") { it.name } + " · %.1f×".format(d.speechRate), onClick = { picker = "speech" })
         }
 
         SettingsSection("BAŞTAN BAŞLA") {

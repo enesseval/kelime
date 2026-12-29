@@ -55,7 +55,7 @@ private val proOnly = listOf("Bulmaca arşivi sınırsız", "Sana Özel Bulmaca"
 
 /**
  * The third day's offer (docs/V1_5_PLAN.md §10; laid out as docs/SYNC.md, 1.2 cihaz testi A): a big accent icon, number boxes
- * (zero counts left out, the first two always there), what stays free and what Pro opens. The content
+ * (zero counts left out), what stays free and what Pro opens. The content
  * scrolls; "Pro'ya geç" and "Ücretsiz devam et" stay at the bottom.
  */
 private fun proLines(words: PaywallText.Words): List<String> {

@@ -389,6 +389,7 @@ fun WordRow(item: WordItem, onClick: () -> Unit) {
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(com.enesseval.kilitkelime.ui.word.wordText(item.card), style = KelimeType.english(22.sp), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                com.enesseval.kilitkelime.ui.word.Reading(item.card)
                 if (!item.locked) Text(item.card.meaning, style = KelimeType.ui(14.sp), color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (item.card.isForeign) Text(item.card.lang.uppercase(java.util.Locale.ROOT), style = KelimeType.ui(11.sp, FontWeight.Bold), color = c.ink2, modifier = Modifier.border(1.dp, c.line, RoundedCornerShape(5.dp)).padding(horizontal = 5.dp, vertical = 2.dp))

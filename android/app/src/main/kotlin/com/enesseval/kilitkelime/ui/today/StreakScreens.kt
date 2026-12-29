@@ -222,6 +222,7 @@ fun WeeklyScreen() {
                 Text("HAFTANIN KELİMESİ", style = KelimeType.ui(11.sp, FontWeight.SemiBold).copy(letterSpacing = 0.9.sp), color = c.ink2)
                 Gap(4.dp)
                 Text(com.enesseval.kilitkelime.ui.word.wordText(w), style = KelimeType.english(34.sp), color = c.ink)
+                com.enesseval.kilitkelime.ui.word.Reading(w)
                 Text("${w.pos.label} · ${w.meaning}", style = KelimeType.ui(15.sp), color = c.ink2)
                 Gap(4.dp)
                 Text("Önce zorlandın, sonunda öğrendin.", style = KelimeType.ui(13.sp), color = c.greenInk)
