@@ -35,7 +35,7 @@ object InviteRules {
         ?.substringAfter('=')?.let(::normalize)?.takeIf(::isValid)
 
     fun shareText(code: String): String =
-        "Kilit ekranında her gün İngilizce kelime öğreniyorum. Kilit Kelime'yi kur, $code koduyla ikimiz de 1 hafta Pro kazanalım: " +
+        "Kilit ekranında her gün ${ShareTexts.languageName} kelime öğreniyorum. Kilit Kelime'yi kur, $code koduyla ikimiz de 1 hafta Pro kazanalım: " +
             ShareTexts.link("invite", code = code)
 
     /** Under the code; null while nobody has joined. */

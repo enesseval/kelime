@@ -134,6 +134,7 @@ class AppModel(private val context: Context) {
             // The update takes in the last 30 days' wrong answers once (§6.1).
             com.enesseval.kilitkelime.core.learning.Mistakes.ensureSince(database, clock.today)
             _db = database
+            com.enesseval.kilitkelime.core.learning.Learning.name(com.enesseval.kilitkelime.core.learning.Learning.language(database))
             com.enesseval.kilitkelime.analytics.Analytics.heardFrom = com.enesseval.kilitkelime.core.model.HeardFrom.load(database)
             _isPro.value = Settings.bool(database, SettingKey.IS_PRO)
             _ydsPlan.value = com.enesseval.kilitkelime.core.model.YDSPlan.active(database, clock.now)

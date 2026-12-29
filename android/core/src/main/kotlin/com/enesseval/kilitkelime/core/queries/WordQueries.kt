@@ -100,7 +100,9 @@ object WordQueries {
         filter: WordFilter = WordFilter(),
         sort: WordSort = WordSort.ALPHABETICAL,
     ): List<WordItem> {
-        val conditions = mutableListOf<Sql>(Sql(Learning.LANGUAGE_C))
+        // German words are also found by a search and kept among the starred ones while English is learned.
+        val germanToo = segment == WordSegment.FAVORITES || (segment == WordSegment.ALL && search.isNotBlank())
+        val conditions = mutableListOf<Sql>(Sql(if (germanToo) "(${Learning.LANGUAGE_C} OR c.lang = 'de')" else Learning.LANGUAGE_C))
         when (segment) {
             WordSegment.STRUGGLING -> {
                 // One list since 22.12: words marked struggling plus those a wrong answer put in.

@@ -177,6 +177,9 @@ fun OnboardingFlow() {
             app.model.write("onboarding-language") { db ->
                 Learning.set(language, db)
                 if (language.german) Settings.setBool(db, SettingKey.GERMAN_ASKED, true)
+                // The queue was filled before the answer: the last page would still show an English word.
+                WidgetQueue.clearCurrentAndFuture(db, app.model.clock)
+                WidgetQueue.refill(db, app.model.clock, SystemRandom())
             }
             if (onlyGerman) {
                 goal = null

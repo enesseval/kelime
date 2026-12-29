@@ -62,7 +62,6 @@ import com.enesseval.kilitkelime.lock.LockSignals
 import com.enesseval.kilitkelime.core.learning.SystemRandom
 import com.enesseval.kilitkelime.core.model.Preferences
 import com.enesseval.kilitkelime.core.model.WidgetMode
-import com.enesseval.kilitkelime.core.widgets.SampleContent
 import com.enesseval.kilitkelime.core.widgets.WidgetTimelineBuilder
 import com.enesseval.kilitkelime.data.WallpaperBackground
 import com.enesseval.kilitkelime.lock.RotationScheduler
@@ -131,7 +130,8 @@ fun LockSetupContent(showTitle: Boolean, onboarding: Boolean = false) {
     // Live preview at a phone-like size, re-rendered when anything changes.
     LaunchedEffect(lock?.background, position, mode, current?.card?.id) {
         val settings = lock ?: return@LaunchedEffect
-        val card = current?.card ?: SampleContent.happy
+        // No stand-in while it loads: the sample is an English word.
+        val card = current?.card ?: return@LaunchedEffect
         preview = withContext(Dispatchers.Default) {
             app.lockScreen.renderer.render(
                 WallpaperRenderer.Spec(card, current?.previousCard, mode ?: WidgetMode.CARD, settings.background, position),

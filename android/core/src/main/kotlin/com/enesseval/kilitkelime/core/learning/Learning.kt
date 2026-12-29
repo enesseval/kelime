@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.core.learning
 
+import com.enesseval.kilitkelime.core.review.ShareTexts
 import com.enesseval.kilitkelime.core.content.GermanImporter
 import com.enesseval.kilitkelime.core.db.SqlDb
 import com.enesseval.kilitkelime.core.model.CardLang
@@ -26,8 +27,16 @@ object Learning {
         return if (stored == LearningLanguage.EN || !GermanImporter.available(db)) LearningLanguage.EN else stored
     }
 
+    /** Keeps the share texts' word for the language in step; also read once as the database opens. */
+    fun name(language: LearningLanguage) {
+        ShareTexts.languageName = if (language == LearningLanguage.DE) "Almanca" else "İngilizce"
+    }
+
     /** Changes only the setting: decks, lists and progress stay, so going back finds them as they were. */
-    fun set(language: LearningLanguage, db: SqlDb) = Settings.set(db, SettingKey.LEARNING_LANGUAGE, language.raw)
+    fun set(language: LearningLanguage, db: SqlDb) {
+        name(language)
+        Settings.set(db, SettingKey.LEARNING_LANGUAGE, language.raw)
+    }
 
     /** The language of the games and puzzles: with both, the one picked last. */
     fun gameLanguage(db: SqlDb): String = when (language(db)) {
@@ -46,10 +55,12 @@ object Learning {
     }
 
     /**
-     * On `card c`: only German words while only German is learned. In the places that show what was
-     * studied before (mistakes, watering, garden, counters).
+     * On `card c`: the words of the language being learned, both of them with [LearningLanguage.BOTH]. In the
+     * places that show what was studied before (mistakes, watering, garden, counters). A German word looked
+     * at from the German page while learning English stays out of the English screens.
      */
     const val LANGUAGE_C =
-        "(c.lang = 'de' OR NOT EXISTS (SELECT 1 FROM settings WHERE key = 'learningLanguage' AND value = 'de')" +
-            " OR NOT EXISTS (SELECT 1 FROM card WHERE lang = 'de'))"
+        "(EXISTS (SELECT 1 FROM settings WHERE key = 'learningLanguage' AND value = 'both') OR c.lang = CASE WHEN" +
+            " EXISTS (SELECT 1 FROM settings WHERE key = 'learningLanguage' AND value = 'de')" +
+            " AND EXISTS (SELECT 1 FROM card WHERE lang = 'de') THEN 'de' ELSE 'en' END)"
 }

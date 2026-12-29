@@ -120,7 +120,10 @@ object ShareMomentPolicy {
 
 /** Titles, share texts, the milestone card's lines and the tagged link (§2.4–2.6). */
 object ShareTexts {
-    const val CARD_LINE = "Kilit ekranında İngilizce · @kilitkelime"
+    /** What is being learned, as the share and campaign texts name it; "Almanca" only for who learns just that. */
+    @Volatile var languageName = "İngilizce"
+
+    val CARD_LINE get() = "Kilit ekranında $languageName · @kilitkelime"
     const val SUBTITLE = "Bir arkadaşına göster, o da kilit ekranında öğrensin."
     private const val PAGE = "https://enesseval.github.io/kelime/indir.html"
 
@@ -133,7 +136,7 @@ object ShareTexts {
             (code?.let { "&r=$it" } ?: "") + "&p=$platform"
 
     /** The invitation alone, for manual shares. */
-    fun invite(source: String): String = "Kilit Kelime ile kilit ekranında her gün İngilizce: ${link(source)}"
+    fun invite(source: String): String = "Kilit Kelime ile kilit ekranında her gün $languageName: ${link(source)}"
 
     fun title(c: ShareCandidate): String = when (c.moment) {
         ShareMoment.STREAK -> "${c.value} günlük seri!"
@@ -146,11 +149,11 @@ object ShareTexts {
     }
 
     fun summary(c: ShareCandidate): String = when (c.moment) {
-        ShareMoment.STREAK -> "${c.value} gündür her gün İngilizce çalışıyorum."
+        ShareMoment.STREAK -> "${c.value} gündür her gün $languageName çalışıyorum."
         ShareMoment.LIST_DONE -> "${c.name} listemdeki ${c.value} kelimenin hepsini öğrendim."
         ShareMoment.EXAM -> "${c.name} listesinden ${c.value} kelime öğrendim."
-        ShareMoment.WORDS -> "${c.value} İngilizce kelime öğrendim."
-        ShareMoment.WEEKLY -> "Bu hafta ${c.value} yeni İngilizce kelime öğrendim."
+        ShareMoment.WORDS -> "${c.value} $languageName kelime öğrendim."
+        ShareMoment.WEEKLY -> "Bu hafta ${c.value} yeni $languageName kelime öğrendim."
         ShareMoment.PUZZLE -> "Günün bulmacasını ipucusuz çözdüm."
         ShareMoment.ROUND -> "${c.value} kelimelik turu hatasız bitirdim."
     }

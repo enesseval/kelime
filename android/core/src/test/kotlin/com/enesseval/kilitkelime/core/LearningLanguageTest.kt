@@ -33,6 +33,9 @@ import java.time.LocalDate
 
 /** docs/V1_5_PLAN.md §8. The words here are made up, except where the real file is read and nothing is printed. */
 class LearningLanguageTest {
+    /** The share texts' word for the language is shared by every test. */
+    @org.junit.After fun englishAgain() = com.enesseval.kilitkelime.core.learning.Learning.name(com.enesseval.kilitkelime.core.learning.LearningLanguage.EN)
+
     private fun german(words: List<String>) = """{"contentVersion":1,"cards":[""" + words.mapIndexed { i, w ->
         """{"id":"de-a1-$i","word":"$w","pos":"v","level":"A1","tr":["anlam$i"],"example_en":"Wir $w heute gern.","example_tr":"Cümle."}"""
     }.joinToString(",") + "]}"
@@ -96,6 +99,22 @@ class LearningLanguageTest {
         Learning.set(LearningLanguage.BOTH, db)
         assertEquals(3, Garden.plants(db, today).size)
         assertNotNull(Goal.current(db, today))
+    }
+
+    @Test fun germanWordsStayOutOfTheEnglishScreens() {
+        val db = db()
+        val word = db.query("SELECT id FROM card WHERE lang = 'de' LIMIT 1") { it.requireString("id") }.single()
+        db.execute("INSERT INTO card_state (card_id, state, favorite) VALUES (?, 'struggling', 1)", listOf(word))
+        val today = LocalDate.of(2027, 1, 4)
+        assertTrue(Garden.plants(db, today).isEmpty())
+        assertTrue(WordQueries.list(WordSegment.STRUGGLING, db).isEmpty())
+        assertTrue(WordQueries.list(WordSegment.ALL, db).none { it.card.isGerman })
+        // Still found by a search and among the starred words.
+        assertTrue(WordQueries.list(WordSegment.ALL, db, "anlam").any { it.card.isGerman })
+        assertEquals(listOf(word), WordQueries.list(WordSegment.FAVORITES, db).map { it.card.id })
+
+        Learning.set(LearningLanguage.BOTH, db)
+        assertEquals(1, Garden.plants(db, today).size)
     }
 
     @Test fun germanLettersStayInTheWordSearch() {

@@ -33,6 +33,9 @@ import java.sql.DriverManager
 
 /** The German deck (docs/V1_5_PLAN.md §1, §2, §7). The words here are made up for the tests. */
 class GermanContentTest {
+    /** The share texts' word for the language is shared by every test. */
+    @org.junit.After fun englishAgain() = com.enesseval.kilitkelime.core.learning.Learning.name(com.enesseval.kilitkelime.core.learning.LearningLanguage.EN)
+
     private fun entry(id: String, word: String, pos: String, article: String? = null) =
         """{"id":"de-a1-$id","word":"$word","pos":"$pos","level":"A1","tr":["${id}anlam"],""" +
             (article?.let { """"article":"$it",""" } ?: "") + """"example_en":"Satz $word.","example_tr":"Cümle."}"""

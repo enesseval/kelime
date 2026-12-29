@@ -76,6 +76,9 @@ Kuralların tamamı `docs/V1_5_PLAN.md`; burada yalnız durum tutulur. Kelime do
 
 Android notu (29.12):
 - Gerçek `almanca.json` cihazda denendi (575 kart, 23 konu). Uzun kelimelerin widget görünümü henüz denenmedi.
+- `de` ile baştan sona denendi (30.12'ye kadar düzeltilenler): ilk açılışın son adımındaki önizleme dil cevabından
+  sonra yeniden kurulur; Eşleştir açıklaması, paylaşım/davet/kampanya metinleri yalnız Almanca öğrenene "Almanca"
+  der; `en`'de Bahçe, Zorlandıklarım ve sayaçlar yalnız İngilizce (Almanca kelime aramada ve favorilerde kalır).
 - Hızlı Tekrar'da Almanca kartlara "kelimeyi yaz" sorusu gelmez, hep şıklı.
 - "İngilizce de kalsın mı?" anahtar ilk açıldığında sorulur. "Yalnız Almanca" kendi listeleri de kapatır.
 - Plan metninde olmayan, iOS'un aynısını kullanması istenen yazılar:

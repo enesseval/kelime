@@ -317,6 +317,7 @@ private fun line(a: Pair<Int, Int>?, b: Pair<Int, Int>?): List<Pair<Int, Int>> {
 @Composable
 fun MatchScreen() {
     val app = LocalApp.current
+    val german by com.enesseval.kilitkelime.ui.loadData { db -> com.enesseval.kilitkelime.core.learning.Learning.gameLanguage(db) == com.enesseval.kilitkelime.core.model.CardLang.DE }
     val activity = com.enesseval.kilitkelime.ui.LocalActivity.current
     val router = LocalRouter.current
     val c = Palette.current
@@ -408,7 +409,7 @@ fun MatchScreen() {
                 Box(Modifier.weight(1f))
                 Text("60 saniye", style = KelimeType.english(48.sp), color = c.ink)
                 Text(
-                    "İngilizce kelimeyi Türkçe anlamıyla eşleştir. Doğru çift gider; üç çift gidince yenileri gelir.",
+                    "${if (german == true) "Almanca" else "İngilizce"} kelimeyi Türkçe anlamıyla eşleştir. Doğru çift gider; üç çift gidince yenileri gelir.",
                     style = KelimeType.ui(15.sp), color = c.ink2, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 32.dp),
                 )
                 if (best > 0) Text("En iyi skorun: $best", style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = c.greenInk)

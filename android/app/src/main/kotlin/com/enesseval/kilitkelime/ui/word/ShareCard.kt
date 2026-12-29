@@ -204,7 +204,7 @@ object ShareCard {
             is Content.Streak -> {
                 var y = kicker("SERİ", top + 40 * S)
                 y = text("${content.current}", paint(f.serif, 140f, look.ink, tracking = -4f), y + 4 * S)
-                y = text("gün üst üste İngilizce", paint(f.sans, 22f, look.ink, 600), y)
+                y = text("gün üst üste ${ShareTexts.languageName}", paint(f.sans, 22f, look.ink, 600), y)
                 drawCalendar(canvas, content, look, f, y + 40 * S, dot = 26 * S)
             }
             is Content.Milestone -> {
