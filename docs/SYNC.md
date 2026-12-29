@@ -34,7 +34,7 @@ defteridir. Kök dizindeki `CLAUDE.md` her oturumu buraya yönlendirir. Kapanan 
 
 | | iOS | Android |
 |---|---|---|
-| Sürüm | 1.4.4 (26.12 incelemede) | 1.4.4 (26.12 incelemede) |
+| Sürüm | 1.4.4 (59, mağazada yayında) | 1.4.4 (17, mağazada yayında) |
 | Build | 59 (1.4.4 mağaza sürümü, 26.12 incelemeye gönderildi, onaylanınca otomatik yayın); 56 (1.4.3 mağaza sürümü, `DEV_TOOLS` kapalı; 22.12 incelemeye gönderildi, elle yayınla; YDS planı ve "Sınav listeleri" sayfası aynı gönderimde; 55 = aynı sürüm, inceleme düzeltmeleri öncesi, kullanılmadı; 54 = 1.4.3 test); 53 (1.4.2 mağaza sürümü, `DEV_TOOLS` kapalı; 15.12 yüklendi, onaylandı ve yayında (16.12'de görüldü), 7 özel ürün sayfası onaylı; 52 = 1.4.0 mağaza sürümü, `DEV_TOOLS` kapalı; 13.12 yayında; 51 = aynı kod, geliştirici bölümü açık, yüklenmedi; 50 = 1.4.0, yalnızca TestFlight: 49 ile aynı kod, `DEV_TOOLS` açık; IPA 12.12 kelime-ipa; 49 = 1.4.0: madde 12 test turu 1 düzeltmeleri + geliştirici gün atlatma; IPA 11.12 kelime-ipa, yüklenmedi; 48 = Kelime Avı düzeltmesi; IPA 09.12 kelime-ipa, yüklenmedi; 47 = bahçe cihaz testi düzeltmeleri + tanıtımda bahçe sayfası; IPA 08.12 kelime-ipa, yüklenmedi; 46 = 1.4.0 ilk TestFlight; IPA 08.12 kelime-ipa, yüklenmedi; ölçüm, bildirim izni, deneme bitiş teklifi, Bahçe + görseller, puan isteme; 45 = 1.3.1: liste içe aktar + seviye testi renkleri; IPA 05.12 kelime-ipa, yüklenmedi; 44 = kaynak kapanınca widget kelimesi hemen değişir; arşivlendi ama gönderilmedi, sonraki sürümle (1.3.1) çıkacak; 43 = 1.3.0 yayında, 22.11; iPad ödeme ekranı ortada kart; 42 = büyük sayfa, beğenilmedi; 41 = TestFlight'ta test edildi, iPhone sorunsuz; 40 = Keşfet düzeltmesi öncesi; 39 = iPad, TestFlight'ta; 36 = 1.2.0 yayında) | 17 (1.4.4, 26.12 incelemeye gönderildi, %100, onaylanınca otomatik yayın); versionCode 17 (1.4.4: widget noktası/köşeleri ve "TL" satırı; AAB 26.12, yüklenmedi); 16 ("Kar yağdı" kutusu; Play dahili testte 26.12); 15 (yüklenmedi, yerine 16); 14 (yalnız çökme düzeltmesi, kullanılmadı); 13 (1.4.3, onaylandı 22.12, 25.12'de yayına alındı); 12 (1.4.3, yüklenmedi, yerine 13); 11 (1.4.2, Play'de yayında, 14.12); 10 (1.4.1); 9 (1.4.0, Play'de yayında); 8 (1.3.1); 7 (1.3.0; kaynak kapanınca widget kelimesi hemen değişir, Play'e yüklendi 22.11; üretim erişimi onaylandı, 26.11'de üretimde incelemeye gönderildi, 177 ülke + dünyanın geri kalanı; 6 = Keşfet düzeltmesi, 5 öncesi) |
 | Dal | `v1.1.1` | `v1.1.1` |
 | Mağazada | **1.4.3 (56) 25.12'de yayına alındı** (herkese birden). Önceki: 1.4.2 (53) yayında (16 Aralık'ta "Ready for Distribution" görüldü), 7 özel ürün sayfası onaylı | **1.4.3 (13) 25.12'de yayına alındı**, yönetilen yayınlama 26.12'de kapatıldı. Önceki: 1.4.2 (11) yayında, %100 (Play üretim, 14 Aralık); 8 yeni telefon görseli de yayında; yönetilen yayınlama kapalı (15.12'de okundu): onaylanan değişiklik kendiliğinden yayınlanır |
@@ -60,6 +60,37 @@ dokunulur.
   yok; 2026-11-05'te kaldırılmıştı, 2026-12-11'de debug için geri istendi).
 
 ## Değişiklik günlüğü
+
+### 2026-12-29 · 1.5 düzeltmeleri: fiyat yüklenmezse Pro sayfası, büyük widget (kullanıcı kararı)
+
+1.5'in ilk işi; Almanca ve Pro paketleri ayrıca kararlaştırılacak. Sürüm ve build numarası, kullanıcı build isteyene kadar değişmez.
+
+**1. Fiyat yüklenmediğinde ödeme düğmesi.** iOS [ ] Android [ ]
+Neden: fiyat gelmeyince düğme mavi duruyor ama basılmıyor; iOS'ta kullanılan sayfada (`WidgetPaywall`) "Tekrar dene" hiç yok.
+Pro sayfasında ve deneme bitiş sayfasındaki yıllık düğmesinde aynı üç durum:
+- **Fiyat var:** bugünkü gibi, değişiklik yok.
+- **Yükleniyor:** düğme basılamaz ve öyle görünür: zemin `surface2`, yazı `ink2`, içinde dönen gösterge + **"Fiyatlar yükleniyor"**.
+- **Yüklenemedi:** düğme normal renginde ve basılabilir, yazısı **"Tekrar dene"**; hemen üstünde ortalı tek satır (büyük yazıda iki)
+  **"Fiyatlar yüklenemedi. İnternetini kontrol et."** (`ink2`, 13). Dokununca "Yükleniyor" durumuna geçer. Eski
+  "Fiyatlar yüklenemedi · Tekrar dene" yazısı kalkar.
+- Yalnız seçili planın fiyatı eksikse (diğerleri geldiyse) düğme basılamaz görünür (`surface2` / `ink2`), yazısı bugünkü gibi.
+- Yükleme 15 saniyede bitmezse "Yüklenemedi" sayılır. Sonuç sonradan gelirse sayfa kendiliğinden "Fiyat var" durumuna geçer.
+- Düğmenin boyu ve yeri durumlar arasında oynamaz. Ekran okuyucu durumu okur; yüklenirken "devre dışı" der.
+- Satın alma akışının kendisine (`purchase`, geri yükleme, kampanya metadata'sı) dokunulmaz.
+
+**2. Yeni sinyal** `paywall.pricesFailed` {`source`: açılış sebebi, `reason`: network / timeout / empty / other}. iOS [ ] Android [ ]
+Sayfa açıkken yükleme başarısız olursa, sayfa açılışı başına en çok bir kez. Uygulama açılışındaki arka plan yüklemesi göndermez;
+o yükleme zaten başarısız olduysa sayfa açılınca yeniden denenir ve sonuç ona göre sayılır.
+
+**3. Android: Büyük widget'taki küçük bulmaca** 5×5 görünüyor, 8 sütun × 10 satır olmalı. iOS — Android [ ]
+Olası sebep: Glance `Row`/`Column` en çok 10 çocuk çizer; 8 hücre + 7 boşluk = 15. Boşluk ayrı öğe olmasın, hücrenin içinde olsun.
+`Widgets.kt`'deki diğer `Row`/`Column`'larda da 10'u aşan var mı bakılır.
+
+**4. Android: widget cevapları güncellemeden sonra geç yansıtıyor.** iOS — Android [ ]
+Önce yeniden üretilir ve sebep yazılır; sebep bulunmadan tahminle değişiklik yapılmaz.
+
+**Testler:** üç durum + eksik tek plan + 15 sn + geç gelen sonuç (saf kural olarak); sinyalin açılış başına bir kez gitmesi ve sebep eşlemesi.
+Cihaz/simülatör: internetsiz aç → "Tekrar dene" → internet aç → fiyatlar gelir; açık/koyu, büyük yazı.
 
 ### 2026-12-25 · 1.4.4 ekleri: kampanya kartı, widget hatırlatması ve ödülü, YDS fiyatı (kullanıcı kararı)
 
