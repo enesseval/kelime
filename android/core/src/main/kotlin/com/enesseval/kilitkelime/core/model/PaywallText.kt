@@ -17,6 +17,7 @@ object PaywallText {
         val hasPuzzle: Boolean get() = english || languages.isEmpty() || languages.any { it.first.puzzles }
     }
 
+    private const val MISTAKES_LINE = "Zorlandığın kelimelerin hepsini tekrar et"
     private val general = setOf(PaywallTrigger.BASE, PaywallTrigger.MOMENT, PaywallTrigger.LANGUAGE)
 
     const val LANGUAGE_HEADLINE = "Telefonuna baktıkça öğren"
@@ -48,7 +49,13 @@ object PaywallText {
                 if (one != null) "${one.first.name} ${one.second} kelimenin tamamı" else "$count dilde ${words.total} kelimenin tamamı",
                 daily, if (words.hasPuzzle) "Bulmaca arşivinin tamamı" else garden,
             )
-            return if (trigger == PaywallTrigger.GARDEN) listOf(garden) + (all - garden) else all
+            return when (trigger) {
+                PaywallTrigger.GARDEN -> listOf(garden) + (all - garden)
+                PaywallTrigger.ROTATION -> listOf(daily) + (all - daily)
+                PaywallTrigger.ARCHIVE -> listOf(all[2], all[0], all[1])
+                PaywallTrigger.MISTAKES -> listOf(MISTAKES_LINE) + all
+                else -> all
+            }
         }
         val languageLine = when {
             count == 0 -> null
@@ -66,7 +73,7 @@ object PaywallText {
             PaywallTrigger.PERSONAL_PUZZLE -> "Sana özel bulmaca"
             PaywallTrigger.EXAM_PLAN, PaywallTrigger.YDS_PLAN -> "Sınav planı: güne göre kelime hedefi"
             PaywallTrigger.GARDEN -> "Gece ve Sonbahar bahçe temaları"
-            PaywallTrigger.MISTAKES -> "Zorlandığın kelimelerin hepsini tekrar et"
+            PaywallTrigger.MISTAKES -> MISTAKES_LINE
             else -> null
         } ?: return basic
         return (listOf(first) + (basic - first)).take(4)

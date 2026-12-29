@@ -25,6 +25,9 @@ object Learning {
     fun isOpen(db: SqlDb, code: String): Boolean = code in codes(db)
     fun english(db: SqlDb): Boolean = isOpen(db, Languages.EN)
 
+    /** False for someone learning only languages without crosswords (SYNC 1.5, 13). */
+    fun hasPuzzle(db: SqlDb): Boolean = open(db).any { it.puzzles }
+
     /** The open languages beside English. */
     fun extras(db: SqlDb): List<Language> = open(db).filter { it.code != Languages.EN }
 

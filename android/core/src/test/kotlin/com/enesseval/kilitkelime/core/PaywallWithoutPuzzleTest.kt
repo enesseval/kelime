@@ -20,12 +20,27 @@ class PaywallWithoutPuzzleTest {
             for (trigger in listOf(PaywallTrigger.BASE, PaywallTrigger.DAY3, PaywallTrigger.GARDEN, PaywallTrigger.ROTATION, PaywallTrigger.MISTAKES)) {
                 val bullets = PaywallText.bullets(trigger, words)
                 assertEquals(bullets.size, bullets.toSet().size)
-                assertEquals(3, bullets.size)
+                assertEquals(if (trigger == PaywallTrigger.MISTAKES) 4 else 3, bullets.size)
                 lines += bullets
             }
             lines += PaywallText.profileLine(codes.map { Languages.of(it)!! })
             assertFalse(words.hasPuzzle)
             assertTrue(lines.toString(), lines.none { it.contains("ulmaca") })
+        }
+    }
+
+    /** SYNC 1.5, 14: the same order as iOS for someone who does not learn English. */
+    @Test fun theTriggerLineComesFirstWithoutEnglish() {
+        val daily = "Günde 24'e kadar yeni kelime"
+        for (codes in listOf(arrayOf("es"), arrayOf("ru"))) {
+            val words = words(*codes)
+            val all = PaywallText.bullets(PaywallTrigger.BASE, words)
+            assertEquals(daily, all[1])
+            assertEquals(listOf(daily, all[0], all[2]), PaywallText.bullets(PaywallTrigger.ROTATION, words))
+            assertEquals(listOf(all[2], all[0], all[1]), PaywallText.bullets(PaywallTrigger.ARCHIVE, words))
+            assertEquals(listOf("Zorlandığın kelimelerin hepsini tekrar et") + all, PaywallText.bullets(PaywallTrigger.MISTAKES, words))
+            assertEquals("Gece ve Sonbahar bahçe temaları", PaywallText.bullets(PaywallTrigger.GARDEN, words).first())
+            assertEquals(all, PaywallText.bullets(PaywallTrigger.LISTS, words))
         }
     }
 

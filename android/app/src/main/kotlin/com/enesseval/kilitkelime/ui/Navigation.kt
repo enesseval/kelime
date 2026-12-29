@@ -471,7 +471,7 @@ fun Avatar(avatar: String, name: String, size: Int) {
     }
 }
 
-/** kelime://word/<id>, kelime://puzzle, kelime://review, kelime://list/<uuid>, …/liste.html?id=, .kelimelist files. */
+/** kelime://word/<id>, kelime://puzzle, kelime://play, kelime://review, kelime://list/<uuid>, …/liste.html?id=, .kelimelist files. */
 private suspend fun handle(intent: Intent, router: AppRouter, app: com.enesseval.kilitkelime.KilitKelimeApp) {
     val uri = intent.data ?: return
     val listLink = uri.scheme == "content" || uri.host == "list" || uri.path?.endsWith("liste.html") == true
@@ -509,8 +509,9 @@ private suspend fun handle(intent: Intent, router: AppRouter, app: com.enesseval
             }
             "puzzle" -> {
                 router.selectTab(Tab.PLAY)
-                router.openPuzzle()
+                if (app.model.read { db -> Learning.hasPuzzle(db) }) router.openPuzzle()
             }
+            "play" -> router.selectTab(Tab.PLAY)
             "review" -> router.startQuickReview()
             "paywall" -> {
                 Analytics.signal(Analytics.Signal.CAMPAIGN_NOTIFICATION_OPENED, mapOf("kind" to (uri.getQueryParameter("kind") ?: "start")))

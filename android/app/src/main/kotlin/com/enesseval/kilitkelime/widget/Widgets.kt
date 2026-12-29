@@ -121,6 +121,10 @@ internal fun openWord(context: Context, card: Card, snapshot: WidgetSnapshot, so
 internal fun openPuzzle(context: Context) =
     actionStartActivity(Intent(Intent.ACTION_VIEW, Uri.parse("kelime://puzzle"), context, MainActivity::class.java))
 
+/** The Play tab, for someone whose languages have no crossword. */
+internal fun openPlay(context: Context) =
+    actionStartActivity(Intent(Intent.ACTION_VIEW, Uri.parse("kelime://play"), context, MainActivity::class.java))
+
 internal fun openApp(context: Context) = actionStartActivity(Intent(context, MainActivity::class.java))
 
 private suspend fun load(context: Context, mode: WidgetMode? = null): WidgetSnapshot? {
@@ -444,7 +448,12 @@ class LargeWidget : GlanceAppWidget() {
                 }
             }
             Spacer(GlanceModifier.defaultWeight())
-            Row(modifier = GlanceModifier.fillMaxWidth().clickable(openPuzzle(context)), verticalAlignment = Alignment.CenterVertically) {
+            if (!snapshot.hasPuzzle) {
+                Column(modifier = GlanceModifier.fillMaxWidth().clickable(openPlay(context))) {
+                    Text("Oyunlar", style = TextStyle(color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Medium))
+                    Text("öğrendiğin kelimelerle", style = TextStyle(color = c.ink2, fontSize = 13.sp))
+                }
+            } else Row(modifier = GlanceModifier.fillMaxWidth().clickable(openPuzzle(context)), verticalAlignment = Alignment.CenterVertically) {
                 MiniGrid(snapshot.puzzleProgress?.cells ?: sampleCells, c)
                 Spacer(GlanceModifier.width(12.dp))
                 val p = snapshot.puzzleProgress

@@ -47,6 +47,8 @@ data class WidgetSnapshot(
     val theme: WidgetThemeID = WidgetThemeID.PAPER,
     /** Android self-test: the word of the previous slot, shown small under the wallpaper's question. */
     val previousCard: Card? = null,
+    /** False: the large widget offers the games where the day's crossword would be. */
+    val hasPuzzle: Boolean = true,
 ) {
     /** Self-test shows the question first, then the answer. */
     enum class Phase { QUESTION, ANSWER }
@@ -110,6 +112,7 @@ object WidgetTimelineBuilder {
         val states = ids.mapNotNull { CardState.fetch(db, it) }.associate { it.cardID to it.state }
         val struggling = strugglingCards(db, 3)
         val puzzle = DailyPuzzleSummary.load(db)
+        val hasPuzzle = Learning.hasPuzzle(db)
         val reviewsByDay = HashMap<LocalDate, Int>()
         fun reviews(at: Instant): Int {
             val day = LocalDates.of(at, zone)
@@ -140,6 +143,7 @@ object WidgetTimelineBuilder {
                     ?.let { WidgetSnapshot.PuzzleCount(it.solved, it.total, it.cells) },
                 theme = prefs.effectiveTheme,
                 previousCard = lastCard,
+                hasPuzzle = hasPuzzle,
             )
             if (resolvedMode == WidgetMode.SELF_TEST) {
                 val cycling = Duration.between(now, entry.slotStart) < selfTestCycleHorizon
