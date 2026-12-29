@@ -26,13 +26,31 @@ h1{font:500 33px/1.08 N;letter-spacing:-.8px}.sub{font-size:15px;line-height:1.3
 .plants{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin-top:auto;height:236px}.plants img{height:auto}.chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:10px 0 18px}.chips span{background:#ffffff1f;border:1px solid #ffffff22;border-radius:20px;padding:7px 12px;font-size:13px;font-weight:600}
 /* E */.big{border:2px solid var(--ac);background:var(--as);border-radius:22px;padding:18px;margin:18px 0 10px}.big .pr{font:600 44px/1 N;letter-spacing:-1.5px;margin:10px 0 6px}.sm{padding:14px 16px;margin-bottom:9px;font-size:15px;font-weight:600}.sm span{margin-left:auto;text-align:right}.sm small{display:block;font-weight:500;font-size:12px;color:var(--i2)}.dot{width:21px;height:21px;border-radius:50%;border:2px solid var(--ln);flex:none}
 /* F */.tl{margin:20px 0 6px 4px;position:relative}.tl:before{content:"";position:absolute;left:14px;top:16px;bottom:66px;width:3px;border-radius:2px;background:linear-gradient(var(--ac),var(--g))}.st{display:flex;gap:16px;margin-bottom:17px;position:relative}.st em{font-style:normal;width:31px;height:31px;border-radius:50%;background:var(--ac);color:var(--oa);display:grid;place-items:center;font-size:12px;font-weight:750;flex:none;box-shadow:0 0 0 5px var(--bg)}.st:last-child em{background:var(--g)}.st b{font-size:12.5px;color:var(--i2);font-weight:650}.st .w{font-size:21px;margin-top:1px}.st p{font-size:13.5px;color:var(--i2);margin-top:2px}
+</style><style>
+.ph{margin:16px auto 14px;width:286px;height:272px;border-radius:44px 44px 0 0;padding:7px 7px 0;background:#0b0b0d;overflow:hidden;position:relative;box-shadow:0 0 0 1px #0002}
+.dark .ph{box-shadow:0 0 0 1px #fff3}
+.scr{height:100%;border-radius:37px 37px 0 0;position:relative;color:#fff;text-align:center;overflow:hidden;padding-top:38px}
+.ios .scr{background:radial-gradient(120% 90% at 95% 5%,#1d1a45 0 38%,#0000 38.6%),radial-gradient(130% 110% at 0% 105%,#5b74c9 0 52%,#0000 52.6%),linear-gradient(150deg,#8b7bb8,#c9b3cf 55%,#5a5bb0)}
+.and .scr{background:linear-gradient(#1d2d47,#24427a 55%,#2f569c)}
+.isl{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:78px;height:22px;border-radius:12px;background:#0b0b0d}
+.cam{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:13px;height:13px;border-radius:50%;background:#0b0b0d}
+.st{position:absolute;top:11px;font:600 12px -apple-system}.d2{font:600 15px system-ui,"Helvetica Neue";opacity:.95}
+.ios .clk{font:600 74px/1 system-ui,"Helvetica Neue";letter-spacing:-2px;margin-top:1px;opacity:.95}
+.and .clk{font:300 62px/1 "Helvetica Neue",system-ui;margin-top:6px;opacity:.92}
+.wid{position:absolute;left:20px;top:150px;width:136px;height:62px;text-align:left;border-radius:15px;background:#ffffff26;padding:9px 11px}
+.wid .w{font:500 21px/1.15 N}.wid .m{font:500 11.5px H;opacity:.85;margin-top:3px}
+.wal{position:absolute;left:22px;top:134px;text-align:left}.wal .w{font:500 36px/1.1 N;color:#fbf7ec}.wal .m{font:500 13.5px H;margin-top:5px;opacity:.92}
 </style><body><script>
 const X='<div class=x>✕</div>',tiles=(on=1)=>`<div class=tiles>${[['Aylık','49,99 TL','her ay'],['Yıllık','399,99 TL','ayda 33,33 TL'],['Ömür boyu','699,99 TL','tek ödeme']].map((t,i)=>`<div class="t ${i==on?'on':''}">${i==1?'<div class=bd>%33 tasarruf</div>':''}<b>${t[0]}</b><i>${t[1].replace(' TL','')}<small style="font-size:12px;color:inherit"> TL</small></i><small>${t[2]}</small></div>`).join('')}</div>`
 const foot=(c='7 gün ücretsiz dene',l='7 gün sonra yılda 399,99 TL. Deneme bitmeden en az 24 saat önce iptal edersen ücret alınmaz.')=>`<div class=cta>${c}</div><div class=lg>${l}</div><div class=lk><span>Geri yükle</span><span>Koşullar</span><span>Gizlilik</span></div>`
 const ck=a=>`<div class=ck>${a.map(t=>`<div><s>✓</s>${t}</div>`).join('')}</div>`
-const V=[['1.5 Pro sayfası',`<div class="c pad"><h1>Telefonuna baktıkça öğren</h1><p class=sub>İngilizce ücretsiz. Pro ile Almanca da açılır.</p></div>
-<div class=lock><div class=dt>7 Ocak Perşembe</div><div class=tm>09:41</div><div class=gl><div class=w>thrive</div><div class=tr>gelişmek</div></div><div class=gl><div class=w>der Schlüssel</div><div class=tr>anahtar</div></div></div>
-${ck(['Almanca 575 kelime (ilk 100 ücretsiz)',"Günde 24'e kadar yeni kelime",'Sınırsız kendi listen ve bulmaca arşivi'])}<div class=ft>${tiles()}<div class=cta>7 gün ücretsiz dene</div><div style="font-size:13.5px;line-height:1.35;color:var(--ink);text-align:center;margin:9px 6px 4px;font-weight:550">7 gün ücretsiz, sonra yılda 399,99 TL</div><div class=lg style="margin-top:0">Deneme bitmeden en az 24 saat önce iptal edersen ücret alınmaz.</div><div class=lk><span>Geri yükle</span><span>Koşullar</span><span>Gizlilik</span></div></div>`]]
+const chk=a=>ck(a),foot2=`<div class=ft>${tiles()}<div class=cta>7 gün ücretsiz dene</div><div style="font-size:13.5px;line-height:1.35;text-align:center;margin:9px 6px 4px;font-weight:550">7 gün ücretsiz, sonra yılda 399,99 TL</div><div class=lg style="margin-top:0">Deneme bitmeden en az 24 saat önce iptal edersen ücret alınmaz.</div><div class=lk><span>Geri yükle</span><span>Koşullar</span><span>Gizlilik</span></div></div>`;
+const ios=(w,m)=>`<div class="ph ios"><div class=scr><div class=isl></div><div class=d2>7 Ocak Perşembe</div><div class=clk>9:41</div><div class=wid><div class=w>${w}</div><div class=m>${m}</div></div></div></div>`;
+const and=(w,m)=>`<div class="ph and"><div class=scr><div class=cam></div><div class=clk>09:41</div><div class=wal><div class=w>${w}</div><div class=m>${m}</div></div></div></div>`;
+const pg=(t,sub,ph,l)=>[t,`<div class="c pad"><h1>Telefonuna baktıkça öğren</h1><p class=sub>${sub}</p></div>${ph}${chk(l)}${foot2}`];
+const both=['Almanca 575 kelime (ilk 100 ücretsiz)',"Günde 24'e kadar yeni kelime",'Sınırsız kendi listen ve bulmaca arşivi'],de=['Almanca 575 kelimenin tamamı',"Günde 24'e kadar yeni kelime",'Bulmaca arşivinin tamamı'];
+const S1='İngilizce ücretsiz. Pro ile Almanca da açılır.',S2='İlk 100 kelime ücretsiz. Pro ile hepsi açılır.';
+const V=[pg('iPhone',S1,ios('der Schlüssel','isim · anahtar'),both),pg('Android',S1,and('der Schlüssel','isim · anahtar'),both),pg('iPhone · yalnız Almanca öğrenen',S2,ios('die Reise','isim · yolculuk'),de)];
 const q=new URLSearchParams(location.search);if(q.has('dark'))document.body.classList.add('dark')
 V.forEach(v=>document.body.insertAdjacentHTML('beforeend',`<div><div class=lab>${v[0]}</div><div class="p ${v[2]||''}">${X}${v[1]}</div></div>`))
 document.fonts.ready.then(()=>{const o=[...document.querySelectorAll('.p')].map((p,i)=>{const f=p.getBoundingClientRect(),l=p.lastElementChild.getBoundingClientRect();return (i+1)+':'+Math.round(f.bottom-l.bottom)+'/'+(p.scrollHeight-p.clientHeight)});document.title='son boşluk '+o.join(' ')})

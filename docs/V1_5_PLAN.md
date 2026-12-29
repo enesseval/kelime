@@ -84,3 +84,28 @@ Kelime, liste adı gibi içerik gönderilmez.
 - 100 sınırı: ücretsiz, denemede, Pro, Pro bitince; ilerleme korunur. Yalnız Almanca / ikisi / hiçbiri.
 - Pro sayfası: 3 plan × deneme var/yok × fiyat durumları × açık/koyu × en büyük yazı × küçük ekran, kampanya şeritli ve şeritsiz.
 - Cihazda: widget'ta uzun Almanca kelime, ses, ses olmayan cihaz.
+
+## 8. Yalnız Almanca öğrenen (kullanıcı kararı 29.12, 2., 4. ve 5. bölümün yerine geçen yerler dahil)
+
+Neden: amacı Almanca olan kullanıcı İngilizce görmemeli. Almanca yalnız bir deste değil, **öğrenilen dil** seçimidir.
+
+- **Ayar** `learningLanguage`: `en` / `de` / `both`. Güncelleyen herkes `en` kalır. Almanca dosyası yoksa ayar yok sayılır, hep `en`.
+- **İlk açılış:** tanıtımdan sonraki ilk soru **"Hangi dili öğrenmek istiyorsun?"**: **"İngilizce"**, **"Almanca"** (altında "A1 ve A2"), **"İkisi de"**.
+  `de` seçilince seviye sorusu, seviye testi ve sınav soruları atlanır; örnek kelimeler ve widget önizlemeleri Almanca olur. `en`: bugünkü akış. `both`: bugünkü akış, Almanca destesi de açılır.
+- **Sonradan:** Profil › **"Öğrendiğim dil"**. Almanca sayfasındaki anahtar `en` ↔ `both` yapar; ilk açışta sorulan sorudaki "Yalnız Almanca" `de` yapar.
+  Geçişte hiçbir ilerleme silinmez; geri dönünce eski desteler ve İngilizce ilerleme aynen gelir. Seri ortaktır.
+- **`de` seçiliyken uygulamada tek İngilizce kelime görünmez.** Ekran ekran:
+  - Bugün, günün kelimesi, sayaçlar, haftalık özet, bahçe, bildirim metinleri, widget'lar, Watch: yalnız Almanca kelimeler. Bahçe yalnız Almanca bitkileri gösterir; `both`'ta ikisini.
+  - Kurs yerine **"Konular"**: 19 konu dosya sırasıyla, her birinde ilerleme; dokununca konunun kelimeleri ve **"Çalış"** (o konunun Hızlı Tekrar turu). Kilitli kelimeler 3. bölümdeki gibi.
+  - Oyunlar Almanca kelimelerle oynanır (şık ve cümle Almanca). Kelime Avı ızgarasında Ä Ö Ü ß bulunabilir. Harf yazdıran oyunda yalnız A-Z harfli kelimeler sorulur.
+  - Bulmacalar (günlük, arşiv, kişisel) Almanca: yalnız A-Z harfli, artikelsiz kelimeler; ipucu Türkçe anlam. Havuz kullanıcıya açık kelimelerdir (ücretsizde ilk 100). Havuz bir bulmacaya yetmezse o bulmaca kartı gizlenir; bozuk ya da yarım bulmaca çıkmaz. Almanca bulmacanın kaydı İngilizceninkinden ayrı tutulur.
+  - Gizlenir: sınav listeleri ve sınav planı, YDS satışı, Mini Deneme, seviye testi, Keşfet, kendi listeler, liste davetleri. Gelen bir liste linki açılırsa: **"Bu liste İngilizce. Açmak için Profil'den İngilizceyi de aç."**
+- **`both`:** Oyna'nın üstünde **"İngilizce | Almanca"** seçimi (son seçim hatırlanır); Bugün'de İngilizce kurs ve altında "Konular" satırı; kelimeler karışık gelir.
+- **Pro sayfası `de`:** alt başlık **"İlk 100 kelime ücretsiz. Pro ile hepsi açılır."**; maddeler **"Almanca {N} kelimenin tamamı"**, **"Günde 24'e kadar yeni kelime"**, **"Bulmaca arşivinin tamamı"**.
+- **Pro sayfasındaki kilit ekranı (5. bölümdeki iki kartın yerine), `design/pro-1-5/`:** telefonun üst yarısı, o platformun **gerçek** görünümüyle.
+  - iPhone: tarih, saat, saatin altında **tek** dikdörtgen widget, gerçek ölçüsünde ve solda (saat altında tek sıra vardır; iki geniş widget alt alta olamaz). Uygulamadaki `RectangularWidgetView` aynen kullanılır, taklidi çizilmez.
+  - Android: kelime, saatin altında duvar kâğıdına yazılı; uygulamanın kendi duvar kâğıdı çizimiyle aynı yazı, yer ve renk.
+  - Bir seferde tek kelime, 2,5 sn'de bir değişir: `en`/`both` thrive → der Schlüssel → eager → die Reise; `de` der Schlüssel → die Reise → das Geschenk. Kelime altı satırı gerçek widget'taki gibi ("isim · anahtar").
+  - Aynı kural bütün önizlemelerde (ilk açılış, ayarlar, Yenilikler): gerçekte olamayacak bir yerleşim gösterilmez.
+- **Ölçüm:** `onboarding` bitiş sinyaline `language`; değişince `language.changed` {`to`}.
+- **Test:** `de` seçiliyken her havuz ve ekran metninde İngilizce kart olmadığı; `en` ve dosyasız durumda her şeyin 1.4.4 ile aynı olduğu; en→de→en ilerleme ve desteler; ücretsiz `de` ile 30 günün bulmacaları üretilebiliyor.
