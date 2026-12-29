@@ -33,14 +33,14 @@ struct WidgetPaywall: View {
                         .padding(.horizontal, 12)
                         .background(Palette.greenBackground, in: Capsule())
                 }
-                Text(app.learning.wording(PaywallText.headline(request.trigger, german: app.germanCount, deck: request.deck)))
+                Text(app.learning.wording(PaywallText.headline(request.trigger, languages: app.languages, deck: request.deck)))
                     .font(KelimeFont.english(compact ? 27 : 33, relativeTo: .largeTitle))
                     .tracking(-0.8)
                     .lineLimit(compact ? 1 : nil)
                     .minimumScaleFactor(0.8)
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(PaywallText.germanReason(request.trigger, german: app.germanCount, learning: app.learning)
+                Text(PaywallText.reason(request.trigger, languages: app.languages, learning: app.learning)
                     ?? app.learning.wording(paywallSubtitle(request.trigger)))
                     .font(KelimeFont.ui(compact ? 13 : 15, relativeTo: .subheadline))
                     .foregroundStyle(Palette.ink2)
@@ -50,11 +50,11 @@ struct WidgetPaywall: View {
             .padding(.horizontal, 12)
 
             PaywallLockScreen(
-                cards: SampleContent.paywallWords(learning: app.learning, german: app.germanCount),
+                cards: SampleContent.paywallWords(learning: app.learning, languages: app.languages),
                 scale: Self.previews[step].scale, height: Self.previews[step].height)
 
             VStack(alignment: .leading, spacing: compact ? 4 : 9) {
-                ForEach(PaywallText.bullets(request.trigger, german: app.germanCount, learning: app.learning), id: \.self) { line in
+                ForEach(PaywallText.bullets(request.trigger, languages: app.languages, learning: app.learning), id: \.self) { line in
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Image(systemName: "checkmark")
                             .font(.system(size: 11, weight: .heavy))

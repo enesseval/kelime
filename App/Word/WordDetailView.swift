@@ -35,8 +35,8 @@ struct WordDetailView: View {
                             .foregroundStyle(item.favorite ? Palette.amber : Palette.ink2)
                     }
                     .accessibilityLabel(item.favorite ? "Favorilerden çıkar" : "Favorilere ekle")
-                    // German words are not shared in 1.5.
-                    if !item.card.isGerman {
+                    // Words of other languages are not shared in 1.5.
+                    if item.card.isEnglish {
                         Button { sharing = true } label: {
                             Text("Paylaş").font(KelimeFont.ui(14, weight: .semibold, relativeTo: .subheadline))
                         }
@@ -82,9 +82,9 @@ struct WordDetailView: View {
                     }
                     wordTitle(item)
                     if item.card.pluralOnly == true {
-                        pluralLine(German.pluralOnlyLine)
+                        pluralLine(LanguageDeck.pluralOnlyLine)
                     } else if let plural = item.card.displayPlural {
-                        pluralLine(German.pluralLine(plural))
+                        pluralLine(LanguageDeck.pluralLine(plural))
                     }
                     HStack(spacing: 12) {
                         if Speaker.shared.canSpeak(item.card) {
@@ -180,7 +180,7 @@ struct WordDetailView: View {
             .foregroundStyle(Palette.ink2)
     }
 
-    /// A German word past the free ones: the word, no meaning, example or note.
+    /// A word past the free ones: the word, no meaning, example or note.
     private func locked(_ item: WordItem) -> some View {
         ReadableScrollView {
             VStack(alignment: .leading, spacing: 18) {
@@ -191,10 +191,10 @@ struct WordDetailView: View {
                         .foregroundStyle(Palette.ink2)
                 }
                 wordTitle(item)
-                Label(German.lockedText, systemImage: "lock.fill")
+                Label(LanguageDeck.lockedText, systemImage: "lock.fill")
                     .font(KelimeFont.ui(17, relativeTo: .body))
                     .foregroundStyle(Palette.ink2)
-                Button(German.proButton) { model.router.showPaywall(.german) }
+                Button(LanguageDeck.proButton) { model.router.showPaywall(.language) }
                     .buttonStyle(PrimaryButtonStyle(height: 52))
             }
             .padding(.horizontal, 20)

@@ -71,7 +71,7 @@ struct WidgetRenderTests {
         let long = Card(id: "de-a2-testlong", word: "Testwortsammlung", pos: .noun, level: .a2, tr: ["deneme sözcüğü"],
                         exampleEN: "Das ist ein Test.", exampleTR: "Bu bir deneme.", lang: "de", article: "die")
         let rect = CGSize(width: 172, height: 76)
-        for (name, card) in [("german", s.schluessel), ("german-long", long)] {
+        for (name, card) in [("german", Language.german.samples[0]), ("german-long", long)] {
             try render("small-\(name)", SmallWidgetView(entry: s.snapshot(card, state: .new)), size: CGSize(width: 170, height: 170))
             try render("medium-\(name)", MediumCardWidgetView(entry: s.snapshot(card)), size: CGSize(width: 364, height: 170))
             try render("lock-rect-\(name)", RectangularWidgetView(entry: s.snapshot(card, mode: .card)), size: rect, surface: .lock)

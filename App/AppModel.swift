@@ -32,12 +32,12 @@ final class AppModel {
     }
     /// The exam of the current goal (nil: daily), for the YDS plan's entry points.
     private(set) var goalExam: DeckID?
-    /// The language(s) studied; `en` without German words in the build.
+    /// The languages studied; `en` without words of another language in the build.
     private(set) var learning: LearningLanguage = .en {
         didSet { LearnedWording.learning = learning }
     }
-    /// German words in the build; 0 keeps everything German hidden.
-    private(set) var germanCount = 0
+    /// The other languages the build has words of; empty keeps everything about them hidden.
+    private(set) var languages: [LanguageCount] = []
     /// A message for the main screen's toast, set by sheets that close right after an action.
     var pendingToast: String?
     /// True until the user finishes onboarding.
@@ -56,8 +56,8 @@ final class AppModel {
     /// celebration do not open by themselves.
     var welcomeThisLaunch = false
     @ObservationIgnored var presentingWelcome = false
-    /// "Almancaya bak" on "Almanca geldi": the German page opens once that screen is gone.
-    var germanAfterWelcome = false
+    /// The button of the new-language page: where to go once that screen is gone.
+    var languageAfterWelcome: WhatsNew.Announcement?
 
     /// This launch came from a widget, a link or a notification: Yenilikler waits for a normal one.
     var openedByLink = false
@@ -102,7 +102,7 @@ final class AppModel {
         router.trialSummary = request
     }
 
-    /// The "Almanca geldi" screen, once, after the home screen has loaded. A launch by widget, link or
+    /// The new-language screen, once, after the home screen has loaded. A launch by widget, link or
     /// notification, a pending end-of-trial summary and any other full-screen page push it to a later launch.
     func presentWhatsNewIfDue() async {
         guard database != nil, !showOnboarding, !DevScreen.isShots, !presentingWelcome else { return }
@@ -126,23 +126,27 @@ final class AppModel {
         }
         try? await database?.writer.write { db in try WhatsNew.markSeen(db: db) }
         welcomeThisLaunch = true
-        router.whatsNew = WhatsNewRequest(plants: [], german: true)
+        router.whatsNew = WhatsNewRequest(plants: [], languagePage: true)
     }
 
-    /// Geliştirici: "Almanca geldi" or the 1.4.0 pages for a look; writes nothing, sends no signal.
-    func devShowWhatsNew(german: Bool = false) async {
+    /// Geliştirici: the new-language page or the 1.4.0 pages for a look; writes nothing, sends no signal.
+    func devShowWhatsNew(languagePage: Bool = false) async {
         guard DevTools.isAvailable, router.whatsNew == nil else { return }
         let clock = clock
         let plants = await read { db in try Garden.plants(db: db, today: clock.today) } ?? []
-        router.whatsNew = WhatsNewRequest(plants: plants, preview: true, german: german)
+        router.whatsNew = WhatsNewRequest(plants: plants, preview: true, languagePage: languagePage)
     }
 
-    /// After "Almanca geldi" has closed.
+    /// After the new-language page has closed: one language opens its page, several open Profil.
     func welcomeClosed() {
-        guard germanAfterWelcome else { return }
-        germanAfterWelcome = false
-        Analytics.signal("german.opened", ["source": "whatsnew"])
-        router.openGerman()
+        guard let chosen = languageAfterWelcome else { return }
+        languageAfterWelcome = nil
+        if chosen.opensSettings {
+            router.tab = .settings
+        } else if let language = languages.first?.language {
+            Analytics.signal("lang.opened", ["source": "whatsnew", "language": language.code])
+            router.openLanguage(language.code)
+        }
     }
 
     /// "Bahçeme git": the Bahçe screen on Bugün.
@@ -205,11 +209,13 @@ final class AppModel {
         if !DevTools.isAvailable { DevClock.dayOffset = 0 }
         phase = .launching(step: .openDatabase, progress: 0)
         let contentURL = Bundle.main.url(forResource: "cards", withExtension: "json", subdirectory: "Content")
-        // Not in the repository: a build without the file has no German at all.
-        let germanURL = Bundle.main.url(forResource: "almanca", withExtension: "json", subdirectory: "Content")
+        // Not in the repository: a build without a language's file has none of that language.
+        let languageURLs = Dictionary(uniqueKeysWithValues: Languages.extras.compactMap { language in
+            language.file.flatMap { Bundle.main.url(forResource: $0, withExtension: "json", subdirectory: "Content") }.map { (language.code, $0) }
+        })
         do {
             let downloaded = (try? AppConfig.sharedContainerURL()).map(ContentUpdater.downloadedURL(in:))
-            let db = try await AppBootstrap.run(contentURL: contentURL, downloadedURL: downloaded, germanURL: germanURL, progress: { step, progress in
+            let db = try await AppBootstrap.run(contentURL: contentURL, downloadedURL: downloaded, languageURLs: languageURLs, progress: { step, progress in
                 Task { @MainActor [weak self] in
                     guard let self, case .launching = self.phase else { return }
                     self.phase = .launching(step: step, progress: progress)
@@ -218,7 +224,7 @@ final class AppModel {
             // An update that changes the content model starts everyone over once.
             _ = try? await db.writer.write { db in try ProgressReset.resetIfNeeded(db: db) }
             learning = (try? await db.reader.read { db in try LearningLanguage.current(db: db) }) ?? .en
-            germanCount = (try? await db.reader.read { db in try German.count(db: db) }) ?? 0
+            languages = (try? await db.reader.read { db in try LanguageDeck.summaries(db: db) }) ?? []
             showOnboarding = !((try? await db.reader.read { db in try Settings.bool(.onboardingDone, in: db) }) ?? false)
             let earliest = try? await db.reader.read { db in try ShareMomentQueries.earliestDay(db: db) }
             ShareMoments.noteLaunch(today: clock.today, earliest: earliest ?? nil)
@@ -244,7 +250,7 @@ final class AppModel {
                 Task { try? await Task.sleep(for: .seconds(3)); await devShowTrialSummary() }
             }
             if UserDefaults.standard.bool(forKey: "showWelcome") {
-                Task { try? await Task.sleep(for: .seconds(3)); await devShowWhatsNew(german: true) }
+                Task { try? await Task.sleep(for: .seconds(3)); await devShowWhatsNew(languagePage: true) }
             }
             if UserDefaults.standard.object(forKey: "showWhatsNew") != nil {
                 Task { try? await Task.sleep(for: .seconds(3)); await devShowWhatsNew() }
@@ -477,36 +483,36 @@ final class AppModel {
         }
     }
 
-    // MARK: - German
+    // MARK: - Languages
 
-    /// The German page's "Widget'ımda göster" switch.
-    func setGermanShown(_ shown: Bool, onlyGerman: Bool = false) async {
+    /// A language page's "Widget'ımda göster" switch.
+    func setShown(_ language: Language, _ shown: Bool, onlyThis: Bool = false) async {
         await write(rebuildQueue: true, replaceCurrent: true) { db in
-            try German.setShown(shown, onlyGerman: onlyGerman, db: db)
+            try LanguageDeck.setShown(language, shown, onlyThis: onlyThis, db: db)
         }
         if shown {
-            Analytics.signal("german.enabled", ["mode": onlyGerman ? "only" : "both"])
+            Analytics.signal("lang.enabled", ["language": language.code, "mode": onlyThis ? "only" : "both"])
         } else {
-            Analytics.signal("german.disabled")
+            Analytics.signal("lang.disabled", ["language": language.code])
         }
     }
 
-    /// Profil › "Öğrendiğim dil" and the onboarding question. Nothing is deleted: the other
-    /// language's decks, lists and progress come back with it.
-    func setLearningLanguage(_ language: LearningLanguage, signal: Bool = true) async {
+    /// Profil › "Öğrendiğim diller" and the onboarding question. Nothing is deleted: a language's
+    /// decks, lists and progress come back with it.
+    func setLearningLanguage(_ languages: LearningLanguage, signal: Bool = true) async {
         await write(rebuildQueue: true, replaceCurrent: true) { db in
-            try LearningLanguage.set(language, db: db)
-            if language.hasGerman { try Settings.set(.germanAsked, true, in: db) }
+            try LearningLanguage.set(languages, db: db)
+            if !languages.extras.isEmpty { try Settings.set(.languageAsked, true, in: db) }
         }
-        learning = language
-        if signal { Analytics.signal("language.changed", ["to": language.rawValue]) }
+        learning = languages
+        if signal { Analytics.signal("language.changed", ["to": languages.stored]) }
     }
 
-    /// Oyna's "İngilizce | Almanca" for someone learning both.
+    /// Oyna's language picker for someone learning several.
     func setPlayLanguage(_ code: String) async {
         await write(rebuildQueue: false) { db in
             try LearningLanguage.setPlayCode(code, db: db)
-            try GermanPuzzle.keepToday(clock: .system, db: db)
+            try LanguagePuzzle.keepToday(clock: .system, db: db)
         }
     }
 
@@ -518,7 +524,7 @@ final class AppModel {
     func refreshGoal() async {
         learning = await read { db in try LearningLanguage.current(db: db) } ?? .en
         // Keşfet is other people's English lists.
-        if learning == .de && router.tab == .discover { router.tab = .today }
+        if !learning.hasEnglish && router.tab == .discover { router.tab = .today }
         let clock = clock
         goalExam = (await read { db in try ExamGoal.current(db: db, clock: clock)?.exam }) ?? nil
     }
@@ -645,7 +651,7 @@ final class AppModel {
     func importList(from url: URL) async -> String {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        if learning == .de { return LearningLanguage.englishListMessage }
+        if !learning.hasEnglish { return LearningLanguage.englishListMessage }
         guard let data = try? Data(contentsOf: url), let shared = try? SharedList.decode(data) else {
             return "Bu dosya bir kelime listesi değil"
         }
@@ -665,7 +671,7 @@ final class AppModel {
         // The level may have changed: the word on the widget now must come from the new course too.
         await WidgetRefresher.rebuild(database, includingCurrent: true)
         dataVersion += 1
-        UsageCounter.count(.onboardingDone, parameters: ["language": learning.rawValue])
+        UsageCounter.count(.onboardingDone, parameters: ["language": learning.stored])
         if choices.reminderMinutes != nil { await rescheduleReminder() }
         showOnboarding = false
     }

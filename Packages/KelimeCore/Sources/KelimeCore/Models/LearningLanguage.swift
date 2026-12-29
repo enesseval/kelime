@@ -1,97 +1,104 @@
 import Foundation
 import GRDB
 
-/// Which language the learner studies (docs/V1_5_PLAN.md §8). Everything that puts words in
-/// front of them takes the active languages from here; nothing about progress is deleted when
-/// it changes. Without a German file it is always `en`.
-public enum LearningLanguage: String, CaseIterable, Sendable, Codable {
-    case en, de, both
+/// Which languages the learner studies (docs/V1_5_PLAN.md §8 and §9): at least one. Everything
+/// that puts words in front of them takes the active languages from here; nothing about
+/// progress is deleted when it changes. A language without words in the build does not count.
+public struct LearningLanguage: Sendable, Equatable {
+    /// In registry order, never empty.
+    public let codes: [String]
 
-    /// The languages whose words show.
-    public var codes: [String] {
-        switch self {
-        case .en: ["en"]
-        case .de: [German.language]
-        case .both: ["en", German.language]
-        }
+    public static let en = LearningLanguage([Language.english.code])
+
+    public init(_ codes: some Sequence<String>) {
+        let wanted = Set(codes)
+        let known = Languages.all.map(\.code).filter(wanted.contains)
+        self.codes = known.isEmpty ? [Language.english.code] : known
     }
 
-    public var hasEnglish: Bool { self != .de }
-    public var hasGerman: Bool { self != .en }
-
-    // MARK: Texts (docs/V1_5_PLAN.md §8)
-
-    public var title: String {
-        switch self {
-        case .en: "İngilizce"
-        case .de: "Almanca"
-        case .both: "İkisi de"
-        }
+    /// The stored text: "en,de". Before §9 it was one of `en`, `de`, `both`.
+    public init(stored: String) {
+        self.init(stored == "both" ? [Language.english.code, Language.german.code] : stored.split(separator: ",").map(String.init))
     }
 
-    /// Under the choice.
-    public var subtitle: String? { self == .de ? "A1 ve A2" : nil }
+    public var stored: String { codes.joined(separator: ",") }
+
+    public func has(_ code: String) -> Bool { codes.contains(code) }
+    public var hasEnglish: Bool { has(Language.english.code) }
+    /// The learned languages other than English.
+    public var extras: [Language] { Languages.extras.filter { has($0.code) } }
+
+    /// The set with `code` turned on or off; turning the last one off falls back to English.
+    public func with(_ code: String, on: Bool) -> LearningLanguage {
+        LearningLanguage(on ? codes + [code] : codes.filter { $0 != code })
+    }
+
+    /// The language a text about the learner names, and counters count: English when it is on,
+    /// otherwise the first learned one.
+    public var main: Language { hasEnglish ? .english : extras.first ?? .english }
+    public var countCode: String { main.code }
+
+    // MARK: Texts
 
     public static let question = "Hangi dili öğrenmek istiyorsun?"
-    public static let questionHint = "Sonra Profil'den değiştirebilirsin."
-    public static let settingsSection = "DİL"
-    public static let settingsRow = "Öğrendiğim dil"
-    /// A shared list link opened while only German is learned.
+    public static let questionHint = "Birden fazla seçebilirsin."
+    public static let settingsSection = "ÖĞRENDİĞİM DİLLER"
+    /// A shared list link opened while English is off.
     public static let englishListMessage = "Bu liste İngilizce. Açmak için Profil'den İngilizceyi de aç."
-    public static let germanAccountLine = "Pro üyeliğin hesabına bağlanır; cihazlarında da açılır."
-    public static let germanProLine = "Almanca kelimelerin tamamı, sana özel bulmaca ve daha fazlası"
-
-    /// "İngilizce" in a text about the learner becomes "Almanca" when only German is learned.
-    public func wording(_ text: String) -> String {
-        // With a suffix the vowels change too: "İngilizceyle" is "Almancayla".
-        guard self == .de else { return text }
-        return text.replacingOccurrences(of: "İngilizceyle", with: "Almancayla")
-            .replacingOccurrences(of: "İngilizcesi", with: "Almancası")
-            .replacingOccurrences(of: "İngilizce", with: "Almanca")
+    public static let accountLineWithoutEnglish = "Pro üyeliğin hesabına bağlanır; cihazlarında da açılır."
+    public var proLineWithoutEnglish: String {
+        "\(codes.count > 1 ? "Dillerindeki" : main.name) kelimelerin tamamı, sana özel bulmaca ve daha fazlası"
     }
 
-    /// The one language of counters and share texts ("İngilizce kelime" / "Almanca kelime").
-    public var countCode: String { self == .de ? German.language : "en" }
+    /// "İngilizce" in a text about the learner becomes the learned language when English is off.
+    public func wording(_ text: String) -> String {
+        guard !hasEnglish else { return text }
+        // With a suffix the vowels change too: "İngilizceyle" is "Almancayla".
+        let language = main, english = Language.english
+        return text.replacingOccurrences(of: english.withForm, with: language.withForm)
+            .replacingOccurrences(of: english.possessive, with: language.possessive)
+            .replacingOccurrences(of: english.dative, with: language.dative)
+            .replacingOccurrences(of: english.name, with: language.name)
+    }
 
     public static func current(db: Database) throws -> LearningLanguage {
-        guard let stored = try Settings.string(.learningLanguage, in: db).flatMap(LearningLanguage.init(rawValue:)),
-              stored != .en, try German.isAvailable(db: db) else { return .en }
-        return stored
+        guard let stored = try Settings.string(.learningLanguage, in: db) else { return .en }
+        let wanted = LearningLanguage(stored: stored)
+        if wanted == .en { return .en }
+        let available = Set([Language.english.code] + (try LanguageDeck.available(db: db).map(\.code)))
+        return LearningLanguage(wanted.codes.filter(available.contains))
     }
 
     public static func set(_ language: LearningLanguage, db: Database) throws {
-        try Settings.set(.learningLanguage, language.rawValue, in: db)
+        try Settings.set(.learningLanguage, language.stored, in: db)
     }
 
-    /// The language of the games and puzzles: with both, the one last picked in Oyna.
+    /// The language of the games and puzzles: with several, the one last picked in Oyna.
     public static func playCode(db: Database) throws -> String {
         let learning = try current(db: db)
-        guard learning == .both else { return learning.countCode }
-        return try Settings.string(.playLanguage, in: db) == German.language ? German.language : "en"
+        guard learning.codes.count > 1 else { return learning.codes[0] }
+        let picked = try Settings.string(.playLanguage, in: db)
+        return picked.flatMap { learning.has($0) ? $0 : nil } ?? learning.codes[0]
     }
 
     public static func setPlayCode(_ code: String, db: Database) throws {
         try Settings.set(.playLanguage, code, in: db)
     }
 
-    /// The decks the widget and reviews draw from in this language: German takes the place of
-    /// the English decks or joins them, and the enabled English decks are kept as they are.
+    /// The decks the widget and reviews draw from: the enabled English decks while English is
+    /// on, and each other learned language's deck. The enabled decks are kept as they are.
     public func decks(enabled: [DeckID]) -> [DeckID] {
-        switch self {
-        case .en: DeckID.english(enabled)
-        case .de: [.almanca]
-        case .both: DeckID.english(enabled) + [.almanca]
-        }
+        (hasEnglish ? DeckID.english(enabled) : []) + extras.map(DeckID.language)
     }
 }
 
 /// The words that must not be put in front of the learner right now.
 public enum HiddenWords {
-    /// Ids of cards in another language than the learned one, and of locked German words.
+    /// Ids of cards in a language that is not learned, and of locked words.
     public static func ids(db: Database, now: Date = AppClock.system.now) throws -> Set<String> {
-        let language = try LearningLanguage.current(db: db)
-        var hidden = try Set(String.fetchAll(db, SQLRequest<String>("SELECT id FROM card WHERE lang NOT IN \(language.codes)")))
-        if language.hasGerman { hidden.formUnion(try German.lockedIDs(db: db, now: now)) }
+        let learning = try LearningLanguage.current(db: db)
+        var hidden = try Set(String.fetchAll(db, SQLRequest<String>("SELECT id FROM card WHERE lang NOT IN \(learning.codes)")))
+        if !learning.extras.isEmpty { hidden.formUnion(try LanguageDeck.lockedIDs(db: db, now: now)) }
         return hidden
     }
 }

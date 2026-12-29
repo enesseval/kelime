@@ -1,38 +1,51 @@
 import Foundation
 
-/// The 1.5 Pro page's words (docs/V1_5_PLAN.md §5 and §8). `german` is the number of German words
-/// in the build; 0 means there is no German, and the headline and reason are the ones from before.
+/// The 1.5 Pro page's words (docs/V1_5_PLAN.md §5, §8 and §9). `languages` are the languages the
+/// build has words of beyond English; with none, the headline and reason are the ones from before.
 public enum PaywallText {
     public enum Plan: Sendable, CaseIterable { case monthly, annual, lifetime }
 
-    public static let germanHeadline = "Telefonuna baktıkça öğren"
-    public static let germanSubtitle = "İngilizce ücretsiz. Pro ile Almanca da açılır."
-    public static let onlyGermanSubtitle = "İlk 100 kelime ücretsiz. Pro ile hepsi açılır."
-    /// The `german` reason in a build without German words.
-    public static let germanMissingSubtitle = "Almanca kelimelerin tamamı Pro ile açılır."
+    public static let languagesHeadline = "Telefonuna baktıkça öğren"
+    public static func subtitle(_ languages: [LanguageCount]) -> String {
+        languages.count == 1
+            ? "İngilizce ücretsiz. Pro ile \(languages[0].language.also) açılır."
+            : "İngilizce ücretsiz. Pro ile diğer diller de tamamen açılır."
+    }
+    public static let onlyOtherSubtitle = "İlk 100 kelime ücretsiz. Pro ile hepsi açılır."
+    /// The `language` reason in a build without words of another language.
+    public static let missingSubtitle = "Kelimelerin tamamı Pro ile açılır."
+
+    /// Every word of the learned languages, while English is off; nil without one in the build.
+    static func allWords(_ learning: LearningLanguage, _ languages: [LanguageCount]) -> String? {
+        let own = languages.filter { learning.has($0.language.code) }
+        guard !learning.hasEnglish, let first = own.first else { return nil }
+        return own.count == 1
+            ? "\(first.language.name) \(first.count) kelimenin tamamı"
+            : "\(own.count) dilde \(own.reduce(0) { $0 + $1.count }) kelimenin tamamı"
+    }
 
     /// The triggers that speak of the app as a whole.
     private static func isGeneral(_ trigger: PaywallTrigger) -> Bool {
-        [.base, .moment, .german].contains(trigger)
+        [.base, .moment, .language].contains(trigger)
     }
 
-    public static func headline(_ trigger: PaywallTrigger, german: Int, deck: DeckID? = nil) -> String {
-        german > 0 && isGeneral(trigger) ? germanHeadline : trigger.headline(deck: deck)
+    public static func headline(_ trigger: PaywallTrigger, languages: [LanguageCount], deck: DeckID? = nil) -> String {
+        !languages.isEmpty && isGeneral(trigger) ? languagesHeadline : trigger.headline(deck: deck)
     }
 
-    /// The German reason line, or nil for the trigger's own one.
-    public static func germanReason(_ trigger: PaywallTrigger, german: Int, learning: LearningLanguage) -> String? {
-        if german == 0 { return trigger == .german ? germanMissingSubtitle : nil }
+    /// The reason line about the languages, or nil for the trigger's own one.
+    public static func reason(_ trigger: PaywallTrigger, languages: [LanguageCount], learning: LearningLanguage) -> String? {
+        if languages.isEmpty { return trigger == .language ? missingSubtitle : nil }
         guard isGeneral(trigger) else { return nil }
-        return learning == .de ? onlyGermanSubtitle : germanSubtitle
+        return learning.hasEnglish ? subtitle(languages) : onlyOtherSubtitle
     }
 
     /// Three lines; the feature the page opened for goes first, at most four.
-    public static func bullets(_ trigger: PaywallTrigger, german: Int, learning: LearningLanguage) -> [String] {
+    public static func bullets(_ trigger: PaywallTrigger, languages: [LanguageCount], learning: LearningLanguage) -> [String] {
         let daily = "Günde 24'e kadar yeni kelime"
         let garden = "Gece ve Sonbahar bahçe temaları"
-        if learning == .de && german > 0 {
-            let all = ["Almanca \(german) kelimenin tamamı", daily, "Bulmaca arşivinin tamamı"]
+        if let words = allWords(learning, languages) {
+            let all = [words, daily, "Bulmaca arşivinin tamamı"]
             return switch trigger {
             case .garden: [garden] + all
             case .rotation: [daily] + all.filter { $0 != daily }
@@ -41,11 +54,15 @@ public enum PaywallText {
             default: all
             }
         }
-        let words = german > 0 ? "Almanca \(german) kelime (ilk 100 ücretsiz)" : nil
+        let words: String? = switch languages.count {
+        case 0: nil
+        case 1: "\(languages[0].language.name) \(languages[0].count) kelime (ilk \(languages[0].free) ücretsiz)"
+        default: "\(languages.count) dil daha, her birinde ilk \(languages.map(\.free).min() ?? LanguageDeck.defaultFreeCount) kelime ücretsiz"
+        }
         let unlimited = "Sınırsız kendi listen ve bulmaca arşivi"
         let basic = [words, daily, unlimited].compactMap { $0 }
         let first: String? = switch trigger {
-        case .german: words
+        case .language: words
         case .rotation: daily
         case .lists, .archive: unlimited
         case .share: "Listeni linkle paylaş"

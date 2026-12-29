@@ -8,12 +8,12 @@ struct WhatsNewRequest: Identifiable {
     var stages: [PlantStage]
     /// Shown from Geliştirici: nothing is recorded, no signal.
     var preview = false
-    /// "Almanca geldi" (1.5) instead of the three 1.4.0 pages.
-    var german = false
+    /// The new-language page (1.5) instead of the three 1.4.0 pages.
+    var languagePage = false
     var id: String { "whatsNew" }
 
-    init(plants: [Plant], preview: Bool = false, german: Bool = false) {
-        self.german = german
+    init(plants: [Plant], preview: Bool = false, languagePage: Bool = false) {
+        self.languagePage = languagePage
         plantCount = plants.count
         // The "Bahçen" card's pick; three of the intro's plants while the garden is empty.
         stages = plants.isEmpty ? [.sprout, .flower, .fruitTree] : Garden.preview(plants).map(\.stage)

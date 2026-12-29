@@ -70,8 +70,6 @@ public enum DeckTag: String, Codable, Sendable, CaseIterable, DatabaseValueConve
     case yds
     case yokdil
     case ielts
-    /// The German words of `Content/almanca.json`.
-    case almanca
 }
 
 /// One vocabulary card. Read-only content imported from `Content/cards.json`.
@@ -124,13 +122,17 @@ public struct Card: Codable, Sendable, Hashable, Identifiable {
         self.position = position
     }
 
-    public var isGerman: Bool { lang == German.language }
+    public var isEnglish: Bool { lang == Language.english.code }
+    /// The row of a card that is not English.
+    public var language: Language? { isEnglish ? nil : Languages.named(lang) }
 
     /// The word as it is shown, asked and spoken: a German noun with its article ("der Schlüssel").
     public var displayWord: String { article.map { "\($0) \(word)" } ?? word }
 
     /// "die Schlüssel" for a German noun with a plural.
-    public var displayPlural: String? { plural.map { "die \($0)" } }
+    public var displayPlural: String? {
+        plural.map { plural in language?.pluralArticle.map { "\($0) \(plural)" } ?? plural }
+    }
 
     /// Meanings joined for display: "isteksiz, gönülsüz".
     public var meaning: String { tr.joined(separator: ", ") }
@@ -139,15 +141,19 @@ public struct Card: Codable, Sendable, Hashable, Identifiable {
 
     /// One word of plain A-Z letters, so it can go in a crossword or a letter-box answer
     /// (not a phrase, not "café").
-    /// One word that can lie in Kelime Avı's grid: A-Z, and for German also Ä Ö Ü ß.
+    /// One word that can lie in Kelime Avı's grid: A-Z, and the other letters of its language.
     public var isGridWord: Bool {
-        guard isGerman else { return isSingleWord }
-        return !isPhrase && !word.isEmpty && word.allSatisfy { ($0.isASCII && $0.isLetter) || "ÄÖÜäöüß".contains($0) }
+        guard let extra = language?.gridLetters, !extra.isEmpty else { return isSingleWord }
+        let letters = extra + extra.lowercased()
+        return !isPhrase && !word.isEmpty && word.allSatisfy { ($0.isASCII && $0.isLetter) || letters.contains($0) }
     }
 
     /// The word as grid letters, one per character: "ß" stays itself (its upper case is "SS").
     public var gridLetters: [Character] {
-        word.map { $0 == "ß" ? $0 : Character(String($0).uppercased(with: Locale(identifier: "en_US_POSIX"))) }
+        word.map {
+            let upper = String($0).uppercased(with: Locale(identifier: "en_US_POSIX"))
+            return upper.count == 1 ? Character(upper) : $0
+        }
     }
 
     public var isSingleWord: Bool {

@@ -12,8 +12,8 @@ struct SettingsData: Sendable {
     var lockCountdown: Bool
     var reminderMinutes: Int?
     var speechRate: Float
-    /// No German in this build: no language row.
-    var hasGerman: Bool
+    /// The languages beyond English in this build; none: no language section.
+    var languages: [Language]
 
     static func load(db: Database) throws -> SettingsData {
         SettingsData(
@@ -23,7 +23,7 @@ struct SettingsData: Sendable {
             lockCountdown: try Settings.bool(.examCountdownOn, in: db),
             reminderMinutes: try Settings.int(.reminderTime, in: db),
             speechRate: try Settings.string(.speechRate, in: db).flatMap(Float.init) ?? 0.9,
-            hasGerman: try German.isAvailable(db: db)
+            languages: try LanguageDeck.available(db: db)
         )
     }
 }
@@ -50,7 +50,7 @@ struct SettingsView: View {
                 AccountSection()
                 if PurchaseManager.isOnSale { proSection }
                 if let data {
-                    if data.hasGerman { languageSection }
+                    if !data.languages.isEmpty { languageSection(data.languages) }
                     // Level and exams belong to English.
                     if app.learning.hasEnglish { levelSection(data) }
                     widgetSection(data)
@@ -94,17 +94,20 @@ struct SettingsView: View {
 
     // MARK: - Sections
 
-    private var languageSection: some View {
+    /// A switch per language; the last one that is on cannot be turned off.
+    private func languageSection(_ extras: [Language]) -> some View {
         SettingsSection(LearningLanguage.settingsSection) {
-            SettingsRow(LearningLanguage.settingsRow) {
-                Menu {
-                    ForEach(LearningLanguage.allCases, id: \.self) { option in
-                        Button(option.title) {
-                            guard option != app.learning else { return }
-                            Task { await app.setLearningLanguage(option) }
-                        }
-                    }
-                } label: { valueLabel(app.learning.title) }
+            ForEach([Language.english] + extras, id: \.code) { language in
+                if language != .english { Divider().overlay(Palette.line) }
+                SettingsRow(language.name) {
+                    Toggle(language.name, isOn: Binding(
+                        get: { app.learning.has(language.code) },
+                        set: { on in Task { await app.setLearningLanguage(app.learning.with(language.code, on: on)) } }
+                    ))
+                    .labelsHidden()
+                    .tint(Palette.green)
+                    .disabled(app.learning.codes == [language.code])
+                }
             }
         }
     }
@@ -264,10 +267,10 @@ struct SettingsView: View {
                         Button(String(format: "%.1f×", rate)) {
                             Task { await app.setSetting(.speechRate, String(rate)) }
                             Speaker.shared.rateMultiplier = rate
-                            if app.learning == .de { Speaker.shared.speak(SampleContent.schluessel) } else { Speaker.shared.speak("reluctant") }
+                            if let sample = app.learning.main.samples.first { Speaker.shared.speak(sample) } else { Speaker.shared.speak("reluctant") }
                         }
                     }
-                } label: { valueLabel(String(format: "\(app.learning == .de ? "de-DE" : "en-US") · %.1f×", data.speechRate)) }
+                } label: { valueLabel(String(format: "\(app.learning.main.speech) · %.1f×", data.speechRate)) }
             }
         }
     }
@@ -303,7 +306,7 @@ struct SettingsView: View {
                         .background(Palette.accent, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Kilit Kelime Pro").font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))
-                        Text(app.learning == .de ? LearningLanguage.germanProLine : "Sınırsız liste, sınav planı, sana özel bulmaca ve daha fazlası")
+                        Text(app.learning.hasEnglish ? "Sınırsız liste, sınav planı, sana özel bulmaca ve daha fazlası" : app.learning.proLineWithoutEnglish)
                             .font(KelimeFont.ui(13, relativeTo: .footnote))
                             .foregroundStyle(Palette.ink2)
                             .fixedSize(horizontal: false, vertical: true)
@@ -522,7 +525,7 @@ struct SettingsView: View {
             Divider().overlay(Palette.line)
             devButton("Deneme bitiş ekranını aç") { await app.devShowTrialSummary() }
             Divider().overlay(Palette.line)
-            devButton("Almanca geldi ekranını aç") { await app.devShowWhatsNew(german: true) }
+            devButton("Yeni dil sayfası (1.5)") { await app.devShowWhatsNew(languagePage: true) }
             Divider().overlay(Palette.line)
             devButton("Yenilikler (1.4.0)") { await app.devShowWhatsNew() }
             Divider().overlay(Palette.line)

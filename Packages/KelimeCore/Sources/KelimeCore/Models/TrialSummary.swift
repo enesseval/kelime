@@ -48,14 +48,18 @@ extension TrialSummary {
 }
 
 extension TrialSummary {
-    /// What stays free, in the learned language; `german` is the number of German words.
+    /// What stays free, in the learned languages.
     public static func freeKept(_ learning: LearningLanguage) -> [String] {
-        learning == .de ? freeKept.filter { $0 != "İlk listen" } : freeKept
+        learning.hasEnglish ? freeKept : freeKept.filter { $0 != "İlk listen" }
     }
 
-    public static func proUnlocks(_ learning: LearningLanguage, german: Int) -> [String] {
-        if learning == .de { return ["Almanca \(german) kelimenin tamamı", "Bulmaca arşivi sınırsız", "Sana Özel Bulmaca"] }
-        return german > 0 ? proUnlocks + ["Almanca \(german) kelime"] : proUnlocks
+    public static func proUnlocks(_ learning: LearningLanguage, languages: [LanguageCount]) -> [String] {
+        if let words = PaywallText.allWords(learning, languages) { return [words, "Bulmaca arşivi sınırsız", "Sana Özel Bulmaca"] }
+        return switch languages.count {
+        case 0: proUnlocks
+        case 1: proUnlocks + ["\(languages[0].language.name) \(languages[0].count) kelime"]
+        default: proUnlocks + ["\(languages.count) dil daha"]
+        }
     }
 
     /// "3 günde N kelime çalıştın."; "Denemen bitti." when N is 0.

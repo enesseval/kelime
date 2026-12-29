@@ -28,14 +28,15 @@ struct OnboardingView: View {
     /// Steps already reported as `onboarding.step`, and whether the placement test was opened.
     @State private var reportedSteps: Set<Step> = []
     @State private var placementOpened = false
-    /// The language question is asked only in a build with German words.
-    @State private var hasGerman = false
+    /// The language question is asked only in a build with words of another language.
+    @State private var extraLanguages: [Language] = []
     @State private var language: LearningLanguage = .en
 
     private var steps: [Step] {
         var steps: [Step] = [.welcome, .garden]
-        if hasGerman { steps.append(.language) }
-        if language != .de { steps += [.level, .goal] }
+        if !extraLanguages.isEmpty { steps.append(.language) }
+        // Level and exam questions belong to English.
+        if language.hasEnglish { steps += [.level, .goal] }
         return steps + [.source, .widget]
     }
 
@@ -84,7 +85,7 @@ struct OnboardingView: View {
                 step = start
             }
             #endif
-            hasGerman = await app.read { db in try German.isAvailable(db: db) } ?? false
+            extraLanguages = await app.read { db in try LanguageDeck.available(db: db) } ?? []
             levels = await app.read { db in try Curriculum.levels(db: db) } ?? [.a1]
             if !levels.contains(choices.level), let first = levels.first { choices.level = first }
         }
@@ -143,27 +144,35 @@ struct OnboardingView: View {
     private var languagePage: some View {
         page(title: LearningLanguage.question, subtitle: LearningLanguage.questionHint) {
             VStack(spacing: 10) {
-                ForEach(LearningLanguage.allCases, id: \.self) { option in
-                    Button { language = option } label: {
+                ForEach([Language.english] + extraLanguages, id: \.code) { option in
+                    let picked = language.has(option.code)
+                    Button {
+                        // At least one stays picked.
+                        if !picked || language.codes.count > 1 { language = language.with(option.code, on: !picked) }
+                    } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(option.title).font(KelimeFont.ui(17, weight: .semibold, relativeTo: .body))
-                                if let subtitle = option.subtitle {
-                                    Text(subtitle).font(KelimeFont.ui(13, relativeTo: .footnote)).foregroundStyle(Palette.ink2)
+                                Text(option.name).font(KelimeFont.ui(17, weight: .semibold, relativeTo: .body))
+                                if option != .english {
+                                    Text(option.levels).font(KelimeFont.ui(13, relativeTo: .footnote)).foregroundStyle(Palette.ink2)
                                 }
                             }
                             Spacer()
+                            Image(systemName: picked ? "checkmark.circle.fill" : "circle")
+                                .font(.system(size: 22))
+                                .foregroundStyle(picked ? Palette.accent : Palette.ink2)
+                                .accessibilityHidden(true)
                         }
                         .foregroundStyle(Palette.ink)
                         .padding(.horizontal, 18)
                         .frame(minHeight: 64)
                         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .strokeBorder(language == option ? Palette.accent : Palette.line, lineWidth: language == option ? 2 : 1))
+                            .strokeBorder(picked ? Palette.accent : Palette.line, lineWidth: picked ? 2 : 1))
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityAddTraits(language == option ? .isSelected : [])
+                    .accessibilityAddTraits(picked ? .isSelected : [])
                 }
             }
         } footer: {
@@ -384,8 +393,8 @@ struct OnboardingView: View {
         fittedPage(title: "Widget'ı ekle", subtitle: "En önemli adım bu: kelimeler kilit ekranında görünsün. 30 saniye sürer.") { height in
             VStack(spacing: 10) {
                 // The step caption (about 74 pt) and the home-screen link (44 pt) take the rest.
-                WidgetAddAnimation(height: max(240, height - 128), word: language == .de ? SampleContent.schluessel.displayWord : "serendipity",
-                                   meaning: language == .de ? SampleContent.schluessel.meaning : "mutlu tesadüf")
+                WidgetAddAnimation(height: max(240, height - 128), word: language.main.samples.first?.displayWord ?? "serendipity",
+                                   meaning: language.main.samples.first?.meaning ?? "mutlu tesadüf")
                 Button("Ana ekrana eklemek için") { showHomeSteps = true }
                     .font(KelimeFont.ui(14, weight: .semibold, relativeTo: .subheadline))
                     .foregroundStyle(Palette.accent)

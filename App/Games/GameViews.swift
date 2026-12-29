@@ -292,7 +292,7 @@ struct MatchView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var game: MatchGame?
-    @State private var germanRound = false
+    @State private var roundLanguage = Language.english.name
     @State private var remaining = Int(MatchGame.duration)
     @State private var started = false
     @State private var finished = false
@@ -373,11 +373,11 @@ struct MatchView: View {
     private var intro: some View {
         VStack(spacing: 16) {
             Color.clear.frame(height: 0).task {
-                germanRound = await model.read { db in try LearningLanguage.playCode(db: db) == German.language } ?? false
+                roundLanguage = await model.read { db in try LanguagePuzzle.playing(db: db)?.name ?? Language.english.name } ?? Language.english.name
             }
             Spacer()
             Text("60 saniye").font(KelimeFont.english(48, relativeTo: .largeTitle))
-            Text("\(germanRound ? "Almanca" : "İngilizce") kelimeyi Türkçe anlamıyla eşleştir. Doğru çift gider; üç çift gidince yenileri gelir.")
+            Text("\(roundLanguage) kelimeyi Türkçe anlamıyla eşleştir. Doğru çift gider; üç çift gidince yenileri gelir.")
                 .font(KelimeFont.ui(15, relativeTo: .subheadline))
                 .foregroundStyle(Palette.ink2)
                 .multilineTextAlignment(.center)

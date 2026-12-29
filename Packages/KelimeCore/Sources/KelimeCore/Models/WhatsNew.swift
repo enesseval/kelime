@@ -2,11 +2,11 @@ import Foundation
 import GRDB
 
 /// The "Yenilikler" screen, shown once to someone who finished onboarding in an earlier version. Since
-/// 1.5 that is the one-page "Almanca geldi" (docs/V1_5_PLAN.md §4); the three 1.4.0 pages
+/// 1.5 that is one page about the new languages (docs/V1_5_PLAN.md §4 and §9); the three 1.4.0 pages
 /// (docs/V1_4_PLAN.md §10) stay for Geliştirici only.
 public enum WhatsNew {
     public static let version = "1.5"
-    /// "Almanca geldi" never comes after this day.
+    /// The language page never comes after this day.
     public static let lastDay = LocalDate(year: 2027, month: 2, day: 28)
     public static let pageCount = 3
 
@@ -26,8 +26,8 @@ public enum WhatsNew {
     }
 
     public static func isDue(db: Database, today: LocalDate, trialSummaryPending: Bool, otherScreenUp: Bool, openedByLink: Bool) throws -> Bool {
-        // A build without the German file has nothing to announce.
-        guard try German.isAvailable(db: db) else { return false }
+        // A build without another language has nothing to announce.
+        guard try !LanguageDeck.available(db: db).isEmpty else { return false }
         return isDue(
             onboardingDone: try Settings.bool(.onboardingDone, in: db),
             seen: try Settings.string(.whatsNewSeen, in: db), today: today,
@@ -61,10 +61,30 @@ public enum WhatsNew {
         }
     }
 
-    // MARK: "Almanca geldi" texts
+    // MARK: The language page
 
-    public static let germanTitle = "Almanca geldi"
-    public static let germanText = "Kilit ekranında artık Almanca kelimeler de görebilirsin. İlk 100 kelime ücretsiz."
-    public static let germanOpen = "Almancaya bak"
-    public static let germanLater = "Sonra"
+    /// The one page about the new languages, written from the registry.
+    public struct Announcement: Equatable, Sendable {
+        public var title: String
+        public var body: String
+        public var open: String
+        public var later = "Sonra"
+        /// With several languages the button leads to Profil's language switches, with one to its page.
+        public var opensSettings: Bool
+    }
+
+    public static func announcement(_ languages: [LanguageCount]) -> Announcement? {
+        guard let first = languages.first else { return nil }
+        if languages.count == 1 {
+            let language = first.language
+            return Announcement(
+                title: "\(language.name) geldi",
+                body: "Kilit ekranında artık \(language.name) kelimeler de görebilirsin. İlk \(first.free) kelime ücretsiz.",
+                open: "\(language.dative) bak", opensSettings: false)
+        }
+        return Announcement(
+            title: "Yeni diller geldi",
+            body: "\(languages.map(\.language.name).joined(separator: ", "))\nHer birinde ilk \(languages.map(\.free).min() ?? first.free) kelime ücretsiz.",
+            open: "Dil seç", opensSettings: true)
+    }
 }

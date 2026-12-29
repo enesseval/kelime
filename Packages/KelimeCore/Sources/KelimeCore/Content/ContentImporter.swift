@@ -33,9 +33,9 @@ public struct ContentCard: Codable, Sendable {
     }
 }
 
-/// Shape of `Content/almanca.json`. The cards are in the order they are taught; the first
-/// `freeCount` are free.
-public struct GermanFile: Codable, Sendable {
+/// Shape of a language's `Content/<file>.json` (`almanca.json`). The cards are in the order they
+/// are taught; the first `freeCount` are free.
+public struct LanguageFile: Codable, Sendable {
     public var contentVersion: Int
     public var freeCount: Int
     public var cards: [Card]
@@ -86,7 +86,7 @@ public enum ContentImporter {
 
     static func apply(_ file: CardsFile, in db: Database, progress: @Sendable (Double) -> Void) throws {
         let incomingIDs = Set(file.cards.map(\.card.id))
-        // Only English cards: the German file has its own import.
+        // Only English cards: the other languages have their own imports.
         let existingIDs = try Set(String.fetchAll(db, sql: "SELECT id FROM card WHERE lang = 'en'"))
 
         // Cards dropped from the content disappear from rotation; their progress rows stay.
@@ -114,45 +114,45 @@ public enum ContentImporter {
         progress(1)
     }
 
-    // MARK: German
+    // MARK: Other languages
 
-    /// Imports the bundled German words when their version went up. Only German cards are
-    /// touched; progress rows stay. `nil` data means the build has no German file: any German
-    /// card goes, so nothing German shows.
-    public static func importGerman(_ data: Data?, into database: AppDatabase) async throws {
+    /// Imports a language's bundled words when their version went up. Only that language's cards
+    /// are touched; progress rows stay. `nil` data means the build has no file for it: its cards
+    /// go, so nothing of the language shows.
+    public static func importLanguage(_ language: Language, _ data: Data?, into database: AppDatabase) async throws {
         guard let data else {
-            try await database.writer.write { try removeGerman(db: $0) }
+            try await database.writer.write { try remove(language, db: $0) }
             return
         }
-        let file = try JSONDecoder().decode(GermanFile.self, from: data)
+        let file = try JSONDecoder().decode(LanguageFile.self, from: data)
         try await database.writer.write { db in
-            if let current = try Settings.int(.germanContentVersion, in: db), current >= file.contentVersion,
-               try German.isAvailable(db: db) { return }
-            try applyGerman(file, in: db)
+            if let current = try Settings.string(key: LanguageDeck.versionKey(language), in: db).flatMap({ Int($0) }),
+               current >= file.contentVersion, try LanguageDeck.isAvailable(language, db: db) { return }
+            try apply(file, language: language, in: db)
         }
     }
 
-    static func applyGerman(_ file: GermanFile, in db: Database) throws {
+    static func apply(_ file: LanguageFile, language: Language, in db: Database) throws {
         let incoming = Set(file.cards.map(\.id))
-        let existing = try Set(String.fetchAll(db, sql: "SELECT id FROM card WHERE lang = 'de'"))
+        let existing = try Set(String.fetchAll(db, sql: "SELECT id FROM card WHERE lang = ?", arguments: [language.code]))
         let removed = existing.subtracting(incoming)
         if !removed.isEmpty { _ = try Card.filter(keys: Array(removed)).deleteAll(db) }
         for (index, item) in file.cards.enumerated() {
             var card = item
-            card.lang = German.language
+            card.lang = language.code
             card.position = index
             try card.upsert(db)
             try db.execute(sql: "DELETE FROM card_deck WHERE card_id = ?", arguments: [card.id])
-            try CardDeck(cardID: card.id, deck: .almanca).insert(db)
+            try db.execute(sql: "INSERT INTO card_deck (card_id, deck) VALUES (?, ?)", arguments: [card.id, language.tag])
         }
-        try Settings.set(.germanFreeCount, file.freeCount, in: db)
-        try Settings.set(.germanContentVersion, file.contentVersion, in: db)
+        try Settings.set(key: LanguageDeck.freeCountKey(language), String(file.freeCount), in: db)
+        try Settings.set(key: LanguageDeck.versionKey(language), String(file.contentVersion), in: db)
     }
 
-    static func removeGerman(db: Database) throws {
-        guard try German.isAvailable(db: db) else { return }
-        try db.execute(sql: "DELETE FROM card WHERE lang = 'de'")
-        // The learned language reads as `en` while there are no German cards.
-        try Settings.set(.germanContentVersion, nil as String?, in: db)
+    static func remove(_ language: Language, db: Database) throws {
+        guard try LanguageDeck.isAvailable(language, db: db) else { return }
+        try db.execute(sql: "DELETE FROM card WHERE lang = ?", arguments: [language.code])
+        // The learned languages are read without it while it has no cards.
+        try Settings.set(key: LanguageDeck.versionKey(language), nil, in: db)
     }
 }

@@ -148,7 +148,7 @@ struct QueriesTests {
         }
         let progress = try db.reader.read { db in try DeckQueries.progress(db: db) }
         let byID = Dictionary(uniqueKeysWithValues: progress.map { ($0.deck, $0) })
-        #expect(progress.map(\.deck) == DeckID.allCases.filter { $0 != .almanca })
+        #expect(progress.map(\.deck) == DeckID.allCases)
         #expect(byID[.a2]?.total == 356 && byID[.b1]?.learned == 1)
         #expect(byID[.a1]?.total == 285 && byID[.a1]?.enabled == false)
         #expect(byID[.yds]?.total == 1055)

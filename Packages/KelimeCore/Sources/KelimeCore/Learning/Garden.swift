@@ -94,7 +94,7 @@ public enum Garden {
             """)
         // The garden shows the learned language. A locked word keeps its plant; it just is not
         // asked for water.
-        let locked = try German.lockedIDs(db: db)
+        let locked = try LanguageDeck.lockedIDs(db: db)
         var plants: [Plant] = []
         plants.reserveCapacity(rows.count)
         for row in rows {

@@ -26,9 +26,10 @@ struct WordsView: View {
     @State private var stats: WeekStats?
     @State private var decks: [DeckProgress] = []
     @State private var ownLists: [UserListSummary] = []
-    /// German words in this build; 0 hides every trace of German.
-    @State private var germanCount = 0
-    @State private var topics: [German.Topic] = []
+    /// The other languages in this build; empty hides every trace of them.
+    @State private var languages: [LanguageCount] = []
+    /// The topics of each learned one.
+    @State private var topics: [[LanguageDeck.Topic]] = []
     @State private var course: CourseState?
     @State private var openRow: String?
     private let swipeTip = SwipeTip()
@@ -101,11 +102,16 @@ struct WordsView: View {
         let listsOn = ownLists.filter { $0.list.enabled && $0.total > 0 }.count
         let onCount = course != nil ? (courseOn ? 1 : 0) + examsOn + listsOn : decks.filter(\.enabled).count + listsOn
         VStack(alignment: .leading, spacing: 18) {
-            if model.learning == .de {
-                // Only German: the topics take the place of the course, the exam lists and own lists.
-                if germanCount > 0 { GermanRow(count: germanCount) }
-                caption("KONULAR")
-                TopicList(topics: topics)
+            if !model.learning.hasEnglish {
+                // English off: the topics take the place of the course, the exam lists and own lists.
+                languageRows
+                ForEach(topics, id: \.first?.id) { list in
+                    if let language = list.first?.language {
+                        caption(LanguageDeck.topicsTitle(language, named: model.learning.codes.count > 1)
+                            .uppercased(with: Locale(identifier: "tr_TR")))
+                    }
+                    TopicList(topics: list)
+                }
             } else if let course {
                 // The learner's own lists lead: they are what they come here for most often.
                 caption("KENDİ LİSTELERİM")
@@ -120,19 +126,23 @@ struct WordsView: View {
                     .font(KelimeFont.ui(12, relativeTo: .caption))
                     .foregroundStyle(Palette.ink2)
                 UnitList(course: course)
-                if germanCount > 0 { GermanRow(count: germanCount) }
+                languageRows
                 let exams = decks.filter { $0.deck.tag != nil }
                 if !exams.isEmpty {
                     caption("SINAV LİSTELERİ")
                     DecksGrid(decks: exams, keepOn: { $0.enabled && onCount == 1 })
                 }
             } else {
-                if germanCount > 0 { GermanRow(count: germanCount) }
+                languageRows
                 DecksGrid(decks: decks, keepOn: { $0.enabled && onCount == 1 })
             }
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 24)
+    }
+
+    private var languageRows: some View {
+        ForEach(languages, id: \.language.code) { LanguageRow(language: $0.language, count: $0.count) }
     }
 
     private func caption(_ text: String) -> some View {
@@ -167,8 +177,8 @@ struct WordsView: View {
                         .id(item.id)
                     } else {
                         SwipeRow(id: item.id, actions: item.locked ? [] : actions(for: item), openRow: $openRow) {
-                            if item.card.isGerman && !search.isEmpty {
-                                Analytics.signal("german.opened", ["source": "search"])
+                            if !item.card.isEnglish && !search.isEmpty {
+                                Analytics.signal("lang.opened", ["source": "search", "language": item.card.lang])
                             }
                             model.router.openWord(item.id)
                         } content: {
@@ -224,8 +234,10 @@ struct WordsView: View {
         if showDecks {
             decks = await model.read { db in try DeckQueries.progress(db: db) } ?? []
             ownLists = await model.read { db in try UserLists.summaries(db: db) } ?? []
-            germanCount = await model.read { db in try German.count(db: db) } ?? 0
-            topics = await model.read { db in try German.topics(db: db) } ?? []
+            languages = await model.read { db in try LanguageDeck.summaries(db: db) } ?? []
+            topics = await model.read { db in
+                try LearningLanguage.current(db: db).extras.map { try LanguageDeck.topics($0, db: db) }
+            } ?? []
         } else {
             let segment = segment, search = search, sort = sort
             let filter = segment == .all ? filter : WordFilter()
@@ -315,7 +327,7 @@ struct WordsView: View {
 
 struct WordRow: View {
     let item: WordItem
-    /// Search results mark German words with "DE".
+    /// Search results mark words of other languages with their code ("DE").
     var showsLanguage = false
 
     var body: some View {
@@ -323,14 +335,14 @@ struct WordRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     item.card.wordText(article: Palette.accent).font(KelimeFont.english(22, relativeTo: .title3))
-                    if showsLanguage && item.card.isGerman {
-                        Text("DE")
+                    if showsLanguage, let language = item.card.language {
+                        Text(language.code.uppercased())
                             .font(KelimeFont.ui(10, weight: .bold, relativeTo: .caption2))
                             .foregroundStyle(Palette.ink2)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 2)
                             .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Palette.line))
-                            .accessibilityLabel("Almanca")
+                            .accessibilityLabel(language.name)
                     }
                 }
                 if !item.locked {

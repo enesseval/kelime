@@ -47,7 +47,7 @@ public enum WidgetQueue {
 
         // Locked German words leave the queue: now without Pro, or from the moment a running
         // trial ends.
-        let paid = try German.paidIDs(db: db)
+        let paid = try LanguageDeck.paidIDs(db: db)
         var lockedFrom = now
         if try Settings.bool(.isPro, in: db) {
             lockedFrom = .distantFuture

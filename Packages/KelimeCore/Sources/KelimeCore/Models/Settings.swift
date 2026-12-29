@@ -19,19 +19,15 @@ public enum SettingKey: String, CaseIterable, Sendable {
     case isPro = "is_pro"
     case onboardingDone = "onboarding_done"
     case contentVersion = "content_version"
-    /// The German words' own content version, and how many of them are free.
-    case germanContentVersion = "content_version_de"
-    case germanFreeCount = "german_free_count"
-    /// `LearningLanguage`, and the language picked in Oyna when both are learned.
+    /// `LearningLanguage`, and the language picked in Oyna when several are learned.
     case learningLanguage = "learning_language"
     case playLanguage = "play_language"
     /// "İngilizce de kalsın mı?" was answered; the card after the free words was closed.
-    case germanAsked = "german_asked"
-    case germanLimitDismissed = "german_limit_dismissed"
+    /// "İngilizce de kalsın mı?" has been answered.
+    case languageAsked = "german_asked"
     case widgetBannerDismissed = "widget_banner_dismissed"
     /// "YYYY-MM-DD|solved|total" for today's daily puzzle; the large widget shows it.
     case dailyPuzzleSummary = "daily_puzzle_summary"
-    case dailyPuzzleSummaryDE = "daily_puzzle_summary_de"
     /// Speech rate multiplier for pronunciation, e.g. "0.9".
     case speechRate = "speech_rate"
     /// Developer measurement mode: the widget gets one entry at a time and asks again at the
@@ -97,10 +93,19 @@ public enum Settings {
     }
 
     public static func set(_ key: SettingKey, _ value: String?, in db: Database) throws {
+        try set(key: key.rawValue, value, in: db)
+    }
+
+    /// Keys made per language (`LanguageDeck`).
+    public static func string(key: String, in db: Database) throws -> String? {
+        try SettingRow.fetchOne(db, key: key)?.value
+    }
+
+    public static func set(key: String, _ value: String?, in db: Database) throws {
         if let value {
-            try SettingRow(key: key.rawValue, value: value).save(db)
+            try SettingRow(key: key, value: value).save(db)
         } else {
-            _ = try SettingRow.deleteOne(db, key: key.rawValue)
+            _ = try SettingRow.deleteOne(db, key: key)
         }
     }
 

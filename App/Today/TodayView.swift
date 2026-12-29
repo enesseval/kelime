@@ -30,8 +30,8 @@ struct TodayData: Sendable {
     /// The garden: every studied word as a plant.
     var plants: [Plant]
     var learning: LearningLanguage
-    /// German's topics; empty while only English is learned.
-    var topics: [German.Topic]
+    /// The topics of each learned language beyond English.
+    var topics: [[LanguageDeck.Topic]]
 
     static func load(db: Database, clock: AppClock) throws -> TodayData {
         let prefs = try Preferences.load(db)
@@ -43,7 +43,7 @@ struct TodayData: Sendable {
         let exam = try ExamCountdown.daysLeft(db: db, clock: clock)
         let courses = try Curriculum.levels(db: db)
         let learning = try LearningLanguage.current(db: db)
-        // Own lists are English: not drawn from while only German is learned.
+        // Own lists are English: not drawn from while English is off.
         let lists = learning.hasEnglish ? try UserLists.summaries(db: db).filter { $0.list.enabled && $0.total > 0 }.map(\.list.title) : []
         let decks = prefs.enabledDecks.isEmpty && !lists.isEmpty ? [] : prefs.entitledDecks
         let sources = decks.map { deck in
@@ -67,7 +67,7 @@ struct TodayData: Sendable {
                 ? try WeeklySummary.lastWeek(db: db, clock: clock).nonEmpty : nil,
             plants: try Garden.plants(db: db, today: clock.today),
             learning: learning,
-            topics: learning.hasGerman ? try German.topics(db: db) : []
+            topics: try learning.extras.map { try LanguageDeck.topics($0, db: db) }
         )
     }
 }
@@ -164,7 +164,11 @@ struct TodayView: View {
                     if let course = data.course {
                         CurrentUnitCard(course: course)
                     }
-                    if !data.topics.isEmpty { TopicsRow(topics: data.topics) }
+                    ForEach(data.topics, id: \.first?.id) { list in
+                        if let language = list.first?.language {
+                            TopicsRow(language: language, named: data.learning.codes.count > 1, topics: list)
+                        }
+                    }
                     if !DevScreen.isShots {
                         if let card = data.examCard {
                             ExamPlanCard(card: card, lockCountdownOn: data.lockCountdownOn, quizThisWeek: data.quizThisWeek, quizLastWeek: data.quizLastWeek)

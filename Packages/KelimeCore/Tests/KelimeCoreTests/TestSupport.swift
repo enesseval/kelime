@@ -40,10 +40,22 @@ enum TestSupport {
     }
 
     static func germanJSON(version: Int = 1, freeCount: Int = 100, _ cards: [Card]) throws -> Data {
-        try JSONEncoder().encode(GermanFile(contentVersion: version, freeCount: freeCount, cards: cards))
+        try JSONEncoder().encode(LanguageFile(contentVersion: version, freeCount: freeCount, cards: cards))
     }
 
     static func cardsJSON(version: Int, _ cards: [(Card, [DeckTag])]) throws -> Data {
         try JSONEncoder().encode(CardsFile(contentVersion: version, cards: cards.map { ContentCard(card: $0.0, decks: $0.1) }))
     }
+}
+
+/// German, the one language in the registry, the way the tests speak of it.
+extension LearningLanguage {
+    static let de = LearningLanguage(["de"])
+    static let both = LearningLanguage(["en", "de"])
+    var hasGerman: Bool { has("de") }
+    static let allCases: [LearningLanguage] = [.en, .de, .both]
+}
+
+extension Card {
+    var isGerman: Bool { lang == "de" }
 }

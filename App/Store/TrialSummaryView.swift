@@ -14,12 +14,12 @@ struct TrialSummaryView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = false
-    /// German words in this build, for the Pro list.
-    @State private var german = 0
+    /// The other languages in this build, for the Pro list.
+    @State private var languages: [LanguageCount] = []
 
     var body: some View {
         content
-            .task { german = await app.read { db in try German.count(db: db) } ?? 0 }
+            .task { languages = await app.read { db in try LanguageDeck.summaries(db: db) } ?? [] }
     }
 
     private var content: some View {
@@ -48,7 +48,7 @@ struct TrialSummaryView: View {
                         }
                     }
                     section("Ücretsiz devam eden", items: TrialSummary.freeKept(app.learning), icon: "checkmark.circle.fill", tint: Palette.green)
-                    section("Pro ile açılan", items: TrialSummary.proUnlocks(app.learning, german: german), icon: "lock.fill", tint: Palette.accent)
+                    section("Pro ile açılan", items: TrialSummary.proUnlocks(app.learning, languages: languages), icon: "lock.fill", tint: Palette.accent)
                     Text("Verilerin yerinde, hiçbir şey silinmedi.")
                         .font(KelimeFont.ui(13, relativeTo: .footnote))
                         .foregroundStyle(Palette.ink2.opacity(0.7))

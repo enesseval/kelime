@@ -86,7 +86,7 @@ struct StandByWordView: View {
                 card.wordText()
                     .font(KelimeFont.english(card.displayWord.count > 10 ? 30 : 38))
                     .lineLimit(card.isPhrase ? 2 : 1)
-                    .minimumScaleFactor(card.isGerman ? 0.45 : 0.6)
+                    .minimumScaleFactor(card.isEnglish ? 0.6 : 0.45)
                     .widgetAccentable()
                 Text(card.meaning)
                     .font(KelimeFont.ui(16, weight: .medium))

@@ -12,7 +12,7 @@ struct GermanTests {
     func makeDatabase(_ language: LearningLanguage = .both, decks: [DeckID] = [.b1], rotation: RotationInterval = .default, german: [Card]? = nil) async throws -> AppDatabase {
         let db = try AppDatabase.inMemory()
         _ = try await ContentImporter.importIfNeeded(try TestSupport.cardsJSON(version: 1, english.map { ($0, [.general, .yds]) }), into: db)
-        try await ContentImporter.importGerman(try TestSupport.germanJSON(freeCount: free, german ?? self.german), into: db)
+        try await ContentImporter.importLanguage(.german, try TestSupport.germanJSON(freeCount: free, german ?? self.german), into: db)
         try await db.writer.write { db in
             try Preferences(enabledDecks: decks, rotationInterval: rotation).save(db)
             try LearningLanguage.set(language, db: db)
@@ -46,7 +46,7 @@ struct GermanTests {
             let card = try #require(try Card.fetchOne(db, key: "b1-apple0"))
             #expect(card.lang == "en" && card.article == nil && card.position == nil)
             #expect(try CardState.fetchOne(db, key: "b1-apple0")?.correctStreak == 3)
-            #expect(try !German.isAvailable(db: db))
+            #expect(try !LanguageDeck.isAvailable(.german, db: db))
         }
     }
 
@@ -60,7 +60,7 @@ struct GermanTests {
         _ = try await ContentImporter.importIfNeeded(
             try TestSupport.cardsJSON(version: 2, english.dropLast().map { ($0, [.general]) }), into: db)
         try await db.reader.read { db throws in
-            #expect(try German.count(db: db) == german.count)
+            #expect(try LanguageDeck.count(.german, db: db) == german.count)
             #expect(try Card.fetchCount(db) == german.count + english.count - 1)
         }
         // A newer German file that drops a word leaves English and the learner's words alone.
@@ -68,9 +68,9 @@ struct GermanTests {
             let list = try UserLists.create(title: "Liste", isPro: true, db: db)
             try UserLists.addCustom(word: "own", meaning: "kendi", pos: .noun, level: .b1, to: list.id, db: db)
         }
-        try await ContentImporter.importGerman(try TestSupport.germanJSON(version: 2, freeCount: free, Array(german.dropFirst())), into: db)
+        try await ContentImporter.importLanguage(.german, try TestSupport.germanJSON(version: 2, freeCount: free, Array(german.dropFirst())), into: db)
         try await db.reader.read { db throws in
-            #expect(try German.count(db: db) == german.count - 1)
+            #expect(try LanguageDeck.count(.german, db: db) == german.count - 1)
             #expect(try Card.fetchCount(db) == german.count - 1 + english.count - 1 + 1)
             #expect(try CardState.fetchOne(db, key: "de-a1-test1")?.state == .learned)
             #expect(try Card.fetchOne(db, key: "de-a1-test2")?.position == 1)
@@ -80,13 +80,13 @@ struct GermanTests {
     @Test func missingFileShowsNothingGerman() async throws {
         let db = try await makeDatabase(.de)
         try await db.writer.write { try CardState(cardID: "de-a1-test1", state: .learned).insert($0) }
-        try await ContentImporter.importGerman(nil, into: db)
+        try await ContentImporter.importLanguage(.german, nil, into: db)
         try await db.reader.read { db throws in
             #expect(try CardState.fetchOne(db, key: "de-a1-test1")?.state == .learned)
-            #expect(try !German.isAvailable(db: db))
+            #expect(try !LanguageDeck.isAvailable(.german, db: db))
             #expect(try LearningLanguage.current(db: db) == .en)
             #expect(try Preferences.load(db).entitledDecks == [.b1])
-            #expect(try DeckQueries.progress(db: db).map(\.deck).contains(.almanca) == false)
+            #expect(try DeckQueries.progress(db: db).map(\.deck).contains(.language(.german)) == false)
             #expect(try WordQueries.list(segment: .all, search: "Testwort", db: db).isEmpty)
         }
     }
@@ -205,7 +205,7 @@ struct GermanTests {
             try CardState(cardID: "b1-apple1", state: .learned).insert(db)
             let before = try Preferences.load(db)
             try LearningLanguage.set(.de, db: db)
-            #expect(try Preferences.load(db).entitledDecks == [.almanca])
+            #expect(try Preferences.load(db).entitledDecks == [.language(.german)])
             #expect(try sourceIDs(db).allSatisfy { isGerman($0) })
             // Something else saves the settings meanwhile.
             try Preferences.load(db).save(db)
@@ -237,7 +237,7 @@ struct GermanTests {
             let games = try GamePool.cards(count: 40, singleWords: false, db: db, today: today, using: &rng)
             #expect(!games.isEmpty && games.allSatisfy { $0.isGerman })
             #expect(try WidgetTimelineBuilder.strugglingCards(db: db, limit: 10, language: "en").isEmpty)
-            for deck in DeckID.allCases where deck != .almanca {
+            for deck in DeckID.allCases {
                 let ids = try QuickReview.scoredWords(db: db, deck: deck).map(\.id)
                 #expect(ids.allSatisfy { !isGerman($0) }, "\(deck)")
             }
@@ -362,7 +362,7 @@ struct GermanTests {
         let ordered = words.map(\.id)
         let db = try await makeDatabase(german: words)
         try await db.reader.read { db throws in
-            let topics = try German.topics(db: db)
+            let topics = try LanguageDeck.topics(.german, db: db)
             #expect(topics.map(\.name) == ["Zaman", "Ev"])
             #expect(topics[0].items.map(\.id) == Array(ordered.prefix(20)))
             #expect(topics.flatMap(\.items).filter(\.locked).count == ordered.count - free)
@@ -372,13 +372,13 @@ struct GermanTests {
     @Test func switchAsksOnceAndGoesBackToEnglish() async throws {
         let db = try await makeDatabase(.en)
         try await db.writer.write { db in
-            #expect(try German.shouldAsk(db: db))
-            try German.setShown(true, onlyGerman: true, db: db)
+            #expect(try LanguageDeck.shouldAsk(db: db))
+            try LanguageDeck.setShown(.german, true, onlyThis: true, db: db)
             #expect(try LearningLanguage.current(db: db) == .de)
-            try German.setShown(false, db: db)
+            try LanguageDeck.setShown(.german, false, db: db)
             #expect(try LearningLanguage.current(db: db) == .en)
-            #expect(try !German.shouldAsk(db: db))
-            try German.setShown(true, db: db)
+            #expect(try !LanguageDeck.shouldAsk(db: db))
+            try LanguageDeck.setShown(.german, true, db: db)
             #expect(try LearningLanguage.current(db: db) == .both)
         }
     }
@@ -386,26 +386,26 @@ struct GermanTests {
     @Test func limitCardComesAfterEveryFreeWordAndOnlyOnce() async throws {
         let db = try await makeDatabase(.de)
         try await db.writer.write { db in
-            #expect(try German.limitCard(db: db) == nil)
+            #expect(try LanguageDeck.limitCard(.german, db: db) == nil)
             for card in german.prefix(free - 1) { try CardState(cardID: card.id, lastShownAt: .now).insert(db) }
-            #expect(try German.limitCard(db: db) == nil)
+            #expect(try LanguageDeck.limitCard(.german, db: db) == nil)
             try CardState(cardID: german[free - 1].id, state: .learned, lastAnsweredOn: LocalDate(year: 2026, month: 1, day: 1)).insert(db)
-            #expect(try German.limitCard(db: db) == german.count - free)
+            #expect(try LanguageDeck.limitCard(.german, db: db) == german.count - free)
             try pro(true, db)
-            #expect(try German.limitCard(db: db) == nil)
+            #expect(try LanguageDeck.limitCard(.german, db: db) == nil)
             try pro(false, db)
-            try German.dismissLimitCard(db: db)
-            #expect(try German.limitCard(db: db) == nil)
+            try LanguageDeck.dismissLimitCard(.german, db: db)
+            #expect(try LanguageDeck.limitCard(.german, db: db) == nil)
         }
     }
 
     @Test func texts() {
-        #expect(German.limitTitle == "İlk 100 kelime tamam")
-        #expect(German.limitText(475) == "Kalan 475 kelime Pro'da.")
-        #expect(German.rowSubtitle(575) == "A1 ve A2 · 575 kelime")
-        #expect(German.lockedText == "Bu kelime Pro'da." && German.proButton == "Pro'ya bak")
-        #expect(German.pluralLine("die Testworte") == "Çoğulu: die Testworte" && German.pluralOnlyLine == "Yalnız çoğul")
-        #expect(PaywallTrigger.german.headline() == "Telefonuna baktıkça öğren")
+        #expect(LanguageDeck.limitTitle(free: 100) == "İlk 100 kelime tamam")
+        #expect(LanguageDeck.limitText(475) == "Kalan 475 kelime Pro'da.")
+        #expect(LanguageDeck.rowSubtitle(.german, count: 575) == "A1 ve A2 · 575 kelime")
+        #expect(LanguageDeck.lockedText == "Bu kelime Pro'da." && LanguageDeck.proButton == "Pro'ya bak")
+        #expect(LanguageDeck.pluralLine("die Testworte") == "Çoğulu: die Testworte" && LanguageDeck.pluralOnlyLine == "Yalnız çoğul")
+        #expect(PaywallTrigger.language.headline() == "Telefonuna baktıkça öğren")
     }
 
     // MARK: Files
@@ -416,10 +416,10 @@ struct GermanTests {
     }
 
     /// The real file, when this machine has it: it decodes and is complete. No word is printed.
-    @Test func bundledGermanFileDecodes() throws {
+    @Test func bundledLanguageFileDecodes() throws {
         let url = TestSupport.repoRoot.appendingPathComponent("Content/almanca.json")
         guard FileManager.default.fileExists(atPath: url.path) else { return }
-        let file = try JSONDecoder().decode(GermanFile.self, from: Data(contentsOf: url))
+        let file = try JSONDecoder().decode(LanguageFile.self, from: Data(contentsOf: url))
         #expect(file.freeCount == 100 && file.cards.count > 500)
         #expect(Set(file.cards.map(\.id)).count == file.cards.count)
         let nounsWithoutArticle = file.cards.filter { $0.pos == .noun && $0.article == nil }.count

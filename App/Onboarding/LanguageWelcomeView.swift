@@ -2,28 +2,30 @@ import KelimeCore
 import KelimeUI
 import SwiftUI
 
-/// "Almanca geldi", once after updating to 1.5 (docs/V1_5_PLAN.md §4): a lock screen with a
-/// German word, "Almancaya bak" and "Sonra".
-struct GermanWelcomeView: View {
+/// The new-language page, once after updating to 1.5 (docs/V1_5_PLAN.md §4 and §9): a lock screen
+/// with a word of the new language, the button to it and "Sonra".
+struct LanguageWelcomeView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let request: WhatsNewRequest
+
+    private var announcement: WhatsNew.Announcement? { WhatsNew.announcement(model.languages) }
 
     var body: some View {
         // The buttons sit below the scroll view: with large type the text never runs behind them.
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 16) {
-                    LockScreenMockup(entry: SampleContent.snapshot(SampleContent.schluessel, state: .new), wallpaper: .dark)
+                    LockScreenMockup(entry: SampleContent.snapshot(model.languages.first?.language.samples.first ?? SampleContent.happy, state: .new), wallpaper: .dark)
                         .frame(height: 250)
                         .dynamicTypeSize(.large)
                         .padding(.top, 32)
                         .padding(.bottom, 8)
-                    Text(WhatsNew.germanTitle)
+                    Text(announcement?.title ?? "")
                         .font(KelimeFont.english(40, relativeTo: .largeTitle))
                         .foregroundStyle(Palette.ink)
                         .accessibilityAddTraits(.isHeader)
-                    Text(WhatsNew.germanText)
+                    Text(announcement?.body ?? "")
                         .font(KelimeFont.ui(17, relativeTo: .body))
                         .foregroundStyle(Palette.ink2)
                 }
@@ -36,12 +38,12 @@ struct GermanWelcomeView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             VStack(spacing: 4) {
-                Button(WhatsNew.germanOpen) {
-                    model.germanAfterWelcome = true
-                    close(action: "german")
+                Button(announcement?.open ?? "") {
+                    model.languageAfterWelcome = announcement
+                    close(action: "language")
                 }
                 .buttonStyle(PrimaryButtonStyle(height: 54))
-                Button(WhatsNew.germanLater) { close(action: "later") }
+                Button(announcement?.later ?? "Sonra") { close(action: "later") }
                     .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .body))
                     .foregroundStyle(Palette.ink2)
                     .frame(maxWidth: .infinity, minHeight: 44)

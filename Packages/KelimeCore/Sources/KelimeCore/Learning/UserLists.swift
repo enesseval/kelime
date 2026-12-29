@@ -218,8 +218,8 @@ public enum UserLists {
     /// Adds an existing card (a course or exam word, or the learner's own) to the list.
     public static func add(cardID: String, to id: String, db: Database) throws {
         try requireEditable(id, db: db)
-        // German words cannot go into lists (1.5).
-        guard let card = try Card.fetchOne(db, key: cardID), !card.isGerman else { return }
+        // Words of other languages cannot go into lists (1.5).
+        guard let card = try Card.fetchOne(db, key: cardID), card.isEnglish else { return }
         guard try UserListCard.filter(Column("list_id") == id && Column("card_id") == cardID).fetchCount(db) == 0 else {
             throw UserListError.duplicateWord
         }

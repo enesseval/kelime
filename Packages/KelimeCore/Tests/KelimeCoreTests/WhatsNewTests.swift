@@ -13,7 +13,7 @@ struct WhatsNewTests {
 
     func germanDatabase() throws -> AppDatabase {
         let db = try AppDatabase.inMemory()
-        try db.writer.write { try ContentImporter.applyGerman(GermanFile(contentVersion: 1, freeCount: 100, cards: [TestSupport.germanCard(1)]), in: $0) }
+        try db.writer.write { try ContentImporter.apply(LanguageFile(contentVersion: 1, freeCount: 100, cards: [TestSupport.germanCard(1)]), language: .german, in: $0) }
         return db
     }
 
@@ -60,10 +60,11 @@ struct WhatsNewTests {
         #expect(!due(on: LocalDate(year: 2027, month: 3, day: 1)))
     }
 
-    @Test func germanTexts() {
-        #expect(WhatsNew.germanTitle == "Almanca geldi")
-        #expect(WhatsNew.germanText == "Kilit ekranında artık Almanca kelimeler de görebilirsin. İlk 100 kelime ücretsiz.")
-        #expect(WhatsNew.germanOpen == "Almancaya bak" && WhatsNew.germanLater == "Sonra")
+    @Test func germanTexts() throws {
+        let page = try #require(WhatsNew.announcement([LanguageCount(language: .german, count: 575)]))
+        #expect(page.title == "Almanca geldi")
+        #expect(page.body == "Kilit ekranında artık Almanca kelimeler de görebilirsin. İlk 100 kelime ücretsiz.")
+        #expect(page.open == "Almancaya bak" && page.later == "Sonra" && !page.opensSettings)
     }
 
     /// The year-end line stays with the campaign card and the paywall strip.

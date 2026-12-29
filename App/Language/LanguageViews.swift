@@ -2,21 +2,22 @@ import KelimeCore
 import KelimeUI
 import SwiftUI
 
-/// The "Almanca" row above the exam lists in Kelimeler › Listeler (docs/V1_5_PLAN.md §4).
-struct GermanRow: View {
+/// A language's row above the exam lists in Kelimeler › Listeler (docs/V1_5_PLAN.md §4).
+struct LanguageRow: View {
     @Environment(AppModel.self) private var model
+    let language: Language
     let count: Int
 
     var body: some View {
         Button {
-            Analytics.signal("german.opened", ["source": "words"])
-            model.router.openGerman()
+            Analytics.signal("lang.opened", ["source": "words", "language": language.code])
+            model.router.openLanguage(language.code)
         } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
-                        Text(German.deckName).font(KelimeFont.english(24, relativeTo: .title2))
-                        if model.clock.today <= German.newUntil {
+                        Text(language.name).font(KelimeFont.english(24, relativeTo: .title2))
+                        if model.clock.today <= LanguageDeck.newUntil {
                             Text("Yeni")
                                 .font(KelimeFont.ui(11, weight: .semibold, relativeTo: .caption2))
                                 .foregroundStyle(Palette.onAccent)
@@ -25,7 +26,7 @@ struct GermanRow: View {
                                 .background(Palette.accent, in: Capsule())
                         }
                     }
-                    Text(German.rowSubtitle(count))
+                    Text(LanguageDeck.rowSubtitle(language, count: count))
                         .font(KelimeFont.ui(13, relativeTo: .footnote))
                         .foregroundStyle(Palette.ink2)
                 }
@@ -35,7 +36,7 @@ struct GermanRow: View {
                     .foregroundStyle(Palette.ink2)
             }
             .foregroundStyle(Palette.ink)
-            .surfaceCard(radius: 18, padding: 14, snowID: "german")
+            .surfaceCard(radius: 18, padding: 14, snowID: "language-\(language.code)")
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -43,28 +44,29 @@ struct GermanRow: View {
     }
 }
 
-/// The German page: the whole list under its topics, the widget switch on top.
-struct GermanView: View {
+/// A language's page: the whole list under its topics, the widget switch on top.
+struct LanguageView: View {
     @Environment(AppModel.self) private var model
-    @State private var topics: [German.Topic] = []
+    let language: Language
+    @State private var topics: [LanguageDeck.Topic] = []
     @State private var shown = false
     @State private var rest: Int?
     @State private var asking = false
-    @AppStorage("german.limitCardSent") private var limitSent = false
+    @State private var free = LanguageDeck.defaultFreeCount
 
     var body: some View {
         ReadableScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text(German.deckName)
+                    Text(language.name)
                         .font(KelimeFont.english(40, relativeTo: .largeTitle))
                         .accessibilityAddTraits(.isHeader)
                     if let rest { limitCard(rest) }
                     Toggle(isOn: Binding(get: { shown }, set: { toggle($0) })) {
-                        Text(German.widgetSwitch).font(KelimeFont.ui(16, weight: .semibold, relativeTo: .body))
+                        Text(LanguageDeck.widgetSwitch).font(KelimeFont.ui(16, weight: .semibold, relativeTo: .body))
                     }
                     .tint(Palette.green)
-                    .surfaceCard(radius: 18, padding: 14, snowID: "german-switch")
+                    .surfaceCard(radius: 18, padding: 14, snowID: "language-switch-\(language.code)")
                 }
                 .foregroundStyle(Palette.ink)
                 .padding(.horizontal, 20)
@@ -79,7 +81,7 @@ struct GermanView: View {
                         .accessibilityAddTraits(.isHeader)
                     ForEach(topic.items) { item in
                         Button { model.router.openWord(item.id) } label: {
-                            WordRow(item: WordItem(card: item.card, state: item.state, favorite: false, tags: [.almanca], locked: item.locked))
+                            WordRow(item: WordItem(card: item.card, state: item.state, favorite: false, tags: [], locked: item.locked))
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -93,20 +95,21 @@ struct GermanView: View {
         .navigationBarTitleDisplayMode(.inline)
         .tint(Palette.accent)
         .task(id: model.dataVersion) { await reload() }
-        .alert(German.keepEnglishTitle, isPresented: $asking) {
-            Button(German.keepBoth) { Task { await model.setGermanShown(true) } }
+        .alert(LanguageDeck.keepEnglishTitle, isPresented: $asking) {
+            Button(LanguageDeck.keepEnglish) { Task { await model.setShown(language, true) } }
                 .keyboardShortcut(.defaultAction)
-            Button(German.onlyGermanButton) { Task { await model.setGermanShown(true, onlyGerman: true) } }
+            Button(LanguageDeck.onlyButton(language)) { Task { await model.setShown(language, true, onlyThis: true) } }
         }
     }
 
     private func limitCard(_ rest: Int) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top) {
-                Text(German.limitTitle).font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))
+                Text(LanguageDeck.limitTitle(free: free)).font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))
                 Spacer(minLength: 8)
                 Button {
-                    Task { await model.write(rebuildQueue: false) { db in try German.dismissLimitCard(db: db) } }
+                    let language = language
+                    Task { await model.write(rebuildQueue: false) { db in try LanguageDeck.dismissLimitCard(language, db: db) } }
                 } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: 13, weight: .semibold))
@@ -117,37 +120,41 @@ struct GermanView: View {
                 .padding(.top, -12)
                 .padding(.trailing, -12)
             }
-            Text(German.limitText(rest))
+            Text(LanguageDeck.limitText(rest))
                 .font(KelimeFont.ui(15, relativeTo: .subheadline))
                 .foregroundStyle(Palette.ink2)
-            Button(German.proButton) { model.router.showPaywall(.german) }
+            Button(LanguageDeck.proButton) { model.router.showPaywall(.language) }
                 .buttonStyle(PrimaryButtonStyle(height: 44))
         }
-        .surfaceCard(radius: 18, padding: 14, snowID: "german-limit")
+        .surfaceCard(radius: 18, padding: 14, snowID: "language-limit-\(language.code)")
     }
 
     private func toggle(_ on: Bool) {
         Task {
-            if on, await model.read({ db in try German.shouldAsk(db: db) }) == true {
+            if on, await model.read({ db in try LanguageDeck.shouldAsk(db: db) }) == true {
                 asking = true
             } else {
-                await model.setGermanShown(on)
+                await model.setShown(language, on)
             }
         }
     }
 
     private func reload() async {
+        let language = language
         let data = await model.read { db in
-            (try German.topics(db: db), try LearningLanguage.current(db: db).hasGerman, try German.limitCard(db: db))
+            (try LanguageDeck.topics(language, db: db), try LearningLanguage.current(db: db).has(language.code),
+             try LanguageDeck.limitCard(language, db: db), try LanguageDeck.freeCount(language, db: db))
         }
         guard let data else { return }
         topics = data.0
         shown = data.1
         // The card is only shown once the page is opened by someone who has seen every free word.
         rest = data.2
-        if data.2 != nil && !limitSent {
-            limitSent = true
-            Analytics.signal("german.limitCard")
+        free = data.3
+        let sentKey = "\(language.settingsKey).limitCardSent"
+        if data.2 != nil && !UserDefaults.standard.bool(forKey: sentKey) {
+            UserDefaults.standard.set(true, forKey: sentKey)
+            Analytics.signal("lang.limitCard", ["language": language.code])
         }
     }
 }

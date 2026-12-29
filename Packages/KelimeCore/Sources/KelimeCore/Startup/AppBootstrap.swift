@@ -35,7 +35,7 @@ public enum AppBootstrap {
     public static func run(
         contentURL: URL?,
         downloadedURL: URL? = nil,
-        germanURL: URL? = nil,
+        languageURLs: [String: URL] = [:],
         openDatabase: @Sendable () throws -> AppDatabase = { try AppDatabase.openShared() },
         progress: @escaping @Sendable (StartupStep, Double) -> Void = { _, _ in }
     ) async throws(StartupError) -> AppDatabase {
@@ -63,8 +63,11 @@ public enum AppBootstrap {
         } catch {
             throw StartupError(step: .importContent, underlying: error)
         }
-        // A broken German file must not keep the app from opening; English goes on.
-        try? await ContentImporter.importGerman(germanURL.flatMap { try? Data(contentsOf: $0) }, into: database)
+        // A broken language file must not keep the app from opening; the rest goes on.
+        for language in Languages.extras {
+            let data = languageURLs[language.code].flatMap { try? Data(contentsOf: $0) }
+            try? await ContentImporter.importLanguage(language, data, into: database)
+        }
         return database
     }
 }

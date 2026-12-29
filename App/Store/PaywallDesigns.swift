@@ -409,7 +409,7 @@ private func orderedFeatures(for trigger: PaywallTrigger) -> [PaywallView.Featur
     case .rotation: "rotation"
     case .personalPuzzle, .archive: "puzzle"
     case .discover: "discover"
-    case .base, .moment, .trialEnded, .garden, .newyear, .ydsplan, .afterExam, .german: nil
+    case .base, .moment, .trialEnded, .garden, .newyear, .ydsplan, .afterExam, .language: nil
     case .mistakes: "puzzle"
     }
     guard let focus else { return PaywallView.features }
@@ -567,7 +567,7 @@ func paywallSubtitle(_ trigger: PaywallTrigger) -> String {
     case .examPlan: "Sınav gününe kadar her gün kaç kelime çalışman gerektiğini görelim."
     case .discover: "Diğer öğrencilerin hazırladığı listeleri ekle; widget'ında dönsün."
     case .base, .ydsplan, .afterExam: "Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro bunlara ek özellikler açar."
-    case .german: "İngilizce ücretsiz. Pro ile Almanca da açılır."
+    case .language: PaywallText.subtitle(Languages.extras.map { LanguageCount(language: $0, count: 0) })
     case .moment: "Birkaç gündür buradasın. Ücretsiz olan her şey öyle kalır; Pro daha fazlasını açar."
     case .trialEnded: "Ücretsiz olan her şey öyle kalır; Pro denemede kullandıklarını geri açar."
     case .garden: "Gece ve Sonbahar temaları Pro ile açılır; bahçen ve Gündüz teması ücretsiz."

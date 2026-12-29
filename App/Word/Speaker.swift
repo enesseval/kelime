@@ -1,7 +1,7 @@
 import AVFoundation
 import KelimeCore
 
-/// Offline pronunciation (en-US, or de-DE for German words) with `AVSpeechSynthesizer`. No network, no audio files.
+/// Offline pronunciation (in the language of the word) with `AVSpeechSynthesizer`. No network, no audio files.
 @MainActor
 final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     static let shared = Speaker()
@@ -20,24 +20,32 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         .max { $0.quality.rawValue < $1.quality.rawValue }
         ?? AVSpeechSynthesisVoice(language: "en-US")
 
-    /// German words are only ever read by a German voice; without one there is no button.
-    private lazy var germanVoice: AVSpeechSynthesisVoice? = AVSpeechSynthesisVoice.speechVoices()
-        .filter { $0.language == "de-DE" }
-        .max { $0.quality.rawValue < $1.quality.rawValue }
-        ?? AVSpeechSynthesisVoice(language: "de-DE")
+    /// Words of another language are only ever read by its voice; without one there is no button.
+    private var voices: [String: AVSpeechSynthesisVoice?] = [:]
+
+    private func voice(for card: Card) -> AVSpeechSynthesisVoice? {
+        guard let language = card.language else { return voice }
+        if let known = voices[language.code] { return known }
+        let found = AVSpeechSynthesisVoice.speechVoices()
+            .filter { $0.language == language.speech }
+            .max { $0.quality.rawValue < $1.quality.rawValue }
+            ?? AVSpeechSynthesisVoice(language: language.speech)
+        voices[language.code] = .some(found)
+        return found
+    }
 
     func canSpeak(_ card: Card) -> Bool {
         #if DEBUG
-        // `-devNoGermanVoice 1`: the screens of a device without a German voice.
-        if card.isGerman && UserDefaults.standard.bool(forKey: "devNoGermanVoice") { return false }
+        // `-devNoGermanVoice 1`: the screens of a device without the voice of another language.
+        if !card.isEnglish && UserDefaults.standard.bool(forKey: "devNoGermanVoice") { return false }
         #endif
-        return !card.isGerman || germanVoice != nil
+        return card.isEnglish || voice(for: card) != nil
     }
 
-    /// The card's word, a German noun with its article.
+    /// The card's word, a noun with its article.
     func speak(_ card: Card) {
         guard canSpeak(card) else { return }
-        speak(card.displayWord, voice: card.isGerman ? germanVoice : voice)
+        speak(card.displayWord, voice: voice(for: card))
     }
 
     /// Speech rate multiplier (Ayarlar › Ses ve hız); 1 is the system default.

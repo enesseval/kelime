@@ -135,8 +135,9 @@ public struct WordSearch: Sendable, Equatable {
         }
         guard placements.count >= 3 else { return nil }
         // All 26 letters: a missing one (Q, W, X) would give away any word that contains it.
-        // German rounds fill with Ä Ö Ü ß too, or those letters would give their words away.
-        let alphabet = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ" + (chosen.contains(where: \.isGerman) ? "ÄÖÜß" : ""))
+        // A round fills with its language's own letters too, or those would give their words away.
+        let extra = Set(chosen.compactMap(\.language)).map(\.gridLetters).sorted().joined()
+        let alphabet = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ" + extra)
         let filled = grid.map { row in row.map { $0 ?? alphabet.randomElement(using: &rng)! } }
         return WordSearch(size: size, grid: filled, placements: placements)
     }

@@ -47,7 +47,7 @@ public enum PersonalPuzzle {
     public static func make(db: Database, clock: AppClock, seed: UInt64) throws -> Crossword? {
         let prefs = try Preferences.load(db)
         let language = try LearningLanguage.playCode(db: db)
-        if language == German.language { return try GermanPuzzle.personal(db: db, clock: clock, seed: seed) }
+        if let other = try LanguagePuzzle.playing(db: db) { return try LanguagePuzzle.personal(other, db: db, clock: clock, seed: seed) }
         let struggling = try WidgetTimelineBuilder.strugglingCards(db: db, limit: 200, language: language)
             .filter { $0.isSingleWord && (3...CrosswordGenerator.maxSize).contains($0.word.count) }
         let levelDeck = DeckID.allCases.first { $0.level == prefs.level }

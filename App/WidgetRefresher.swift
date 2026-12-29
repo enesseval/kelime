@@ -13,7 +13,7 @@ enum WidgetRefresher {
                     try WidgetQueue.clearFuture(db: db, clock: .system)
                 }
                 try CoursePuzzle.keepToday(clock: .system, db: db)
-                try GermanPuzzle.keepToday(clock: .system, db: db)
+                try LanguagePuzzle.keepToday(clock: .system, db: db)
                 var rng = SystemRandomNumberGenerator()
                 try WidgetQueue.refill(db: db, clock: .system, using: &rng)
                 try WidgetLog.recordAppReload(reason: "Uygulamada değişiklik", db: db, clock: .system)

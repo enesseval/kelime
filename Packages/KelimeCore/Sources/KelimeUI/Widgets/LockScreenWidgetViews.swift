@@ -64,7 +64,7 @@ public struct RectangularWidgetView: View {
     private func dictionaryMode(_ card: Card) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             // German keeps its capitals (and ä, ö, ü, ß).
-            (Text(card.isGerman ? card.displayWord : ReviewQuestion.asciiUpper(card.word)).font(KelimeFont.ui(17, weight: .bold))
+            (Text(card.isEnglish ? ReviewQuestion.asciiUpper(card.word) : card.displayWord).font(KelimeFont.ui(17, weight: .bold))
                 + Text(card.isPhrase ? "" : " (\(card.pos.label))").font(KelimeFont.ui(15, weight: .semibold)))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -100,7 +100,7 @@ public struct RectangularWidgetView: View {
             card.wordText()
                 .font(KelimeFont.english(26))
                 .lineLimit(1)
-                .minimumScaleFactor(card.isGerman ? 0.45 : 0.6)
+                .minimumScaleFactor(card.isEnglish ? 0.6 : 0.45)
                 .widgetAccentable()
             Text("\(card.pos.label) · \(card.meaning)")
                 .font(KelimeFont.ui(11.5))
@@ -165,7 +165,7 @@ public struct RectangularWidgetView: View {
             card.wordText()
                 .font(KelimeFont.english(26))
                 .lineLimit(1)
-                .minimumScaleFactor(card.isGerman ? 0.45 : 0.6)
+                .minimumScaleFactor(card.isEnglish ? 0.6 : 0.45)
                 .widgetAccentable()
             Text(card.meaning)
                 .font(KelimeFont.ui(11))

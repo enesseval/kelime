@@ -16,7 +16,7 @@ public struct ReviewQuestion: Sendable, Equatable, Identifiable {
 
     public var kicker: String {
         switch kind {
-        case .meaning: card.isGerman ? "BU KELİMENİN ALMANCASI" : "BU KELİMENİN İNGİLİZCESİ"
+        case .meaning: "BU KELİMENİN \((card.language ?? .english).possessive.uppercased(with: Locale(identifier: "tr_TR")))"
         case .write: "KELİMEYİ YAZ"
         }
     }
@@ -37,8 +37,8 @@ public struct ReviewQuestion: Sendable, Equatable, Identifiable {
     /// What went wrong in a typed answer, in Turkish, when it was close: one letter off, two
     /// letters swapped, a few letters off. Nil when it was right, empty or not close.
     public func mistakeHint(_ answer: String) -> String? {
-        // German is only asked with choices: letter-by-letter advice would compare two different words.
-        guard !card.isGerman else { return nil }
+        // Other languages are only asked with choices: letter-by-letter advice would compare two different words.
+        guard card.isEnglish else { return nil }
         let typed = Array(Self.asciiUpper(answer.trimmingCharacters(in: .whitespaces)))
         let word = Array(Self.asciiUpper(card.word))
         guard !typed.isEmpty, typed != word, typed.count == word.count else { return nil }
@@ -89,7 +89,7 @@ public enum QuickReview {
             SELECT c.id, COALESCE(s.score, 1) AS score,
                    MAX(COALESCE(s.last_answered_on, ''), COALESCE(substr(s.last_shown_at, 1, 10), '')) AS seen
             FROM card c LEFT JOIN card_state s ON s.card_id = c.id
-            WHERE \(filter) AND \(CardQueries.inLanguages(language.map { [$0] } ?? ["en", German.language]))
+            WHERE \(filter) AND \(CardQueries.inLanguages(language.map { [$0] } ?? Languages.all.map(\.code)))
             """)).map { ScoredWord(id: $0["id"], score: $0["score"], lastSeen: $0["seen"] ?? "") }
     }
 
@@ -166,15 +166,15 @@ public enum QuickReview {
         try questions(for: Array(cardIDs.prefix(questionCount)), db: db, using: &rng)
     }
 
-    /// "Çalış" on a German topic: its open words, struggling and new ones first.
+    /// "Çalış" on a language's topic: its open words, struggling and new ones first.
     public static func makeQuestions(
-        topic: String, db: Database, using rng: inout some RandomNumberGenerator
+        topic: String, language: Language, db: Database, using rng: inout some RandomNumberGenerator
     ) throws -> [ReviewQuestion] {
-        let locked = try German.lockedIDs(db: db)
+        let locked = try LanguageDeck.lockedIDs(db: db)
         let rows = try Row.fetchAll(db, sql: """
             SELECT c.id, COALESCE(s.state, 'new') AS user_state FROM card c LEFT JOIN card_state s ON s.card_id = c.id
-            WHERE c.lang = 'de' AND c.topic = ? ORDER BY c.position
-            """, arguments: [topic])
+            WHERE c.lang = ? AND c.topic = ? ORDER BY c.position
+            """, arguments: [language.code, topic])
         let ids = rows.map { (id: $0["id"] as String, state: $0["user_state"] as String) }
             .filter { !locked.contains($0.id) }.shuffled(using: &rng)
         func rank(_ state: String) -> Int {
@@ -190,8 +190,8 @@ public enum QuickReview {
         var questions: [ReviewQuestion] = []
         for (index, id) in ids.enumerated() {
             guard let card = cards[id] else { continue }
-            // German words are always asked with options: the typed question is for English spelling.
-            if index % 3 == 1 && !card.isGerman && card.isSingleWord && card.word.count <= maxWriteLength {
+            // Other languages are always asked with options: the typed question is for English spelling.
+            if index % 3 == 1 && card.isEnglish && card.isSingleWord && card.word.count <= maxWriteLength {
                 questions.append(ReviewQuestion(card: card, kind: .write))
             } else {
                 let options = try CardQueries.quizOptions(for: card, optionCount: optionCount, db: db, using: &rng)

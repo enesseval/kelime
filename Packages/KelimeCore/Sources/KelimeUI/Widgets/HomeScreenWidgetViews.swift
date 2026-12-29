@@ -104,8 +104,8 @@ public struct SmallWidgetView: View {
                     .foregroundStyle(c.word)
                     // Phrases ("Make yourself at home.") take two lines instead of a cut.
                     .lineLimit(card.isPhrase ? 2 : 1)
-                    // A long German word gets smaller instead of being cut.
-                    .minimumScaleFactor(card.isGerman ? 0.5 : 0.8)
+                    // A long word with its article gets smaller instead of being cut.
+                    .minimumScaleFactor(card.isEnglish ? 0.8 : 0.5)
                     .widgetAccentable()
                 Text(card.meaning)
                     .font(KelimeFont.ui(14))
@@ -148,7 +148,7 @@ public struct CardHeader: View {
                     .font(theme.wordFont(wordSize))
                     .foregroundStyle(c.word)
                     .lineLimit(1)
-                    .minimumScaleFactor(card.isGerman ? 0.45 : 0.7)
+                    .minimumScaleFactor(card.isEnglish ? 0.7 : 0.45)
                     .widgetAccentable()
                 Spacer(minLength: 8)
                 if showLevel {
@@ -262,7 +262,7 @@ public struct MediumQuizWidgetView: View {
             Spacer(minLength: 0)
             HStack(spacing: 8) {
                 // German nouns keep their capitals.
-                let shown = OptionStyle.display(entry.quizOptions, changeCase: !card.isGerman)
+                let shown = OptionStyle.display(entry.quizOptions, changeCase: card.isEnglish)
                 ForEach(Array(entry.quizOptions.enumerated()), id: \.element) { index, option in
                     makeButton(.answer(cardID: card.id, option: option), AnyView(
                         Text(shown[index])

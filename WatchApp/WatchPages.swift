@@ -86,12 +86,12 @@ struct WatchReviewPage: View {
         let options = slot.quizOptions.isEmpty ? [slot.card.displayWord] : slot.quizOptions
         return ScrollView {
             VStack(alignment: .leading, spacing: 6) {
-                Text("\(number)/\(total) · \(slot.card.isGerman ? "Almancası" : "İngilizcesi")?")
+                Text("\(number)/\(total) · \((slot.card.language ?? .english).possessive)?")
                     .font(KelimeFont.ui(12, weight: .semibold))
                     .foregroundStyle(Palette.ink2)
                 Text(slot.card.meaning)
                     .font(KelimeFont.ui(17, weight: .semibold))
-                let shown = OptionStyle.display(options, changeCase: !slot.card.isGerman)
+                let shown = OptionStyle.display(options, changeCase: slot.card.isEnglish)
                 ForEach(Array(options.enumerated()), id: \.element) { index, option in
                     Button {
                         answer(option, for: slot)

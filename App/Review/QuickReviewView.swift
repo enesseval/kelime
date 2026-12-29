@@ -78,7 +78,9 @@ struct QuickReviewView: View {
                 let ids = Garden.thirstyIDs(try Garden.plants(db: db, today: today))
                 return try QuickReview.makeQuestions(cardIDs: ids, db: db, using: &rng)
             }
-            if let topic { return try QuickReview.makeQuestions(topic: topic, db: db, using: &rng) }
+            if let topic, let language = Languages.named(topic.language) {
+                return try QuickReview.makeQuestions(topic: topic.name, language: language, db: db, using: &rng)
+            }
             return try QuickReview.makeQuestions(db: db, deck: deck, today: today, using: &rng)
         } ?? []
         if questions.isEmpty { dismiss(); return }
@@ -183,7 +185,7 @@ struct QuickReviewView: View {
     }
 
     private func options_(_ options: [String], question: ReviewQuestion) -> some View {
-        let shown = OptionStyle.display(options, changeCase: !question.card.isGerman)
+        let shown = OptionStyle.display(options, changeCase: question.card.isEnglish)
         return VStack(spacing: 10) {
             ForEach(Array(options.enumerated()), id: \.element) { index, option in
                 let answered = picked != nil

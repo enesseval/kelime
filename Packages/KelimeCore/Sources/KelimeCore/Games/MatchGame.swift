@@ -42,7 +42,7 @@ public struct MatchGame: Sendable {
     public init(cards: [Card], seed: UInt64 = UInt64.random(in: 0...UInt64.max)) {
         rng = SeededGenerator(seed: seed)
         // German nouns carry their article and keep their capitals.
-        let englishShown = OptionStyle.display(cards.map(\.displayWord), changeCase: !cards.contains(where: \.isGerman))
+        let englishShown = OptionStyle.display(cards.map(\.displayWord), changeCase: cards.allSatisfy(\.isEnglish))
         let turkishShown = OptionStyle.display(cards.map(\.primaryMeaning), changeCase: false)
         let shownEnglish = Dictionary(zip(cards.map(\.id), englishShown), uniquingKeysWith: { first, _ in first })
         let shownTurkish = Dictionary(zip(cards.map(\.id), turkishShown), uniquingKeysWith: { first, _ in first })

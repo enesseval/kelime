@@ -16,7 +16,7 @@ struct LearningLanguageTests {
     func makeDatabase(_ german: [String] = ["abc", "bcd", "cde", "def", "efg", "fgh"]) async throws -> AppDatabase {
         let db = try AppDatabase.inMemory()
         _ = try await ContentImporter.importIfNeeded(try TestSupport.cardsJSON(version: 1, english.map { ($0, [.general, .yds]) }), into: db)
-        try await ContentImporter.importGerman(try TestSupport.germanJSON(german.enumerated().map { word($0.element, $0.offset) }), into: db)
+        try await ContentImporter.importLanguage(.german, try TestSupport.germanJSON(german.enumerated().map { word($0.element, $0.offset) }), into: db)
         try await db.writer.write { db in try Preferences(level: .b1, enabledDecks: [.b1]).save(db) }
         return db
     }
@@ -30,7 +30,7 @@ struct LearningLanguageTests {
         let db = try await makeDatabase()
         let day = LocalDate(year: 2027, month: 1, day: 1)
         try await db.writer.write { db in
-            try DailyPuzzleSummary(day: day, solved: 7, total: 7).save(german: true, db: db)
+            try DailyPuzzleSummary(day: day, solved: 7, total: 7).save(language: "de", db: db)
             #expect(try DailyPuzzleSummary.load(db: db) == nil)
             try LearningLanguage.set(.de, db: db)
             #expect(try DailyPuzzleSummary.load(db: db)?.solved == 7)
@@ -103,7 +103,7 @@ struct LearningLanguageTests {
         try await db.writer.write { db throws in
             try LearningLanguage.set(.de, db: db)
             var rng = SeededGenerator(seed: 1)
-            let questions = try QuickReview.makeQuestions(topic: "Bir", db: db, using: &rng)
+            let questions = try QuickReview.makeQuestions(topic: "Bir", language: .german, db: db, using: &rng)
             #expect(Set(questions.map(\.id)) == ["de-a1-abc", "de-a1-bcd", "de-a1-cde"])
         }
     }
@@ -134,7 +134,7 @@ struct LearningLanguageTests {
         let db = try await makeDatabase()
         try await db.writer.write { db throws in
             try LearningLanguage.set(.de, db: db)
-            #expect(try GermanPuzzle.daily(day: AppClock.system.today, db: db) == nil)
+            #expect(try LanguagePuzzle.daily(.german, day: AppClock.system.today, db: db) == nil)
             #expect(try PersonalPuzzle.make(db: db, clock: .system, seed: 1) == nil)
         }
     }
@@ -143,19 +143,19 @@ struct LearningLanguageTests {
         let url = TestSupport.repoRoot.appendingPathComponent("Content/almanca.json")
         guard let data = try? Data(contentsOf: url) else { return }
         let db = try AppDatabase.inMemory()
-        try await ContentImporter.importGerman(data, into: db)
+        try await ContentImporter.importLanguage(.german, data, into: db)
         try await db.writer.write { db throws in
             try LearningLanguage.set(.de, db: db)
-            let free = try German.freeCount(db: db)
+            let free = try LanguageDeck.freeCount(.german, db: db)
             let first = LocalDate(year: 2027, month: 1, day: 1)
             for offset in 0..<30 {
                 let day = first.adding(days: offset)
-                let puzzle = try #require(try GermanPuzzle.daily(day: day, db: db), "day \(offset)")
+                let puzzle = try #require(try LanguagePuzzle.daily(.german, day: day, db: db), "day \(offset)")
                 let cards = try Card.fetchAll(db, keys: puzzle.entries.map(\.cardID))
-                let open = cards.allSatisfy { GermanPuzzle.usable($0) && ($0.position ?? free) < free }
+                let open = cards.allSatisfy { LanguagePuzzle.usable($0) && ($0.position ?? free) < free }
                 #expect(open)
                 // Kept, as when it is opened, so the following days avoid these words.
-                try PuzzleProgress(puzzleKey: GermanPuzzle.key(day: day) + "-grid",
+                try PuzzleProgress(puzzleKey: LanguagePuzzle.key(.german, day: day) + "-grid",
                                    cells: String(decoding: try JSONEncoder().encode(puzzle), as: UTF8.self)).insert(db)
             }
         }

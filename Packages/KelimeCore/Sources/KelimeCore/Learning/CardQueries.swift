@@ -8,7 +8,7 @@ public enum CardQueries {
     static func inLanguages(_ codes: [String]) -> SQL { "c.lang IN \(codes)" }
 
     /// The content that only exists in English: level and exam decks, course, placement test.
-    static let englishOnly: SQL = inLanguages(["en"])
+    static let englishOnly: SQL = inLanguages([Language.english.code])
 
     /// Cards in any of `decks`, with their learning state. A card without a `card_state` row is new.
     /// Course cards count only once their unit is started.
@@ -46,21 +46,22 @@ public enum CardQueries {
     /// SQL condition for what the widget and Quick Review draw from: `decks` (course cards of
     /// started units only) and the learner's lists that are on. When every deck is off but a
     /// list is on, only the lists count (the basic-deck fallback would bring in other words).
-    /// Lists are English, so they stay out while only German is learned. `language` narrows
-    /// the source to one language (games and puzzles).
+    /// Lists are English, so they stay out while English is off. `language` narrows the source
+    /// to one language (games and puzzles).
     public static func sourceFilter(_ decks: [DeckID], language: String? = nil, db: Database) throws -> SQL? {
         let prefs = try Preferences.load(db)
-        var lists = prefs.learningLanguage.hasEnglish && language != German.language
+        let english = Language.english.code
+        var lists = prefs.learningLanguage.hasEnglish && (language ?? english) == english
         if lists { lists = try UserLists.hasEnabledLists(db: db) }
-        var decks = prefs.enabledDecks.isEmpty && lists ? decks.filter { $0 == .almanca } : decks
-        if language == "en" {
-            decks.removeAll { $0 == .almanca }
+        var decks = prefs.enabledDecks.isEmpty && lists ? decks.filter { $0.language != nil } : decks
+        if language == english {
+            decks.removeAll { $0.language != nil }
             if decks.isEmpty && !lists { decks = DeckID.english(prefs.enabledDecks) }
-        } else if language == German.language {
-            decks = [.almanca]
+        } else if let language {
+            decks = Languages.named(language).map { [.language($0)] } ?? []
         }
         let deckClause = deckFilter(decks, started: try Curriculum.startedFilter(db: db),
-                                    germanAll: decks.contains(.almanca) ? try ProEntitlement.isPro(db: db) : false)
+                                    openAll: decks.contains { $0.language != nil } ? try ProEntitlement.isPro(db: db) : false)
         switch (deckClause, lists) {
         case (let clause?, true): return "(\(clause) OR \(UserLists.enabledListsCondition))"
         case (let clause?, false): return clause
@@ -72,10 +73,10 @@ public enum CardQueries {
     /// SQL condition matching cards that belong to any of `decks`. Nil when `decks` is empty.
     /// `started` limits level decks to started course units; exam decks take their words from
     /// every level, started or not.
-    /// `germanAll` opens every German word (Pro); otherwise only the free ones match.
-    static func deckFilter(_ decks: [DeckID], started: SQL = "1", germanAll: Bool = false) -> SQL? {
+    /// `openAll` opens every word of the other languages (Pro); otherwise only the free ones match.
+    static func deckFilter(_ decks: [DeckID], started: SQL = "1", openAll: Bool = false) -> SQL? {
         let levels = decks.compactMap(\.level)
-        let tags = decks.compactMap(\.tag).filter { $0 != .almanca }
+        let tags = decks.compactMap(\.tag)
         var clauses: [SQL] = []
         if !levels.isEmpty {
             clauses.append("(\(englishOnly) AND c.level IN \(levels) AND EXISTS (SELECT 1 FROM card_deck d WHERE d.card_id = c.id AND d.deck = \(DeckTag.general)) AND \(started))")
@@ -83,16 +84,16 @@ public enum CardQueries {
         if !tags.isEmpty {
             clauses.append("(\(englishOnly) AND EXISTS (SELECT 1 FROM card_deck d WHERE d.card_id = c.id AND d.deck IN \(tags)))")
         }
-        if decks.contains(.almanca) {
-            clauses.append(germanAll ? "c.lang = 'de'" : "(c.lang = 'de' AND \(German.freeCondition))")
+        for language in decks.compactMap(\.language) {
+            clauses.append(openAll ? "c.lang = \(language.code)" : "(c.lang = \(language.code) AND \(LanguageDeck.freeCondition(language)))")
         }
         return clauses.isEmpty ? nil : "(\(clauses.joined(separator: " OR ")))"
     }
 
     /// Up to `count` distinct words to use as wrong options for `card`, always in its language
-    /// and as they are shown (`displayWord`). A German noun only gets nouns, all with their
-    /// article, and no other German word gets a noun, so the article gives nothing away.
-    /// Locked German words are never offered.
+    /// and as they are shown (`displayWord`). Outside English a noun only gets nouns, all with
+    /// their article, and no other word gets a noun, so the article gives nothing away.
+    /// Locked words are never offered.
     ///
     /// Prefers the same level and part of speech, then the same part of speech, then anything.
     /// Words that share a Turkish meaning with `card` are never offered: both would be right.
@@ -121,13 +122,13 @@ public enum CardQueries {
     ) throws -> [String] {
         var chosen: [String] = []
         var seen: Set<String> = [card.displayWord]
-        let locked = card.isGerman ? try German.lockedIDs(db: db) : []
+        let locked = card.isEnglish ? [] : try LanguageDeck.lockedIDs(db: db)
         let meanings = Card.normalizedMeanings(card.tr)
         let phrase = PartOfSpeech.phrase.rawValue
         let noun = PartOfSpeech.noun.rawValue
         let rest: SQL = if card.isPhrase {
             "pos = \(phrase)"
-        } else if card.isGerman {
+        } else if !card.isEnglish {
             card.pos == .noun ? "pos = \(noun)" : "pos <> \(phrase) AND pos <> \(noun)"
         } else {
             "pos <> \(phrase)"

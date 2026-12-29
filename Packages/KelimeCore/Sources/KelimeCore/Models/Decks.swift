@@ -1,25 +1,49 @@
 import Foundation
 
-/// A user-facing deck: a level deck (general words of one CEFR level) or an exam deck.
-public enum DeckID: String, Codable, Sendable, CaseIterable {
-    case a1 = "A1"
-    case a2 = "A2"
-    case b1 = "B1"
-    case b2 = "B2"
-    case c1 = "C1"
-    case c2 = "C2"
-    case yds = "YDS"
-    case yokdil = "YÖKDİL"
-    case ielts = "IELTS"
-    case almanca = "ALMANCA"
+/// A user-facing deck: a level deck (general words of one CEFR level), an exam deck, or the
+/// words of a language beyond English (from `Languages`, not one of the fixed decks).
+public struct DeckID: RawRepresentable, Codable, Sendable, Hashable, CaseIterable {
+    public let rawValue: String
+
+    private init(_ rawValue: String) { self.rawValue = rawValue }
+
+    public static let a1 = DeckID("A1"), a2 = DeckID("A2"), b1 = DeckID("B1"), b2 = DeckID("B2")
+    public static let c1 = DeckID("C1"), c2 = DeckID("C2")
+    public static let yds = DeckID("YDS"), yokdil = DeckID("YÖKDİL"), ielts = DeckID("IELTS")
+
+    /// The English decks.
+    public static let allCases: [DeckID] = [.a1, .a2, .b1, .b2, .c1, .c2, .yds, .yokdil, .ielts]
+
+    public static func language(_ language: Language) -> DeckID { DeckID(language.deck) }
+
+    public init?(rawValue: String) {
+        guard Self.allCases.contains(DeckID(rawValue)) || Languages.extras.contains(where: { $0.deck == rawValue }) else { return nil }
+        self.rawValue = rawValue
+    }
+
+    public init(from decoder: Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        guard let deck = DeckID(rawValue: raw) else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "Unknown deck \(raw)"))
+        }
+        self = deck
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+
+    /// The language of a language deck; nil for the English decks.
+    public var language: Language? { Languages.extras.first { $0.deck == rawValue } }
 
     /// The name shown for the deck.
-    public var title: String { self == .almanca ? "Almanca" : rawValue }
+    public var title: String { language?.name ?? rawValue }
 
-    /// The English decks to draw from: the enabled ones without German, or the basic decks
-    /// when nothing English is on.
+    /// The English decks to draw from: the enabled English ones, or the basic decks when
+    /// nothing English is on.
     public static func english(_ enabled: [DeckID]) -> [DeckID] {
-        entitled(enabled: enabled.filter { $0 != .almanca })
+        entitled(enabled: enabled.filter { $0.language == nil })
     }
 
     /// For level decks, the level they hold.
@@ -31,7 +55,7 @@ public enum DeckID: String, Codable, Sendable, CaseIterable {
         case .b2: .b2
         case .c1: .c1
         case .c2: .c2
-        case .yds, .yokdil, .ielts, .almanca: nil
+        default: nil
         }
     }
 
@@ -41,7 +65,6 @@ public enum DeckID: String, Codable, Sendable, CaseIterable {
         case .yds: .yds
         case .yokdil: .yokdil
         case .ielts: .ielts
-        case .almanca: .almanca
         default: nil
         }
     }

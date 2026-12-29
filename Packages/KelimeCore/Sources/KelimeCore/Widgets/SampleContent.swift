@@ -17,20 +17,17 @@ public enum SampleContent {
     public static let eager = Card(id: "b2-eager", word: "eager", pos: .adjective, level: .b2, tr: ["istekli"], exampleEN: "She is eager to learn.", exampleTR: "Öğrenmeye istekli.")
     public static let vivid = Card(id: "b2-vivid", word: "vivid", pos: .adjective, level: .b2, tr: ["canlı"], exampleEN: "He has a vivid memory of it.", exampleTR: "Onu canlı bir şekilde hatırlıyor.")
 
-    /// German samples for the previews (the words named in docs/V1_5_PLAN.md).
-    public static let schluessel = Card(id: "de-sample-schluessel", word: "Schlüssel", pos: .noun, level: .a1, tr: ["anahtar"], exampleEN: "Wo ist mein Schlüssel?", exampleTR: "Anahtarım nerede?", lang: "de", article: "der")
-    public static let reise = Card(id: "de-sample-reise", word: "Reise", pos: .noun, level: .a1, tr: ["yolculuk"], exampleEN: "Die Reise war schön.", exampleTR: "Yolculuk güzeldi.", lang: "de", article: "die")
-    public static let geschenk = Card(id: "de-sample-geschenk", word: "Geschenk", pos: .noun, level: .a1, tr: ["hediye"], exampleEN: "Das Geschenk ist für dich.", exampleTR: "Hediye senin için.", lang: "de", article: "das")
-
     /// Longest-content edge case: 16 + 26 + 52 characters.
     /// The longest A1 phrase card, for checking that phrases fit the widgets.
     public static let phrase = Card(id: "a1-p-at-home", word: "Make yourself at home.", pos: .phrase, level: .a1, tr: ["Kendi evin gibi rahat et."], exampleEN: "Come in! Make yourself at home.", exampleTR: "Buyurun! Kendi eviniz gibi rahat edin.")
     public static let longest = Card(id: "c1-misunderstanding", word: "misunderstanding", pos: .noun, level: .c1, tr: ["yanlış anlama", "anlaşmazlık"], exampleEN: "There was a significant increase in prices last year.", exampleTR: "Geçen yıl fiyatlarda kayda değer bir artış oldu.")
 
     /// The Pro page's one widget: one word after the other.
-    public static func paywallWords(learning: LearningLanguage, german: Int) -> [Card] {
-        if german == 0 { return [thrive, eager, vivid] }
-        return learning == .de ? [schluessel, reise, geschenk] : [thrive, schluessel, eager, reise]
+    public static func paywallWords(learning: LearningLanguage, languages: [LanguageCount]) -> [Card] {
+        let english = [thrive, eager, vivid]
+        let own = languages.first { $0.language == learning.main } ?? languages.first
+        guard let samples = own?.language.samples, samples.count > 1 else { return english }
+        return learning.hasEnglish ? [thrive, samples[0], eager, samples[1]] : samples
     }
 
     public static func snapshot(

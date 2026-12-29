@@ -7,14 +7,20 @@ enum AppTab: Hashable {
     case today, play, words, discover, settings
 }
 
+/// One topic of one language.
+struct TopicRef: Hashable {
+    var language: String
+    var name: String
+}
+
 /// Screens pushed onto a tab's navigation stack.
 enum Route: Hashable {
     case word(String)
-    /// The German deck's page.
-    case german
-    /// German's topics, and one of them.
-    case topics
-    case topic(String)
+    /// A language's page.
+    case language(String)
+    /// A language's topics, and one of them.
+    case topics(String)
+    case topic(TopicRef)
     case puzzleArchive
     case widgetMode
     case rotation
@@ -33,7 +39,7 @@ enum Route: Hashable {
     var screenName: String {
         switch self {
         case .word: "word"
-        case .german: "german"
+        case .language: "language"
         case .topics: "topics"
         case .topic: "topic"
         case .puzzleArchive: "puzzleArchive"
@@ -110,8 +116,8 @@ final class AppRouter {
     var reviewPresented = false
     /// The deck of the presented Quick Review, for the exam plan; nil uses the widget's sources.
     var reviewDeck: DeckID?
-    /// The German topic the presented Quick Review is limited to.
-    var reviewTopic: String?
+    /// The topic the presented Quick Review is limited to.
+    var reviewTopic: TopicRef?
     /// The presented Quick Review waters the garden: only thirsty plants, `garden.watered` at the end.
     var waterMode = false
     /// A Yanlışlarım round (Quick Review on the learner's weak words).
@@ -193,10 +199,10 @@ final class AppRouter {
         listsRequested = true
     }
 
-    /// The German page, in Kelimeler.
-    func openGerman() {
+    /// A language's page, in Kelimeler.
+    func openLanguage(_ code: String) {
         tab = .words
-        wordsPath = [.german]
+        wordsPath = [.language(code)]
     }
 
     func openWord(_ id: String) {
@@ -222,8 +228,8 @@ final class AppRouter {
         reviewPresented = true
     }
 
-    /// "Çalış" on a German topic.
-    func startTopic(_ topic: String) {
+    /// "Çalış" on a topic.
+    func startTopic(_ topic: TopicRef) {
         startQuickReview()
         reviewTopic = topic
     }

@@ -35,7 +35,7 @@ struct MainTabView: View {
             .tabItem { Label("Kelimelerim", systemImage: "text.book.closed") }
             .tag(AppTab.words)
 
-            // Keşfet is other people's English lists: not there while only German is learned.
+            // Keşfet is other people's English lists: not there while English is off.
             if model.learning.hasEnglish {
                 NavigationStack(path: $router.discoverPath) {
                     DiscoverView().withRoutes()
@@ -62,7 +62,7 @@ struct MainTabView: View {
                 Task { importMessage = await model.importList(from: url) }
                 return
             }
-            if model.learning == .de && AppRouter.isListLink(url) {
+            if !model.learning.hasEnglish && AppRouter.isListLink(url) {
                 importMessage = LearningLanguage.englishListMessage
                 return
             }
@@ -102,8 +102,8 @@ struct MainTabView: View {
             PaywallDesignView(design: design, request: AppRouter.PaywallRequest(trigger: .base)).environment(model)
         }
         .fullScreenCover(item: $router.whatsNew, onDismiss: { model.welcomeClosed() }) { request in
-            if request.german {
-                GermanWelcomeView(request: request).environment(model)
+            if request.languagePage {
+                LanguageWelcomeView(request: request).environment(model)
             } else {
                 WhatsNewView(request: request).environment(model)
             }
@@ -204,9 +204,9 @@ extension View {
         navigationDestination(for: Route.self) { route in
             switch route {
             case .word(let id): WordDetailView(cardID: id)
-            case .german: GermanView()
-            case .topics: TopicsView()
-            case .topic(let name): TopicView(name: name)
+            case .language(let code): if let language = Languages.named(code) { LanguageView(language: language) }
+            case .topics(let code): if let language = Languages.named(code) { TopicsView(language: language) }
+            case .topic(let topic): if let language = Languages.named(topic.language) { TopicView(language: language, name: topic.name) }
             case .puzzleArchive: PuzzleArchiveView()
             case .widgetMode: WidgetModePickerView()
             case .widgetLog: WidgetLogView()
@@ -235,7 +235,7 @@ struct PlayData: Sendable {
     var gapFillBest: Int
     /// Archive puzzles a free learner can still open this week.
     var archiveRemaining: Int
-    /// The language of the games, and whether a German grid can be made at all.
+    /// The language of the games, and whether a grid can be made in it at all.
     var playCode: String
     var hasPuzzle: Bool
 
@@ -250,8 +250,39 @@ struct PlayData: Sendable {
             gapFillBest: try GamePool.best(.gapFill, db: db),
             archiveRemaining: try ArchiveQuota.remaining(today: clock.today, db: db),
             playCode: playCode,
-            hasPuzzle: playCode != German.language || puzzle != nil
+            hasPuzzle: playCode == Language.english.code || puzzle != nil
         )
+    }
+}
+
+/// Which language the games are in: two side by side, more in a row that scrolls.
+struct PlayLanguagePicker: View {
+    let codes: [String]
+    let selected: String
+    let pick: (String) -> Void
+
+    var body: some View {
+        let title = { (code: String) in Languages.named(code)?.name ?? code }
+        if codes.count == 2 {
+            SegmentedPicker(options: codes, selection: Binding(get: { selected }, set: { pick($0) }), label: title)
+        } else {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(codes, id: \.self) { code in
+                        Button { pick(code) } label: {
+                            Text(title(code))
+                                .font(KelimeFont.ui(15, weight: .semibold, relativeTo: .subheadline))
+                                .foregroundStyle(code == selected ? Palette.onAccent : Palette.ink)
+                                .padding(.horizontal, 16)
+                                .frame(minHeight: 44)
+                                .background(code == selected ? Palette.accent : Palette.surface, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(code == selected ? .isSelected : [])
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -265,17 +296,16 @@ struct PlayView: View {
         ReadableScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 ScreenTitle(title: "Oyna")
-                if model.learning == .both, let data {
-                    SegmentedPicker(options: ["en", German.language], selection: Binding(
-                        get: { data.playCode },
-                        set: { code in Task { await model.setPlayLanguage(code) } }
-                    )) { $0 == German.language ? LearningLanguage.de.title : LearningLanguage.en.title }
+                if model.learning.codes.count > 1, let data {
+                    PlayLanguagePicker(codes: model.learning.codes, selected: data.playCode) { code in
+                        Task { await model.setPlayLanguage(code) }
+                    }
                 }
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                     gameCard("Hızlı Tekrar", reviewSubtitle, highlight: (data?.strugglingCount ?? 0) > 0, unlimited: true) {
                         icon("bolt.fill")
                     } action: { Task { await model.startQuickReview() } }
-                    // German words too few for a whole grid: no puzzle cards at all.
+                    // Words too few for a whole grid: no puzzle cards at all.
                     if data?.hasPuzzle != false {
                         gameCard("Günün Bulmacası", puzzleSubtitle) {
                             PuzzleThumbnail(cell: 3.5, gap: 0.6, cells: data?.puzzle?.thumbnail ?? PuzzleThumbnail.sample,

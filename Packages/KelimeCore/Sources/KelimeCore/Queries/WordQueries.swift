@@ -26,7 +26,7 @@ public struct WordItem: Sendable, Equatable, Identifiable {
     /// Deck chip on the word detail screen: the first exam deck, else "Genel".
     public var deckLabel: String {
         if card.id.hasPrefix(UserLists.customPrefix) { return "Kendi kelimen" }
-        if card.isGerman { return DeckID.almanca.title }
+        if let language = card.language { return language.name }
         if tags.contains(.yds) { return DeckID.yds.rawValue }
         if tags.contains(.yokdil) { return DeckID.yokdil.rawValue }
         if tags.contains(.ielts) { return DeckID.ielts.rawValue }
@@ -140,10 +140,12 @@ public enum WordQueries {
     public static func item(id: String, db: Database) throws -> WordItem? {
         guard let card = try Card.fetchOne(db, key: id) else { return nil }
         let state = try CardState.fetchOne(db, key: id)
-        let tags = try DeckTag.fetchAll(db, sql: "SELECT deck FROM card_deck WHERE card_id = ? ORDER BY deck", arguments: [id])
+        // Language decks' tags are not `DeckTag`s.
+        let tags = try String.fetchAll(db, sql: "SELECT deck FROM card_deck WHERE card_id = ? ORDER BY deck", arguments: [id])
+            .compactMap(DeckTag.init(rawValue:))
         return WordItem(card: card, state: state?.state ?? .new, favorite: state?.favorite ?? false, tags: tags,
                         nextReview: state.flatMap(SpacedReview.dueDate),
-                        locked: card.isGerman ? try German.lockedIDs(db: db).contains(id) : false)
+                        locked: card.isEnglish ? false : try LanguageDeck.lockedIDs(db: db).contains(id))
     }
 
     /// Words for a Kelimelerim segment, filtered by `search` over the English word and the
@@ -169,13 +171,13 @@ public enum WordQueries {
             let level = try Preferences.load(db).level
             let saved = (try Settings.string(.unitsStarted, in: db) ?? "").split(separator: ",").map(String.init)
             let units = saved + (try String.fetchAll(db, sql: "SELECT id FROM unit WHERE placement = ? AND level = ?", arguments: [UnitPlacement.first, level]))
-            // A search also looks through the whole German deck, met or not.
-            let german = search.trimmingCharacters(in: .whitespaces).isEmpty ? "" : "OR c.lang = 'de'"
+            // A search also looks through the whole of the other languages, met or not.
+            let others = search.trimmingCharacters(in: .whitespaces).isEmpty ? "" : "OR c.lang <> 'en'"
             let marks = units.isEmpty ? "NULL" : Array(repeating: "?", count: units.count).joined(separator: ",")
             conditions.append("""
                 (EXISTS (SELECT 1 FROM unit_card uc WHERE uc.card_id = c.id AND uc.unit_id IN (\(marks)))
                  OR EXISTS (SELECT 1 FROM user_list_card ulc WHERE ulc.card_id = c.id)
-                 OR s.state IN ('struggling', 'learned') OR s.favorite = 1 \(german))
+                 OR s.state IN ('struggling', 'learned') OR s.favorite = 1 \(others))
                 """)
             arguments += units
         }
@@ -195,11 +197,12 @@ public enum WordQueries {
             arguments += poses
         }
         if filter.mistakesOnly { conditions.append("c.id IN (SELECT card_id FROM mistake)") }
-        // The learned language; a search and the favorites also show German to someone learning English.
+        // The learned languages; a search and the favorites also show the others to someone
+        // learning English.
         let learning = try LearningLanguage.current(db: db)
         var codes = learning.codes
         let widened = segment == .favorites || !search.trimmingCharacters(in: .whitespaces).isEmpty
-        if widened && learning != .de && !codes.contains(German.language) { codes.append(German.language) }
+        if widened && learning.hasEnglish { codes += try LanguageDeck.available(db: db).map(\.code).filter { !codes.contains($0) } }
         conditions.append("c.lang IN (\(codes.map { "'\($0)'" }.joined(separator: ",")))")
         let sql = """
             SELECT c.*, COALESCE(s.state, 'new') AS user_state, COALESCE(s.favorite, 0) AS user_favorite,
@@ -211,7 +214,7 @@ public enum WordQueries {
             """
         let rows = try Row.fetchAll(db, sql: sql, arguments: StatementArguments(arguments))
         let needle = normalize(search)
-        let locked = try German.lockedIDs(db: db)
+        let locked = try LanguageDeck.lockedIDs(db: db)
         return try rows.compactMap { row -> WordItem? in
             let card = try Card(row: row)
             let closed = locked.contains(card.id)
@@ -228,21 +231,20 @@ public enum WordQueries {
         }
     }
 
-    /// Whether `card` matches a normalised search. A German word is also found when its
-    /// umlauts are typed plain ("schlussel") or spelled out ("schluessel"), with or without
+    /// Whether `card` matches a normalised search. Outside English a word is also found when its
+    /// own letters are typed plain ("schlussel") or spelled out ("schluessel"), with or without
     /// the article. `meaning` is off for a locked word.
     static func matches(_ card: Card, needle: String, meaning: Bool = true) -> Bool {
         if meaning, normalize(card.meaning).contains(needle) { return true }
-        if !card.isGerman { return normalize(card.word).contains(needle) }
-        let word = card.displayWord.lowercased()
-        var spelled = word
-        for (from, to) in [("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")] {
-            spelled = spelled.replacingOccurrences(of: from, with: to)
+        guard let language = card.language else { return normalize(card.word).contains(needle) }
+        func replaced(_ text: String, _ pairs: [(String, String)]) -> String {
+            pairs.reduce(text) { $0.replacingOccurrences(of: $1.0, with: $1.1) }
         }
+        let word = card.displayWord.lowercased()
         // Turkish lowercasing turns a typed "I" into "ı", which `normalize` folds back to "i".
-        return [word, word.replacingOccurrences(of: "ß", with: "ss"), spelled]
+        return [word, replaced(word, language.foldings), replaced(word, language.spellings)]
             .contains { normalize($0).contains(needle) }
-            || normalize(word).contains(needle.replacingOccurrences(of: "ß", with: "ss"))
+            || normalize(word).contains(replaced(needle, language.foldings))
     }
 
     /// Lowercases with Turkish rules and strips diacritics, so "IŞIK", "ışık" and "isik" match.
@@ -275,8 +277,8 @@ public struct DeckProgress: Sendable, Equatable, Identifiable {
 public enum DeckQueries {
     public static func progress(db: Database) throws -> [DeckProgress] {
         let prefs = try Preferences.load(db)
-        // German has its own row in Kelimeler, not a deck card.
-        return try DeckID.allCases.filter { $0 != .almanca }.map { deck in
+        // The other languages have their own rows in Kelimeler, not deck cards.
+        return try DeckID.allCases.map { deck in
             guard let filter = CardQueries.deckFilter([deck]) else {
                 return DeckProgress(deck: deck, total: 0, learned: 0, enabled: false)
             }
