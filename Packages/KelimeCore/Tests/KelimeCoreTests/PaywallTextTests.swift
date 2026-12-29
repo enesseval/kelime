@@ -68,3 +68,35 @@ import Testing
         #expect(SampleContent.paywallWords(learning: .en, languages: []).allSatisfy { $0.isEnglish })
     }
 }
+
+@Suite struct PaywallWithoutPuzzleTests {
+    private func count(_ code: String) -> LanguageCount {
+        LanguageCount(language: Languages.named(code)!, count: 500, free: 100)
+    }
+
+    /// Russian and Arabic have no crossword, so nothing sold to their learners names one.
+    @Test func noPuzzleIsPromisedWithoutOne() {
+        for codes in [["ru"], ["ar"], ["ru", "ar"]] {
+            let learning = LearningLanguage(codes)
+            let languages = codes.map(count)
+            var lines = TrialSummary.freeKept(learning) + TrialSummary.proUnlocks(learning, languages: languages)
+            for trigger in [PaywallTrigger.base, .day3, .garden, .rotation, .mistakes] {
+                let bullets = PaywallText.bullets(trigger, languages: languages, learning: learning)
+                #expect(Set(bullets).count == bullets.count)
+                lines += bullets
+            }
+            lines.append(learning.proLineWithoutEnglish)
+            #expect(!learning.hasPuzzle)
+            #expect(!lines.contains { $0.localizedCaseInsensitiveContains("bulmaca") })
+        }
+    }
+
+    @Test func aPuzzleLanguageKeepsItsLines() {
+        for codes in [["es"], ["ru", "fr"], ["en", "ar"]] {
+            #expect(LearningLanguage(codes).hasPuzzle)
+        }
+        let learning = LearningLanguage(["es"])
+        #expect(PaywallText.bullets(.base, languages: [count("es")], learning: learning).contains("Bulmaca arşivinin tamamı"))
+        #expect(TrialSummary.freeKept(learning).contains("Günün Bulmacası"))
+    }
+}

@@ -50,11 +50,18 @@ extension TrialSummary {
 extension TrialSummary {
     /// What stays free, in the learned languages.
     public static func freeKept(_ learning: LearningLanguage) -> [String] {
-        learning.hasEnglish ? freeKept : freeKept.filter { $0 != "İlk listen" }
+        freeKept.filter {
+            (learning.hasEnglish || $0 != "İlk listen") &&
+            (learning.hasPuzzle || ($0 != "Günün Bulmacası" && $0 != "Arşivden haftada 2 bulmaca"))
+        }
     }
 
     public static func proUnlocks(_ learning: LearningLanguage, languages: [LanguageCount]) -> [String] {
-        if let words = PaywallText.allWords(learning, languages) { return [words, "Bulmaca arşivi sınırsız", "Sana Özel Bulmaca"] }
+        if let words = PaywallText.allWords(learning, languages) {
+            return learning.hasPuzzle
+                ? [words, "Bulmaca arşivi sınırsız", "Sana Özel Bulmaca"]
+                : [words, "Günde 24'e kadar yeni kelime", "Gece ve Sonbahar bahçe temaları"]
+        }
         return switch languages.count {
         case 0: proUnlocks
         case 1: proUnlocks + ["\(languages[0].language.name) \(languages[0].count) kelime"]

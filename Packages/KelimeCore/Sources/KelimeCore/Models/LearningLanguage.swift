@@ -38,6 +38,9 @@ public struct LearningLanguage: Sendable, Equatable {
     public var main: Language { hasEnglish ? .english : extras.first ?? .english }
     public var countCode: String { main.code }
 
+    /// False when no learned language has crosswords (Russian, Arabic): no text promises one then.
+    public var hasPuzzle: Bool { hasEnglish || extras.contains(where: \.hasPuzzle) }
+
     // MARK: Texts
 
     public static let question = "Hangi dili öğrenmek istiyorsun?"
@@ -47,7 +50,7 @@ public struct LearningLanguage: Sendable, Equatable {
     public static let englishListMessage = "Bu liste İngilizce. Açmak için Profil'den İngilizceyi de aç."
     public static let accountLineWithoutEnglish = "Pro üyeliğin hesabına bağlanır; cihazlarında da açılır."
     public var proLineWithoutEnglish: String {
-        "\(codes.count > 1 ? "Dillerindeki" : main.name) kelimelerin tamamı, sana özel bulmaca ve daha fazlası"
+        "\(codes.count > 1 ? "Dillerindeki" : main.name) kelimelerin tamamı\(hasPuzzle ? ", sana özel bulmaca" : "") ve daha fazlası"
     }
 
     /// "İngilizce" in a text about the learner becomes the learned language when English is off.

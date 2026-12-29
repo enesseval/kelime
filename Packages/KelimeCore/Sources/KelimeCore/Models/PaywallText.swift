@@ -45,9 +45,9 @@ public enum PaywallText {
         let daily = "Günde 24'e kadar yeni kelime"
         let garden = "Gece ve Sonbahar bahçe temaları"
         if let words = allWords(learning, languages) {
-            let all = [words, daily, "Bulmaca arşivinin tamamı"]
+            let all = [words, daily, learning.hasPuzzle ? "Bulmaca arşivinin tamamı" : garden]
             return switch trigger {
-            case .garden: [garden] + all
+            case .garden: [garden] + all.filter { $0 != garden }
             case .rotation: [daily] + all.filter { $0 != daily }
             case .archive: [all[2], all[0], all[1]]
             case .mistakes: ["Zorlandığın kelimelerin hepsini tekrar et"] + all

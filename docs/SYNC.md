@@ -76,6 +76,7 @@ Kuralların tamamı `docs/V1_5_PLAN.md`; burada yalnız durum tutulur. Kelime do
 - 9. Çok dil: dil kaydı, dil kümesi ayarı, çoklu seçim (plan 9). iOS [x] Android [x]
 - 10. Denemeler kapanır, 3. gün teklifi, görülen kelime açık kalır (plan 10). iOS [x] Android [x]
 - 11. Kapalı dilin kelimeleri Kelimelerim, Favoriler, arama ve sayılarda görünmez (sabit `de` koşulu kalmaz); sağdan sola dilde Cümle Kur dizilişi ve harekesiz arama (plan 9, "Kapalı dilin kelimeleri" ve "Sağdan sola dilde Cümle Kur"). iOS [x] Android [x]
+- 12. Bulmacası olmayan öğrenciye (yalnız Rusça ve/ya Arapça) bulmaca vaat edilmez. Pro sayfasında üçüncü madde "Bulmaca arşivinin tamamı" yerine "Gece ve Sonbahar bahçe temaları" (bahçe tetikleyicisinde iki kez yazılmaz). 3. gün sayfasında "Ücretsiz olan"dan "Günün Bulmacası" ve "Arşivden haftada 2 bulmaca" çıkar; "Pro ile açılan": tüm kelimeler, "Günde 24'e kadar yeni kelime", "Gece ve Sonbahar bahçe temaları". Profil'deki Pro satırı "… kelimelerin tamamı ve daha fazlası". Test: `PaywallWithoutPuzzleTests` (ru, ar, ru+ar için hiçbir satırda "bulmaca" yok; es, ru+fr, en+ar aynı kalır). Dosyalar: `LearningLanguage`, `PaywallText`, `TrialSummary`. iOS [x] Android [ ]
 
 Android notu (29.12):
 - Gerçek `almanca.json` cihazda denendi (575 kart, 23 konu). Uzun kelimelerin widget görünümü henüz denenmedi.
