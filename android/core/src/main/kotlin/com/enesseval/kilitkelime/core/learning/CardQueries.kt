@@ -31,8 +31,8 @@ object CardQueries {
     ): List<SchedulerCandidate> {
         var filter = when (lang) {
             null -> sourceFilter(decks, db)
-            CardLang.DE -> deckFilter(listOf(DeckID.ALMANCA))
-            else -> sourceFilter(DeckID.english(decks - DeckID.ALMANCA), db, LearningLanguage.EN)?.let { it + " AND " + CardLang.ENGLISH_C }
+            CardLang.EN -> sourceFilter(decks, db, setOf(CardLang.EN))?.let { it + " AND " + CardLang.ENGLISH_C }
+            else -> Sql("(c.lang = ? AND ${Extra.VISIBLE_C})", listOf(lang))
         } ?: return emptyList()
         content.condition?.let { filter = filter + " AND " + it }
         val sql = Sql(
@@ -50,21 +50,25 @@ object CardQueries {
     }
 
     /**
-     * What the lock screen and Quick Review draw from: [decks] (course cards of started units)
-     * and the lists that are on. When every deck is off but a list is on, only the lists count.
+     * What the lock screen and Quick Review draw from: with English open, [decks] (course cards of started
+     * units) and the lists that are on; then every other open language, whole. When every deck is off but a
+     * list is on, only the lists count for English.
      */
-    fun sourceFilter(decks: List<DeckID>, db: SqlDb, language: LearningLanguage = Learning.language(db)): Sql? {
+    fun sourceFilter(decks: List<DeckID>, db: SqlDb, codes: Set<String> = Learning.codes(db)): Sql? {
         val prefs = Preferences.load(db)
+        val english = CardLang.EN in codes
         // The own lists are English words.
-        val lists = language.english && UserLists.hasEnabledLists(db)
-        val own = if ((prefs.enabledDecks - DeckID.ALMANCA).isEmpty() && lists) emptyList() else decks
-        val used = Learning.decks(own, language)
-        val deckClause = deckFilter(used, Curriculum.startedFilter(db))
-        return when {
-            deckClause != null && lists -> Sql("(") + deckClause + " OR " + UserLists.enabledListsCondition + ")"
-            deckClause != null -> deckClause
-            lists -> UserLists.enabledListsCondition
-            else -> null
+        val lists = english && UserLists.hasEnabledLists(db)
+        val own = if (!english || (prefs.enabledDecks.isEmpty() && lists)) emptyList() else decks
+        val extras = (codes - CardLang.EN).sorted().takeIf { it.isNotEmpty() }
+            ?.let { Sql("(c.lang IN (" + it.joinToString(",") { "?" } + ") AND ${Extra.VISIBLE_C})", it) }
+        val clauses = listOfNotNull(
+            deckFilter(own, Curriculum.startedFilter(db)), extras, UserLists.enabledListsCondition.takeIf { lists },
+        )
+        return when (clauses.size) {
+            0 -> null
+            1 -> clauses.single()
+            else -> Sql("(") + Sql.join(clauses, " OR ") + ")"
         }
     }
 
@@ -81,21 +85,20 @@ object CardQueries {
         if (tags.isNotEmpty()) {
             clauses += Sql("EXISTS (SELECT 1 FROM card_deck d WHERE d.card_id = c.id AND d.deck IN ") + Sql.list(tags) + ")"
         }
-        // German words past the free ones wait for Pro, whichever way they are asked for.
-        return if (clauses.isEmpty()) null else Sql("((") + Sql.join(clauses, " OR ") + ") AND ${German.VISIBLE_C})"
+        return if (clauses.isEmpty()) null else Sql("((") + Sql.join(clauses, " OR ") + ") AND ${Extra.VISIBLE_C})"
     }
 
     /**
      * Up to [count] distinct words to use as wrong options for [card], from cards of its own language:
      * same level and part of speech first, then same part of speech, then anything. Never a word sharing
-     * a meaning. German: a noun only among nouns (every choice then has its article), other words never
+     * a meaning. Other languages: a noun only among nouns (every choice then has its article), other words never
      * among nouns, so the article does not give the answer away. Returned as shown ([Card.display]).
      */
     fun distractors(card: Card, count: Int, db: SqlDb, rng: RandomSource): List<String> {
         val phrase = PartOfSpeech.PHRASE.raw
         val rest = when {
             card.isPhrase -> Sql("pos = ?", listOf(phrase))
-            !card.isGerman -> Sql("pos <> ?", listOf(phrase))
+            !card.isForeign -> Sql("pos <> ?", listOf(phrase))
             card.pos == PartOfSpeech.NOUN -> null
             else -> Sql("pos <> ? AND pos <> ?", listOf(phrase, PartOfSpeech.NOUN.raw))
         }

@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.enesseval.kilitkelime.core.model.CEFRLevel
 import com.enesseval.kilitkelime.core.model.Card
-import com.enesseval.kilitkelime.core.model.CardLang
+import com.enesseval.kilitkelime.core.model.Language
 import com.enesseval.kilitkelime.core.model.PartOfSpeech
 import com.enesseval.kilitkelime.core.model.WidgetMode
 import com.enesseval.kilitkelime.data.WallpaperBackground
@@ -46,21 +46,24 @@ import kotlinx.coroutines.withContext
 
 private fun english(word: String, pos: PartOfSpeech, tr: String) = Card("sample-$word", word, pos, CEFRLevel.B1, listOf(tr), "", "")
 
-private fun german(word: String, article: String, tr: String) =
-    Card("sample-$word", word, PartOfSpeech.NOUN, CEFRLevel.A1, listOf(tr), "", "", lang = CardLang.DE, article = article)
-
 private val thrive = english("thrive", PartOfSpeech.VERB, "gelişmek")
 private val eager = english("eager", PartOfSpeech.ADJECTIVE, "istekli")
 private val vivid = english("vivid", PartOfSpeech.ADJECTIVE, "canlı")
-private val schluessel = german("Schlüssel", "der", "anahtar")
-private val reise = german("Reise", "die", "yolculuk")
-private val geschenk = german("Geschenk", "das", "hediye")
 
-/** The words a preview shows in turn: by what is learned, and whether the build has German at all. */
-fun lockSamples(hasGerman: Boolean, onlyGerman: Boolean): List<Card> = when {
-    onlyGerman -> listOf(schluessel, reise, geschenk)
-    hasGerman -> listOf(thrive, schluessel, eager, reise)
-    else -> listOf(thrive, eager, vivid)
+/** A language's sample words as cards, in its registry order. */
+private fun samples(language: Language): List<Card> = language.samples.map { (article, word, meaning) ->
+    Card("sample-$word", word, PartOfSpeech.NOUN, CEFRLevel.A1, listOf(meaning), "", "", lang = language.code, article = article.ifEmpty { null })
+}
+
+/** The words a preview shows in turn: [languages] are the ones beside English it speaks of. */
+fun lockSamples(languages: List<Language>, english: Boolean): List<Card> {
+    // One from each language before any second one.
+    val lists = languages.map(::samples)
+    val others = (0 until (lists.maxOfOrNull { it.size } ?: 0)).flatMap { i -> lists.mapNotNull { it.getOrNull(i) } }
+    if (!english && others.isNotEmpty()) return others.take(maxOf(3, languages.size))
+    if (others.isEmpty()) return listOf(thrive, eager, vivid)
+    val own = listOf(thrive, eager, vivid)
+    return (0 until maxOf(2, minOf(languages.size, own.size))).flatMap { listOfNotNull(own[it], others.getOrNull(it)) }
 }
 
 private const val SCREEN_W = 720

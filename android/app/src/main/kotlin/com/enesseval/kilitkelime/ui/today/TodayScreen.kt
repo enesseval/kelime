@@ -1,8 +1,7 @@
 package com.enesseval.kilitkelime.ui.today
 
+import com.enesseval.kilitkelime.core.learning.Extra
 import com.enesseval.kilitkelime.core.model.LearningState
-import com.enesseval.kilitkelime.core.learning.German
-import com.enesseval.kilitkelime.core.learning.LearningLanguage
 import com.enesseval.kilitkelime.core.learning.Learning
 import androidx.compose.foundation.isSystemInDarkTheme
 import com.enesseval.kilitkelime.core.model.WhatsNew
@@ -170,9 +169,11 @@ data class TodayData(
     val learnedWords: Int,
     val lastWeek: WeeklySummary,
     val streak: com.enesseval.kilitkelime.core.games.StreakStatus,
-    /** German topics in file order, learned of all; empty while only English is learned. */
-    val topics: List<Pair<Int, Int>> = emptyList(),
+    /** The topics of each open language beside English, in file order, learned of all. */
+    val topics: List<TodayTopics> = emptyList(),
 )
+
+data class TodayTopics(val code: String, val title: String, val progress: List<Pair<Int, Int>>)
 
 private fun loadToday(db: com.enesseval.kilitkelime.core.db.SqlDb, clock: com.enesseval.kilitkelime.core.dates.AppClock, pro: Boolean): TodayData {
     val prefs = Preferences.load(db)
@@ -183,10 +184,10 @@ private fun loadToday(db: com.enesseval.kilitkelime.core.db.SqlDb, clock: com.en
     val courses = Curriculum.levels(db)
     val lists = UserLists.summaries(db).filter { it.list.enabled && it.total > 0 }.map { it.list.title }
     val decks = if (prefs.enabledDecks.isEmpty() && lists.isNotEmpty()) emptyList() else prefs.entitledDecks
-    val language = Learning.language(db)
-    val sources = if (language == LearningLanguage.DE) listOf(DeckID.ALMANCA.title) else
-        (decks - DeckID.ALMANCA).map { d -> d.level?.let { if (it in courses) "${it.raw} kursu" else it.raw } ?: d.title } +
-            (if (language == LearningLanguage.BOTH) listOf(DeckID.ALMANCA.title) else emptyList()) + lists
+    val english = Learning.english(db)
+    val extras = Learning.extras(db)
+    val sources = (if (!english) emptyList() else decks.map { d -> d.level?.let { if (it in courses) "${it.raw} kursu" else it.raw } ?: d.title }) +
+        extras.map { it.name } + if (english) lists else emptyList()
     return TodayData(
         hero = heroID?.let { WordQueries.item(it, db) },
         previous = current?.let { WidgetQueue.previous(it.slotStart, db) }?.let { CardQueries.card(it.cardID, db) },
@@ -197,8 +198,13 @@ private fun loadToday(db: com.enesseval.kilitkelime.core.db.SqlDb, clock: com.en
         widgetSources = sources.joinToString(" · "),
         level = prefs.level,
         puzzle = dailyPuzzleInfo(db, clock),
-        course = if (language.english) Curriculum.state(db) else null,
-        topics = if (language.german) German.page(db).topics.map { (_, words) -> words.count { it.state == LearningState.LEARNED } to words.size } else emptyList(),
+        course = if (english) Curriculum.state(db) else null,
+        topics = extras.map { language ->
+            TodayTopics(
+                language.code, if (english || extras.size > 1) "Konular · ${language.name}" else "Konular",
+                Extra.page(db, language.code).topics.map { (_, words) -> words.count { it.state == LearningState.LEARNED } to words.size },
+            )
+        },
         goal = Goal.today(db, clock),
         // Not on a day that already had a share suggestion (docs/V1_4_3_PLAN.md §4.2).
         mistakes = Mistakes.all(db).size,
@@ -284,7 +290,7 @@ fun TodayScreen() {
             Text("Değiştir", style = KelimeType.ui(13.sp, FontWeight.SemiBold), color = c.accent)
         }
         d.course?.let { CurrentUnitCard(it) }
-        if (d.topics.isNotEmpty()) com.enesseval.kilitkelime.ui.german.TopicsRow(d.topics, router::openTopics)
+        for (topics in d.topics) com.enesseval.kilitkelime.ui.language.TopicsRow(topics.title, topics.progress) { router.openTopics(topics.code) }
         if (d.afterExam) AfterExamCard(d.learnedWords)
         d.goal?.let { ExamGoalCard(it, d.quizWeek, d.quizPrevious) }
         if (d.mistakes >= Mistakes.CARD_MIN) MistakesCard(d.mistakes) { router.startMistakes(d.mistakes, "today") }
@@ -314,10 +320,10 @@ private fun InviteRewardStrip() {
 
 /** "Almanca geldi" goes before them: still to be shown, or shown in this launch. */
 @Composable
-private fun germanWelcomeFirst(): Boolean {
+private fun languagesWelcomeFirst(): Boolean {
     val app = LocalApp.current
-    val due by loadData(Unit) { db -> WhatsNew.germanDue(db, app.model.clock.today) }
-    return app.model.germanWelcomeShown || due != false
+    val due by loadData(Unit) { db -> WhatsNew.languagesDue(db, app.model.clock.today) }
+    return app.model.languagesWelcomeShown || due != false
 }
 
 /** "ŞU AN WIDGET'INDA": the current word, large. */
@@ -340,7 +346,7 @@ fun HeroCard(item: WordItem, previous: Card?, onClick: () -> Unit) {
             else -> 58.sp
         }
         // A long German word goes to a second line rather than being cut.
-        Text(com.enesseval.kilitkelime.ui.word.wordText(card), style = KelimeType.english(wordSize).copy(letterSpacing = (-1.4).sp), color = c.ink, maxLines = if (card.isGerman) 2 else 1, overflow = TextOverflow.Ellipsis)
+        Text(com.enesseval.kilitkelime.ui.word.wordText(card), style = KelimeType.english(wordSize).copy(letterSpacing = (-1.4).sp), color = c.ink, maxLines = if (card.isForeign) 2 else 1, overflow = TextOverflow.Ellipsis)
         Text(
             buildAnnotatedString {
                 withStyle(SpanStyle(fontFamily = com.enesseval.kilitkelime.ui.theme.KelimeFonts.english, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, color = c.ink2)) { append(card.pos.label) }
@@ -545,7 +551,7 @@ private fun WinterOfferCard() {
     // The widget reminder goes first: not on a day it is, or was, on screen.
     val promptToday = prompt.first == today || prompt.second == today ||
         WidgetPrompt.visible(today, prompt, onboarded == true, hasWidget)
-    if (germanWelcomeFirst()) return
+    if (languagesWelcomeFirst()) return
     if (!WinterTheme.offers(today, settings.winterTheme, isSystemInDarkTheme(), settings.winterOfferClosed, promptToday)) return
     LaunchedEffect(Unit) {
         if (!settings.winterOfferShown) {
@@ -583,7 +589,7 @@ private fun WidgetPromptCard() {
     val settings = lock ?: return
     val hasWidget = present ?: return
     val today = app.model.clock.today
-    if (germanWelcomeFirst()) return
+    if (languagesWelcomeFirst()) return
     if (!WidgetPrompt.visible(today, settings.widgetPromptState(), onboarded == true, hasWidget)) return
     LaunchedEffect(today) {
         Analytics.signal(Analytics.Signal.WIDGET_PROMPT_SHOWN, mapOf("source" to "today"))
@@ -628,7 +634,7 @@ private fun LockFlowerCelebration() {
     val lock by app.model.prefs.flow.collectAsState(initial = null)
     val summaryPending by app.model.trialSummaryPending.collectAsState()
     var open by rememberSaveable { mutableStateOf(false) }
-    val welcomeFirst = germanWelcomeFirst()
+    val welcomeFirst = languagesWelcomeFirst()
     val due = lock?.let { it.lockFlower && !it.lockFlowerCelebrated } == true && !welcomeFirst
     LaunchedEffect(due, router.planSource, summaryPending) {
         if (!due || router.planSource != null || summaryPending) return@LaunchedEffect

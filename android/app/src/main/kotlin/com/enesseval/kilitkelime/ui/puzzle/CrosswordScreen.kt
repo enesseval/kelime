@@ -1,6 +1,7 @@
 package com.enesseval.kilitkelime.ui.puzzle
 
-import com.enesseval.kilitkelime.core.crossword.GermanPuzzle
+import com.enesseval.kilitkelime.core.model.Languages
+import com.enesseval.kilitkelime.core.crossword.LanguagePuzzle
 import com.enesseval.kilitkelime.core.model.CardLang
 import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.core.review.ShareCandidate
@@ -133,11 +134,12 @@ fun CrosswordScreen(dayText: String?, personal: Boolean) {
                 val daily = PuzzleLibrary.today(context, prefs.level, day, db) ?: return@read null
                 Triple(daily.key, daily.puzzle, true)
             } else {
-                val german = Learning.gameLanguage(db) == CardLang.DE
-                val key = (if (german) GermanPuzzle.PERSONAL else "personal-") + clock.today
+                val code = Learning.gameLanguage(db)
+                val other = code != CardLang.EN
+                val key = (if (other) LanguagePuzzle.personalPrefix(code) else "personal-") + clock.today
                 val stored = PuzzleProgress.fetch(db, "$key-grid")?.let { runCatching { Json.decodeFromString(Crossword.serializer(), it.cells) }.getOrNull() }
                 val seed = clock.today.dayIndex.toLong().toULong() * 7919uL + 17uL
-                val puzzle = stored ?: (if (german) GermanPuzzle.personal(db, clock, seed) else PersonalPuzzle.make(db, clock, seed)) ?: return@read null
+                val puzzle = stored ?: (if (other) LanguagePuzzle.personal(code, db, clock, seed) else PersonalPuzzle.make(db, clock, seed)) ?: return@read null
                 Triple(key, puzzle, false)
             }
             // Generated grids are kept once opened, so reopening shows the same grid.
@@ -172,7 +174,9 @@ fun CrosswordScreen(dayText: String?, personal: Boolean) {
         val summary = DailyPuzzleSummary.of(app.model.clock.today, g)
         val body: (com.enesseval.kilitkelime.core.db.SqlDb) -> Unit = { db ->
             PuzzleStore.save(l.key, g, seconds, completedAt, db)
-            if (l.isDaily && l.day == summary.day) summary.save(db, german = l.key.startsWith(GermanPuzzle.DAILY))
+            if (l.isDaily && l.day == summary.day) summary.save(
+                db, lang = Languages.extra.firstOrNull { l.key.startsWith(LanguagePuzzle.dailyPrefix(it.code)) }?.code ?: CardLang.EN,
+            )
         }
         if (announce) {
             announced = g.solvedCount

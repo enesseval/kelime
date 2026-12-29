@@ -1,9 +1,10 @@
 package com.enesseval.kilitkelime.ui.play
 
+import com.enesseval.kilitkelime.core.model.Language
 import com.enesseval.kilitkelime.core.model.CardLang
-import com.enesseval.kilitkelime.core.learning.LearningLanguage
 import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.ui.components.snowCard
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -80,7 +81,7 @@ import com.enesseval.kilitkelime.ui.today.dailyPuzzleInfo
 
 private data class PlayData(
     val mistakes: Int, val struggling: Int, val puzzle: DailyPuzzleInfo?, val matchBest: Int, val archiveLeft: Int, val gapBest: Int,
-    val language: LearningLanguage, val gameLanguage: String,
+    val languages: List<Language>, val gameLanguage: String,
 )
 
 /**
@@ -102,7 +103,7 @@ fun PlayScreen() {
             GameResults.best(Game.MATCH, db),
             ArchiveQuota.left(db, app.model.clock.today, false),
             GameResults.best(Game.GAP_FILL, db),
-            Learning.language(db),
+            Learning.open(db),
             Learning.gameLanguage(db),
         )
     }
@@ -114,11 +115,11 @@ fun PlayScreen() {
     ) {
         ScreenTitle("Oyna")
         val d = data
-        if (d?.language == LearningLanguage.BOTH) {
-            LanguagePicker(d.gameLanguage) { lang -> scope.launch { app.model.write("game-language") { db -> Learning.setGameLanguage(lang, db) } } }
+        if (d != null && d.languages.size > 1) {
+            LanguagePicker(d.languages, d.gameLanguage) { lang -> scope.launch { app.model.write("game-language") { db -> Learning.setGameLanguage(lang, db) } } }
         }
-        // A German pool too small for a whole grid: no puzzle cards at all.
-        val puzzles = d == null || d.gameLanguage != CardLang.DE || d.puzzle != null
+        // A language without puzzles, or a pool too small for a whole grid: no puzzle cards at all.
+        val puzzles = d == null || d.gameLanguage == CardLang.EN || d.puzzle != null
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             GameCard(
                 "Hızlı Tekrar",
@@ -186,18 +187,22 @@ fun PlayScreen() {
     }
 }
 
-/** "İngilizce | Almanca" over the games, for someone learning both. */
+/** "İngilizce | Almanca | …" over the games, with more than one language open; scrolls when they don't fit. */
 @Composable
-private fun LanguagePicker(picked: String, onPick: (String) -> Unit) {
+private fun LanguagePicker(languages: List<Language>, picked: String, onPick: (String) -> Unit) {
     val c = Palette.current
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface2).padding(3.dp)) {
-        for ((lang, title) in listOf(CardLang.EN to "İngilizce", CardLang.DE to "Almanca")) {
-            val on = lang == picked
+    val scrolls = languages.size > 3
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface2).padding(3.dp)
+            .then(if (scrolls) Modifier.horizontalScroll(rememberScrollState()) else Modifier),
+    ) {
+        for (language in languages) {
+            val on = language.code == picked
             Box(
-                Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (on) c.surface else androidx.compose.ui.graphics.Color.Transparent)
-                    .clickable(role = Role.Tab) { onPick(lang) }.heightIn(min = 38.dp),
+                (if (scrolls) Modifier else Modifier.weight(1f)).clip(RoundedCornerShape(10.dp)).background(if (on) c.surface else androidx.compose.ui.graphics.Color.Transparent)
+                    .clickable(role = Role.Tab) { onPick(language.code) }.heightIn(min = 38.dp).padding(horizontal = 14.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text(title, style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = if (on) c.ink else c.ink2) }
+            ) { Text(language.name, style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = if (on) c.ink else c.ink2, maxLines = 1) }
         }
     }
 }

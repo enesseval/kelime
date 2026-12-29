@@ -85,10 +85,10 @@ object Analytics {
         // 1.4 §10: the "Yenilikler" pages
         /** 1.5 (docs/V1_5_PLAN.md §6). No words or list names. */
         const val LANGUAGE_CHANGED = "language.changed"
-        const val GERMAN_OPENED = "german.opened"
-        const val GERMAN_ENABLED = "german.enabled"
-        const val GERMAN_DISABLED = "german.disabled"
-        const val GERMAN_LIMIT_CARD = "german.limitCard"
+        const val LANG_OPENED = "lang.opened"
+        const val LANG_ENABLED = "lang.enabled"
+        const val LANG_DISABLED = "lang.disabled"
+        const val LANG_LIMIT_CARD = "lang.limitCard"
         const val WHATSNEW_SHOWN = "whatsnew.shown"
         const val WHATSNEW_CLOSED = "whatsnew.closed"
     }

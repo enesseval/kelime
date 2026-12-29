@@ -1,14 +1,14 @@
 package com.enesseval.kilitkelime.core
 
+import com.enesseval.kilitkelime.core.learning.Extra
+import com.enesseval.kilitkelime.core.model.Languages
+import com.enesseval.kilitkelime.core.content.LanguageImporter
 import com.enesseval.kilitkelime.core.content.ContentImporter
-import com.enesseval.kilitkelime.core.content.GermanImporter
 import com.enesseval.kilitkelime.core.db.Migrations
 import com.enesseval.kilitkelime.core.db.int
 import com.enesseval.kilitkelime.core.db.strings
 import com.enesseval.kilitkelime.core.learning.CardQueries
-import com.enesseval.kilitkelime.core.learning.German
 import com.enesseval.kilitkelime.core.learning.Learning
-import com.enesseval.kilitkelime.core.learning.LearningLanguage
 import com.enesseval.kilitkelime.core.learning.Mistakes
 import com.enesseval.kilitkelime.core.learning.SystemRandom
 import com.enesseval.kilitkelime.core.model.CEFRLevel
@@ -34,7 +34,7 @@ import java.sql.DriverManager
 /** The German deck (docs/V1_5_PLAN.md §1, §2, §7). The words here are made up for the tests. */
 class GermanContentTest {
     /** The share texts' word for the language is shared by every test. */
-    @org.junit.After fun englishAgain() = com.enesseval.kilitkelime.core.learning.Learning.name(com.enesseval.kilitkelime.core.learning.LearningLanguage.EN)
+    @org.junit.After fun englishAgain() { com.enesseval.kilitkelime.core.review.ShareTexts.language = com.enesseval.kilitkelime.core.model.Languages.english }
 
     private fun entry(id: String, word: String, pos: String, article: String? = null) =
         """{"id":"de-a1-$id","word":"$word","pos":"$pos","level":"A1","tr":["${id}anlam"],""" +
@@ -53,11 +53,11 @@ class GermanContentTest {
 
     private fun englishJSON(version: Int, cards: List<Card> = english) = TestSupport.cardsJSON(version, cards.map { it to listOf(DeckTag.GENERAL) })
 
-    private fun db(vararg decks: DeckID) = TestSupport.database().also {
+    private fun db(vararg decks: DeckID, codes: Set<String> = setOf("en")) = TestSupport.database().also {
         ContentImporter.importIfNeeded(englishJSON(1), it)
-        GermanImporter.importIfNeeded(german(), it)
+        LanguageImporter.importIfNeeded(Languages.german, german(), it)
         Preferences(level = CEFRLevel.A1, enabledDecks = decks.toList()).save(it)
-        if (DeckID.ALMANCA in decks) Learning.set(if (decks.size == 1) LearningLanguage.DE else LearningLanguage.BOTH, it)
+        Learning.set(codes, it)
     }
 
     @Test
@@ -75,47 +75,46 @@ class GermanContentTest {
     @Test
     fun englishAndGermanImportsLeaveEachOtherAlone() {
         val db = db(DeckID.A1)
-        assertEquals(10, GermanImporter.count(db))
+        assertEquals(10, LanguageImporter.count(db, "de"))
         // A newer English file without one of its cards.
         ContentImporter.importIfNeeded(englishJSON(2, english.drop(1)), db)
-        assertEquals(10, GermanImporter.count(db))
+        assertEquals(10, LanguageImporter.count(db, "de"))
         assertEquals(3, db.int("SELECT COUNT(*) FROM card WHERE lang = 'en'"))
         // A newer German file without one of its cards; progress stays.
         db.execute("INSERT INTO card_state (card_id, state) VALUES ('de-a1-gehen','learned')")
-        GermanImporter.importIfNeeded(german(2, without = "gehen"), db)
-        assertEquals(9, GermanImporter.count(db))
+        LanguageImporter.importIfNeeded(Languages.german, german(2, without = "gehen"), db)
+        assertEquals(9, LanguageImporter.count(db, "de"))
         assertEquals(3, db.int("SELECT COUNT(*) FROM card WHERE lang = 'en'"))
         assertEquals(1, db.int("SELECT COUNT(*) FROM card_state WHERE card_id = 'de-a1-gehen'"))
     }
 
     @Test
     fun withoutTheFileThereIsNoGerman() {
-        val db = db(DeckID.A1, DeckID.ALMANCA)
-        GermanImporter.importIfNeeded(null, db)
-        assertFalse(GermanImporter.available(db))
-        assertEquals(listOf(DeckID.A1), Preferences.load(db).enabledDecks)
+        val db = db(DeckID.A1, codes = setOf("en", "de"))
+        LanguageImporter.importIfNeeded(Languages.german, null, db)
+        assertFalse(LanguageImporter.available(db, "de"))
+        assertEquals(setOf("en"), Learning.codes(db))
         assertEquals(4, db.int("SELECT COUNT(*) FROM card"))
-        GermanImporter.importIfNeeded(german(), db)
-        assertTrue(GermanImporter.available(db))
+        LanguageImporter.importIfNeeded(Languages.german, german(), db)
+        assertTrue(LanguageImporter.available(db, "de"))
     }
 
     @Test
     fun englishOnlySourcesNeverTakeGerman() {
-        for (decks in listOf(listOf(DeckID.A1), listOf(DeckID.ALMANCA), listOf(DeckID.A1, DeckID.ALMANCA))) {
-            val db = db(*decks.toTypedArray())
+        for (codes in listOf(setOf("en"), setOf("de"), setOf("en", "de"))) {
+            val db = db(DeckID.A1, codes = codes)
             // Levels of English decks must not hold German cards of the same level.
             val levelOnly = CardQueries.candidates(listOf(DeckID.A1), db, lang = "en").map { it.cardID }
             assertTrue(levelOnly.none { it.startsWith("de-") })
             val english = CardQueries.candidates(Preferences.load(db).entitledDecks, db, lang = "en")
             assertTrue(english.none { it.cardID.startsWith("de-") })
-            if (DeckID.A1 in decks) assertEquals(4, english.size)
+            assertEquals(if ("en" in codes) 4 else 0, english.size)
         }
-        assertTrue(DeckQueries.progress(db()).none { it.deck == DeckID.ALMANCA })
     }
 
     @Test
     fun onlyGermanSelectedDrawsOnlyGerman() {
-        val db = db(DeckID.ALMANCA)
+        val db = db(DeckID.A1, codes = setOf("de"))
         val ids = CardQueries.candidates(Preferences.load(db).entitledDecks, db).map { it.cardID }
         assertEquals(10, ids.size)
         assertTrue(ids.all { it.startsWith("de-") })
@@ -123,7 +122,7 @@ class GermanContentTest {
 
     @Test
     fun choicesShareTheLanguageAndArticlesGiveNothingAway() {
-        val db = db(DeckID.ALMANCA)
+        val db = db(codes = setOf("de"))
         val rng = SystemRandom()
         val nounShown = nouns.map { "${it.second} ${it.first}" }
         repeat(20) {
@@ -142,16 +141,16 @@ class GermanContentTest {
     /** A hundred free words, the rest behind Pro (plan §3); here the free ones are three. */
     @Test
     fun wordsPastTheFreeOnesWaitForPro() {
-        val db = db(DeckID.ALMANCA)
-        Settings.setInt(db, SettingKey.GERMAN_FREE_COUNT, 3)
-        fun drawn() = CardQueries.candidates(listOf(DeckID.ALMANCA), db).map { it.cardID }.toSet()
+        val db = db(codes = setOf("de"))
+        Settings.set(db, "freeCount_de", "3")
+        fun drawn() = CardQueries.candidates(emptyList(), db, lang = "de").map { it.cardID }.toSet()
         assertEquals(setOf("de-a1-tisch", "de-a1-lampe", "de-a1-buch"), drawn())
-        assertEquals(listOf(false, false, false, true), German.items(db).take(4).map { it.locked })
-        assertEquals(null, German.limitCard(db))
+        assertEquals(listOf(false, false, false, true), Extra.items(db, "de").take(4).map { it.locked })
+        assertEquals(null, Extra.limitCard(db, "de"))
         for (id in drawn()) db.execute("INSERT INTO card_state (card_id, state, times_shown) VALUES (?, 'struggling', 1)", listOf(id))
-        assertEquals(7, German.limitCard(db))
-        German.dismissLimitCard(db)
-        assertEquals(null, German.limitCard(db))
+        assertEquals(7, Extra.limitCard(db, "de"))
+        Extra.dismissLimitCard(db, "de")
+        assertEquals(null, Extra.limitCard(db, "de"))
         // Pro (bought or the trial): everything; when it ends the rest leaves again and progress stays.
         ProEntitlement.cache(true, db)
         assertEquals(10, drawn().size)
@@ -160,21 +159,21 @@ class GermanContentTest {
         ProEntitlement.cache(false, db)
         assertEquals(3, drawn().size)
         assertTrue(Mistakes.all(db).none { it.cardID == "de-a1-stuhl" })
-        assertTrue(German.isLocked("de-a1-stuhl", db))
+        assertTrue(Extra.isLocked("de-a1-stuhl", db))
         assertEquals(1, db.int("SELECT COUNT(*) FROM card_state WHERE card_id = 'de-a1-stuhl'"))
     }
 
     @Test
     fun theSwitchKeepsOrDropsEnglish() {
         val db = db(DeckID.A1)
-        assertTrue(German.shouldAsk(db))
-        German.setEnabled(true, db)
-        assertEquals(LearningLanguage.BOTH, Learning.language(db))
-        assertFalse(German.shouldAsk(db))
-        German.setEnabled(true, db, onlyGerman = true)
-        assertEquals(LearningLanguage.DE, Learning.language(db))
-        German.setEnabled(false, db)
-        assertEquals(LearningLanguage.EN, Learning.language(db))
+        assertTrue(Extra.shouldAsk(db, "de"))
+        Extra.setEnabled("de", true, db)
+        assertEquals(setOf("en", "de"), Learning.codes(db))
+        assertFalse(Extra.shouldAsk(db, "de"))
+        Extra.setEnabled("de", true, db, only = true)
+        assertEquals(setOf("de"), Learning.codes(db))
+        Extra.setEnabled("de", false, db)
+        assertEquals(setOf("en"), Learning.codes(db))
         // The English decks were never touched.
         assertEquals(listOf(DeckID.A1), Preferences.load(db).enabledDecks)
     }
@@ -182,7 +181,7 @@ class GermanContentTest {
     @Test
     fun germanIsFoundWithoutUmlauts() {
         val db = TestSupport.database()
-        GermanImporter.importIfNeeded("""{"contentVersion":1,"cards":[${entry("x", "Prüfstraße", "n", "die")}]}""", db)
+        LanguageImporter.importIfNeeded(Languages.german, """{"contentVersion":1,"cards":[${entry("x", "Prüfstraße", "n", "die")}]}""", db)
         for (needle in listOf("prüfstraße", "prufstrasse", "pruefstrasse", "die pruf")) {
             assertEquals(needle, 1, WordQueries.list(WordSegment.ALL, db, needle).size)
         }
@@ -194,7 +193,7 @@ class GermanContentTest {
         val file = File(TestSupport.repoRoot, "Content/almanca.json")
         assumeTrue(file.exists())
         val db = TestSupport.database()
-        GermanImporter.importIfNeeded(file.readText(), db)
-        assertEquals(GermanImporter.decode(file.readText()).cards.size, GermanImporter.count(db))
+        LanguageImporter.importIfNeeded(Languages.german, file.readText(), db)
+        assertEquals(LanguageImporter.decode(file.readText()).cards.size, LanguageImporter.count(db, "de"))
     }
 }

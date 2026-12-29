@@ -35,20 +35,20 @@ class WhatsNewTest {
         assertFalse(WhatsNew.due(db)) // intro not finished yet
         OnboardingChoices(CEFRLevel.A1, null).save(db)
         assertFalse(WhatsNew.due(db))
-        assertFalse(WhatsNew.germanDue(db, LocalDate.of(2027, 1, 5)))
+        assertFalse(WhatsNew.languagesDue(db, LocalDate.of(2027, 1, 5)))
     }
 
-    @Test fun theGermanPageNeedsGermanWordsAndEndsWithFebruary() {
+    @Test fun theLanguagesPageNeedsTheirWordsAndEndsWithFebruary() {
         val db = TestSupport.database()
         val today = LocalDate.of(2027, 1, 5)
         Settings.setBool(db, SettingKey.ONBOARDING_DONE, true)
-        assertFalse(WhatsNew.germanDue(db, today)) // a build without the file says nothing
+        assertFalse(WhatsNew.languagesDue(db, today)) // a build without the file says nothing
         db.execute("INSERT INTO card (id, word, pos, level, tr, example_en, example_tr, lang) VALUES ('de-a1-x','x','n','A1','[\"y\"]','','','de')")
-        assertTrue(WhatsNew.germanDue(db, today))
-        assertTrue(WhatsNew.germanDue(db, LocalDate.of(2027, 2, 28)))
-        assertFalse(WhatsNew.germanDue(db, LocalDate.of(2027, 3, 1)))
+        assertTrue(WhatsNew.languagesDue(db, today))
+        assertTrue(WhatsNew.languagesDue(db, LocalDate.of(2027, 2, 28)))
+        assertFalse(WhatsNew.languagesDue(db, LocalDate.of(2027, 3, 1)))
         WhatsNew.markSeen(db)
-        assertFalse(WhatsNew.germanDue(db, today))
+        assertFalse(WhatsNew.languagesDue(db, today))
         assertFalse(WhatsNew.due(db)) // the 1.4.0 pages are not shown after it
     }
 

@@ -1,5 +1,7 @@
 package com.enesseval.kilitkelime.core.review
 
+import com.enesseval.kilitkelime.core.learning.Extra
+import com.enesseval.kilitkelime.core.model.Languages
 import com.enesseval.kilitkelime.core.db.strings
 import com.enesseval.kilitkelime.core.dates.LocalDates
 import com.enesseval.kilitkelime.core.db.Sql
@@ -7,7 +9,6 @@ import com.enesseval.kilitkelime.core.db.SqlDb
 import com.enesseval.kilitkelime.core.db.query
 import com.enesseval.kilitkelime.core.garden.Garden
 import com.enesseval.kilitkelime.core.learning.CardQueries
-import com.enesseval.kilitkelime.core.learning.German
 import com.enesseval.kilitkelime.core.learning.RandomSource
 import com.enesseval.kilitkelime.core.learning.RoundPicker
 import com.enesseval.kilitkelime.core.learning.SpacedReview
@@ -36,7 +37,7 @@ data class ReviewQuestion(val card: Card, val kind: Kind) {
 
     val kicker: String get() = when {
         kind is Kind.Write -> "KELİMEYİ YAZ"
-        card.isGerman -> "BU KELİMENİN ALMANCASI"
+        card.isForeign -> "BU KELİMENİN " + Languages.of(card.lang)?.possessive.orEmpty().uppercase(Locale.forLanguageTag("tr-TR"))
         else -> "BU KELİMENİN İNGİLİZCESİ"
     }
 
@@ -54,8 +55,8 @@ data class ReviewQuestion(val card: Card, val kind: Kind) {
 
     /** What went wrong in a close typed answer, in Turkish; null when right, empty or not close. */
     fun mistakeHint(answer: String): String? {
-        // German is only asked with choices: letter-by-letter advice would compare two different words.
-        if (card.isGerman) return null
+        // Other languages are only asked with choices: letter-by-letter advice would compare two different words.
+        if (card.isForeign) return null
         val typed = asciiUpper(answer.trim())
         val word = asciiUpper(card.word)
         if (typed.isEmpty() || typed == word || typed.length != word.length) return null
@@ -160,16 +161,16 @@ object QuickReview {
 
     /** "Sula": a round of the garden's thirsty words only, in the garden's order. */
     fun startWatering(db: SqlDb, rng: RandomSource, today: LocalDate): List<ReviewQuestion> {
-        val ids = Garden.plants(db, today).filter { it.thirsty && !German.isLocked(it.cardID, db) }.take(QUESTION_COUNT).map { it.cardID }
+        val ids = Garden.plants(db, today).filter { it.thirsty && !Extra.isLocked(it.cardID, db) }.take(QUESTION_COUNT).map { it.cardID }
         return questions(db, rng, ids).also { if (it.isNotEmpty()) remember(db, it) }
     }
 
-    /** "Çalış" on a German topic: its open words, struggling and new ones first. */
-    fun startTopic(db: SqlDb, rng: RandomSource, topic: String): List<ReviewQuestion> {
+    /** "Çalış" on a topic of a language: its open words, struggling and new ones first. */
+    fun startTopic(db: SqlDb, rng: RandomSource, code: String, topic: String): List<ReviewQuestion> {
         val ids = db.strings(
             """SELECT c.id FROM card c LEFT JOIN card_state s ON s.card_id = c.id
-               WHERE c.lang = 'de' AND c.topic = ? AND ${German.UNLOCKED_C} ORDER BY c.position""",
-            listOf(topic),
+               WHERE c.lang = ? AND c.topic = ? AND ${Extra.UNLOCKED_C} ORDER BY c.position""",
+            listOf(code, topic),
         ).shuffledWith(rng)
         val rank = db.query("SELECT card_id, state FROM card_state") { it.requireString("card_id") to it.string("state") }.toMap()
         val ordered = ids.sortedBy { when (rank[it]) { "struggling" -> 0; "learned" -> 2; else -> 1 } }.take(QUESTION_COUNT)

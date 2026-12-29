@@ -1,40 +1,62 @@
 package com.enesseval.kilitkelime.core.model
 
 /**
- * The 1.5 Pro page's words (docs/V1_5_PLAN.md §5). [german] is the number of German words in the build;
- * 0 means there is no German, and the headline and reason are the ones from before.
+ * The 1.5 Pro page's words (docs/V1_5_PLAN.md §5, §9). [Words] says which other languages the build has;
+ * without any, the headline and reason are the ones from before.
  */
 object PaywallText {
     enum class Plan { MONTHLY, ANNUAL, LIFETIME }
 
-    private val general = setOf(PaywallTrigger.BASE, PaywallTrigger.MOMENT, PaywallTrigger.GERMAN)
+    /**
+     * The other languages the page speaks of, each with its word count: all the build has while English is
+     * open, otherwise ([english] false) the open ones.
+     */
+    data class Words(val languages: List<Pair<Language, Int>> = emptyList(), val english: Boolean = true) {
+        val total: Int get() = languages.sumOf { it.second }
+    }
 
-    const val GERMAN_HEADLINE = "Telefonuna baktıkça öğren"
-    const val GERMAN_SUBTITLE = "İngilizce ücretsiz. Pro ile Almanca da açılır."
+    private val general = setOf(PaywallTrigger.BASE, PaywallTrigger.MOMENT, PaywallTrigger.LANGUAGE)
 
-    const val ONLY_GERMAN_SUBTITLE = "İlk 100 kelime ücretsiz. Pro ile hepsi açılır."
+    const val LANGUAGE_HEADLINE = "Telefonuna baktıkça öğren"
+    const val ONLY_SUBTITLE = "İlk 100 kelime ücretsiz. Pro ile hepsi açılır."
+    const val MANY_SUBTITLE = "İngilizce ücretsiz. Pro ile diğer diller de tamamen açılır."
 
-    fun headline(trigger: PaywallTrigger, german: Int): String =
-        if (german > 0 && trigger in general) GERMAN_HEADLINE else trigger.headline
+    fun headline(trigger: PaywallTrigger, words: Words): String =
+        if (words.languages.isNotEmpty() && trigger in general) LANGUAGE_HEADLINE else trigger.headline
 
-    /** The German reason line, or null for the trigger's own one. */
-    fun germanSubtitle(trigger: PaywallTrigger, german: Int, onlyGerman: Boolean = false): String? =
-        (if (onlyGerman) ONLY_GERMAN_SUBTITLE else GERMAN_SUBTITLE).takeIf { german > 0 && trigger in general }
+    /** The languages' reason line, or null for the trigger's own one. */
+    fun subtitle(trigger: PaywallTrigger, words: Words): String? {
+        if (words.languages.isEmpty() || trigger !in general) return null
+        val one = words.languages.singleOrNull()?.first
+        return when {
+            !words.english -> ONLY_SUBTITLE
+            one != null -> "İngilizce ücretsiz. Pro ile ${one.name} ${one.too} açılır."
+            else -> MANY_SUBTITLE
+        }
+    }
 
     /** Three lines; the feature the page opened for goes first, at most four. */
-    fun bullets(trigger: PaywallTrigger, german: Int, onlyGerman: Boolean = false): List<String> {
-        val daily0 = "Günde 24'e kadar yeni kelime"
-        if (onlyGerman && german > 0) {
-            val all = listOf("Almanca $german kelimenin tamamı", daily0, "Bulmaca arşivinin tamamı")
+    fun bullets(trigger: PaywallTrigger, words: Words): List<String> {
+        val daily = "Günde 24'e kadar yeni kelime"
+        val one = words.languages.singleOrNull()
+        val count = words.languages.size
+        if (!words.english && count > 0) {
+            val all = listOf(
+                if (one != null) "${one.first.name} ${one.second} kelimenin tamamı" else "$count dilde ${words.total} kelimenin tamamı",
+                daily, "Bulmaca arşivinin tamamı",
+            )
             val first = if (trigger == PaywallTrigger.GARDEN) "Gece ve Sonbahar bahçe temaları" else return all
             return listOf(first) + all
         }
-        val germanLine = "Almanca $german kelime (ilk 100 ücretsiz)"
-        val daily = "Günde 24'e kadar yeni kelime"
+        val languageLine = when {
+            count == 0 -> null
+            one != null -> "${one.first.name} ${one.second} kelime (ilk 100 ücretsiz)"
+            else -> "$count dil daha, her birinde ilk 100 kelime ücretsiz"
+        }
         val unlimited = "Sınırsız kendi listen ve bulmaca arşivi"
-        val basic = listOfNotNull(germanLine.takeIf { german > 0 }, daily, unlimited)
+        val basic = listOfNotNull(languageLine, daily, unlimited)
         val first = when (trigger) {
-            PaywallTrigger.GERMAN -> germanLine.takeIf { german > 0 }
+            PaywallTrigger.LANGUAGE -> languageLine
             PaywallTrigger.ROTATION -> daily
             PaywallTrigger.LISTS, PaywallTrigger.ARCHIVE -> unlimited
             PaywallTrigger.SHARE -> "Listeni linkle paylaş"

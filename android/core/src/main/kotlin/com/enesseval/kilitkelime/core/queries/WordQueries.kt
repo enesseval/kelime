@@ -8,7 +8,7 @@ import com.enesseval.kilitkelime.core.db.SqlDb
 import com.enesseval.kilitkelime.core.db.query
 import com.enesseval.kilitkelime.core.db.strings
 import com.enesseval.kilitkelime.core.learning.CardQueries
-import com.enesseval.kilitkelime.core.learning.German
+import com.enesseval.kilitkelime.core.learning.Extra
 import com.enesseval.kilitkelime.core.learning.SpacedReview
 import com.enesseval.kilitkelime.core.learning.UserLists
 import com.enesseval.kilitkelime.core.model.CEFRLevel
@@ -16,6 +16,7 @@ import com.enesseval.kilitkelime.core.model.Card
 import com.enesseval.kilitkelime.core.model.CardState
 import com.enesseval.kilitkelime.core.model.DeckID
 import com.enesseval.kilitkelime.core.model.DeckTag
+import com.enesseval.kilitkelime.core.model.Languages
 import com.enesseval.kilitkelime.core.model.LearningState
 import com.enesseval.kilitkelime.core.model.PartOfSpeech
 import com.enesseval.kilitkelime.core.model.Preferences
@@ -32,14 +33,14 @@ data class WordItem(
     val favorite: Boolean,
     val tags: List<DeckTag>,
     val nextReview: LocalDate? = null,
-    /** A German word past the free ones, without Pro: the word shows, the meaning does not. */
+    /** A word past its language's free ones, without Pro: the word shows, the meaning does not. */
     val locked: Boolean = false,
 ) {
     val id: String get() = card.id
 
     val deckLabel: String
         get() = when {
-            card.isGerman -> "Almanca"
+            card.isForeign -> Languages.of(card.lang)?.name ?: card.lang
             card.id.startsWith(UserLists.CUSTOM_PREFIX) -> "Kendi kelimen"
             DeckTag.YDS in tags -> DeckID.YDS.raw
             DeckTag.YOKDIL in tags -> DeckID.YOKDIL.raw
@@ -89,7 +90,7 @@ object WordQueries {
         val card = CardQueries.card(id, db) ?: return null
         val state = CardState.fetch(db, id)
         val tags = db.strings("SELECT deck FROM card_deck WHERE card_id = ? ORDER BY deck", listOf(id)).mapNotNull(DeckTag::fromRaw)
-        return WordItem(card, state?.state ?: LearningState.NEW, state?.favorite ?: false, tags, state?.let(SpacedReview::dueDate), German.isLocked(id, db))
+        return WordItem(card, state?.state ?: LearningState.NEW, state?.favorite ?: false, tags, state?.let(SpacedReview::dueDate), Extra.isLocked(id, db))
     }
 
     /** Words for a Kelimelerim segment, filtered by [search] (Turkish-aware, diacritic-insensitive). */
@@ -119,8 +120,8 @@ object WordQueries {
                 conditions += Sql("(EXISTS (SELECT 1 FROM unit_card uc WHERE uc.card_id = c.id AND uc.unit_id IN ") + unitList +
                     ") OR EXISTS (SELECT 1 FROM user_list_card ulc WHERE ulc.card_id = c.id)" +
                     " OR s.state IN ('struggling', 'learned') OR s.favorite = 1" +
-                    // A search also finds German words not studied yet.
-                    (if (search.isBlank()) ")" else " OR c.lang = 'de')")
+                    // A search also finds other languages' words not studied yet.
+                    (if (search.isBlank()) ")" else " OR c.lang <> 'en')")
             }
         }
         if (filter.levels.isNotEmpty()) conditions += Sql("c.level IN ") + Sql.list(filter.levels.sorted().map { it.raw })
@@ -128,7 +129,7 @@ object WordQueries {
         if (filter.kinds.isNotEmpty()) conditions += Sql("c.pos IN ") + Sql.list(filter.kinds.flatMap { k -> k.partsOfSpeech.map { it.raw } }.sorted())
         var sql = Sql(
             """SELECT c.*, COALESCE(s.state, 'new') AS user_state, COALESCE(s.favorite, 0) AS user_favorite,
-                 NOT ${German.UNLOCKED_C} AS user_locked,
+                 NOT ${Extra.UNLOCKED_C} AS user_locked,
                  (SELECT MAX(r.answered_at) FROM review_log r WHERE r.card_id = c.id) AS last_studied,
                  (SELECT COUNT(*) FROM review_log r WHERE r.card_id = c.id AND r.correct = 0) AS missed
                FROM card c LEFT JOIN card_state s ON s.card_id = c.id """,
@@ -147,13 +148,14 @@ object WordQueries {
         }
     }
 
-    /** German words are also found with a/o/u/ss and ae/oe/ue/ss for ä/ö/ü/ß. */
+    /** Other languages' words are also found the way a keyboard without their letters writes them. */
     private fun matches(card: Card, needle: String): Boolean {
-        if (!card.isGerman) return normalize(card.word).contains(needle)
-        val sharp = needle.replace("ß", "ss")
-        val lower = card.display.lowercase(Locale.GERMANY).replace("ß", "ss")
-        val spelled = lower.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")
-        return normalize(lower).contains(sharp) || normalize(spelled).contains(sharp)
+        val language = Languages.of(card.lang)
+        if (!card.isForeign || language == null) return normalize(card.word).contains(needle)
+        fun String.replaceAll(pairs: List<Pair<String, String>>) = pairs.fold(this) { text, (from, to) -> text.replace(from, to) }
+        val wanted = needle.replaceAll(language.folds)
+        val lower = card.display.lowercase(Locale.forLanguageTag(language.speech)).replaceAll(language.folds)
+        return normalize(lower).contains(wanted) || normalize(lower.replaceAll(language.spellings)).contains(wanted)
     }
 
     /** Lowercases with Turkish rules and strips diacritics: "IŞIK", "ışık" and "isik" match. */
@@ -172,8 +174,7 @@ data class DeckProgress(val deck: DeckID, val total: Int, val learned: Int, val 
 object DeckQueries {
     fun progress(db: SqlDb): List<DeckProgress> {
         val prefs = Preferences.load(db)
-        // Almanca has its own row and page, not a card among the decks.
-        return (DeckID.entries - DeckID.ALMANCA).map { deck ->
+        return DeckID.entries.map { deck ->
             val filter = CardQueries.deckFilter(listOf(deck)) ?: return@map DeckProgress(deck, 0, 0, false)
             db.query(
                 Sql(

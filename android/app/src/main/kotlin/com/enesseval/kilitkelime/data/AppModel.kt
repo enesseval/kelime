@@ -1,10 +1,11 @@
 package com.enesseval.kilitkelime.data
 
+import com.enesseval.kilitkelime.core.model.Languages
+import com.enesseval.kilitkelime.core.content.LanguageImporter
 import android.content.Context
 import com.enesseval.kilitkelime.core.content.ContentImporter
 import com.enesseval.kilitkelime.core.content.ContentUpdater
 import com.enesseval.kilitkelime.core.content.Curriculum
-import com.enesseval.kilitkelime.core.content.GermanImporter
 import com.enesseval.kilitkelime.core.crossword.CoursePuzzle
 import com.enesseval.kilitkelime.core.dates.AppClock
 import com.enesseval.kilitkelime.core.db.SqlDb
@@ -116,10 +117,12 @@ class AppModel(private val context: Context) {
             val downloaded = downloadedFile.takeIf { it.exists() }?.readText()
             val text = ContentUpdater.newest(bundled, downloaded)
             ContentImporter.importIfNeeded(text, database) { _startup.value = StartupStep.IMPORT_CONTENT to it }
-            // German is bundled only (no remote updates in 1.5). A broken file must not stop the app.
-            val german = runCatching { context.assets.open("content/almanca.json").bufferedReader().use { it.readText() } }.getOrNull()
-            runCatching { GermanImporter.importIfNeeded(german, database) }
-                .onFailure { android.util.Log.e("Kelime", "German content import failed", it) }
+            // The other languages are bundled only (no remote updates in 1.5). A broken file must not stop the app.
+            for (language in Languages.extra) {
+                val words = runCatching { context.assets.open("content/${language.contentFile}").bufferedReader().use { it.readText() } }.getOrNull()
+                runCatching { LanguageImporter.importIfNeeded(language, words, database) }
+                    .onFailure { android.util.Log.e("Kelime", "${language.code} content import failed", it) }
+            }
             database.transaction {
                 ProgressReset.resetIfNeeded(database)
                 Curriculum.advance(database)
@@ -134,7 +137,7 @@ class AppModel(private val context: Context) {
             // The update takes in the last 30 days' wrong answers once (§6.1).
             com.enesseval.kilitkelime.core.learning.Mistakes.ensureSince(database, clock.today)
             _db = database
-            com.enesseval.kilitkelime.core.learning.Learning.name(com.enesseval.kilitkelime.core.learning.Learning.language(database))
+            com.enesseval.kilitkelime.core.learning.Learning.announce(database)
             com.enesseval.kilitkelime.analytics.Analytics.heardFrom = com.enesseval.kilitkelime.core.model.HeardFrom.load(database)
             _isPro.value = Settings.bool(database, SettingKey.IS_PRO)
             _ydsPlan.value = com.enesseval.kilitkelime.core.model.YDSPlan.active(database, clock.now)
@@ -268,7 +271,7 @@ class AppModel(private val context: Context) {
     @Volatile var whatsNewHandled = false
 
     /** "Kar yağdı" was opened in this launch: the widget reminder and the flower's sheet wait for the next one. */
-    @Volatile var germanWelcomeShown = false
+    @Volatile var languagesWelcomeShown = false
 
     /** Set after a good moment once the learner has studied on enough days; Pro is offered when the round closes. */
     val paywallMomentPending = MutableStateFlow(false)

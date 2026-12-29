@@ -1,4 +1,4 @@
-package com.enesseval.kilitkelime.ui.german
+package com.enesseval.kilitkelime.ui.language
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,8 +28,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.enesseval.kilitkelime.core.learning.German
 import com.enesseval.kilitkelime.core.model.LearningState
+import com.enesseval.kilitkelime.core.learning.Extra
 import com.enesseval.kilitkelime.core.model.PaywallTrigger
 import com.enesseval.kilitkelime.ui.LocalRouter
 import com.enesseval.kilitkelime.ui.components.PrimaryButton
@@ -40,9 +40,9 @@ import com.enesseval.kilitkelime.ui.loadData
 import com.enesseval.kilitkelime.ui.theme.KelimeType
 import com.enesseval.kilitkelime.ui.theme.Palette
 
-/** Bugün's way into the German topics: how many words are learned over all of them. */
+/** Bugün's way into a language's topics: how many words are learned over all of them. */
 @Composable
-fun TopicsRow(topics: List<Pair<Int, Int>>, onClick: () -> Unit) {
+fun TopicsRow(title: String, topics: List<Pair<Int, Int>>, onClick: () -> Unit) {
     val c = Palette.current
     val learned = topics.sumOf { it.first }
     val total = topics.sumOf { it.second }
@@ -53,7 +53,7 @@ fun TopicsRow(topics: List<Pair<Int, Int>>, onClick: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Konular", style = KelimeType.english(24.sp), color = c.ink)
+                Text(title, style = KelimeType.english(24.sp), color = c.ink)
                 Text("${topics.size} konu · $learned/$total kelime öğrenildi", style = KelimeType.ui(12.sp), color = c.ink2)
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.ink2)
@@ -64,7 +64,7 @@ fun TopicsRow(topics: List<Pair<Int, Int>>, onClick: () -> Unit) {
 
 /** The topics in file order, each with its progress. */
 @Composable
-fun TopicList(topics: List<Pair<String, List<German.Item>>>) {
+fun TopicList(code: String, topics: List<Pair<String, List<Extra.Item>>>) {
     val router = LocalRouter.current
     val c = Palette.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -72,7 +72,7 @@ fun TopicList(topics: List<Pair<String, List<German.Item>>>) {
             val learned = words.count { it.state == LearningState.LEARNED }
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(16.dp))
-                    .clickable(role = Role.Button) { router.openTopic(topic) }.padding(14.dp),
+                    .clickable(role = Role.Button) { router.openTopic(code, topic) }.padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -86,31 +86,31 @@ fun TopicList(topics: List<Pair<String, List<German.Item>>>) {
 }
 
 @Composable
-fun TopicsScreen() {
+fun TopicsScreen(code: String) {
     val c = Palette.current
-    val page by loadData { db -> German.page(db) }
+    val page by loadData { db -> Extra.page(db, code) }
     Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding()) {
         TopBar("Konular")
         val data = page ?: return@Column
-        LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)) { item { TopicList(data.topics) } }
+        LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)) { item { TopicList(code, data.topics) } }
     }
 }
 
 /** One topic's words with "Çalış", a Quick Review round over them. Locked words as everywhere. */
 @Composable
-fun TopicScreen(topic: String) {
+fun TopicScreen(code: String, topic: String) {
     val router = LocalRouter.current
     val c = Palette.current
-    val page by loadData { db -> German.page(db) }
+    val page by loadData { db -> Extra.page(db, code) }
     Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding()) {
         TopBar(topic)
         val words = page?.topics?.firstOrNull { it.first == topic }?.second ?: return@Column
         LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
             if (words.any { !it.locked }) item(key = "study") {
-                Box(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) { PrimaryButton("Çalış") { router.startTopic(topic) } }
+                Box(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) { PrimaryButton("Çalış") { router.startTopic(code, topic) } }
             }
             items(words, key = { it.card.id }) { word ->
-                GermanWordRow(word) { if (word.locked) router.showPaywall(PaywallTrigger.GERMAN) else router.openWord(word.card.id) }
+                LanguageWordRow(word) { if (word.locked) router.showPaywall(PaywallTrigger.LANGUAGE) else router.openWord(word.card.id) }
             }
         }
     }

@@ -1,8 +1,7 @@
 package com.enesseval.kilitkelime.core.widgets
 
+import com.enesseval.kilitkelime.core.learning.Extra
 import com.enesseval.kilitkelime.core.model.CardLang
-import com.enesseval.kilitkelime.core.learning.German
-import com.enesseval.kilitkelime.core.learning.LearningLanguage
 import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.core.crossword.DailyPuzzleSummary
 import com.enesseval.kilitkelime.core.dates.AppClock
@@ -189,7 +188,7 @@ object WidgetTimelineBuilder {
     /** Struggling cards, most recently answered first. */
     fun strugglingCards(db: SqlDb, limit: Int): List<Card> = db.query(
         """SELECT c.* FROM card c JOIN card_state s ON s.card_id = c.id
-           WHERE s.state = 'struggling' AND ${German.VISIBLE_C} ORDER BY s.last_answered_on DESC, c.word LIMIT ?""",
+           WHERE s.state = 'struggling' AND ${Extra.VISIBLE_C} ORDER BY s.last_answered_on DESC, c.word LIMIT ?""",
         listOf(limit), Card::from,
     )
 
@@ -198,7 +197,7 @@ object WidgetTimelineBuilder {
         val now = clock.now
         val today = clock.today
         val midnight = today.addingDays(1).startInstant(clock.zone)
-        val lang = if (Learning.language(db) == LearningLanguage.DE) CardLang.DE else CardLang.EN
+        val lang = Learning.open(db).first().code
         val card = db.query("SELECT * FROM card WHERE lang = ? LIMIT 1", listOf(lang), Card::from).firstOrNull()
         return listOf(
             WidgetSnapshot(date = now, card = card, reviewedToday = reviewCount(today, db)),

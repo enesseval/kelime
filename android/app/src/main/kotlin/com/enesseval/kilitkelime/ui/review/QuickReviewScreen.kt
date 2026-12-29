@@ -111,7 +111,7 @@ fun QuickReviewScreen(deck: DeckID?, watering: Boolean = false, mistakes: Boolea
         val questions = app.model.write("review-start") { db ->
             if (mistakes) QuickReview.startMistakes(db, SystemRandom(), Mistakes.round(Mistakes.all(db), pro, db))
             else if (watering) QuickReview.startWatering(db, SystemRandom(), app.model.clock.today)
-            else if (topic != null) QuickReview.startTopic(db, SystemRandom(), topic)
+            else if (topic != null) QuickReview.startTopic(db, SystemRandom(), topic.substringBefore('|'), topic.substringAfter('|'))
             else QuickReview.start(db, SystemRandom(), deck, app.model.clock.today)
         }
         if (questions.isEmpty()) { router.back(); return }
@@ -235,7 +235,7 @@ private fun Options(options: List<String>, q: ReviewQuestion, picked: String?, o
     val c = Palette.current
     val answered = picked != null
     // Every choice is written alike (ending punctuation, capitals), so the look never gives the answer away.
-    val shown = com.enesseval.kilitkelime.core.learning.OptionStyle.display(options, changeCase = !q.card.isGerman)
+    val shown = com.enesseval.kilitkelime.core.learning.OptionStyle.display(options, changeCase = !q.card.isForeign)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         for ((index, option) in options.withIndex()) {
             val right = option == q.card.display

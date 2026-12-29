@@ -1,9 +1,9 @@
 package com.enesseval.kilitkelime.ui.onboarding
 
+import com.enesseval.kilitkelime.core.learning.Extra
+import com.enesseval.kilitkelime.core.model.Languages
 import com.enesseval.kilitkelime.core.model.Settings
 import com.enesseval.kilitkelime.core.model.SettingKey
-import com.enesseval.kilitkelime.core.content.GermanImporter
-import com.enesseval.kilitkelime.core.learning.LearningLanguage
 import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.ui.components.pickExamDate
 import com.enesseval.kilitkelime.core.model.DeckID
@@ -125,12 +125,13 @@ fun OnboardingFlow() {
     var examDate by remember { mutableStateOf<LocalDate?>(null) }
     var sourceSent by remember { mutableStateOf(false) }
     val seen = remember { mutableSetOf<Step>() }
-    var language by remember { mutableStateOf(LearningLanguage.EN) }
-    // The language question is asked only in a build with German words.
-    val german by loadData { db -> GermanImporter.available(db) }
-    val onlyGerman = language == LearningLanguage.DE
+    var languages by remember { mutableStateOf(setOf(Languages.EN)) }
+    // The language question is asked only in a build with another language's words.
+    val offered by loadData { db -> Learning.available(db) }
+    val askLanguage = (offered?.size ?: 0) > 1
+    val english = Languages.EN in languages
     val questions = listOfNotNull(
-        Step.LANGUAGE.takeIf { german == true }, Step.LEVEL.takeUnless { onlyGerman }, Step.GOAL.takeUnless { onlyGerman }, Step.SOURCE, Step.LOCK,
+        Step.LANGUAGE.takeIf { askLanguage }, Step.LEVEL.takeIf { english }, Step.GOAL.takeIf { english }, Step.SOURCE, Step.LOCK,
     )
     fun number(of: Step) = questions.indexOf(of) + 2
     val total = questions.size + 1
@@ -141,11 +142,11 @@ fun OnboardingFlow() {
     }
 
     BackHandler(enabled = step != Step.INTRO) {
-        val beforeSource = if (onlyGerman) Step.LANGUAGE else Step.GOAL
+        val beforeSource = if (english) Step.GOAL else Step.LANGUAGE
         step = when (step) {
             Step.GARDEN -> Step.INTRO
             Step.LANGUAGE -> Step.GARDEN
-            Step.LEVEL -> if (german == true) Step.LANGUAGE else Step.GARDEN
+            Step.LEVEL -> if (askLanguage) Step.LANGUAGE else Step.GARDEN
             Step.PLACEMENT -> Step.LEVEL
             Step.GOAL -> Step.LEVEL
             Step.SOURCE -> beforeSource
@@ -175,13 +176,13 @@ fun OnboardingFlow() {
     fun leaveLanguage() {
         scope.launch {
             app.model.write("onboarding-language") { db ->
-                Learning.set(language, db)
-                if (language.german) Settings.setBool(db, SettingKey.GERMAN_ASKED, true)
+                Learning.set(languages, db)
+                for (code in languages - Languages.EN) Extra.asked(db, code)
                 // The queue was filled before the answer: the last page would still show an English word.
                 WidgetQueue.clearCurrentAndFuture(db, app.model.clock)
                 WidgetQueue.refill(db, app.model.clock, SystemRandom())
             }
-            if (onlyGerman) {
+            if (!english) {
                 goal = null
                 examDate = null
                 toSource()
@@ -201,7 +202,7 @@ fun OnboardingFlow() {
         finishing = true
         // Sent first and synchronously: the save below ends onboarding, this screen leaves the
         // composition and anything still waiting in its coroutine scope is cancelled.
-        Analytics.send(Analytics.Event.onboardingDone, mapOf("language" to language.raw))
+        Analytics.send(Analytics.Event.onboardingDone, mapOf("language" to Languages.all.map { it.code }.filter { it in languages }.joinToString(",")))
         // The app's scope, not the screen's, so the last step (the prefs update) isn't cut off either.
         app.model.scope.launch {
             app.model.prefs.update { it.copy(onboardingLockAsked = true) }
@@ -218,11 +219,15 @@ fun OnboardingFlow() {
         AnimatedContent(step, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "onboarding") { s ->
             when (s) {
                 Step.INTRO -> Intro { step = Step.GARDEN }
-                Step.GARDEN -> GardenPage { step = if (german == true) Step.LANGUAGE else Step.LEVEL }
-                Step.LANGUAGE -> StepFrame(number(s), total, "Hangi dili öğrenmek istiyorsun?", "Sonra Profil'den değiştirebilirsin.", "Devam", onNext = ::leaveLanguage) {
+                Step.GARDEN -> GardenPage { step = if (askLanguage) Step.LANGUAGE else Step.LEVEL }
+                Step.LANGUAGE -> StepFrame(number(s), total, "Hangi dili öğrenmek istiyorsun?", "Birden fazla seçebilirsin.", "Devam", onNext = ::leaveLanguage) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        for (option in LearningLanguage.entries) {
-                            ChoiceRow(option.title, "A1 ve A2".takeIf { option == LearningLanguage.DE }, option == language) { language = option }
+                        // English first and picked; at least one stays picked.
+                        for (option in offered.orEmpty()) {
+                            val on = option.code in languages
+                            ChoiceRow(option.name, option.levels, on) {
+                                if (!on) languages = languages + option.code else if (languages.size > 1) languages = languages - option.code
+                            }
                         }
                     }
                 }

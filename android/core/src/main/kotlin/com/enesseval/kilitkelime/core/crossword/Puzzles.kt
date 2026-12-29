@@ -10,6 +10,7 @@ import com.enesseval.kilitkelime.core.db.strings
 import com.enesseval.kilitkelime.core.learning.CardQueries
 import com.enesseval.kilitkelime.core.learning.LearningEvent
 import com.enesseval.kilitkelime.core.learning.LearningStore
+import com.enesseval.kilitkelime.core.model.Languages
 import com.enesseval.kilitkelime.core.model.CEFRLevel
 import com.enesseval.kilitkelime.core.model.Card
 import com.enesseval.kilitkelime.core.model.CardLang
@@ -138,63 +139,64 @@ object PersonalPuzzle {
 }
 
 /**
- * The German puzzles (docs/V1_5_PLAN.md §8): made on the device from the words open to the learner that
- * are written with A-Z only, without their article; clues are the Turkish meanings. Kept under their own
- * keys (`de-daily-…`, `de-personal-…`), apart from the English ones.
+ * The puzzles of a language beside English (docs/V1_5_PLAN.md §8, §9): made on the device from the words open to
+ * the learner that are written with A-Z only, without their article; clues are the Turkish meanings. Kept under
+ * their own keys (`de-daily-…`, `de-personal-…`), apart from the English ones.
  */
-object GermanPuzzle {
-    const val DAILY = "de-daily-"
-    const val PERSONAL = "de-personal-"
-
-    fun key(day: LocalDate) = "$DAILY$day"
+object LanguagePuzzle {
+    fun dailyPrefix(code: String) = "$code-daily-"
+    fun personalPrefix(code: String) = "$code-personal-"
+    fun key(code: String, day: LocalDate) = dailyPrefix(code) + day
 
     fun usable(card: Card): Boolean =
-        card.isGerman && card.word.length in 3..CrosswordGenerator.MAX_SIZE && card.word.all { it in 'a'..'z' || it in 'A'..'Z' }
+        card.isForeign && card.word.length in 3..CrosswordGenerator.MAX_SIZE && card.word.all { it in 'a'..'z' || it in 'A'..'Z' }
 
-    private fun pool(db: SqlDb): List<Card> =
-        CardQueries.cards(CardQueries.candidates(listOf(DeckID.ALMANCA), db, lang = CardLang.DE).map { it.cardID }, db)
+    private fun pool(db: SqlDb, code: String): List<Card> =
+        CardQueries.cards(CardQueries.candidates(emptyList(), db, lang = code).map { it.cardID }, db)
             .filter(::usable).sortedBy { it.id }
 
-    fun stored(day: LocalDate, db: SqlDb): Crossword? {
-        val row = PuzzleProgress.fetch(db, key(day) + "-grid") ?: return null
+    fun stored(code: String, day: LocalDate, db: SqlDb): Crossword? {
+        val row = PuzzleProgress.fetch(db, key(code, day) + "-grid") ?: return null
         return runCatching { Json.decodeFromString(Crossword.serializer(), row.cells) }.getOrNull()
     }
 
     /** That day's puzzle, made once and kept; null when the words do not make a whole one. */
-    fun daily(day: LocalDate, db: SqlDb): Crossword? {
-        stored(day, db)?.let { return it }
-        val cards = pool(db)
+    fun daily(code: String, day: LocalDate, db: SqlDb): Crossword? {
+        if (Languages.of(code)?.puzzles == false) return null
+        stored(code, day, db)?.let { return it }
+        val cards = pool(db, code)
         val struggling = WidgetTimelineBuilder.strugglingCards(db, 200).map { it.id }.toSet()
         val seed = day.dayIndex.toLong().toULong() * 2654435761uL + 7uL
-        val puzzle = RecentGrids.giveBack(RecentGrids.before(DAILY, day, db)) { excluded ->
+        val puzzle = RecentGrids.giveBack(RecentGrids.before(dailyPrefix(code), day, db)) { excluded ->
             val left = cards.filter { it.id !in excluded }
             CrosswordGenerator.generate(
-                "german-$day", left.filter { it.id in struggling }.take(4).map(CrosswordGenerator::Word),
+                "$code-$day", left.filter { it.id in struggling }.take(4).map(CrosswordGenerator::Word),
                 left.filter { it.id !in struggling }.map(CrosswordGenerator::Word), seed, RecentGrids.ATTEMPTS,
             )
         } ?: return null
-        PuzzleProgress(key(day) + "-grid", Json.encodeToString(Crossword.serializer(), puzzle)).save(db)
+        PuzzleProgress(key(code, day) + "-grid", Json.encodeToString(Crossword.serializer(), puzzle)).save(db)
         return puzzle
     }
 
-    fun personal(db: SqlDb, clock: AppClock, seed: ULong): Crossword? {
-        val cards = pool(db)
+    fun personal(code: String, db: SqlDb, clock: AppClock, seed: ULong): Crossword? {
+        if (Languages.of(code)?.puzzles == false) return null
+        val cards = pool(db, code)
         val struggling = WidgetTimelineBuilder.strugglingCards(db, 12).map { it.id }.toSet()
-        return RecentGrids.giveBack(RecentGrids.before(PERSONAL, clock.today, db)) { excluded ->
+        return RecentGrids.giveBack(RecentGrids.before(personalPrefix(code), clock.today, db)) { excluded ->
             val left = cards.filter { it.id !in excluded }
             CrosswordGenerator.generate(
-                "de-personal-${clock.today}-$seed", left.filter { it.id in struggling }.take(4).map(CrosswordGenerator::Word),
+                personalPrefix(code) + "${clock.today}-$seed", left.filter { it.id in struggling }.take(4).map(CrosswordGenerator::Word),
                 left.filter { it.id !in struggling }.map(CrosswordGenerator::Word), seed, RecentGrids.ATTEMPTS,
             )
         }
     }
 
-    /** Completed German daily puzzles, newest first (the archive). */
-    fun completedDays(db: SqlDb): List<LocalDate> =
+    /** Completed daily puzzles of one language, newest first (the archive). */
+    fun completedDays(code: String, db: SqlDb): List<LocalDate> =
         db.strings(
             "SELECT puzzle_key FROM puzzle_progress WHERE puzzle_key LIKE ? AND puzzle_key NOT LIKE '%-grid' AND completed_at IS NOT NULL",
-            listOf("$DAILY%"),
-        ).mapNotNull { LocalDates.parse(it.removePrefix(DAILY)) }.sortedDescending()
+            listOf(dailyPrefix(code) + "%"),
+        ).mapNotNull { LocalDates.parse(it.removePrefix(dailyPrefix(code))) }.sortedDescending()
 }
 
 /** Card ids of the kept grids (`daily-…-grid`, `personal-…-grid`) before a day, newest first. */
@@ -274,10 +276,10 @@ object PuzzleStore {
 
 /** Today's puzzle progress, readable by widgets without the grid. */
 data class DailyPuzzleSummary(val day: LocalDate, val solved: Int, val total: Int, val cells: Map<Int, Boolean> = emptyMap()) {
-    /** The English and the German daily puzzle are kept apart, as their grids are. */
-    fun save(db: SqlDb, german: Boolean = false) {
+    /** Each language's daily puzzle is kept apart, as their grids are. */
+    fun save(db: SqlDb, lang: String = CardLang.EN) {
         val grid = cells.keys.sorted().joinToString(",") { "$it:${if (cells[it] == true) 1 else 0}" }
-        Settings.set(db, key(german), "$day|$solved|$total|$grid")
+        Settings.set(db, key(lang), "$day|$solved|$total|$grid")
     }
 
     companion object {
@@ -296,12 +298,12 @@ data class DailyPuzzleSummary(val day: LocalDate, val solved: Int, val total: In
             return cells
         }
 
-        private fun key(german: Boolean) = if (german) SettingKey.DAILY_PUZZLE_SUMMARY_DE else SettingKey.DAILY_PUZZLE_SUMMARY
+        private fun key(lang: String) =
+            if (lang == CardLang.EN) SettingKey.DAILY_PUZZLE_SUMMARY.key else SettingKey.DAILY_PUZZLE_SUMMARY.key + "_" + lang
 
         /** The summary of the puzzle in the language the puzzles are played in now. */
         fun load(db: SqlDb): DailyPuzzleSummary? {
-            val german = Learning.gameLanguage(db) == CardLang.DE
-            val raw = Settings.string(db, key(german)) ?: return null
+            val raw = Settings.string(db, key(Learning.gameLanguage(db))) ?: return null
             val parts = raw.split("|")
             if (parts.size < 3) return null
             val day = LocalDates.parse(parts[0]) ?: return null

@@ -1,6 +1,13 @@
 package com.enesseval.kilitkelime.ui.profile
 
-import com.enesseval.kilitkelime.core.learning.LearningLanguage
+import com.enesseval.kilitkelime.core.learning.Extra
+import com.enesseval.kilitkelime.core.model.Languages
+import com.enesseval.kilitkelime.core.model.Language
+import com.enesseval.kilitkelime.ui.language.setLanguage
+import com.enesseval.kilitkelime.ui.language.KeepEnglishDialog
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Switch
 import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.ui.components.LocalSnow
 import com.enesseval.kilitkelime.ui.components.snowCard
@@ -116,10 +123,12 @@ private data class SettingsData(
     val speechRate: Float,
     val shareSuggestions: Boolean,
     val campaignNotifications: Boolean,
-    val language: LearningLanguage,
-    /** No German in this build: no language row. */
-    val german: Boolean,
-)
+    /** The languages this build has words for, and the open ones. */
+    val offered: List<Language>,
+    val open: List<Language>,
+) {
+    val english: Boolean get() = open.any { it.code == Languages.EN }
+}
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -142,11 +151,15 @@ fun ProfileScreen() {
             Preferences.load(db), Curriculum.levels(db), Goal.current(db, app.model.clock.today), Settings.int(db, SettingKey.REMINDER_TIME),
             Settings.string(db, SettingKey.SPEECH_RATE)?.toFloatOrNull() ?: 0.9f,
             com.enesseval.kilitkelime.core.review.ShareProgress.enabled(db), Settings.string(db, SettingKey.CAMPAIGN_NOTIFICATIONS) != "0",
-            Learning.language(db), com.enesseval.kilitkelime.core.content.GermanImporter.available(db),
+            Learning.available(db), Learning.open(db),
         )
     }
     var picker by remember { mutableStateOf<String?>(null) }
     var enteringCode by remember { mutableStateOf(false) }
+    var asking by remember { mutableStateOf<Language?>(null) }
+    asking?.let { language ->
+        KeepEnglishDialog(language, onDismiss = { asking = null }) { only -> asking = null; setLanguage(app, language.code, true, only) }
+    }
     // Read again when the sheet closes: a used code hides the row.
     val canEnterCode = remember(enteringCode) { app.invites.canEnter() }
     if (enteringCode) InviteCodeSheet { enteringCode = false }
@@ -221,8 +234,8 @@ fun ProfileScreen() {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Hesabını bağla", style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink)
                     Text(
-                        // Lists and Keşfet are English: not named to someone learning only German.
-                        if (d.language == LearningLanguage.DE) "Pro üyeliğin hesabına bağlanır; cihazlarında da açılır."
+                        // Lists and Keşfet are English: not named while English is off.
+                        if (!d.english) "Pro üyeliğin hesabına bağlanır; cihazlarında da açılır."
                         else "Listelerin yedeklenir ve cihazlarında eşitlenir. Listelerini linkle paylaşabilir ya da Keşfet'te herkese açabilirsin. Pro üyeliğin de hesabına bağlanır.",
                         style = KelimeType.ui(13.sp), color = c.ink2,
                     )
@@ -263,7 +276,7 @@ fun ProfileScreen() {
                     Text("Kilit Kelime Pro", style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink)
                     Text(
                         if (trial.active) "Deneme: ${trial.daysLeft} gün kaldı"
-                        else if (d.language == LearningLanguage.DE) "Almanca kelimelerin tamamı, sana özel bulmaca ve daha fazlası"
+                        else if (!d.english) (d.open.singleOrNull()?.name ?: "Dillerindeki") + " kelimelerin tamamı, sana özel bulmaca ve daha fazlası"
                         else "Sınırsız liste, sınav planı, sana özel bulmaca ve daha fazlası",
                         style = KelimeType.ui(13.sp, if (trial.active) FontWeight.SemiBold else FontWeight.Normal), color = if (trial.active) c.accent else c.ink2,
                     )
@@ -272,12 +285,30 @@ fun ProfileScreen() {
             }
         }
 
-        if (d.german) SettingsSection("DİL") {
-            SettingsRow("Öğrendiğim dil", d.language.title, onClick = { picker = "language" })
+        if (d.offered.size > 1) SettingsSection("ÖĞRENDİĞİM DİLLER") {
+            d.offered.forEachIndexed { index, language ->
+                if (index > 0) Divider()
+                val on = d.open.any { it.code == language.code }
+                SettingsRow(language.name) {
+                    Switch(
+                        on,
+                        { wanted ->
+                            if (!wanted || language.code == Languages.EN) setLanguage(app, language.code, wanted)
+                            else scope.launch {
+                                if (app.model.read { db -> Extra.shouldAsk(db, language.code) }) asking = language
+                                else setLanguage(app, language.code, true)
+                            }
+                        },
+                        // The last open language stays.
+                        enabled = !on || d.open.size > 1,
+                        colors = SwitchDefaults.colors(checkedTrackColor = c.green, checkedThumbColor = Color.White, uncheckedTrackColor = c.surface2, uncheckedBorderColor = c.line),
+                    )
+                }
+            }
         }
 
         // Level and exams belong to English.
-        if (d.language != LearningLanguage.DE) SettingsSection("SEVİYE VE SINAV") {
+        if (d.english) SettingsSection("SEVİYE VE SINAV") {
             SettingsRow("Seviye", d.prefs.level.raw, onClick = { picker = "level" })
             Divider()
             SettingsRow("Hedef", Goal.label(d.goal?.exam), onClick = { picker = "goal" })
@@ -425,7 +456,7 @@ fun ProfileScreen() {
         ModalBottomSheet(onDismissRequest = { picker = null }, containerColor = c.background) {
             Column(Modifier.padding(horizontal = 20.dp).navigationBarsPadding().padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 when (picker) {
-                    "mode" -> Choice("Kilit ekranı görünümü", WidgetMode.entries, d.prefs.defaultWidgetMode, { it.label }, { if (d.language == LearningLanguage.DE) it.detail.replace("İngilizce", "Almanca") else it.detail }) { mode ->
+                    "mode" -> Choice("Kilit ekranı görünümü", WidgetMode.entries, d.prefs.defaultWidgetMode, { it.label }, { if (d.english) it.detail else it.detail.replace("İngilizce", d.open.first().name) }) { mode ->
                         picker = null
                         scope.launch {
                             app.model.write("mode") { db -> Preferences.load(db).copy(defaultWidgetMode = mode).save(db) }
@@ -440,15 +471,6 @@ fun ProfileScreen() {
                         if (level !in d.levels) return@Choice
                         picker = null
                         scope.launch { app.model.writeAndRequeue("level", keepCurrent = false) { db -> Curriculum.switchLevel(level, db) } }
-                    }
-                    "language" -> Choice("Öğrendiğim dil", LearningLanguage.entries, d.language, { it.title }, { if (it == LearningLanguage.DE) "A1 ve A2" else null }) { language ->
-                        picker = null
-                        if (language == d.language) return@Choice
-                        // Nothing is deleted: the decks and the progress of the other language come back with it.
-                        scope.launch {
-                            app.model.writeAndRequeue("language-${language.raw}", keepCurrent = false) { db -> Learning.set(language, db) }
-                            Analytics.signal(Analytics.Signal.LANGUAGE_CHANGED, mapOf("to" to language.raw))
-                        }
                     }
                     "exam" -> Choice("Sınav", ExamCountdown.exams, d.goal?.exam ?: DeckID.YDS, { it.raw }, { null }) { exam ->
                         picker = null
@@ -471,7 +493,9 @@ fun ProfileScreen() {
                     "speech" -> Choice("Ses ve hız", listOf(0.8f, 0.9f, 1.0f), d.speechRate, { "%.1f×".format(it) }, { null }) { rate ->
                         picker = null
                         speaker.rate = rate
-                        if (d.language == LearningLanguage.DE) speaker.speak("der Schlüssel", german = true) else speaker.speak("reluctant")
+                        val sample = d.open.first().samples.firstOrNull()
+                        if (d.english || sample == null) speaker.speak("reluctant")
+                        else speaker.speak("${sample.first} ${sample.second}".trim(), code = d.open.first().code)
                         scope.launch { app.model.write("speech") { db -> Settings.set(db, SettingKey.SPEECH_RATE, rate.toString()) } }
                     }
                 }

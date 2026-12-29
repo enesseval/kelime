@@ -95,7 +95,7 @@ object ContentImporter {
 
     internal fun apply(file: CardsFile, db: SqlDb, progress: (Double) -> Unit) {
         val incoming = file.cards.map { it.id }.toSet()
-        // English cards only: the German ones come from their own file (GermanImporter).
+        // English cards only: the German ones come from their own file (LanguageImporter).
         val existing = db.strings("SELECT id FROM card WHERE ${CardLang.ENGLISH}").toSet()
         // Dropped cards leave the rotation; their progress stays. Own words always stay.
         val removed = (existing - incoming).filter { !it.startsWith(UserLists.CUSTOM_PREFIX) }

@@ -1,7 +1,8 @@
 package com.enesseval.kilitkelime.core
 
+import com.enesseval.kilitkelime.core.model.Languages
+import com.enesseval.kilitkelime.core.content.LanguageImporter
 import com.enesseval.kilitkelime.core.content.Curriculum
-import com.enesseval.kilitkelime.core.content.GermanImporter
 import com.enesseval.kilitkelime.core.crossword.PersonalPuzzle
 import com.enesseval.kilitkelime.core.dates.AppClock
 import com.enesseval.kilitkelime.core.db.int
@@ -11,7 +12,6 @@ import com.enesseval.kilitkelime.core.games.GapFill
 import com.enesseval.kilitkelime.core.games.WordHunt
 import com.enesseval.kilitkelime.core.learning.CardQueries
 import com.enesseval.kilitkelime.core.learning.Learning
-import com.enesseval.kilitkelime.core.learning.LearningLanguage
 import com.enesseval.kilitkelime.core.learning.Mistakes
 import com.enesseval.kilitkelime.core.learning.SeededGenerator
 import com.enesseval.kilitkelime.core.learning.WidgetQueue
@@ -35,7 +35,7 @@ import java.time.ZoneOffset
 
 /** docs/V1_5_PLAN.md §7: every pool with the bundled English content next to German words. All German here is made up. */
 class V15PoolsTest {
-    @org.junit.After fun englishAgain() = Learning.name(LearningLanguage.EN)
+    @org.junit.After fun englishAgain() { com.enesseval.kilitkelime.core.review.ShareTexts.language = com.enesseval.kilitkelime.core.model.Languages.english }
 
     private val now = Instant.ofEpochSecond(1_800_000_000)
     private val clock = AppClock.fixed(now, ZoneOffset.UTC)
@@ -50,11 +50,11 @@ class V15PoolsTest {
             """"tr":["uydurma$i"],"example_en":"Wir $word heute sehr gern zusammen.","example_tr":"Cümle $i."}"""
     } + "]}"
 
-    private fun db(language: LearningLanguage = LearningLanguage.EN) = TestSupport.bundled(
+    private fun db(codes: Set<String> = setOf("en")) = TestSupport.bundled(
         Preferences(level = CEFRLevel.A1, enabledDecks = listOf(DeckID.A1, DeckID.YDS)),
     ).also { db ->
-        GermanImporter.importIfNeeded(german, db)
-        Learning.set(language, db)
+        LanguageImporter.importIfNeeded(Languages.german, german, db)
+        Learning.set(codes, db)
     }
 
     /** Every German word studied yesterday, got wrong, starred: the most tempting cards there can be. */
@@ -65,7 +65,7 @@ class V15PoolsTest {
         }
     }
 
-    private fun assertNoGerman(pool: String, cards: Collection<Card>) = assertTrue("$pool: ${cards.filter { it.isGerman }.map { it.id }}", cards.none { it.isGerman })
+    private fun assertNoGerman(pool: String, cards: Collection<Card>) = assertTrue("$pool: ${cards.filter { it.isForeign }.map { it.id }}", cards.none { it.isForeign })
 
     @Test fun noGermanCardInAnyEnglishPool() {
         val db = db()
@@ -117,31 +117,31 @@ class V15PoolsTest {
         assertNoGerman("personal puzzle", CardQueries.cards(puzzle.entries.map { it.cardID }, db))
 
         val week = StatsQueries.weekly(db, clock, StatsQueries.weekStart(today), false)
-        assertTrue(week.wordOfWeek?.isGerman != true)
+        assertTrue(week.wordOfWeek?.isForeign != true)
         assertEquals(0, week.struggling)
 
         for (card in words.take(10)) assertNoGermanText("choices for ${card.word}", CardQueries.quizOptions(card, 4, db, rng))
     }
 
     @Test fun choicesStayInTheCardsLanguageWithBoth() {
-        val db = db(LearningLanguage.BOTH)
+        val db = db(setOf("en", "de"))
         val rng = SeededGenerator(9uL)
         val germanShown = db.query("SELECT word, article FROM card WHERE lang = 'de'") { listOfNotNull(it.string("article"), it.requireString("word")).joinToString(" ") }.toSet()
         for (round in 0 until 10) {
             for (question in QuickReview.start(db, rng, null, today)) {
                 val options = CardQueries.quizOptions(question.card, 4, db, rng)
-                assertTrue("${question.card.id}: $options", options.all { (it in germanShown) == question.card.isGerman })
+                assertTrue("${question.card.id}: $options", options.all { (it in germanShown) == question.card.isForeign })
             }
         }
     }
 
     /** The first [freeCount] words are free; Pro (the trial or a purchase) opens the rest; progress stays. */
     @Test fun theFreeLimitThroughTrialAndPro() {
-        for (language in LearningLanguage.entries) {
+        for (language in listOf(setOf("en"), setOf("de"), setOf("en", "de"))) {
             val db = db(language)
             fun germanDrawn() = CardQueries.candidates(Preferences.load(db).entitledDecks, db).count { it.cardID.startsWith("de-") }
-            val free = if (language.german) 20 else 0
-            val all = if (language.german) 60 else 0
+            val free = if ("de" in language) 20 else 0
+            val all = if ("de" in language) 60 else 0
             assertEquals("$language free", free, germanDrawn())
 
             // The trial.

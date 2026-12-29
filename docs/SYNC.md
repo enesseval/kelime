@@ -73,7 +73,7 @@ Kuralların tamamı `docs/V1_5_PLAN.md`; burada yalnız durum tutulur. Kelime do
 - 6. Ölçüm (plan 6). iOS [x] Android [x]
 - 7. Yalnız Almanca: öğrenilen dil seçimi, ilk açılış, Konular, Almanca oyun ve bulmacalar (plan 8). iOS [x] Android [x]
 - 8. Pro sayfasında gerçek kilit ekranı görünümü (plan 8). iOS [x] Android [x]
-- 9. Çok dil: dil kaydı, dil kümesi ayarı, çoklu seçim (plan 9). iOS [ ] Android [ ]
+- 9. Çok dil: dil kaydı, dil kümesi ayarı, çoklu seçim (plan 9). iOS [ ] Android [x]
 
 Android notu (29.12):
 - Gerçek `almanca.json` cihazda denendi (575 kart, 23 konu). Uzun kelimelerin widget görünümü henüz denenmedi.
@@ -118,6 +118,19 @@ Android notu (29.12):
   - iOS (29.12): bulmaca özeti dile göre ayrı (`daily_puzzle_summary_de`; dil değişince artık silinmiyor), Oyna
     başlıkları büyük yazıda 0.5'e kadar küçülür, paylaşım kartı ve liste/kurs satırlarında Almanca isim artikelle.
     iOS widget yazıları sabit boyutlu, büyük sistem yazısından etkilenmez.
+
+Android notu (madde 9, 29.12): kurallar plan 9 ve "Netleşenler". Test `ManyLanguagesTest` (üç uydurma dil).
+- Kayıt `core/model/Language.kt`; dosya listesi ayrıca `app/build.gradle.kts`'te. Dil başına ayar anahtarları
+  `freeCount_{kod}`, `contentVersion_{kod}`, `asked_{kod}`, `limitDismissed_{kod}`, `limitShown_{kod}`; bulmaca kayıtları
+  `{kod}-daily-…`, `{kod}-personal-…`, özet `daily_puzzle_summary_{kod}`.
+- Plan metninde olmayan yazılar (iOS aynısını kullansın):
+  - İngilizce kapalı ve birden çok dil: Pro ilk maddesi "{N} dilde {toplam} kelimenin tamamı" (deneme bitiş sayfasında da);
+    Profil'de Pro satırı "Dillerindeki kelimelerin tamamı, sana özel bulmaca ve daha fazlası".
+  - Deneme bitiş sayfasında İngilizce açık ve birden çok dil: "{N} dil daha".
+  - Ek dil kilitli kelimelerinde paywall alt başlığı (dosya yoksa): "Kelimelerin tamamı Pro ile açılır."
+  - İngilizce kapalıyken Listeler'de dil başlıkları "KONULAR · {DİL}" (tek dilde "KONULAR"); Bugün satırı "Konular".
+  - Profil bölüm başlığı "ÖĞRENDİĞİM DİLLER"; Geliştirici satırı "Yeni dil sayfası (1.5)".
+- Telefonda denenmedi (build ve kurulum istenmedi).
 
 ### 2026-12-25 · 1.4.4 ekleri: kampanya kartı, widget hatırlatması ve ödülü, YDS fiyatı (kullanıcı kararı)
 

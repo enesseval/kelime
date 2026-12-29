@@ -88,7 +88,7 @@ data class Campaign(val ends: OffsetDateTime, val lifetimeWas: String?, val year
         }
     }
 
-    fun title(kind: Kind): String = if (kind == Kind.START) "Yeni yıla ${if (com.enesseval.kilitkelime.core.review.ShareTexts.languageName == "Almanca") "Almancayla" else "İngilizceyle"} girelim mi?" else "Yarın son gün"
+    fun title(kind: Kind): String = if (kind == Kind.START) "Yeni yıla ${com.enesseval.kilitkelime.core.review.ShareTexts.language.withName} girelim mi?" else "Yarın son gün"
 
     fun body(kind: Kind, price: String, was: String?): String = if (kind == Kind.START) {
         "Yılbaşına özel ömür boyu Pro ${was?.let { "$it yerine " } ?: ""}$price. Teklif 7 Ocak'ta bitiyor."

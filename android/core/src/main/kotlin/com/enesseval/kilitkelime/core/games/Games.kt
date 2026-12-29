@@ -12,6 +12,7 @@ import com.enesseval.kilitkelime.core.learning.RandomSource
 import com.enesseval.kilitkelime.core.learning.RoundPicker
 import com.enesseval.kilitkelime.core.learning.intUntil
 import com.enesseval.kilitkelime.core.learning.shuffledWith
+import com.enesseval.kilitkelime.core.model.Languages
 import com.enesseval.kilitkelime.core.model.Card
 import com.enesseval.kilitkelime.core.model.LearningState
 import com.enesseval.kilitkelime.core.model.Preferences
@@ -193,12 +194,12 @@ data class WordHunt(val size: Int, val letters: List<Char>, val words: List<Plac
         /** Words of 3 to (size − 1) letters: up to 9 on 10 × 10, 8 on 9 × 9. */
         fun maxLength(size: Int) = size - 1
 
-        fun usable(card: Card, size: Int = SIZE) =
-            (if (card.isGerman) card.word.all { it.isLetter() } else card.isSingleWord) && card.word.length in MIN_LENGTH..maxLength(size)
+        fun usable(card: Card, size: Int = SIZE) = card.word.length in MIN_LENGTH..maxLength(size) &&
+            (if (card.isForeign) answer(card).all { it in 'A'..'Z' || it in Languages.of(card.lang)?.huntLetters.orEmpty() } else card.isSingleWord)
 
-        /** German letters stay as they are written (Ä Ö Ü ß). */
+        /** Another language's own letters stay as they are written (Ä Ö Ü ß). */
         private fun answer(card: Card) =
-            if (card.isGerman) String(CharArray(card.word.length) { card.word[it].uppercaseChar() }) else ReviewQuestion.asciiUpper(card.word)
+            if (card.isForeign) String(CharArray(card.word.length) { card.word[it].uppercaseChar() }) else ReviewQuestion.asciiUpper(card.word)
 
         /**
          * A new round from the learner's words, avoiding the last [REMEMBERED] rounds. The words are
@@ -282,7 +283,8 @@ data class WordHunt(val size: Int, val letters: List<Char>, val words: List<Plac
             }
             if (placed.size < 3) return null
             // All 26 letters: a missing one (Q, W, X) would give away any word that contains it.
-            val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" + if (placed.any { it.card.isGerman }) "ÄÖÜß" else ""
+            val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" +
+                placed.map { Languages.of(it.card.lang)?.huntLetters.orEmpty() }.distinct().joinToString("")
             return WordHunt(size, grid.map { it ?: alphabet[rng.intUntil(0, alphabet.length)] }, placed)
         }
 
@@ -336,7 +338,7 @@ class MatchGame(cards: List<Card>, private val rng: RandomSource, val boardSize:
     // the same ending punctuation and first-letter case on every card, so a "?" phrase does not pair by its look.
     private val englishShown: Map<String, String> =
         cards.map { it.id }.zip(
-            if (cards.any { it.isGerman }) cards.map { it.display } else OptionStyle.display(cards.map { it.word }),
+            if (cards.any { it.isForeign }) cards.map { it.display } else OptionStyle.display(cards.map { it.word }),
         ).toMap()
     private val turkishShown: Map<String, String> =
         cards.map { it.id }.zip(OptionStyle.display(cards.map { it.primaryMeaning }, turkish = true)).toMap()

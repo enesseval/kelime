@@ -160,7 +160,7 @@ class QueriesTest {
         LearningStore.record(LearningEvent.MarkedKnown, "b1-curious", ReviewSource.WORD_DETAIL, clock, db)
         val progress = DeckQueries.progress(db)
         val byID = progress.associateBy { it.deck }
-        assertEquals(DeckID.entries - DeckID.ALMANCA, progress.map { it.deck })
+        assertEquals(DeckID.entries.toList(), progress.map { it.deck })
         assertTrue(byID[DeckID.A2]?.total == 356 && byID[DeckID.B1]?.learned == 1)
         assertTrue(byID[DeckID.A1]?.total == 285 && byID[DeckID.A1]?.enabled == false)
         assertEquals(1055, byID[DeckID.YDS]?.total)

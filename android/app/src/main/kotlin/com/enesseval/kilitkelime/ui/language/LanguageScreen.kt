@@ -1,4 +1,4 @@
-package com.enesseval.kilitkelime.ui.german
+package com.enesseval.kilitkelime.ui.language
 
 import com.enesseval.kilitkelime.core.learning.Learning
 import androidx.compose.foundation.background
@@ -45,10 +45,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.enesseval.kilitkelime.analytics.Analytics
-import com.enesseval.kilitkelime.core.learning.German
+import com.enesseval.kilitkelime.core.learning.Extra
+import com.enesseval.kilitkelime.core.model.Language
+import com.enesseval.kilitkelime.core.model.Languages
 import com.enesseval.kilitkelime.core.model.PaywallTrigger
-import com.enesseval.kilitkelime.core.model.SettingKey
-import com.enesseval.kilitkelime.core.model.Settings
+import com.enesseval.kilitkelime.KilitKelimeApp
 import com.enesseval.kilitkelime.ui.LocalApp
 import com.enesseval.kilitkelime.ui.LocalRouter
 import com.enesseval.kilitkelime.ui.components.Kicker
@@ -65,20 +66,21 @@ import java.time.LocalDate
 
 private val newUntil: LocalDate = LocalDate.of(2027, 2, 28)
 
-/** Kelimelerim's row over the exam decks; absent in a build without German words. */
+/** Kelimelerim's row over the exam decks, one for each language the build has words in. */
 @Composable
-fun GermanRow(count: Int, today: LocalDate) {
+fun LanguageRow(language: Language, count: Int, today: LocalDate) {
     val router = LocalRouter.current
     val c = Palette.current
+    fun open() = router.openLanguage(language.code, "words")
     Row(
-        Modifier.snowCard(18.dp, onTap = { router.openGerman("words") }).fillMaxWidth().clip(RoundedCornerShape(18.dp))
+        Modifier.snowCard(18.dp, onTap = ::open).fillMaxWidth().clip(RoundedCornerShape(18.dp))
             .background(c.surface).border(1.dp, c.line, RoundedCornerShape(18.dp))
-            .clickable(role = Role.Button) { router.openGerman("words") }.padding(14.dp),
+            .clickable(role = Role.Button, onClick = ::open).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Almanca", style = KelimeType.english(24.sp), color = c.ink)
-            Text("A1 ve A2 · $count kelime", style = KelimeType.ui(12.sp), color = c.ink2)
+            Text(language.name, style = KelimeType.english(24.sp), color = c.ink)
+            Text(listOfNotNull(language.levels, "$count kelime").joinToString(" · "), style = KelimeType.ui(12.sp), color = c.ink2)
         }
         if (today <= newUntil) {
             Text(
@@ -90,32 +92,60 @@ fun GermanRow(count: Int, today: LocalDate) {
     }
 }
 
+/** "İngilizce de kalsın mı?", asked once for each language first turned on beside English. */
+@Composable
+fun KeepEnglishDialog(language: Language, onDismiss: () -> Unit, onAnswer: (only: Boolean) -> Unit) {
+    val c = Palette.current
+    AlertDialog(
+        onDismissRequest = onDismiss, containerColor = c.surface,
+        title = { Text("İngilizce de kalsın mı?", style = KelimeType.ui(18.sp, FontWeight.SemiBold), color = c.ink) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                PrimaryButton("Evet, kalsın") { onAnswer(false) }
+                Text(
+                    "Yalnız ${language.name}", style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = c.accent,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { onAnswer(true) }.padding(vertical = 14.dp),
+                )
+            }
+        },
+        confirmButton = {},
+    )
+}
+
+/**
+ * Turns a language on or off, as the switch on its page and in Profil does. [only] is "Yalnız …".
+ * Nothing is deleted: decks and progress come back with the language.
+ */
+fun setLanguage(app: KilitKelimeApp, code: String, on: Boolean, only: Boolean = false) {
+    app.model.scope.launch {
+        val (before, after) = app.model.writeAndRequeue("language-$code-$on", keepCurrent = false) { db ->
+            val before = Learning.codes(db)
+            Extra.setEnabled(code, on, db, only)
+            before to Learning.codes(db)
+        }
+        if (before == after) return@launch
+        Analytics.signal(Analytics.Signal.LANGUAGE_CHANGED, mapOf("to" to after.joinToString(",")))
+        if (code == Languages.EN) return@launch
+        if (on) Analytics.signal(Analytics.Signal.LANG_ENABLED, mapOf("language" to code, "mode" to if (only) "only" else "both"))
+        else Analytics.signal(Analytics.Signal.LANG_DISABLED, mapOf("language" to code))
+    }
+}
+
 /** The whole list by topic, with the widget switch (docs/V1_5_PLAN.md §4). */
 @Composable
-fun GermanScreen() {
+fun LanguageScreen(code: String) {
     val app = LocalApp.current
     val router = LocalRouter.current
     val c = Palette.current
     val scope = rememberCoroutineScope()
-    val page by loadData { db -> German.page(db) }
-    val limit by loadData { db -> German.limitCard(db) ?: 0 }
+    val language = Languages.of(code) ?: return
+    val page by loadData { db -> Extra.page(db, code) }
+    val limit by loadData { db -> Extra.limitCard(db, code) ?: 0 }
     var asking by rememberSaveable { mutableStateOf(false) }
 
-    fun setEnabled(on: Boolean, onlyGerman: Boolean = false) {
-        scope.launch {
-            val (before, after) = app.model.writeAndRequeue("german-$on", keepCurrent = false) { db ->
-                val before = Learning.language(db)
-                German.setEnabled(on, db, onlyGerman)
-                before to Learning.language(db)
-            }
-            if (before != after) Analytics.signal(Analytics.Signal.LANGUAGE_CHANGED, mapOf("to" to after.raw))
-            if (on) Analytics.signal(Analytics.Signal.GERMAN_ENABLED, mapOf("mode" to if (onlyGerman) "only" else "both"))
-            else Analytics.signal(Analytics.Signal.GERMAN_DISABLED)
-        }
-    }
-
     Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding()) {
-        TopBar("Almanca")
+        TopBar(language.name)
         val data = page ?: return@Column
         val rest = limit ?: 0
         LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
@@ -125,8 +155,8 @@ fun GermanScreen() {
                     Switch(
                         data.enabled,
                         { on ->
-                            if (!on) setEnabled(false)
-                            else scope.launch { if (app.model.read { db -> German.shouldAsk(db) }) asking = true else setEnabled(true) }
+                            if (!on) setLanguage(app, code, false)
+                            else scope.launch { if (app.model.read { db -> Extra.shouldAsk(db, code) }) asking = true else setLanguage(app, code, true) }
                         },
                         colors = SwitchDefaults.colors(checkedTrackColor = c.green, checkedThumbColor = Color.White, uncheckedTrackColor = c.surface2, uncheckedBorderColor = c.line),
                     )
@@ -134,19 +164,17 @@ fun GermanScreen() {
             }
             if (rest > 0) item(key = "limit") {
                 LaunchedEffect(Unit) {
-                    val first = app.model.write("german-limit-seen") { db ->
-                        !Settings.bool(db, SettingKey.GERMAN_LIMIT_SHOWN).also { Settings.setBool(db, SettingKey.GERMAN_LIMIT_SHOWN, true) }
-                    }
-                    if (first) Analytics.signal(Analytics.Signal.GERMAN_LIMIT_CARD)
+                    val first = app.model.write("language-limit-seen") { db -> Extra.limitShownFirst(db, code) }
+                    if (first) Analytics.signal(Analytics.Signal.LANG_LIMIT_CARD, mapOf("language" to code))
                 }
                 Box(Modifier.padding(horizontal = 20.dp, vertical = 8.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.accentSoft)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("İlk 100 kelime tamam", style = KelimeType.ui(17.sp, FontWeight.SemiBold), color = c.ink, modifier = Modifier.padding(end = 32.dp))
                         Text("Kalan $rest kelime Pro'da.", style = KelimeType.ui(14.sp), color = c.ink2)
-                        PrimaryButton("Pro'ya bak", height = 44.dp) { router.showPaywall(PaywallTrigger.GERMAN) }
+                        PrimaryButton("Pro'ya bak", height = 44.dp) { router.showPaywall(PaywallTrigger.LANGUAGE) }
                     }
                     IconButton(
-                        onClick = { scope.launch { app.model.write("german-limit-close") { db -> German.dismissLimitCard(db) } } },
+                        onClick = { scope.launch { app.model.write("language-limit-close") { db -> Extra.dismissLimitCard(db, code) } } },
                         modifier = Modifier.align(Alignment.TopEnd).size(40.dp),
                     ) { Icon(Icons.Default.Close, contentDescription = "Kapat", tint = c.ink2) }
                 }
@@ -156,8 +184,8 @@ fun GermanScreen() {
                     Box(Modifier.padding(horizontal = 20.dp).padding(top = 20.dp, bottom = 6.dp)) { Kicker(topic) }
                 }
                 items(words, key = { it.card.id }) { word ->
-                    GermanWordRow(word) {
-                        if (word.locked) router.showPaywall(PaywallTrigger.GERMAN) else router.openWord(word.card.id)
+                    LanguageWordRow(word) {
+                        if (word.locked) router.showPaywall(PaywallTrigger.LANGUAGE) else router.openWord(word.card.id)
                     }
                 }
             }
@@ -165,27 +193,13 @@ fun GermanScreen() {
     }
 
     if (asking) {
-        AlertDialog(
-            onDismissRequest = { asking = false }, containerColor = c.surface,
-            title = { Text("İngilizce de kalsın mı?", style = KelimeType.ui(18.sp, FontWeight.SemiBold), color = c.ink) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PrimaryButton("İkisi birlikte") { asking = false; setEnabled(true) }
-                    Text(
-                        "Yalnız Almanca", style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = c.accent,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { asking = false; setEnabled(true, onlyGerman = true) }.padding(vertical = 14.dp),
-                    )
-                }
-            },
-            confirmButton = {},
-        )
+        KeepEnglishDialog(language, onDismiss = { asking = false }) { only -> asking = false; setLanguage(app, code, true, only) }
     }
 }
 
 /** The word with its article; the meaning under it, or a lock for a word behind Pro. */
 @Composable
-internal fun GermanWordRow(item: German.Item, onClick: () -> Unit) {
+internal fun LanguageWordRow(item: Extra.Item, onClick: () -> Unit) {
     val c = Palette.current
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(

@@ -15,7 +15,7 @@ enum class PaywallTrigger(val raw: String) {
     /** 1.4.3: past the free ten of "Yanlışlarım", and the new year campaign. */
     MISTAKES("mistakes"), NEWYEAR("newyear"),
     /** 1.5: a German word past the free ones. */
-    GERMAN("german"),
+    LANGUAGE("language"),
     /** 1.4.3 §8: from the plan sheet, and the card after the exam. */
     YDS_PLAN("ydsplan"), AFTER_EXAM("afterExam");
 
@@ -34,7 +34,7 @@ enum class PaywallTrigger(val raw: String) {
             GARDEN -> "Bahçe temaları"
             MISTAKES -> "Zorlandığın kelimeler"
             NEWYEAR -> "Yılbaşına özel"
-            GERMAN -> "Telefonuna baktıkça öğren"
+            LANGUAGE -> "Telefonuna baktıkça öğren"
             YDS_PLAN, AFTER_EXAM -> "Kilit Kelime Pro"
         }
 }

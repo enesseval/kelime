@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.enesseval.kilitkelime.core.model.PaywallText
 import com.enesseval.kilitkelime.core.model.FreeTrial
 import com.enesseval.kilitkelime.ui.components.rememberReduceMotion
 import com.enesseval.kilitkelime.ui.theme.KelimeType
@@ -49,7 +50,7 @@ import com.enesseval.kilitkelime.ui.theme.Palette
 
 private val staysFree = listOf("Kilit ekranı widget'ı", "Günün Bulmacası", "Sınırsız oyunlar", "Arşivden haftada 2 bulmaca", "İlk listen")
 /** Own lists and the exam plan are English: not named to someone learning only German. */
-private val staysFreeGerman = listOf("Kilit ekranı widget'ı", "Günün Bulmacası", "Sınırsız oyunlar", "Arşivden haftada 2 bulmaca")
+private val staysFreeOthers = listOf("Kilit ekranı widget'ı", "Günün Bulmacası", "Sınırsız oyunlar", "Arşivden haftada 2 bulmaca")
 private val proOnly = listOf("Bulmaca arşivi sınırsız", "Sana Özel Bulmaca", "Sınav planı ve geri sayım", "Sınırsız liste")
 
 /**
@@ -57,6 +58,17 @@ private val proOnly = listOf("Bulmaca arşivi sınırsız", "Sana Özel Bulmaca"
  * (zero counts left out, the first two always there), what stays free and what Pro opens. The content
  * scrolls; "Pro'ya geç" and "Ücretsiz devam et" stay at the bottom.
  */
+private fun proLines(words: PaywallText.Words): List<String> {
+    val one = words.languages.singleOrNull()
+    val count = words.languages.size
+    if (count == 0) return proOnly
+    if (words.english) {
+        return listOf(if (one != null) "${one.first.name} ${one.second} kelime" else "$count dil daha") + proOnly
+    }
+    val all = if (one != null) "${one.first.name} ${one.second} kelimenin tamamı" else "$count dilde ${words.total} kelimenin tamamı"
+    return listOf(all, "Bulmaca arşivi sınırsız", "Sana Özel Bulmaca")
+}
+
 @Composable
 fun TrialEndedPage(
     summary: FreeTrial.Summary,
@@ -66,9 +78,8 @@ fun TrialEndedPage(
     onBuy: () -> Unit, onPlans: () -> Unit, onContinue: () -> Unit,
     /** "Geri yükle", the same restore as the paywall's. */
     onRestore: () -> Unit = {}, onTerms: () -> Unit = {}, onPrivacy: () -> Unit = {},
-    /** German words in the build; 0 adds no line. */
-    german: Int = 0,
-    onlyGerman: Boolean = false,
+    /** The other languages; none adds no line. */
+    words: PaywallText.Words = PaywallText.Words(),
 ) {
     val c = Palette.current
     val reduce = rememberReduceMotion()
@@ -111,11 +122,10 @@ fun TrialEndedPage(
                     }
                 }
 
-                SummaryList("Ücretsiz devam eden", if (onlyGerman) staysFreeGerman else staysFree, free = true)
+                SummaryList("Ücretsiz devam eden", if (words.english) staysFree else staysFreeOthers, free = true)
                 SummaryList(
                     "Pro ile açılan",
-                    if (onlyGerman) listOf("Almanca $german kelimenin tamamı", "Bulmaca arşivi sınırsız", "Sana Özel Bulmaca")
-                    else if (german > 0) listOf("Almanca $german kelime") + proOnly else proOnly,
+                    proLines(words),
                     free = false,
                 )
                 Text("Verilerin yerinde, hiçbir şey silinmedi.", style = KelimeType.ui(12.sp), color = white.copy(alpha = 0.5f), textAlign = TextAlign.Center)

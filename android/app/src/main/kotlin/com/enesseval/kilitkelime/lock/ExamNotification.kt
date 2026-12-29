@@ -1,6 +1,5 @@
 package com.enesseval.kilitkelime.lock
 
-import com.enesseval.kilitkelime.core.learning.LearningLanguage
 import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.core.model.YDSPlan
 import android.app.PendingIntent
@@ -29,7 +28,7 @@ object ExamNotification {
     /** Posts or removes the notification to match the setting, Pro and the exam plan. */
     suspend fun sync(context: Context, model: AppModel, enabled: Boolean) {
         // Exams are English: nothing while only German is learned, and the switch stays as it was.
-        if (model.read { db -> Learning.language(db) } == LearningLanguage.DE) {
+        if (!model.read { db -> Learning.english(db) }) {
             cancel(context)
             return
         }

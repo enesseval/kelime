@@ -18,7 +18,7 @@ enum class PartOfSpeech(override val raw: String) : RawValue {
     @SerialName("conj") CONJUNCTION("conj"),
     /** A phrase card ("How much is it?"), not a single word. */
     @SerialName("phrase") PHRASE("phrase"),
-    /** German content only (1.5). */
+    /** The other languages' content only (1.5). */
     @SerialName("pron") PRONOUN("pron");
 
     /** The Turkish name shown on cards and widgets. */
@@ -59,9 +59,7 @@ enum class DeckTag(override val raw: String) : RawValue {
     @SerialName("general") GENERAL("general"),
     @SerialName("yds") YDS("yds"),
     @SerialName("yokdil") YOKDIL("yokdil"),
-    @SerialName("ielts") IELTS("ielts"),
-    /** Every German card carries only this tag (docs/V1_5_PLAN.md §2). */
-    @SerialName("almanca") ALMANCA("almanca");
+    @SerialName("ielts") IELTS("ielts");
 
     companion object {
         fun fromRaw(raw: String?): DeckTag? = entries.firstOrNull { it.raw == raw }
@@ -85,7 +83,6 @@ data class CardSense(
  */
 object CardLang {
     const val EN = "en"
-    const val DE = "de"
     /** On `card c`. */
     const val ENGLISH_C = "c.lang = 'en'"
     /** On an unaliased `card`. */
@@ -105,13 +102,14 @@ data class Card(
     val note: String? = null,
     val senses: List<CardSense>? = null,
     val lang: String = CardLang.EN,
-    /** "der", "die" or "das"; German nouns only. [word] never holds it. */
+    /** "der", "die", "das"…; nouns of languages with articles only. [word] never holds it. */
     val article: String? = null,
     val plural: String? = null,
     val pluralOnly: Boolean = false,
     val topic: String? = null,
 ) {
-    val isGerman: Boolean get() = lang == CardLang.DE
+    /** A word of a language beside English. */
+    val isForeign: Boolean get() = lang != CardLang.EN
 
     /** The word as it is shown and offered as a choice: "der Schlüssel". English words as they are. */
     val display: String get() = if (article.isNullOrEmpty()) word else "$article $word"
@@ -122,7 +120,7 @@ data class Card(
 
     /** One English word of plain A–Z letters, so it fits a crossword or letter boxes. */
     val isSingleWord: Boolean
-        get() = !isGerman && !isPhrase && word.isNotEmpty() && word.all { it in 'a'..'z' || it in 'A'..'Z' }
+        get() = !isForeign && !isPhrase && word.isNotEmpty() && word.all { it in 'a'..'z' || it in 'A'..'Z' }
 
     /** First Turkish meaning, for compact places. */
     val primaryMeaning: String get() = tr.firstOrNull() ?: ""
@@ -132,7 +130,7 @@ data class Card(
         get() {
             val space = word.indexOf(' ')
             if (!isPhrase || space < 0) {
-                // A German noun keeps its article: the blanks are only for the word.
+                // A noun with an article keeps it: the blanks are only for the word.
                 val lead = if (article.isNullOrEmpty()) "" else "$article "
                 return lead + word.take(1) to "_".repeat(maxOf(word.length - 1, 0))
             }

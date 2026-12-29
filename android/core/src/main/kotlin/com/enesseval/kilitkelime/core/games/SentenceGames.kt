@@ -7,6 +7,7 @@ import com.enesseval.kilitkelime.core.learning.LearningStore
 import com.enesseval.kilitkelime.core.learning.RandomSource
 import com.enesseval.kilitkelime.core.learning.intUntil
 import com.enesseval.kilitkelime.core.learning.shuffledWith
+import com.enesseval.kilitkelime.core.model.Languages
 import com.enesseval.kilitkelime.core.model.Card
 import com.enesseval.kilitkelime.core.model.ReviewSource
 
@@ -28,18 +29,16 @@ object SentenceTokens {
         if (card.exampleTR.isBlank()) return null
         val words = card.exampleEN.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
         if (words.size !in MIN_WORDS..MAX_WORDS) return null
-        // German nouns keep their capital, so there only the usual openers lose it.
-        val tokens = words.mapIndexed { i, w -> if (i == 0 && (!card.isGerman || w in germanOpeners)) lowerFirst(w) else w }
+        // Where nouns keep their capital (German), only the usual openers lose it.
+        val language = Languages.of(card.lang)
+        val tokens = words.mapIndexed { i, w ->
+            if (i == 0 && (language == null || !language.keepsCapitals || w in language.openers)) lowerFirst(w) else w
+        }
         if (tokens.distinct().size < 2) return null
         return tokens
     }
 
     fun usable(card: Card): Boolean = tokens(card) != null
-
-    private val germanOpeners = setOf(
-        "Der", "Die", "Das", "Ein", "Eine", "Ich", "Du", "Er", "Sie", "Es", "Wir", "Ihr", "Mein", "Meine", "Dein", "Unser",
-        "Wo", "Was", "Wie", "Wer", "Wann", "Heute", "Morgen", "Am", "Im", "In", "Um", "Bitte", "Hier", "Dort", "Kannst", "Hast", "Ist", "Bist",
-    )
 
     private fun lowerFirst(word: String): String {
         val first = word.first()

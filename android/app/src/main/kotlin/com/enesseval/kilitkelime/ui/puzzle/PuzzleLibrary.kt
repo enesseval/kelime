@@ -1,6 +1,7 @@
 package com.enesseval.kilitkelime.ui.puzzle
 
-import com.enesseval.kilitkelime.core.crossword.GermanPuzzle
+import com.enesseval.kilitkelime.core.model.Languages
+import com.enesseval.kilitkelime.core.crossword.LanguagePuzzle
 import com.enesseval.kilitkelime.core.model.CardLang
 import com.enesseval.kilitkelime.core.learning.Learning
 import android.content.Context
@@ -21,10 +22,12 @@ object PuzzleLibrary {
     /** A day's puzzle of the language played: where its progress is kept and what the archive calls it. */
     data class Daily(val level: CEFRLevel, val key: String, val tag: String, val puzzle: Crossword)
 
-    /** Null when there is none, e.g. too few open German words for a whole grid. */
+    /** Null when there is none, e.g. too few open words in that language for a whole grid. */
     fun today(context: Context, preferred: CEFRLevel, day: LocalDate, db: SqlDb): Daily? {
-        if (Learning.gameLanguage(db) == CardLang.DE) {
-            return GermanPuzzle.daily(day, db)?.let { Daily(CEFRLevel.A1, GermanPuzzle.key(day), "Almanca", it) }
+        val code = Learning.gameLanguage(db)
+        if (code != CardLang.EN) {
+            val name = Languages.of(code)?.name.orEmpty()
+            return LanguagePuzzle.daily(code, day, db)?.let { Daily(CEFRLevel.A1, LanguagePuzzle.key(code, day), name, it) }
         }
         val (level, puzzle) = daily(context, preferred, day, db) ?: return null
         return Daily(level, DailyPuzzle.key(level, day), level.raw, puzzle)

@@ -21,16 +21,9 @@ enum class SettingKey(val key: String) {
     IS_PRO("is_pro"),
     ONBOARDING_DONE("onboarding_done"),
     CONTENT_VERSION("content_version"),
-    /** 1.5: the German file has its own version; its first `germanFreeCount` words are free. */
-    CONTENT_VERSION_DE("contentVersionDE"),
-    GERMAN_FREE_COUNT("germanFreeCount"),
     LEARNING_LANGUAGE("learningLanguage"), GAME_LANGUAGE("gameLanguage"),
-    GERMAN_ASKED("germanAsked"),
-    GERMAN_LIMIT_DISMISSED("germanLimitDismissed"),
-    GERMAN_LIMIT_SHOWN("germanLimitShown"),
     WIDGET_BANNER_DISMISSED("widget_banner_dismissed"),
     DAILY_PUZZLE_SUMMARY("daily_puzzle_summary"),
-    DAILY_PUZZLE_SUMMARY_DE("daily_puzzle_summary_de"),
     SPEECH_RATE("speech_rate"),
     WIDGET_PROBE("widget_probe"),
     UNITS_STARTED("units_started"),
@@ -98,14 +91,19 @@ enum class SettingKey(val key: String) {
 
 /** Typed access to the `settings` table. Values are stored as text. */
 object Settings {
-    fun string(db: SqlDb, key: SettingKey): String? =
-        db.stringOrNull("SELECT value FROM settings WHERE key = ?", listOf(key.key))
+    fun string(db: SqlDb, key: SettingKey): String? = string(db, key.key)
 
-    fun set(db: SqlDb, key: SettingKey, value: String?) {
+    /** A key made from a language's code (`freeCount_de`). */
+    fun string(db: SqlDb, key: String): String? =
+        db.stringOrNull("SELECT value FROM settings WHERE key = ?", listOf(key))
+
+    fun set(db: SqlDb, key: SettingKey, value: String?) = set(db, key.key, value)
+
+    fun set(db: SqlDb, key: String, value: String?) {
         if (value != null) {
-            db.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", listOf(key.key, value))
+            db.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", listOf(key, value))
         } else {
-            db.execute("DELETE FROM settings WHERE key = ?", listOf(key.key))
+            db.execute("DELETE FROM settings WHERE key = ?", listOf(key))
         }
     }
 

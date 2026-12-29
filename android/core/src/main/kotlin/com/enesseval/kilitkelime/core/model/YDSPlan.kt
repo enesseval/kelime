@@ -1,6 +1,5 @@
 package com.enesseval.kilitkelime.core.model
 
-import com.enesseval.kilitkelime.core.learning.LearningLanguage
 import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.core.dates.daysSince
 import com.enesseval.kilitkelime.core.db.SqlDb
@@ -75,7 +74,7 @@ object YDSPlan {
 
     /** The one-time card after the exam, for a plan owner without Pro (§8.5). */
     fun afterExamDue(db: SqlDb, now: Instant, isPro: Boolean): Boolean =
-        !isPro && Learning.language(db) != LearningLanguage.DE && Settings.bool(db, SettingKey.YDS_PLAN_OWNED) && !running(db, now) && !Settings.bool(db, SettingKey.YDS_PLAN_AFTER_SEEN)
+        !isPro && Learning.english(db) && Settings.bool(db, SettingKey.YDS_PLAN_OWNED) && !running(db, now) && !Settings.bool(db, SettingKey.YDS_PLAN_AFTER_SEEN)
 
     fun afterExamSeen(db: SqlDb) = Settings.setBool(db, SettingKey.YDS_PLAN_AFTER_SEEN, true)
 }

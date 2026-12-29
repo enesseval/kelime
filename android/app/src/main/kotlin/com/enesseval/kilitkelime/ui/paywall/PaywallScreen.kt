@@ -1,8 +1,9 @@
 package com.enesseval.kilitkelime.ui.paywall
 
+import com.enesseval.kilitkelime.core.model.Languages
+import com.enesseval.kilitkelime.core.content.LanguageImporter
 import com.enesseval.kilitkelime.ui.components.lockSamples
 import com.enesseval.kilitkelime.ui.components.LockPreview
-import com.enesseval.kilitkelime.core.learning.LearningLanguage
 import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.core.model.FirstYear
 import androidx.compose.ui.text.style.TextDecoration
@@ -122,7 +123,7 @@ private fun subtitle(trigger: PaywallTrigger) = when (trigger) {
     PaywallTrigger.TRIAL_ENDED -> "3 günlük deneme bitti. Ücretsiz olan her şey öyle kalır; Pro hepsini yeniden açar."
     PaywallTrigger.MISTAKES -> "Zorlandığın kelimelerin hepsini tekrar et."
     PaywallTrigger.NEWYEAR -> "Ömür boyu Pro yılbaşına özel fiyatla."
-    PaywallTrigger.GERMAN -> "Almanca kelimelerin tamamı Pro ile açılır."
+    PaywallTrigger.LANGUAGE -> "Kelimelerin tamamı Pro ile açılır."
     PaywallTrigger.YDS_PLAN, PaywallTrigger.AFTER_EXAM, PaywallTrigger.BASE -> "Kurs, sınav listeleri ve Hızlı Tekrar ücretsiz kalır; Pro bunlara ek özellikler açar."
 }
 
@@ -216,11 +217,12 @@ fun PaywallScreen(trigger: PaywallTrigger) {
         if (trigger == PaywallTrigger.TRIAL_ENDED) com.enesseval.kilitkelime.core.model.FreeTrial.summary(db, app.model.clock) else null
     }
 
-    val germanData by com.enesseval.kilitkelime.ui.loadData(Unit) { db ->
-        com.enesseval.kilitkelime.core.content.GermanImporter.count(db) to (Learning.language(db) == LearningLanguage.DE)
+    // The other languages the page speaks of: all the build has, or with English off the open ones.
+    val spoken by com.enesseval.kilitkelime.ui.loadData(Unit) { db ->
+        val english = Learning.english(db)
+        val languages = if (english) Learning.available(db).filter { it.code != Languages.EN } else Learning.extras(db)
+        PaywallText.Words(languages.map { it to LanguageImporter.count(db, it.code) }, english)
     }
-    val germanWords = germanData?.first
-    val onlyGerman = germanData?.second == true
 
     // After the trial: the summary page first; "Pro'ya geç" opens the plans below.
     var plansOpen by remember { mutableStateOf(trigger != PaywallTrigger.TRIAL_ENDED) }
@@ -257,8 +259,7 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                 onRestore = { scope.launch { router.toast = app.purchases.restoreMessage(app.purchases.restore()) } },
                 onTerms = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TERMS_URL))) },
                 onPrivacy = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) },
-                german = germanWords ?: 0,
-                onlyGerman = onlyGerman,
+                words = spoken ?: PaywallText.Words(),
             )
         }
         else Box(Modifier.fillMaxSize().background(Color(0xFF080D24)))
@@ -289,8 +290,8 @@ fun PaywallScreen(trigger: PaywallTrigger) {
     val billing = selected?.let { if (firstYear) FirstYear.note(intro!!, normal!!) else PaywallText.billing(words, it.price(), trial) }
     val legal = if (firstYear) FirstYear.legal(intro!!, normal!!) else PaywallText.legal(words, trial)
     // Null until counted, so the headline does not change under the eyes.
-    val german = germanWords
-    if (german == null) {
+    val languages = spoken
+    if (languages == null) {
         Box(Modifier.fillMaxSize().background(c.background))
         return
     }
@@ -326,10 +327,10 @@ fun PaywallScreen(trigger: PaywallTrigger) {
             ) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        PaywallText.headline(trigger, german), style = KelimeType.english(if (tight) 28.sp else 33.sp).copy(letterSpacing = (-0.8).sp),
+                        PaywallText.headline(trigger, languages), style = KelimeType.english(if (tight) 28.sp else 33.sp).copy(letterSpacing = (-0.8).sp),
                         color = c.ink, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 40.dp),
                     )
-                    Text(PaywallText.germanSubtitle(trigger, german, onlyGerman) ?: subtitle(trigger), style = KelimeType.ui(15.sp), color = c.ink2, textAlign = TextAlign.Center)
+                    Text(PaywallText.subtitle(trigger, languages) ?: subtitle(trigger), style = KelimeType.ui(15.sp), color = c.ink2, textAlign = TextAlign.Center)
                 }
                 campaign?.let {
                     Text(
@@ -337,9 +338,9 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                         modifier = Modifier.fillMaxWidth().clip(CircleShape).background(c.accentSoft).padding(vertical = 6.dp, horizontal = 12.dp),
                     )
                 }
-                LockPreview(remember(german > 0, onlyGerman) { lockSamples(german > 0, onlyGerman) }, width = if (short) 120.dp else if (tight) 190.dp else 250.dp)
+                LockPreview(remember(languages) { lockSamples(languages.languages.map { it.first }, languages.english) }, width = if (short) 120.dp else if (tight) 190.dp else 250.dp)
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    for (line in PaywallText.bullets(trigger, german, onlyGerman)) Bullet(line)
+                    for (line in PaywallText.bullets(trigger, languages)) Bullet(line)
                 }
                 val cards: List<@Composable (Modifier) -> Unit> = listOf(
                     { m -> PlanCard("Aylık", state.monthly?.price(), "her ay", null, plan == Plan.MONTHLY, state.loading, m) { choose(Plan.MONTHLY) } },

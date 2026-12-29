@@ -118,7 +118,7 @@ fun DevSection() {
         SettingsRow("YDS planı sayfası", "Önizleme; satın alınamaz", onClick = { router.selectTab(com.enesseval.kilitkelime.ui.Tab.TODAY); router.planSource = "preview" })
         Divider()
         SettingsRow("Yenilikler (1.4.0)", "Kayıt yazmaz, sinyal göndermez", onClick = { router.openWhatsNew(preview = true) })
-        SettingsRow("Almanca geldi (1.5)", "Kayıt yazmaz, sinyal göndermez", onClick = { router.openGermanWelcome(preview = true) })
+        SettingsRow("Yeni dil sayfası (1.5)", "Kayıt yazmaz, sinyal göndermez", onClick = { router.openLanguagesWelcome(preview = true) })
         Divider()
         SettingsRow("Bildirim sorusu", onClick = { askPreview = true })
         Divider()

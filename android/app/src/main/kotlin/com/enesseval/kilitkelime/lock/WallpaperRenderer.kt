@@ -133,7 +133,7 @@ class WallpaperRenderer(private val context: Context) {
                 p.textSize = size
             }
         }
-        return Block(layout(card.display, p, width, if (card.isPhrase || card.isGerman) 2 else 1), 0)
+        return Block(layout(card.display, p, width, if (card.isPhrase || card.isForeign) 2 else 1), 0)
     }
 
     private fun layoutText(spec: Spec, width: Int, screenW: Int, ink: Int, ink2: Int): List<Block> {
@@ -147,7 +147,7 @@ class WallpaperRenderer(private val context: Context) {
                 Block(layout("${card.pos.label} · ${card.meaning}", paint(sans, body, ink, 500), width, 2), gap),
             )
             WidgetMode.DICTIONARY -> listOf(
-                Block(layout("${if (card.isGerman) card.display else card.word.uppercase(java.util.Locale.ROOT)} (${card.pos.label})", paint(sans, screenW * 0.06f, ink, 700), width, 2), 0),
+                Block(layout("${if (card.isForeign) card.display else card.word.uppercase(java.util.Locale.ROOT)} (${card.pos.label})", paint(sans, screenW * 0.06f, ink, 700), width, 2), 0),
                 Block(layout(card.meaning, paint(sans, body, ink, 400), width, 2), gap),
             )
             WidgetMode.SENTENCE -> listOf(

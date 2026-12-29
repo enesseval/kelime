@@ -121,7 +121,8 @@ object ShareMomentPolicy {
 /** Titles, share texts, the milestone card's lines and the tagged link (§2.4–2.6). */
 object ShareTexts {
     /** What is being learned, as the share and campaign texts name it; "Almanca" only for who learns just that. */
-    @Volatile var languageName = "İngilizce"
+    @Volatile var language = com.enesseval.kilitkelime.core.model.Languages.english
+    val languageName: String get() = language.name
 
     val CARD_LINE get() = "Kilit ekranında $languageName · @kilitkelime"
     const val SUBTITLE = "Bir arkadaşına göster, o da kilit ekranında öğrensin."

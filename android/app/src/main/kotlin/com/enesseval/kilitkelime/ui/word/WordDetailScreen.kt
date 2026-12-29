@@ -94,7 +94,7 @@ fun WordDetailScreen(cardID: String) {
                     )
                 }
                 // German words are not shared in 1.5.
-                if (!current.card.isGerman) Text(
+                if (!current.card.isForeign) Text(
                     "Paylaş", style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = c.accent,
                     modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { sharing = true }.padding(horizontal = 12.dp, vertical = 10.dp),
                 )
@@ -107,12 +107,12 @@ fun WordDetailScreen(cardID: String) {
             return@PushedScreen
         }
         if (current.locked) {
-            Locked(current) { router.showPaywall(com.enesseval.kilitkelime.core.model.PaywallTrigger.GERMAN) }
+            Locked(current) { router.showPaywall(com.enesseval.kilitkelime.core.model.PaywallTrigger.LANGUAGE) }
             return@PushedScreen
         }
         Content(
-            current, canSpeak = !current.card.isGerman || speaker.germanAvailable,
-            onSpeak = { speaker.rate = rate ?: 0.9f; speaker.speak(current.card.display, german = current.card.isGerman) },
+            current, canSpeak = speaker.canSpeak(current.card.lang),
+            onSpeak = { speaker.rate = rate ?: 0.9f; speaker.speak(current.card.display, code = current.card.lang) },
             onReport = { router.openFeedback(cardID) },
         )
         Gap(24.dp)
