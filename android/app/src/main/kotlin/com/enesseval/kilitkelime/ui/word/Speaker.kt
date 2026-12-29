@@ -9,13 +9,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.enesseval.kilitkelime.core.model.Languages
 import com.enesseval.kilitkelime.core.model.SpeechEngine
+import com.enesseval.kilitkelime.core.model.SpeechVoice
 import java.util.Locale
 
 private const val GOOGLE_ENGINE = "com.google.android.tts"
 
 /**
  * Pronunciation with Android TextToSpeech: en-US, other languages' cards in their own voice (port of `Speaker.swift`).
- * Where the phone's engine has no voice for a language (Samsung's has no Arabic), Google's reads that one.
+ * Where the phone's engine has no voice for a language (Samsung's has no Arabic), Google's reads that one, if it
+ * can right away. Nothing ever asks the learner to download a voice.
  */
 class Speaker(context: Context) {
     private val app = context.applicationContext
@@ -60,7 +62,7 @@ class Speaker(context: Context) {
         google = TextToSpeech(app, { status ->
             if (status == TextToSpeech.SUCCESS) Handler(Looper.getMainLooper()).post {
                 val engine = google ?: return@post
-                if (!closed) googleVoices = speakable(engine, Languages.extra.map { it.code }.filter { it !in voices.orEmpty() })
+                if (!closed) googleVoices = Languages.extra.map { it.code }.filter { it !in voices.orEmpty() && installed(engine, it) != null }.toSet()
             }
         }, GOOGLE_ENGINE)
     }
@@ -88,13 +90,37 @@ class Speaker(context: Context) {
         }
         when (engine(code)) {
             SpeechEngine.DEFAULT -> say(tts, text, voice(code))
-            SpeechEngine.GOOGLE -> google?.let { say(it, text, voice(code)) }
+            SpeechEngine.GOOGLE -> google?.let { sayInstalled(it, text, code) }
             SpeechEngine.NONE -> Unit
         }
     }
 
+    /** The engine's voice for [code] that is on the phone already; setting a language alone could pick another. */
+    private fun installed(engine: TextToSpeech, code: String): android.speech.tts.Voice? = runCatching {
+        val all = engine.voices.orEmpty()
+        val listed = all.map {
+            SpeechVoice(
+                it.name, it.locale.language, it.locale.country,
+                needsDownload = TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED in it.features,
+                needsNetwork = it.isNetworkConnectionRequired,
+            )
+        }
+        val locale = voice(code)
+        val name = SpeechVoice.installed(listed, locale.language, locale.country)
+        all.firstOrNull { it.name == name }
+    }.getOrNull()
+
+    private fun sayInstalled(engine: TextToSpeech, text: String, code: String) {
+        if (engine.setVoice(installed(engine, code) ?: return) != TextToSpeech.SUCCESS) return
+        play(engine, text)
+    }
+
     private fun say(engine: TextToSpeech, text: String, locale: Locale) {
         if (engine.setLanguage(available(engine, locale) ?: return) < TextToSpeech.LANG_AVAILABLE) return
+        play(engine, text)
+    }
+
+    private fun play(engine: TextToSpeech, text: String) {
         engine.setSpeechRate(rate)
         engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "kelime")
     }

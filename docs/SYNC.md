@@ -164,6 +164,7 @@ Android notu (dört dil: es, fr, ru, ar; testler `RealLanguageFilesTest`, dosya 
   dilin başka sesi kullanılır. A70'te (29.12) es, fr, ru sesi var, Arapça sesi yok; "Dinle" o zaman görünmüyor.
 - Yalnız Android: telefonun ses motoru bir dili okuyamıyorsa (A70'te Samsung, Arapça) o dil Google motoruyla okunur;
   Google da okuyamıyorsa "Dinle" görünmez.
+  Kural (29.12): kullanıcıdan ek indirme istenmez; Google motoru yalnız telefonda inmiş, internetsiz bir sesi varsa.
 
 iOS notu (dört dil, 29.12): Android'in `names` ve `pluralArticles` listeleri aynen alındı; testler
 `LanguageFilesTests`. Fransızca œ/æ katlama, Boşluğu Doldur'da kesme/hareke kuralı Android'le aynı. Seste satırdaki yerel
