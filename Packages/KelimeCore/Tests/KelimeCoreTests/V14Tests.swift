@@ -112,15 +112,14 @@ struct V14Tests {
 
     @Test func trialHeadlineAndPlantTile() {
         #expect(TrialSummary.headline(wordsStudied: 42) == "3 günde 42 kelime çalıştın.")
-        #expect(TrialSummary.headline(wordsStudied: 0) == "Denemen bitti.")
         let with = TrialSummary.tiles(wordsStudied: 5, streakDays: 2, plants: 7, usage: [:], ownLists: 0, examPercent: nil)
         #expect(with.map(\.label) == ["Çalışılan kelime", "Gün seri", "Bahçendeki bitki"])
         #expect(with[2].value == "7")
         let without = TrialSummary.tiles(wordsStudied: 5, streakDays: 2, plants: 0, usage: [:], ownLists: 0, examPercent: nil)
         #expect(without.count == 2)
-        #expect(TrialSummary.primaryTitle(trialEligible: true) == "7 gün ücretsiz dene")
-        #expect(TrialSummary.primaryTitle(trialEligible: false) == "Yıllık Pro'ya geç")
-        #expect(TrialSummary.priceLine(yearly: "₺599,99", perMonth: "₺50") == "Sonra yıllık ₺599,99 (ayda ₺50). İstediğin zaman iptal.")
+        #expect(TrialSummary.primaryTitle(offer: true) == "7 gün ücretsiz dene")
+        #expect(TrialSummary.primaryTitle(offer: false) == "Yıllık Pro'ya geç")
+        #expect(TrialSummary.priceLine(offer: true, yearly: "₺599,99", perMonth: "₺50") == "Sonra yıllık ₺599,99 (ayda ₺50). İstediğin zaman iptal.")
     }
 
     // MARK: Signals

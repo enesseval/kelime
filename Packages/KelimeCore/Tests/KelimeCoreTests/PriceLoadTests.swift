@@ -79,6 +79,6 @@ struct PriceLoadTests {
         load.timedOut(second)
         #expect(page.signal(load, source: .lists) == nil)
         var next = PricesFailedReport()
-        #expect(next.signal(load, source: .trialEnded)?.parameters == ["source": "trialEnded", "reason": "timeout"])
+        #expect(next.signal(load, source: .day3)?.parameters == ["source": "day3", "reason": "timeout"])
     }
 }

@@ -33,7 +33,7 @@ final class PurchaseManager {
     private(set) var isPurchased = false
     /// The free trial as last read; the state itself lives in the Keychain.
     private(set) var trial = TrialSnapshot(trial: nil, now: AppClock.system.now)
-    private let trialManager = ReverseTrialManager(store: KeychainTrialStore())
+    private let trialManager = ReverseTrialManager(store: KeychainTrialStore(), startsTrials: false)
     private var trialExpiry: Task<Void, Never>?
     private(set) var trialEligible = true
     /// The year-end campaign, read from the offering's metadata; nil when off or ended.
@@ -79,13 +79,11 @@ final class PurchaseManager {
 
     /// What the yearly plan's store offer is (§7.2): a free trial, a first year paid up front, or none.
     var yearlyIntro: YearlyIntroKind {
-        guard trialEligible else { return .none }
-        guard let annual else { return .trial }
-        if let intro = annual.storeProduct.introductoryDiscount, intro.paymentMode == .payUpFront {
-            let normal = campaign?.yearlyAfter ?? annual.storeProduct.localizedPriceString
-            return .paidFirstYear(price: intro.localizedPriceString, normal: normal)
-        }
-        return .trial
+        let intro = annual?.storeProduct.introductoryDiscount
+        let upFront = intro?.paymentMode == .payUpFront ? intro.map {
+            (price: $0.localizedPriceString, normal: campaign?.yearlyAfter ?? annual?.storeProduct.localizedPriceString ?? "")
+        } : nil
+        return .from(eligible: trialEligible, freeTrial: intro?.paymentMode == .freeTrial, paidUpFront: upFront)
     }
     /// The lifetime price as campaign texts write it ("399,99 TL"); the store's text outside Turkey.
     var lifetimeCampaignPrice: String? {
@@ -114,7 +112,7 @@ final class PurchaseManager {
     /// "Deneme: N gün kaldı" while the free trial runs and nothing is bought.
     var trialDaysLeft: Int? { !isPurchased && trial.isActive ? trial.daysLeft : nil }
 
-    /// The end-of-trial summary is due: over, not shown yet, nothing bought.
+    /// The third day's page is due: the first 72 hours are over, not shown yet, nothing bought.
     var trialSummaryDue: Bool { !isPurchased && trial.summaryDue }
 
     func markTrialSummaryShown() {
@@ -140,7 +138,7 @@ final class PurchaseManager {
         await refreshEntitlement()
     }
 
-    /// Counts a use of a Pro feature for the end-of-trial summary (only while the trial runs).
+    /// Counts a use of a Pro feature for the third day's page (only while the trial runs).
     func noteTrialUse(_ feature: TrialFeature, key: String? = nil) {
         guard !isPurchased else { return }
         trialManager.note(feature, key: key, now: AppClock.system.now)
@@ -150,8 +148,10 @@ final class PurchaseManager {
     /// re-check for the moment it ends.
     private func updateTrial() {
         guard Self.isOnSale else { return }
-        let snapshot = trialManager.refresh(now: AppClock.system.now)
-        if snapshot.justStarted { Analytics.send(.trialStarted) }
+        // A new install is one that has not finished onboarding yet: only it gets the third day.
+        let onboarded = (try? app?.database?.reader.read { db in try Settings.bool(.onboardingDone, in: db) }) ?? nil
+        guard let onboarded else { return }
+        let snapshot = trialManager.refresh(now: AppClock.system.now, newInstall: !onboarded)
         // A skipped day (Geliştirici) must not report an end that did not happen.
         if snapshot.justEnded, DevClock.dayOffset == 0 { Analytics.send(.trialEnded) }
         trial = snapshot
@@ -191,7 +191,7 @@ final class PurchaseManager {
     func start(app: AppModel) {
         self.app = app
         // The last known purchase, so an offline first launch does not turn a buyer into a free
-        // learner (or show them the end-of-trial summary).
+        // learner (or show them the third day's page).
         if let database = app.database, (try? database.reader.read { db in try ProEntitlement.isPurchasedCached(db: db) }) == true {
             isPurchased = Self.isOnSale
             isPro = Self.isOnSale
@@ -425,13 +425,13 @@ final class PurchaseManager {
         }
         updateTrial()
         isPurchased = Self.isOnSale && active
-        // A buyer never sees the end-of-trial summary.
+        // A buyer never sees the third day's page.
         if isPurchased, trial.summaryDue { trialManager.markSummaryShown() }
         let grant = Self.isOnSale && (active || DevTools.forcePro)
         isPro = grant || (Self.isOnSale && trial.isActive)
         guard let app, let database = app.database else { return }
         let onSale = Self.isOnSale
-        let purchased = isPurchased, trialEnd = onSale ? trial.trial?.endsAt : nil
+        let purchased = isPurchased, trialEnd = onSale ? trial.trial?.proUntil : nil
         let planOwned = ydsPlanOwned, planEnds = Int(ydsPlanEnds.timeIntervalSince1970), hasInfo = info != nil
         let canWriteTrial = trial.trial != nil || !onSale
         // Compared with the state last acted on (kept in the database), not with the state the

@@ -12,8 +12,8 @@ public enum PaywallTrigger: String, Sendable, CaseIterable, Identifiable {
     case discover
     /// Not a locked feature: offered once the learner has studied on a few days and liked it.
     case moment
-    /// The one-time summary when the 3-day free trial has ended.
-    case trialEnded
+    /// The one-time offer on the third day (also where a trial still running from 1.4 ends).
+    case day3
     /// A Pro garden theme (Gece, Sonbahar).
     case garden
     /// Yanlışlarım beyond the free 10 words.
@@ -40,7 +40,7 @@ public enum PaywallTrigger: String, Sendable, CaseIterable, Identifiable {
         case .examPlan: "Sınav planı"
         case .discover: "Keşfet'ten hazır listeler"
         case .moment: "Güzel gidiyorsun"
-        case .trialEnded: "3 günlük deneme bitti"
+        case .day3: "Kilit Kelime Pro"
         case .garden: "Bahçe temaları"
         case .mistakes: "Zorlandığın kelimelerin hepsi"
         case .newyear: "Yılbaşına özel"

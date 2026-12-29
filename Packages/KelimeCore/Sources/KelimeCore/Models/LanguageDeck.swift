@@ -37,9 +37,10 @@ public enum LanguageDeck {
         }
     }
 
-    /// SQL condition on `card c`: the word of `language` is open to someone without Pro.
+    /// SQL condition on `card c`: the word of `language` is open to someone without Pro. A word
+    /// seen before (it has a `card_state` row) stays open: what was learned is not taken back.
     static func freeCondition(_ language: Language) -> SQL {
-        "c.position < COALESCE((SELECT CAST(value AS INTEGER) FROM settings WHERE key = \(freeCountKey(language))), \(defaultFreeCount))"
+        "(c.position < COALESCE((SELECT CAST(value AS INTEGER) FROM settings WHERE key = \(freeCountKey(language))), \(defaultFreeCount)) OR EXISTS (SELECT 1 FROM card_state seen WHERE seen.card_id = c.id))"
     }
 
     /// One word of a language's page.
@@ -116,7 +117,11 @@ public enum LanguageDeck {
         if try ProEntitlement.isPro(db: db) { return nil }
         if try Settings.string(key: limitKey(language), in: db) == "1" { return nil }
         let free = try freeCount(language, db: db), total = try count(language, db: db)
-        let rest = total - free
+        // What Pro would still open: not the words already seen past the free ones.
+        let kept = try Int.fetchOne(db, sql: """
+            SELECT COUNT(*) FROM card c JOIN card_state s ON s.card_id = c.id WHERE c.lang = ? AND c.position >= ?
+            """, arguments: [language.code, free]) ?? 0
+        let rest = total - free - kept
         guard rest > 0 else { return nil }
         let seen = try Int.fetchOne(db, sql: """
             SELECT COUNT(*) FROM card c JOIN card_state s ON s.card_id = c.id
@@ -153,11 +158,11 @@ public enum LanguageDeck {
         return try paidIDs(db: db)
     }
 
-    /// Ids of the words past the free ones, whether or not they are open now.
+    /// Ids of the words past the free ones that were never seen, whether or not they are open now.
     static func paidIDs(db: Database) throws -> Set<String> {
         var ids = Set<String>()
         for language in try available(db: db) {
-            ids.formUnion(try String.fetchAll(db, sql: "SELECT id FROM card WHERE lang = ? AND position >= ?",
+            ids.formUnion(try String.fetchAll(db, sql: "SELECT id FROM card WHERE lang = ? AND position >= ? AND id NOT IN (SELECT card_id FROM card_state)",
                                               arguments: [language.code, try freeCount(language, db: db)]))
         }
         return ids

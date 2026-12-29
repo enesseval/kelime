@@ -71,11 +71,14 @@ public enum PaywallText {
         case .examPlan, .ydsplan: "Sınav planı: güne göre kelime hedefi"
         case .garden: garden
         case .mistakes: "Zorlandığın kelimelerin hepsini tekrar et"
-        case .base, .moment, .trialEnded, .newyear, .afterExam: nil
+        case .base, .moment, .day3, .newyear, .afterExam: nil
         }
         guard let first else { return basic }
         return Array(([first] + basic.filter { $0 != first }).prefix(4))
     }
+
+    /// The reason line of the plans opened from the third day's page.
+    public static let day3Subtitle = "Ücretsiz olan her şey öyle kalır; Pro hepsini açar."
 
     /// The line right under the button: what is billed for the chosen plan. `price` is the store's
     /// text; `intro` is what the store offers on the yearly plan.

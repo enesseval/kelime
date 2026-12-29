@@ -2,8 +2,8 @@ import KelimeCore
 import KelimeUI
 import SwiftUI
 
-/// Shown once when the 3-day free trial ends: what the learner used, what stays, and the way
-/// to Pro or on for free. Nothing is deleted.
+/// The third day's page, shown once: what the learner did, what is free, and the way to Pro or on
+/// for free.
 struct TrialSummaryView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
@@ -30,15 +30,9 @@ struct TrialSummaryView: View {
                         .font(.system(size: 52))
                         .foregroundStyle(Palette.accent)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("DENEME BİTTİ")
-                            .font(KelimeFont.ui(12, weight: .bold, relativeTo: .caption))
-                            .tracking(1.2)
-                            .foregroundStyle(Palette.ink2)
-                        Text(TrialSummary.headline(wordsStudied: request.wordsStudied))
-                            .font(KelimeFont.english(32, relativeTo: .largeTitle))
-                            .tracking(-0.6)
-                    }
+                    Text(TrialSummary.headline(wordsStudied: request.wordsStudied))
+                        .font(KelimeFont.english(32, relativeTo: .largeTitle))
+                        .tracking(-0.6)
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                         ForEach(Array(request.tiles.enumerated()), id: \.offset) { index, tile in
                             tileView(tile)
@@ -47,11 +41,8 @@ struct TrialSummaryView: View {
                                 .animation(reduceMotion ? nil : .easeOut(duration: 0.3).delay(Double(index) * 0.05), value: shown)
                         }
                     }
-                    section("Ücretsiz devam eden", items: TrialSummary.freeKept(app.learning), icon: "checkmark.circle.fill", tint: Palette.green)
-                    section("Pro ile açılan", items: TrialSummary.proUnlocks(app.learning, languages: languages), icon: "lock.fill", tint: Palette.accent)
-                    Text("Verilerin yerinde, hiçbir şey silinmedi.")
-                        .font(KelimeFont.ui(13, relativeTo: .footnote))
-                        .foregroundStyle(Palette.ink2.opacity(0.7))
+                    section(TrialSummary.freeTitle, items: TrialSummary.freeKept(app.learning), icon: "checkmark.circle.fill", tint: Palette.green)
+                    section(TrialSummary.proTitle, items: TrialSummary.proUnlocks(app.learning, languages: languages), icon: "lock.fill", tint: Palette.accent)
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 36)
@@ -59,10 +50,10 @@ struct TrialSummaryView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             VStack(spacing: 4) {
-                BuyButton(package: app.purchases.annual, title: TrialSummary.primaryTitle(trialEligible: app.purchases.trialEligible),
+                BuyButton(package: app.purchases.annual, title: TrialSummary.primaryTitle(offer: app.purchases.offersTrial),
                           height: 52, working: working) { Task { await buyYearly() } }
                 // The price line's place is kept, so the button does not move when the prices come.
-                Text(priceLine ?? TrialSummary.priceLine(yearly: "000,00 TL", perMonth: "00,00 TL"))
+                Text(priceLine ?? TrialSummary.priceLine(offer: false, yearly: "000,00 TL", perMonth: "00,00 TL"))
                     .font(KelimeFont.ui(12, relativeTo: .caption))
                     .foregroundStyle(Palette.ink2)
                     .multilineTextAlignment(.center)
@@ -88,19 +79,19 @@ struct TrialSummaryView: View {
         .onAppear { shown = true }
         .task { await app.purchases.loadProducts() }
         .toast($toast)
-        .trackPaywall(.trialEnded)
-        .trackPricesFailed(.trialEnded, active: !showingPaywall)
+        .trackPaywall(.day3)
+        .trackPricesFailed(.day3, active: !showingPaywall)
         .background(Palette.background.ignoresSafeArea())
         .paywallPresentation(isPresented: $showingPaywall) {
-            WidgetPaywall(request: AppRouter.PaywallRequest(trigger: .trialEnded)).environment(app)
+            WidgetPaywall(request: AppRouter.PaywallRequest(trigger: .day3)).environment(app)
         }
         .onChange(of: app.purchases.isPurchased) { _, bought in if bought { dismiss() } }
     }
 
-    /// "Sonra yıllık {fiyat} (ayda {fiyat/12}). İstediğin zaman iptal."
+    /// "Yıllık {fiyat} (ayda {fiyat/12}). İstediğin zaman iptal.", with "Sonra" when the store gives free days.
     private var priceLine: String? {
         guard let annual = app.purchases.annual, let perMonth = annual.storeProduct.localizedPricePerMonth else { return nil }
-        return TrialSummary.priceLine(yearly: annual.storeProduct.localizedPriceString, perMonth: perMonth)
+        return TrialSummary.priceLine(offer: app.purchases.offersTrial, yearly: annual.storeProduct.localizedPriceString, perMonth: perMonth)
     }
 
     /// The primary button starts the yearly purchase directly (no paywall in between).
@@ -108,7 +99,7 @@ struct TrialSummaryView: View {
         guard let package = app.purchases.annual else { return }
         working = true
         defer { working = false }
-        switch await app.purchases.purchase(package, source: .trialEnded) {
+        switch await app.purchases.purchase(package, source: .day3) {
         case .purchased: dismiss()
         case .pending: toast = "Satın alma onay bekliyor"
         case .failed: toast = app.purchases.lastError

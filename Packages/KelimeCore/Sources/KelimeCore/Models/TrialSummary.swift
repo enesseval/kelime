@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 
 /// The lines of the end-of-trial summary: the Pro features the learner used in the 3 days,
 /// with numbers. Features not used are not listed.
@@ -62,20 +63,23 @@ extension TrialSummary {
         }
     }
 
-    /// "3 günde N kelime çalıştın."; "Denemen bitti." when N is 0.
-    public static func headline(wordsStudied: Int) -> String {
-        wordsStudied > 0 ? "3 günde \(wordsStudied) kelime çalıştın." : "Denemen bitti."
-    }
+    /// The third day's page (docs/V1_5_PLAN.md §10). It does not open with no word studied.
+    public static func headline(wordsStudied: Int) -> String { "3 günde \(wordsStudied) kelime çalıştın." }
 
-    /// The primary button buys the yearly plan: "7 gün ücretsiz dene" when the store offers the
-    /// 7-day trial, else "Yıllık Pro'ya geç".
-    public static func primaryTitle(trialEligible: Bool) -> String {
-        trialEligible ? "7 gün ücretsiz dene" : "Yıllık Pro'ya geç"
-    }
+    public static let freeTitle = "Ücretsiz olan"
+    public static let proTitle = "Pro ile açılan"
+
+    /// The primary button buys the yearly plan. `offer`: the store gives it free days.
+    public static func primaryTitle(offer: Bool) -> String { offer ? "7 gün ücretsiz dene" : "Yıllık Pro'ya geç" }
 
     /// The line under the button; the prices are the store's own formatted strings.
-    public static func priceLine(yearly: String, perMonth: String) -> String {
-        "Sonra yıllık \(yearly) (ayda \(perMonth)). İstediğin zaman iptal."
+    public static func priceLine(offer: Bool, yearly: String, perMonth: String) -> String {
+        (offer ? "Sonra yıllık " : "Yıllık ") + "\(yearly) (ayda \(perMonth)). İstediğin zaman iptal."
+    }
+
+    /// Different words answered in the first 72 hours.
+    public static func studiedWords(before end: Date, db: Database) throws -> Int {
+        try Int.fetchOne(db, sql: "SELECT COUNT(DISTINCT card_id) FROM review_log WHERE answered_at < ?", arguments: [end]) ?? 0
     }
 
     public static let otherPlans = "Diğer planlar"

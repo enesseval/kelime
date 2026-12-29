@@ -74,7 +74,7 @@ Kuralların tamamı `docs/V1_5_PLAN.md`; burada yalnız durum tutulur. Kelime do
 - 7. Yalnız Almanca: öğrenilen dil seçimi, ilk açılış, Konular, Almanca oyun ve bulmacalar (plan 8). iOS [x] Android [x]
 - 8. Pro sayfasında gerçek kilit ekranı görünümü (plan 8). iOS [x] Android [x]
 - 9. Çok dil: dil kaydı, dil kümesi ayarı, çoklu seçim (plan 9). iOS [x] Android [x]
-- 10. Denemeler kapanır, 3. gün teklifi, görülen kelime açık kalır (plan 10). iOS [ ] Android [x]
+- 10. Denemeler kapanır, 3. gün teklifi, görülen kelime açık kalır (plan 10). iOS [x] Android [x]
 
 Android notu (29.12):
 - Gerçek `almanca.json` cihazda denendi (575 kart, 23 konu). Uzun kelimelerin widget görünümü henüz denenmedi.
@@ -140,6 +140,11 @@ Android notu (madde 10): test `TrialEndsTest`. Yeni kurulum ilk açılışı `fi
   "Verilerin yerinde, hiçbir şey silinmedi." kalktı; teklifsiz fiyat satırı "Yıllık {fiyat} (ayda {aylık}). İstediğin
   zaman iptal.", düğme "Yıllık Pro'ya geç"; planlar sayfasında alt başlık "Ücretsiz olan her şey öyle kalır; Pro
   hepsini açar.", başlık "Kilit Kelime Pro". "Mini deneme" (sınav) aynen kalır: ücretsiz deneme değil.
+
+iOS notu (madde 9 ve 10): testler `MultiLanguageTests`, `TrialEndsTests`. Kayıt `Models/Language.swift`; metinler Android
+notlarıyla aynı. Yeni kurulum: Keychain kaydı denemesiz açılır (`noTrial`), 3. gün bundan sayılır. Mağazada ücretsiz teklif
+yoksa (fiyat henüz yüklenmediyse de) "7 gün" metinleri artık hiç çıkmaz. İkiden fazla dilde Oyna'daki seçim kayan haplar,
+iki dilde bugünkü ikili seçici.
 
 ### 2026-12-25 · 1.4.4 ekleri: kampanya kartı, widget hatırlatması ve ödülü, YDS fiyatı (kullanıcı kararı)
 

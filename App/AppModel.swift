@@ -61,6 +61,8 @@ final class AppModel {
 
     /// This launch came from a widget, a link or a notification: Yenilikler waits for a normal one.
     var openedByLink = false
+    /// This time in the foreground began with a link: the third day's page waits for the next.
+    @ObservationIgnored private var offerHeld = false
 
     let router = AppRouter()
     let purchases = PurchaseManager()
@@ -75,6 +77,7 @@ final class AppModel {
     /// Called when the app comes to the foreground.
     func becameActive() async {
         guard let database else { return }
+        offerHeld = false
         await purchases.refreshEntitlement()
         await purchases.refreshCampaign()
         await invite.refreshIfDue()
@@ -88,17 +91,26 @@ final class AppModel {
         await ReminderPermissionSignal.sendOncePerDay(today: clock.today)
     }
 
-    /// After the 3-day trial: once, when no other full-screen page is up, a summary of the Pro
-    /// features used (source `trialEnded`). If something is up, it waits for the next chance.
+    /// The third day (docs/V1_5_PLAN.md §10; also where a trial from 1.4 ends): once, on a normal
+    /// launch with no other full-screen page up, a page of what was studied and what Pro opens
+    /// (source `day3`). Nothing studied in those days: it never shows.
     func presentTrialSummaryIfDue() async {
-        guard purchases.trialSummaryDue, database != nil, !showOnboarding,
-              router.trialSummary == nil, !router.sheetShown, !router.roundOpen else { return }
+        func free() -> Bool {
+            purchases.trialSummaryDue && !showOnboarding && !offerHeld
+                && router.trialSummary == nil && !router.sheetShown && !router.roundOpen
+        }
+        guard database != nil, free() else { return }
+        // A link or notification tap arrives a moment after the app turns active.
+        try? await Task.sleep(for: .seconds(1.5))
+        if openedByLink || hasPendingTap() { offerHeld = true }
+        guard free() else { return }
         let request = await makeTrialSummaryRequest()
         // The read took time: something else may have come up, or the learner bought Pro.
-        guard purchases.trialSummaryDue, !showOnboarding, router.trialSummary == nil, !router.sheetShown, !router.roundOpen else { return }
+        guard free() else { return }
         purchases.markTrialSummaryShown()
-        UsageCounter.count(.paywallShown, signal: UsageSignal.paywallShown(.trialEnded))
-        PaywallMoment.noteShown(.trialEnded)
+        guard request.wordsStudied > 0 else { return }
+        UsageCounter.count(.paywallShown, signal: UsageSignal.paywallShown(.day3))
+        PaywallMoment.noteShown(.day3)
         router.trialSummary = request
     }
 
@@ -159,10 +171,11 @@ final class AppModel {
     func makeTrialSummaryRequest() async -> TrialSummaryRequest {
         let clock = clock
         let usage = purchases.trial.trial?.usage ?? [:]
+        let end = purchases.trial.trial?.endsAt ?? clock.now
         let (own, exam, words, streak, plants) = await read { db -> (Int, Int?, Int, Int, Int) in
             (try UserList.filter(Column("imported") == false).fetchCount(db),
              try ExamPlan.percentLearned(db: db, clock: clock),
-             try Int.fetchOne(db, sql: "SELECT COUNT(DISTINCT card_id) FROM review_log") ?? 0,
+             try TrialSummary.studiedWords(before: end, db: db),
              try Streak.status(db: db, clock: clock).current,
              try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM card_state WHERE state IN ('struggling', 'learned')") ?? 0)
         } ?? (0, nil, 0, 0, 0)

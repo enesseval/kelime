@@ -11,8 +11,8 @@ import Testing
             #expect(PaywallText.reason(trigger, languages: germanOnly, learning: .both) == "İngilizce ücretsiz. Pro ile Almanca da açılır.")
             #expect(PaywallText.reason(trigger, languages: germanOnly, learning: .de) == "İlk 100 kelime ücretsiz. Pro ile hepsi açılır.")
         }
-        #expect(PaywallText.headline(.trialEnded, languages: germanOnly) == PaywallTrigger.trialEnded.headline())
-        #expect(PaywallText.reason(.trialEnded, languages: germanOnly, learning: .en) == nil)
+        #expect(PaywallText.headline(.day3, languages: germanOnly) == PaywallTrigger.day3.headline())
+        #expect(PaywallText.reason(.day3, languages: germanOnly, learning: .en) == nil)
         #expect(PaywallText.headline(.share, languages: germanOnly) == "Listeni paylaş")
         #expect(PaywallText.reason(.share, languages: germanOnly, learning: .en) == nil)
     }

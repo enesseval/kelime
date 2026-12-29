@@ -21,6 +21,9 @@ public struct ReverseTrial: Codable, Equatable, Sendable {
     public var endedReported = false
     /// The end-of-trial summary has been shown (or skipped because the learner bought Pro).
     public var summaryShown = false
+    /// 1.5: a new install gets no trial (docs/V1_5_PLAN.md §10); the record only times the
+    /// third day's offer. Optional, so records written before still decode.
+    public var noTrial: Bool?
     /// Uses of each Pro feature while the trial ran, by `TrialFeature` raw value.
     public var usage: [String: Int] = [:]
     /// "feature:key" of uses already counted once (the same archive puzzle opened twice is one).
@@ -37,9 +40,15 @@ public struct ReverseTrial: Codable, Equatable, Sendable {
     public func effectiveNow(_ now: Date) -> Date { max(now, lastSeen) }
 
     /// Open for the first 72 hours; at exactly 72 hours it is over.
-    public func isActive(now: Date) -> Bool { effectiveNow(now) < endsAt }
+    public func isActive(now: Date) -> Bool { noTrial != true && !windowOver(now: now) }
 
-    public func remaining(now: Date) -> TimeInterval { max(0, endsAt.timeIntervalSince(effectiveNow(now))) }
+    /// The first 72 hours are over, with a trial or without.
+    public func windowOver(now: Date) -> Bool { effectiveNow(now) >= endsAt }
+
+    public func remaining(now: Date) -> TimeInterval { noTrial == true ? 0 : max(0, endsAt.timeIntervalSince(effectiveNow(now))) }
+
+    /// When the trial opens Pro until; nil without a trial.
+    public var proUntil: Date? { noTrial == true ? nil : endsAt }
 
     /// Whole days left for "Deneme: N gün kaldı": 3 at the start, 1 for the last day, 0 when over.
     public func daysLeft(now: Date) -> Int { Int((remaining(now: now) / 86_400).rounded(.up)) }
@@ -78,9 +87,10 @@ public struct TrialSnapshot: Equatable, Sendable {
 
     public var isActive: Bool { trial?.isActive(now: now) ?? false }
     public var hasEnded: Bool { trial.map { !$0.isActive(now: now) } ?? false }
+    public var windowOver: Bool { trial?.windowOver(now: now) ?? false }
     public var daysLeft: Int { trial?.daysLeft(now: now) ?? 0 }
-    /// The summary is due: the trial is over and has not been shown yet.
-    public var summaryDue: Bool { hasEnded && !(trial?.summaryShown ?? true) }
+    /// The third day's offer is due: the first 72 hours are over and it was not shown yet.
+    public var summaryDue: Bool { windowOver && !(trial?.summaryShown ?? true) }
 }
 
 /// Starts, reads and updates the trial state in a `TrialStore`.
@@ -97,7 +107,13 @@ public final class ReverseTrialManager: @unchecked Sendable {
     /// `lastSeen` as stored.
     private var savedLastSeen: Date?
 
-    public init(store: TrialStore) { self.store = store }
+    /// Up to 1.4 a first launch started a trial; the app no longer does (`false`).
+    private let startsTrials: Bool
+
+    public init(store: TrialStore, startsTrials: Bool = true) {
+        self.store = store
+        self.startsTrials = startsTrials
+    }
 
     /// The trial from memory or the store; nil when nothing is stored (or it cannot be read).
     private func loaded() -> ReverseTrial? {
@@ -117,7 +133,7 @@ public final class ReverseTrialManager: @unchecked Sendable {
     /// Reads the state at `now`, starting the trial on the first call ever, and moves
     /// `lastSeen` forward. Call at launch and whenever the app comes to the foreground.
     @discardableResult
-    public func refresh(now: Date) -> TrialSnapshot {
+    public func refresh(now: Date, newInstall: Bool = true) -> TrialSnapshot {
         lock.lock(); defer { lock.unlock() }
         var trial: ReverseTrial
         var snapshot = TrialSnapshot(trial: nil, now: now)
@@ -130,7 +146,14 @@ public final class ReverseTrialManager: @unchecked Sendable {
                 return snapshot
             case .absent:
                 trial = ReverseTrial(startedAt: now)
-                snapshot.justStarted = true
+                if startsTrials {
+                    snapshot.justStarted = true
+                } else {
+                    trial.noTrial = true
+                    trial.endedReported = true
+                    // Someone who was already using the app is not offered the third day.
+                    trial.summaryShown = !newInstall
+                }
                 mustSave = true
             case .found(let found):
                 trial = found
@@ -198,7 +221,7 @@ extension ReverseTrialManager {
         lock.lock(); defer { lock.unlock() }
         guard var trial = loaded() else { return }
         trial.lastSeen = now
-        if trial.isActive(now: now) {
+        if !trial.windowOver(now: now) {
             trial.endedReported = false
             trial.summaryShown = false
         }

@@ -97,8 +97,6 @@ public struct UsageSignal: Equatable, Sendable {
     public static func gardenWatered(count: Int) -> UsageSignal { UsageSignal("garden.watered", ["count": String(count)]) }
     public static let gardenShared = UsageSignal("garden.shared")
 
-    /// The free trial began (first launch).
-    public static let trialStarted = UsageSignal("trial.started")
     /// The free trial ran out (sent once).
     public static let trialEnded = UsageSignal("trial.ended")
 }

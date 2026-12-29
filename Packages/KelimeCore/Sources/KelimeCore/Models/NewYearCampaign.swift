@@ -190,6 +190,16 @@ public enum YearlyIntroKind: Equatable, Sendable {
     case none
 }
 
+extension YearlyIntroKind {
+    /// What the store's offer on the yearly plan is. Without one (or before the prices load) no
+    /// screen speaks of free days.
+    public static func from(eligible: Bool, freeTrial: Bool, paidUpFront: (price: String, normal: String)?) -> YearlyIntroKind {
+        guard eligible else { return .none }
+        if let paidUpFront { return .paidFirstYear(price: paidUpFront.price, normal: paidUpFront.normal) }
+        return freeTrial ? .trial : .none
+    }
+}
+
 public enum YearlyPlanTexts {
     public static func note(_ kind: YearlyIntroKind) -> String? {
         if case .paidFirstYear(let price, let normal) = kind { return "İlk yıl \(price), sonra yılda \(normal)" }

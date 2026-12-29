@@ -105,14 +105,12 @@ struct GermanTests {
             try CardState(cardID: "de-a1-test21", state: .struggling).insert(db)
             #expect(try Mistakes.count(db: db) == 1)
             try pro(false, db)
-            #expect(try sourceIDs(db) == freeIDs)
-            #expect(try Mistakes.count(db: db) == 0)
-            let today = LocalDate(year: 2026, month: 6, day: 1)
-            let plant = try #require(try Garden.plants(db: db, today: today).first { $0.cardID == "de-a1-test20" })
-            #expect(!plant.thirsty && plant.word == "der Testwort20")
-            #expect(try Garden.thirstyCounts(db: db, from: today, days: 1) == [0])
+            // Seen words stay open (plan 10); the unseen ones past the free hundred close.
+            #expect(try sourceIDs(db) == freeIDs.union(["de-a1-test20", "de-a1-test21"]))
+            #expect(try Mistakes.count(db: db) == 1)
             #expect(try CardState.fetchOne(db, key: "de-a1-test20")?.correctStreak == 1)
-            #expect(try WordQueries.item(id: "de-a1-test20", db: db)?.locked == true)
+            #expect(try WordQueries.item(id: "de-a1-test20", db: db)?.locked == false)
+            #expect(try WordQueries.item(id: "de-a1-test22", db: db)?.locked == true)
             #expect(try WordQueries.item(id: "de-a1-test3", db: db)?.locked == false)
         }
     }

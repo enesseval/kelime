@@ -523,7 +523,7 @@ struct SettingsView: View {
                 }
             }
             Divider().overlay(Palette.line)
-            devButton("Deneme bitiş ekranını aç") { await app.devShowTrialSummary() }
+            devButton("3. gün teklifi") { await app.devShowTrialSummary() }
             Divider().overlay(Palette.line)
             devButton("Yeni dil sayfası (1.5)") { await app.devShowWhatsNew(languagePage: true) }
             Divider().overlay(Palette.line)
