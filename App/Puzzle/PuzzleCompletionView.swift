@@ -13,70 +13,77 @@ struct PuzzleCompletionView: View {
 
     var body: some View {
         if let game = model.game {
-            VStack(alignment: .leading, spacing: 22) {
-                Text("BULMACA TAMAM")
-                    .font(KelimeFont.ui(13, weight: .semibold, relativeTo: .footnote))
-                    .tracking(1)
-                    .foregroundStyle(Palette.ink2)
-                Text("\(game.puzzle.entries.count) kelime,\n\(max(1, Int((Double(model.seconds) / 60).rounded()))) dakika.")
-                    .font(KelimeFont.english(52, relativeTo: .largeTitle))
-                    .tracking(-1)
-                HStack(spacing: 24) {
-                    stat(model.timeText, "süre")
-                    stat("\(game.hintsUsed)", "ipucu")
-                }
-                if !model.helpedWords.isEmpty {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("Widget'ına eklenen kelimeler").font(KelimeFont.ui(14, weight: .semibold, relativeTo: .subheadline))
-                        FlowLayout(spacing: 6) {
-                            ForEach(model.helpedWords, id: \.id) { card in
-                                card.wordText(article: Palette.accent)
-                                    .font(KelimeFont.english(18, relativeTo: .body))
-                                    .padding(.vertical, 6)
-                                    .padding(.horizontal, 12)
-                                    .background(Palette.amberBackground, in: Capsule())
+            // Scrolls when the words and buttons are taller than the screen, instead of cutting the headline.
+            GeometryReader { area in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 22) {
+                        Text("BULMACA TAMAM")
+                            .font(KelimeFont.ui(13, weight: .semibold, relativeTo: .footnote))
+                            .tracking(1)
+                            .foregroundStyle(Palette.ink2)
+                        Text("\(game.puzzle.entries.count) kelime,\n\(max(1, Int((Double(model.seconds) / 60).rounded()))) dakika.")
+                            .font(KelimeFont.english(52, relativeTo: .largeTitle))
+                            .tracking(-1)
+                        HStack(spacing: 24) {
+                            stat(model.timeText, "süre")
+                            stat("\(game.hintsUsed)", "ipucu")
+                        }
+                        if !model.helpedWords.isEmpty {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text("Widget'ına eklenen kelimeler").font(KelimeFont.ui(14, weight: .semibold, relativeTo: .subheadline))
+                                FlowLayout(spacing: 6) {
+                                    ForEach(model.helpedWords, id: \.id) { card in
+                                        card.wordText(article: Palette.accent)
+                                            .font(KelimeFont.english(18, relativeTo: .body))
+                                            .padding(.vertical, 6)
+                                            .padding(.horizontal, 12)
+                                            .background(Palette.amberBackground, in: Capsule())
+                                    }
+                                }
                             }
+                        }
+                        ShareGrid(game: game, cell: 14)
+                        ShareMomentCard { style in
+                            AnyView(PuzzleShareCard(game: game, title: model.title, time: model.timeText, style: style))
+                        }
+                        Spacer()
+                        if let nextGame {
+                            Button("Devam et: \(nextGame.title)") { onNext(nextGame) }
+                                .buttonStyle(PrimaryButtonStyle(height: 52))
+                            Button("Sonucu paylaş") { sharing = true }
+                                .buttonStyle(OutlineButtonStyle())
+                        } else {
+                            Button("Sonucu paylaş") { sharing = true }
+                                .buttonStyle(PrimaryButtonStyle(height: 52))
+                        }
+                        HStack {
+                            Button("Yeniden çöz", action: onRestart)
+                            Spacer()
+                            Button("Kapat", action: onDone)
+                                .fontWeight(.semibold)
+                        }
+                        .font(KelimeFont.ui(15, relativeTo: .subheadline))
+                        .foregroundStyle(Palette.ink2)
+                        .frame(minHeight: 44)
+                        if model.isDaily {
+                            Text("Yarın yeni bulmaca seni bekliyor.")
+                                .font(KelimeFont.ui(13, relativeTo: .footnote))
+                                .foregroundStyle(Palette.ink2)
+                                .frame(maxWidth: .infinity)
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 30)
+                    .padding(.bottom, 24)
+                    .frame(minHeight: area.size.height, alignment: .top)
+                    .sheet(isPresented: $sharing) {
+                        ShareImageSheet(title: "Bulmaca sonucu", name: model.title,
+                                        summary: "Günün bulmacasını \(model.timeText) sürede çözdüm.", source: "puzzle") { style in
+                            PuzzleShareCard(game: game, title: model.title, time: model.timeText, style: style)
                         }
                     }
                 }
-                ShareGrid(game: game, cell: 14)
-                ShareMomentCard { style in
-                    AnyView(PuzzleShareCard(game: game, title: model.title, time: model.timeText, style: style))
-                }
-                Spacer()
-                if let nextGame {
-                    Button("Devam et: \(nextGame.title)") { onNext(nextGame) }
-                        .buttonStyle(PrimaryButtonStyle(height: 52))
-                    Button("Sonucu paylaş") { sharing = true }
-                        .buttonStyle(OutlineButtonStyle())
-                } else {
-                    Button("Sonucu paylaş") { sharing = true }
-                        .buttonStyle(PrimaryButtonStyle(height: 52))
-                }
-                HStack {
-                    Button("Yeniden çöz", action: onRestart)
-                    Spacer()
-                    Button("Kapat", action: onDone)
-                        .fontWeight(.semibold)
-                }
-                .font(KelimeFont.ui(15, relativeTo: .subheadline))
-                .foregroundStyle(Palette.ink2)
-                .frame(minHeight: 44)
-                if model.isDaily {
-                    Text("Yarın yeni bulmaca seni bekliyor.")
-                        .font(KelimeFont.ui(13, relativeTo: .footnote))
-                        .foregroundStyle(Palette.ink2)
-                        .frame(maxWidth: .infinity)
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 30)
-            .padding(.bottom, 24)
-            .sheet(isPresented: $sharing) {
-                ShareImageSheet(title: "Bulmaca sonucu", name: model.title,
-                                summary: "Günün bulmacasını \(model.timeText) sürede çözdüm.", source: "puzzle") { style in
-                    PuzzleShareCard(game: game, title: model.title, time: model.timeText, style: style)
-                }
+                .scrollBounceBehavior(.basedOnSize)
             }
         }
     }
