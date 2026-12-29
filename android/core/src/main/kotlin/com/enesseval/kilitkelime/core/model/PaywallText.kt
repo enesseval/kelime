@@ -12,14 +12,23 @@ object PaywallText {
     const val GERMAN_HEADLINE = "Telefonuna baktıkça öğren"
     const val GERMAN_SUBTITLE = "İngilizce ücretsiz. Pro ile Almanca da açılır."
 
+    const val ONLY_GERMAN_SUBTITLE = "İlk 100 kelime ücretsiz. Pro ile hepsi açılır."
+
     fun headline(trigger: PaywallTrigger, german: Int): String =
         if (german > 0 && trigger in general) GERMAN_HEADLINE else trigger.headline
 
     /** The German reason line, or null for the trigger's own one. */
-    fun germanSubtitle(trigger: PaywallTrigger, german: Int): String? = GERMAN_SUBTITLE.takeIf { german > 0 && trigger in general }
+    fun germanSubtitle(trigger: PaywallTrigger, german: Int, onlyGerman: Boolean = false): String? =
+        (if (onlyGerman) ONLY_GERMAN_SUBTITLE else GERMAN_SUBTITLE).takeIf { german > 0 && trigger in general }
 
     /** Three lines; the feature the page opened for goes first, at most four. */
-    fun bullets(trigger: PaywallTrigger, german: Int): List<String> {
+    fun bullets(trigger: PaywallTrigger, german: Int, onlyGerman: Boolean = false): List<String> {
+        val daily0 = "Günde 24'e kadar yeni kelime"
+        if (onlyGerman && german > 0) {
+            val all = listOf("Almanca $german kelimenin tamamı", daily0, "Bulmaca arşivinin tamamı")
+            val first = if (trigger == PaywallTrigger.GARDEN) "Gece ve Sonbahar bahçe temaları" else return all
+            return listOf(first) + all
+        }
         val germanLine = "Almanca $german kelime (ilk 100 ücretsiz)"
         val daily = "Günde 24'e kadar yeni kelime"
         val unlimited = "Sınırsız kendi listen ve bulmaca arşivi"

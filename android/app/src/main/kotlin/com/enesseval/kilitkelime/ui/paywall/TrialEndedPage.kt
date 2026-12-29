@@ -48,6 +48,8 @@ import com.enesseval.kilitkelime.ui.theme.KelimeType
 import com.enesseval.kilitkelime.ui.theme.Palette
 
 private val staysFree = listOf("Kilit ekranı widget'ı", "Günün Bulmacası", "Sınırsız oyunlar", "Arşivden haftada 2 bulmaca", "İlk listen")
+/** Own lists and the exam plan are English: not named to someone learning only German. */
+private val staysFreeGerman = listOf("Kilit ekranı widget'ı", "Günün Bulmacası", "Sınırsız oyunlar", "Arşivden haftada 2 bulmaca")
 private val proOnly = listOf("Bulmaca arşivi sınırsız", "Sana Özel Bulmaca", "Sınav planı ve geri sayım", "Sınırsız liste")
 
 /**
@@ -66,6 +68,7 @@ fun TrialEndedPage(
     onRestore: () -> Unit = {}, onTerms: () -> Unit = {}, onPrivacy: () -> Unit = {},
     /** German words in the build; 0 adds no line. */
     german: Int = 0,
+    onlyGerman: Boolean = false,
 ) {
     val c = Palette.current
     val reduce = rememberReduceMotion()
@@ -108,8 +111,13 @@ fun TrialEndedPage(
                     }
                 }
 
-                SummaryList("Ücretsiz devam eden", staysFree, free = true)
-                SummaryList("Pro ile açılan", if (german > 0) listOf("Almanca $german kelime") + proOnly else proOnly, free = false)
+                SummaryList("Ücretsiz devam eden", if (onlyGerman) staysFreeGerman else staysFree, free = true)
+                SummaryList(
+                    "Pro ile açılan",
+                    if (onlyGerman) listOf("Almanca $german kelimenin tamamı", "Bulmaca arşivi sınırsız", "Sana Özel Bulmaca")
+                    else if (german > 0) listOf("Almanca $german kelime") + proOnly else proOnly,
+                    free = false,
+                )
                 Text("Verilerin yerinde, hiçbir şey silinmedi.", style = KelimeType.ui(12.sp), color = white.copy(alpha = 0.5f), textAlign = TextAlign.Center)
             }
             Column(

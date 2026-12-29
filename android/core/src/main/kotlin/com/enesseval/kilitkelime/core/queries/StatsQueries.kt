@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.core.queries
 
+import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.core.dates.AppClock
 import com.enesseval.kilitkelime.core.dates.LocalDates
 import com.enesseval.kilitkelime.core.dates.addingDays
@@ -45,6 +46,10 @@ data class WeeklySummary(
 object StatsQueries {
     val weekdayInitials = listOf("P", "S", "Ç", "P", "C", "C", "P")
 
+    /** Words learned in a span, of the language being learned. */
+    private const val LEARNED_BETWEEN =
+        "SELECT COUNT(*) FROM card_state s JOIN card c ON c.id = s.card_id WHERE ${Learning.LANGUAGE_C} AND s.state = 'learned' AND s.last_answered_on BETWEEN ? AND ?"
+
     fun weekStart(day: LocalDate): LocalDate = day.minusDays((day.dayOfWeek.value - DayOfWeek.MONDAY.value).toLong())
 
     /** This week's dots are streak days (`streak_day`), so they agree with the streak badge (docs/SYNC.md). */
@@ -53,7 +58,7 @@ object StatsQueries {
         val start = weekStart(today)
         val end = start.addingDays(6)
         val learned = db.int(
-            "SELECT COUNT(*) FROM card_state WHERE state = 'learned' AND last_answered_on BETWEEN ? AND ?",
+            LEARNED_BETWEEN,
             listOf(start, end),
         )
         val struggling = com.enesseval.kilitkelime.core.learning.Mistakes.all(db).size
@@ -72,12 +77,12 @@ object StatsQueries {
     fun weekly(db: SqlDb, clock: AppClock, weekStart: LocalDate, isPro: Boolean = false): WeeklySummary {
         val end = weekStart.addingDays(6)
         val learned = db.int(
-            "SELECT COUNT(*) FROM card_state WHERE state = 'learned' AND last_answered_on BETWEEN ? AND ?",
+            LEARNED_BETWEEN,
             listOf(weekStart, end),
         )
         val struggling = db.int(
             """SELECT COUNT(DISTINCT r.card_id) FROM review_log r JOIN card_state s ON s.card_id = r.card_id
-               WHERE r.correct = 0 AND s.state = 'struggling' AND r.answered_on BETWEEN ? AND ?""",
+               JOIN card c ON c.id = r.card_id WHERE ${Learning.LANGUAGE_C} AND r.correct = 0 AND s.state = 'struggling' AND r.answered_on BETWEEN ? AND ?""",
             listOf(weekStart, end),
         )
         val shown = db.int(
@@ -92,7 +97,7 @@ object StatsQueries {
         val word = db.query(
             """SELECT c.*, (SELECT COUNT(*) FROM review_log r WHERE r.card_id = c.id AND r.correct = 0) AS misses
                FROM card c JOIN card_state s ON s.card_id = c.id
-               WHERE s.state = 'learned' AND s.last_answered_on BETWEEN ? AND ? AND misses > 0
+               WHERE ${Learning.LANGUAGE_C} AND s.state = 'learned' AND s.last_answered_on BETWEEN ? AND ? AND misses > 0
                ORDER BY misses DESC, c.word LIMIT 1""",
             listOf(weekStart, end),
             Card::from,

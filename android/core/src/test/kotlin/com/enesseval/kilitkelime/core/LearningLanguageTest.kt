@@ -1,5 +1,11 @@
 package com.enesseval.kilitkelime.core
 
+import com.enesseval.kilitkelime.core.queries.WordSegment
+import com.enesseval.kilitkelime.core.queries.WordQueries
+import com.enesseval.kilitkelime.core.model.Settings
+import com.enesseval.kilitkelime.core.model.SettingKey
+import com.enesseval.kilitkelime.core.model.Goal
+import com.enesseval.kilitkelime.core.garden.Garden
 import com.enesseval.kilitkelime.core.content.ContentImporter
 import com.enesseval.kilitkelime.core.content.GermanImporter
 import com.enesseval.kilitkelime.core.crossword.GermanPuzzle
@@ -71,6 +77,25 @@ class LearningLanguageTest {
         Learning.set(LearningLanguage.DE, db)
         assertEquals(LearningLanguage.EN, Learning.language(db))
         assertEquals(6, drawn(db).size)
+    }
+
+    @Test fun noEnglishWordOnAnyListOfAGermanOnlyLearner() {
+        val db = db()
+        for (card in english.take(3)) db.execute("INSERT INTO card_state (card_id, state, favorite) VALUES (?, 'struggling', 1)", listOf(card.id))
+        db.execute("UPDATE card_state SET state = 'learned' WHERE card_id = ?", listOf(english[2].id))
+        val today = LocalDate.of(2027, 1, 4)
+        assertEquals(3, Garden.plants(db, today).size)
+        Settings.setBool(db, SettingKey.ONBOARDING_DONE, true)
+        Goal.save(DeckID.YDS, today.plusDays(30), db)
+
+        Learning.set(LearningLanguage.DE, db)
+        assertTrue(Garden.plants(db, today).isEmpty())
+        for (segment in WordSegment.entries) assertTrue(segment.name, WordQueries.list(segment, db, "anlam").all { it.card.isGerman })
+        assertNull(Goal.current(db, today))
+
+        Learning.set(LearningLanguage.BOTH, db)
+        assertEquals(3, Garden.plants(db, today).size)
+        assertNotNull(Goal.current(db, today))
     }
 
     @Test fun germanLettersStayInTheWordSearch() {

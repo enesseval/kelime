@@ -71,11 +71,11 @@ Kuralların tamamı `docs/V1_5_PLAN.md`; burada yalnız durum tutulur. Kelime do
 - 4. Ekranlar, seslendirme, arama, Yenilikler (plan 4). iOS [ ] Android [x]
 - 5. Pro sayfası (plan 5). iOS [ ] Android [x]
 - 6. Ölçüm (plan 6). iOS [ ] Android [x]
-- 7. Yalnız Almanca: öğrenilen dil seçimi, ilk açılış, Konular, Almanca oyun ve bulmacalar (plan 8). iOS [ ] Android [ ]
-- 8. Pro sayfasında gerçek kilit ekranı görünümü (plan 8). iOS [ ] Android [ ]
+- 7. Yalnız Almanca: öğrenilen dil seçimi, ilk açılış, Konular, Almanca oyun ve bulmacalar (plan 8). iOS [ ] Android [x]
+- 8. Pro sayfasında gerçek kilit ekranı görünümü (plan 8). iOS [ ] Android [x]
 
 Android notu (29.12):
-- Gerçek `almanca.json` ile henüz denenmedi; testler ve cihaz denemesi uydurma kelimelerle. `tr` metin ya da liste olabilir.
+- Gerçek `almanca.json` cihazda denendi (575 kart, 23 konu). Uzun kelimelerin widget görünümü henüz denenmedi.
 - Hızlı Tekrar'da Almanca kartlara "kelimeyi yaz" sorusu gelmez, hep şıklı.
 - "İngilizce de kalsın mı?" anahtar ilk açıldığında sorulur. "Yalnız Almanca" kendi listeleri de kapatır.
 - Plan metninde olmayan, iOS'un aynısını kullanması istenen yazılar:
@@ -87,6 +87,14 @@ Android notu (29.12):
     "Günde 24'e…" maddesini başa alır.
   - küçük yasal notlar Play'e göre (`PaywallText.legal`).
 - `trialEnded` sebebinde başlık ve alt başlık bugünkü gibi.
+- (7) Plan metninde olmayan yazılar: dil sorusunun alt satırı "Sonra Profil'den değiştirebilirsin."; `de` modunda
+  Profil'de hesap metni "Pro üyeliğin hesabına bağlanır; cihazlarında da açılır.", Pro satırı "Almanca kelimelerin
+  tamamı, sana özel bulmaca ve daha fazlası"; deneme bitiş sayfasında Pro listesi "Almanca N kelimenin tamamı",
+  "Bulmaca arşivi sınırsız", "Sana Özel Bulmaca" ("İlk listen" ücretsiz listesinde yok).
+- (7) İlk açılışta adım sayısı: `en`/`both` 6, `de` 4. `onboarding.step` sinyalinde dil adımı `step`=8, `name`=language
+  (diğer adımların numarası değişmesin diye). Sınav geri sayımı bildirimi `de` modunda çıkmaz, anahtar kapanmaz.
+- (8) Android önizlemesinde kelime ekranın 0,30'unda (saatin altında; kullanıcı da seçebilir). Uygulamanın varsayılan
+  yeri 0,72 olduğu için ekranın üst yarısında görünmezdi. İlk açılış tanıtımında kelime artık kartsız, duvar kâğıdına yazılı.
 - Dosyasız bir build, cihazdaki Almanca kartları siler ve Almanca destesini kapatır; ilerleme (`card_state`) kalır.
 - Cihazda denenmedi: widget'ta uzun Almanca kelime, Almanca ses ve sessiz cihaz, deneme hakkı olan fiyatlar.
 

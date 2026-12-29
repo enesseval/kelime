@@ -1,5 +1,8 @@
 package com.enesseval.kilitkelime.ui.puzzle
 
+import com.enesseval.kilitkelime.core.crossword.GermanPuzzle
+import com.enesseval.kilitkelime.core.model.CardLang
+import com.enesseval.kilitkelime.core.learning.Learning
 import android.content.Context
 import com.enesseval.kilitkelime.core.content.Curriculum
 import com.enesseval.kilitkelime.core.crossword.CoursePuzzle
@@ -15,6 +18,18 @@ import java.util.concurrent.ConcurrentHashMap
  * units (`CoursePuzzle`); other levels use the bundled puzzle files when they exist.
  */
 object PuzzleLibrary {
+    /** A day's puzzle of the language played: where its progress is kept and what the archive calls it. */
+    data class Daily(val level: CEFRLevel, val key: String, val tag: String, val puzzle: Crossword)
+
+    /** Null when there is none, e.g. too few open German words for a whole grid. */
+    fun today(context: Context, preferred: CEFRLevel, day: LocalDate, db: SqlDb): Daily? {
+        if (Learning.gameLanguage(db) == CardLang.DE) {
+            return GermanPuzzle.daily(day, db)?.let { Daily(CEFRLevel.A1, GermanPuzzle.key(day), "Almanca", it) }
+        }
+        val (level, puzzle) = daily(context, preferred, day, db) ?: return null
+        return Daily(level, DailyPuzzle.key(level, day), level.raw, puzzle)
+    }
+
     private val cache = ConcurrentHashMap<CEFRLevel, List<Crossword>>()
 
     fun availableLevels(context: Context): List<CEFRLevel> {

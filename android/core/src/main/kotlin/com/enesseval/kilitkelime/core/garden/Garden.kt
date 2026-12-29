@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.core.garden
 
+import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.core.db.SqlDb
 import com.enesseval.kilitkelime.core.db.query
 import com.enesseval.kilitkelime.core.learning.SpacedReview
@@ -59,7 +60,7 @@ object Garden {
     fun plants(db: SqlDb, today: LocalDate): List<Plant> = order(
         db.query(
             """SELECT c.id, c.word, s.state, s.correct_streak, s.last_answered_on
-               FROM card_state s JOIN card c ON c.id = s.card_id WHERE s.state IN ('struggling', 'learned')""",
+               FROM card_state s JOIN card c ON c.id = s.card_id WHERE s.state IN ('struggling', 'learned') AND ${Learning.LANGUAGE_C}""",
         ) { row ->
             val id = row.requireString("id")
             val state = LearningState.fromRaw(row.string("state")) ?: LearningState.NEW

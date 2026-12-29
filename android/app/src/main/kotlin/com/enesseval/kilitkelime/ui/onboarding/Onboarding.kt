@@ -1,5 +1,10 @@
 package com.enesseval.kilitkelime.ui.onboarding
 
+import com.enesseval.kilitkelime.core.model.Settings
+import com.enesseval.kilitkelime.core.model.SettingKey
+import com.enesseval.kilitkelime.core.content.GermanImporter
+import com.enesseval.kilitkelime.core.learning.LearningLanguage
+import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.ui.components.pickExamDate
 import com.enesseval.kilitkelime.core.model.DeckID
 import com.enesseval.kilitkelime.core.model.Goal
@@ -97,7 +102,8 @@ import com.enesseval.kilitkelime.ui.theme.Palette
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private enum class Step { INTRO, GARDEN, LEVEL, PLACEMENT, GOAL, SOURCE, LOCK }
+// LANGUAGE comes after GARDEN but stands last, so the other steps keep their numbers in the signal.
+private enum class Step { INTRO, GARDEN, LEVEL, PLACEMENT, GOAL, SOURCE, LOCK, LANGUAGE }
 
 /**
  * First launch: intro, the garden, level (or the placement test), the goal, where the app was heard of, the
@@ -119,6 +125,15 @@ fun OnboardingFlow() {
     var examDate by remember { mutableStateOf<LocalDate?>(null) }
     var sourceSent by remember { mutableStateOf(false) }
     val seen = remember { mutableSetOf<Step>() }
+    var language by remember { mutableStateOf(LearningLanguage.EN) }
+    // The language question is asked only in a build with German words.
+    val german by loadData { db -> GermanImporter.available(db) }
+    val onlyGerman = language == LearningLanguage.DE
+    val questions = listOfNotNull(
+        Step.LANGUAGE.takeIf { german == true }, Step.LEVEL.takeUnless { onlyGerman }, Step.GOAL.takeUnless { onlyGerman }, Step.SOURCE, Step.LOCK,
+    )
+    fun number(of: Step) = questions.indexOf(of) + 2
+    val total = questions.size + 1
     LaunchedEffect(step) {
         val name = step.name.lowercase(java.util.Locale.ROOT)
         com.enesseval.kilitkelime.analytics.CrashLog.screen = "onboarding.$name"
@@ -126,13 +141,15 @@ fun OnboardingFlow() {
     }
 
     BackHandler(enabled = step != Step.INTRO) {
+        val beforeSource = if (onlyGerman) Step.LANGUAGE else Step.GOAL
         step = when (step) {
             Step.GARDEN -> Step.INTRO
-            Step.LEVEL -> Step.GARDEN
+            Step.LANGUAGE -> Step.GARDEN
+            Step.LEVEL -> if (german == true) Step.LANGUAGE else Step.GARDEN
             Step.PLACEMENT -> Step.LEVEL
             Step.GOAL -> Step.LEVEL
-            Step.SOURCE -> Step.GOAL
-            Step.LOCK -> if (Analytics.heardFrom == HeardFrom.INVITE.raw) Step.GOAL else Step.SOURCE
+            Step.SOURCE -> beforeSource
+            Step.LOCK -> if (Analytics.heardFrom == HeardFrom.INVITE.raw) beforeSource else Step.SOURCE
             Step.INTRO -> Step.INTRO
         }
     }
@@ -142,12 +159,31 @@ fun OnboardingFlow() {
         sourceSent = true
     }
 
-    fun leaveGoal() {
-        Analytics.signal(Analytics.Signal.GOAL_SELECTED, Goal.signal(goal, examDate, "onboarding"))
+    fun toSource() {
         step = if (Analytics.heardFrom == HeardFrom.INVITE.raw) {
             sendSource()
             Step.LOCK
         } else Step.SOURCE
+    }
+
+    fun leaveGoal() {
+        Analytics.signal(Analytics.Signal.GOAL_SELECTED, Goal.signal(goal, examDate, "onboarding"))
+        toSource()
+    }
+
+    // Saved as it is answered: the previews on the last page show the language picked.
+    fun leaveLanguage() {
+        scope.launch {
+            app.model.write("onboarding-language") { db ->
+                Learning.set(language, db)
+                if (language.german) Settings.setBool(db, SettingKey.GERMAN_ASKED, true)
+            }
+            if (onlyGerman) {
+                goal = null
+                examDate = null
+                toSource()
+            } else step = Step.LEVEL
+        }
     }
 
     fun heard(value: HeardFrom) {
@@ -162,7 +198,7 @@ fun OnboardingFlow() {
         finishing = true
         // Sent first and synchronously: the save below ends onboarding, this screen leaves the
         // composition and anything still waiting in its coroutine scope is cancelled.
-        Analytics.send(Analytics.Event.onboardingDone)
+        Analytics.send(Analytics.Event.onboardingDone, mapOf("language" to language.raw))
         // The app's scope, not the screen's, so the last step (the prefs update) isn't cut off either.
         app.model.scope.launch {
             app.model.prefs.update { it.copy(onboardingLockAsked = true) }
@@ -179,23 +215,30 @@ fun OnboardingFlow() {
         AnimatedContent(step, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "onboarding") { s ->
             when (s) {
                 Step.INTRO -> Intro { step = Step.GARDEN }
-                Step.GARDEN -> GardenPage { step = Step.LEVEL }
-                Step.LEVEL -> LevelStep(level, onPick = { level = it }, onTest = { tested = true; step = Step.PLACEMENT }) {
+                Step.GARDEN -> GardenPage { step = if (german == true) Step.LANGUAGE else Step.LEVEL }
+                Step.LANGUAGE -> StepFrame(number(s), total, "Hangi dili öğrenmek istiyorsun?", "Sonra Profil'den değiştirebilirsin.", "Devam", onNext = ::leaveLanguage) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        for (option in LearningLanguage.entries) {
+                            ChoiceRow(option.title, "A1 ve A2".takeIf { option == LearningLanguage.DE }, option == language) { language = option }
+                        }
+                    }
+                }
+                Step.LEVEL -> LevelStep(number(s), total, level, onPick = { level = it }, onTest = { tested = true; step = Step.PLACEMENT }) {
                     if (!tested) Analytics.signal(Analytics.Signal.PLACEMENT_SKIPPED, mapOf("at" to "0"))
                     step = Step.GOAL
                 }
                 Step.PLACEMENT -> PlacementStep(onDone = { level = it; step = Step.GOAL }, onCancel = { step = Step.LEVEL })
                 Step.GOAL -> GoalStep(
-                    goal, examDate, app.model.clock.today,
+                    number(s), total, goal, examDate, app.model.clock.today,
                     onGoal = { picked ->
                         if (picked != goal) examDate = picked?.let { Goal.defaultDate(it, app.model.clock.today) }
                         goal = picked
                     },
                     onDate = { examDate = it }, onNext = ::leaveGoal,
                 )
-                Step.SOURCE -> SourceStep(::heard)
+                Step.SOURCE -> SourceStep(number(s), total, ::heard)
                 Step.LOCK -> StepFrame(
-                    5, "Kilit ekranı", "En önemli adım bu: kelimeler kilit ekranında görünsün. 30 saniye sürer.", if (finishing) "…" else "Başla",
+                    number(s), total, "Kilit ekranı", "En önemli adım bu: kelimeler kilit ekranında görünsün. 30 saniye sürer.", if (finishing) "…" else "Başla",
                     onNext = ::finish, nextEnabled = !finishing,
                     // A friend's invite code (docs/V1_4_3_PLAN.md §3.2).
                     secondary = if (app.invites.canEnter()) ({
@@ -212,7 +255,7 @@ fun OnboardingFlow() {
     }
 }
 
-/** The cinematic intro, simplified: words land on a lock screen, one after another. */
+/** The cinematic intro, simplified: words are written on a lock screen, one after another. */
 @Composable
 private fun Intro(onStart: () -> Unit) {
     val c = Palette.current
@@ -238,7 +281,7 @@ private fun Intro(onStart: () -> Unit) {
         Gap(36.dp)
         Text("09:41", style = KelimeType.ui(64.sp, FontWeight.Light), color = Color(0xFFF2EEE7))
         Gap(28.dp)
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White.copy(alpha = 0.10f)).padding(18.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
             Text(word.take(typed), style = KelimeType.english(34.sp), color = Color(0xFFF2EEE7))
             Text(meaning, style = KelimeType.ui(15.sp), color = Color(0xFFD8D2C8), modifier = Modifier.alpha(meaningAlpha))
         }
@@ -295,11 +338,11 @@ private fun GardenPicture() {
 }
 
 @Composable
-private fun StepFrame(number: Int, title: String, subtitle: String, next: String, onNext: () -> Unit, nextEnabled: Boolean = true, secondary: (@Composable () -> Unit)? = null, content: @Composable () -> Unit) {
+private fun StepFrame(number: Int, total: Int, title: String, subtitle: String, next: String, onNext: () -> Unit, nextEnabled: Boolean = true, secondary: (@Composable () -> Unit)? = null, content: @Composable () -> Unit) {
     val c = Palette.current
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp)) {
-            Text("Adım $number / 5", style = KelimeType.ui(13.sp, FontWeight.Medium), color = c.ink2)
+            Text("Adım $number / $total", style = KelimeType.ui(13.sp, FontWeight.Medium), color = c.ink2)
             Gap(6.dp)
             Text(title, style = KelimeType.ui(30.sp, FontWeight.Bold), color = c.ink)
             Gap(6.dp)
@@ -315,11 +358,11 @@ private fun StepFrame(number: Int, title: String, subtitle: String, next: String
 }
 
 @Composable
-private fun LevelStep(level: CEFRLevel, onPick: (CEFRLevel) -> Unit, onTest: () -> Unit, onNext: () -> Unit) {
+private fun LevelStep(number: Int, total: Int, level: CEFRLevel, onPick: (CEFRLevel) -> Unit, onTest: () -> Unit, onNext: () -> Unit) {
     val c = Palette.current
     val levels by loadData { db -> Curriculum.levels(db) }
     StepFrame(
-        2, "Seviyen hangisi?", "Emin değilsen 2 dakikalık testle bulalım; seviyeni sonra Ayarlar'dan da değiştirebilirsin.", "Devam", onNext,
+        number, total, "Seviyen hangisi?", "Emin değilsen 2 dakikalık testle bulalım; seviyeni sonra Ayarlar'dan da değiştirebilirsin.", "Devam", onNext,
         secondary = { TintedButton("Seviyemi bilmiyorum · 2 dk test", onClick = onTest) },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -342,9 +385,9 @@ private fun LevelStep(level: CEFRLevel, onPick: (CEFRLevel) -> Unit, onTest: () 
 
 /** "Ne için öğreniyorsun?" (docs/V1_4_3_PLAN.md §4.1). */
 @Composable
-private fun GoalStep(goal: DeckID?, date: LocalDate?, today: LocalDate, onGoal: (DeckID?) -> Unit, onDate: (LocalDate?) -> Unit, onNext: () -> Unit) {
+private fun GoalStep(number: Int, total: Int, goal: DeckID?, date: LocalDate?, today: LocalDate, onGoal: (DeckID?) -> Unit, onDate: (LocalDate?) -> Unit, onNext: () -> Unit) {
     val context = LocalContext.current
-    StepFrame(3, Goal.TITLE, Goal.SUBTITLE, Goal.BUTTON, onNext) {
+    StepFrame(number, total, Goal.TITLE, Goal.SUBTITLE, Goal.BUTTON, onNext) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             for (option in Goal.options) {
                 ChoiceRow(Goal.label(option), Goal.detail(option), option == goal) {
@@ -361,11 +404,11 @@ private fun GoalStep(goal: DeckID?, date: LocalDate?, today: LocalDate, onGoal: 
 
 /** "Kilit Kelime'yi nereden duydun?" (§5): one tap answers and moves on. */
 @Composable
-private fun SourceStep(onPick: (HeardFrom) -> Unit) {
+private fun SourceStep(number: Int, total: Int, onPick: (HeardFrom) -> Unit) {
     val c = Palette.current
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Adım 4 / 5", style = KelimeType.ui(13.sp, FontWeight.Medium), color = c.ink2, modifier = Modifier.weight(1f))
+            Text("Adım $number / $total", style = KelimeType.ui(13.sp, FontWeight.Medium), color = c.ink2, modifier = Modifier.weight(1f))
             Text("Geç", style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = c.ink2, modifier = Modifier.clickable { onPick(HeardFrom.SKIPPED) }.padding(8.dp))
         }
         Gap(6.dp)

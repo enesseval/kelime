@@ -1,5 +1,7 @@
 package com.enesseval.kilitkelime.core.model
 
+import com.enesseval.kilitkelime.core.learning.LearningLanguage
+import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.core.content.Curriculum
 import com.enesseval.kilitkelime.core.dates.AppClock
 import com.enesseval.kilitkelime.core.db.Sql
@@ -52,6 +54,7 @@ object ExamCountdown {
     }
 
     fun daysLeft(db: SqlDb, clock: AppClock): Pair<DeckID, Int>? {
+        if (Learning.language(db) == LearningLanguage.DE) return null
         val (exam, date) = load(db) ?: return null
         val days = StatsQueries.daysUntilExam(date, clock) ?: return null
         return exam to days

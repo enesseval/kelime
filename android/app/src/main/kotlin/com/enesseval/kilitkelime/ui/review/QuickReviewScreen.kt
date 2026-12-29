@@ -85,7 +85,7 @@ import com.enesseval.kilitkelime.ui.components.TR
  * first letter given; the answer panel slides up from the bottom; then the summary.
  */
 @Composable
-fun QuickReviewScreen(deck: DeckID?, watering: Boolean = false, mistakes: Boolean = false) {
+fun QuickReviewScreen(deck: DeckID?, watering: Boolean = false, mistakes: Boolean = false, topic: String? = null) {
     val app = LocalApp.current
     val activity = com.enesseval.kilitkelime.ui.LocalActivity.current
     val router = LocalRouter.current
@@ -111,6 +111,7 @@ fun QuickReviewScreen(deck: DeckID?, watering: Boolean = false, mistakes: Boolea
         val questions = app.model.write("review-start") { db ->
             if (mistakes) QuickReview.startMistakes(db, SystemRandom(), Mistakes.round(Mistakes.all(db), pro, db))
             else if (watering) QuickReview.startWatering(db, SystemRandom(), app.model.clock.today)
+            else if (topic != null) QuickReview.startTopic(db, SystemRandom(), topic)
             else QuickReview.start(db, SystemRandom(), deck, app.model.clock.today)
         }
         if (questions.isEmpty()) { router.back(); return }

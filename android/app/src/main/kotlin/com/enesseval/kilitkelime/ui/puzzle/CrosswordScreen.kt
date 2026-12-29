@@ -1,5 +1,8 @@
 package com.enesseval.kilitkelime.ui.puzzle
 
+import com.enesseval.kilitkelime.core.crossword.GermanPuzzle
+import com.enesseval.kilitkelime.core.model.CardLang
+import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.core.review.ShareCandidate
 import com.enesseval.kilitkelime.core.review.ShareMoment
 import com.enesseval.kilitkelime.ui.share.SharePromptCard
@@ -127,12 +130,14 @@ fun CrosswordScreen(dayText: String?, personal: Boolean) {
             val prefs = Preferences.load(db)
             val day = dayText?.let(LocalDates::parse) ?: clock.today
             val (key, puzzle, isDaily) = if (!personal) {
-                val (level, daily) = PuzzleLibrary.daily(context, prefs.level, day, db) ?: return@read null
-                Triple(DailyPuzzle.key(level, day), daily, true)
+                val daily = PuzzleLibrary.today(context, prefs.level, day, db) ?: return@read null
+                Triple(daily.key, daily.puzzle, true)
             } else {
-                val key = "personal-${clock.today}"
+                val german = Learning.gameLanguage(db) == CardLang.DE
+                val key = (if (german) GermanPuzzle.PERSONAL else "personal-") + clock.today
                 val stored = PuzzleProgress.fetch(db, "$key-grid")?.let { runCatching { Json.decodeFromString(Crossword.serializer(), it.cells) }.getOrNull() }
-                val puzzle = stored ?: PersonalPuzzle.make(db, clock, clock.today.dayIndex.toLong().toULong() * 7919uL + 17uL) ?: return@read null
+                val seed = clock.today.dayIndex.toLong().toULong() * 7919uL + 17uL
+                val puzzle = stored ?: (if (german) GermanPuzzle.personal(db, clock, seed) else PersonalPuzzle.make(db, clock, seed)) ?: return@read null
                 Triple(key, puzzle, false)
             }
             // Generated grids are kept once opened, so reopening shows the same grid.

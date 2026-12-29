@@ -1,5 +1,7 @@
 package com.enesseval.kilitkelime.ui
 
+import com.enesseval.kilitkelime.core.learning.LearningLanguage
+import com.enesseval.kilitkelime.core.learning.Learning
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -93,6 +95,7 @@ enum class Tab(val route: String, val label: String) {
 /** Screens shown full screen, without the tab bar. */
 private const val WATERING = "garden"
 private const val MISTAKES = "mistakes"
+private const val TOPIC = "topic:"
 
 private val fullScreen = listOf("review", "puzzle", "paywall", "wordhunt", "match", "sentence", "gapfill", "feedback", "weekly", "whatsnew", "examquiz")
 
@@ -150,6 +153,15 @@ class AppRouter(val nav: NavHostController, private val onPaywall: (PaywallTrigg
     }
 
     fun openGarden() = nav.navigate("garden")
+
+    fun openTopics() = nav.navigate("topics")
+    fun openTopic(topic: String) = nav.navigate("topic/${Uri.encode(topic)}")
+
+    /** "Çalış": Quick Review over one German topic. */
+    fun startTopic(topic: String) {
+        Analytics.send(Analytics.Event.quickReview)
+        nav.navigate("review?deck=$TOPIC${Uri.encode(topic)}")
+    }
 
     fun openWhatsNew(preview: Boolean = false) = nav.navigate("whatsnew?preview=$preview")
     fun openGermanWelcome(preview: Boolean = false) = nav.navigate("whatsnew-german?preview=$preview")
@@ -336,7 +348,10 @@ fun MainScaffold() {
                             arguments = listOf(navArgument("deck") { type = NavType.StringType; defaultValue = "" }),
                         ) {
                             val deck = it.arguments?.getString("deck")
-                            QuickReviewScreen(DeckID.entries.firstOrNull { d -> d.name == deck }, watering = deck == WATERING, mistakes = deck == MISTAKES)
+                            QuickReviewScreen(
+                                DeckID.entries.firstOrNull { d -> d.name == deck }, watering = deck == WATERING, mistakes = deck == MISTAKES,
+                                topic = deck?.takeIf { d -> d.startsWith(TOPIC) }?.removePrefix(TOPIC),
+                            )
                         }
                         composable(
                             "puzzle?day={day}&personal={personal}",
@@ -361,6 +376,8 @@ fun MainScaffold() {
                             arguments = listOf(navArgument("preview") { type = NavType.BoolType; defaultValue = false }),
                         ) { com.enesseval.kilitkelime.ui.whatsnew.GermanWelcomeScreen(it.arguments?.getBoolean("preview") ?: false) }
                         composable("german") { com.enesseval.kilitkelime.ui.components.Snowy { com.enesseval.kilitkelime.ui.german.GermanScreen() } }
+                        composable("topics") { com.enesseval.kilitkelime.ui.components.Snowy { com.enesseval.kilitkelime.ui.german.TopicsScreen() } }
+                        composable("topic/{name}") { com.enesseval.kilitkelime.ui.components.Snowy { com.enesseval.kilitkelime.ui.german.TopicScreen(it.arguments?.getString("name") ?: "") } }
                         composable("garden") { com.enesseval.kilitkelime.ui.garden.GardenScreen() }
                         composable("weekly") { com.enesseval.kilitkelime.ui.components.Snowy { com.enesseval.kilitkelime.ui.today.WeeklyScreen() } }
                         composable("match") { MatchScreen() }
@@ -385,7 +402,7 @@ private fun TabBar(route: String, router: AppRouter) {
     val account by app.account.state.collectAsState()
     val current = Tab.entries.firstOrNull { route == it.route } ?: when {
         route.startsWith("archive") -> Tab.PLAY
-        route.startsWith("list") || route == "german" -> Tab.WORDS
+        route.startsWith("list") || route == "german" || route.startsWith("topic") -> Tab.WORDS
         route.startsWith("shared") -> Tab.DISCOVER
         route.startsWith("rotation") || route.startsWith("locksetup") || route.startsWith("widgetlog") || route.startsWith("invite") -> Tab.PROFILE
         else -> null
@@ -395,7 +412,9 @@ private fun TabBar(route: String, router: AppRouter) {
         // Custom items instead of NavigationBarItem: its pill indicator and wide elliptical ripple
         // don't fit the design; the press effect here is a circle behind the icon.
         Row(Modifier.fillMaxWidth().background(c.background).navigationBarsPadding().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
-            for (tab in Tab.entries) {
+            // Keşfet is other people's English lists: not there while only German is learned.
+            val language by loadData { db -> Learning.language(db) }
+            for (tab in Tab.entries.filter { it != Tab.DISCOVER || language != LearningLanguage.DE }) {
                 val selected = tab == current
                 val tint = if (selected) c.accent else c.ink2
                 val interaction = remember { MutableInteractionSource() }
@@ -456,6 +475,11 @@ fun Avatar(avatar: String, name: String, size: Int) {
 /** kelime://word/<id>, kelime://puzzle, kelime://review, kelime://list/<uuid>, …/liste.html?id=, .kelimelist files. */
 private suspend fun handle(intent: Intent, router: AppRouter, app: com.enesseval.kilitkelime.KilitKelimeApp) {
     val uri = intent.data ?: return
+    val listLink = uri.scheme == "content" || uri.host == "list" || uri.path?.endsWith("liste.html") == true
+    if (listLink && app.model.read { db -> Learning.language(db) } == LearningLanguage.DE) {
+        router.toast = "Bu liste İngilizce. Açmak için Profil'den İngilizceyi de aç."
+        return
+    }
     when {
         uri.scheme == "content" -> {
             val text = runCatching { app.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } }.getOrNull() ?: return

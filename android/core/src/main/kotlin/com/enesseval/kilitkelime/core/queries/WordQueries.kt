@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.core.queries
 
+import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.core.content.Curriculum
 import com.enesseval.kilitkelime.core.content.UnitPlacement
 import com.enesseval.kilitkelime.core.db.Sql
@@ -99,7 +100,7 @@ object WordQueries {
         filter: WordFilter = WordFilter(),
         sort: WordSort = WordSort.ALPHABETICAL,
     ): List<WordItem> {
-        val conditions = mutableListOf<Sql>()
+        val conditions = mutableListOf<Sql>(Sql(Learning.LANGUAGE_C))
         when (segment) {
             WordSegment.STRUGGLING -> {
                 // One list since 22.12: words marked struggling plus those a wrong answer put in.

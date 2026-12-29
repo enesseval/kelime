@@ -1,5 +1,8 @@
 package com.enesseval.kilitkelime.ui.play
 
+import com.enesseval.kilitkelime.core.model.CardLang
+import com.enesseval.kilitkelime.core.learning.LearningLanguage
+import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.ui.components.snowCard
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -72,7 +75,10 @@ import com.enesseval.kilitkelime.ui.today.DailyPuzzleInfo
 import com.enesseval.kilitkelime.ui.today.SAMPLE_GRID
 import com.enesseval.kilitkelime.ui.today.dailyPuzzleInfo
 
-private data class PlayData(val mistakes: Int, val struggling: Int, val puzzle: DailyPuzzleInfo?, val matchBest: Int, val archiveLeft: Int, val gapBest: Int)
+private data class PlayData(
+    val mistakes: Int, val struggling: Int, val puzzle: DailyPuzzleInfo?, val matchBest: Int, val archiveLeft: Int, val gapBest: Int,
+    val language: LearningLanguage, val gameLanguage: String,
+)
 
 /**
  * Oyna (docs/SYNC.md 2026-11-02): the four games as equal cards in a 2 × 2 grid, and below them one
@@ -88,11 +94,13 @@ fun PlayScreen() {
     val data by loadData(pro) { db ->
         PlayData(
             com.enesseval.kilitkelime.core.learning.Mistakes.all(db).size,
-            db.int("SELECT COUNT(*) FROM card_state WHERE state = 'struggling'"),
+            db.int("SELECT COUNT(*) FROM card_state s JOIN card c ON c.id = s.card_id WHERE s.state = 'struggling' AND ${Learning.LANGUAGE_C}"),
             dailyPuzzleInfo(db, app.model.clock),
             GameResults.best(Game.MATCH, db),
             ArchiveQuota.left(db, app.model.clock.today, false),
             GameResults.best(Game.GAP_FILL, db),
+            Learning.language(db),
+            Learning.gameLanguage(db),
         )
     }
 
@@ -103,6 +111,11 @@ fun PlayScreen() {
     ) {
         ScreenTitle("Oyna")
         val d = data
+        if (d?.language == LearningLanguage.BOTH) {
+            LanguagePicker(d.gameLanguage) { lang -> scope.launch { app.model.write("game-language") { db -> Learning.setGameLanguage(lang, db) } } }
+        }
+        // A German pool too small for a whole grid: no puzzle cards at all.
+        val puzzles = d == null || d.gameLanguage != CardLang.DE || d.puzzle != null
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             GameCard(
                 "Hızlı Tekrar",
@@ -112,7 +125,7 @@ fun PlayScreen() {
                 icon = { IconBox(Icons.Filled.Bolt) },
                 unlimited = true,
             ) { router.startQuickReview() }
-            GameCard(
+            if (puzzles) GameCard(
                 "Günün Bulmacası",
                 d?.puzzle?.let { if (it.completed) "Tamamlandı · yarın yenisi" else "${it.solved}/${it.total} kelime çözüldü" } ?: "İpuçları Türkçe",
                 modifier = Modifier.weight(1f),
@@ -150,7 +163,7 @@ fun PlayScreen() {
                 icon = { IconBox(Icons.Filled.Edit) }, unlimited = true,
             ) { router.openGapFill() }
         }
-        Column(
+        if (puzzles) Column(
             Modifier.snowCard(22.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(22.dp)),
         ) {
             // Free learners get 2 archive puzzles a week (Monday renews); the archive page spends them.
@@ -166,6 +179,22 @@ fun PlayScreen() {
                     router.openPersonalPuzzle()
                 } else router.showPaywall(PaywallTrigger.PERSONAL_PUZZLE)
             }
+        }
+    }
+}
+
+/** "İngilizce | Almanca" over the games, for someone learning both. */
+@Composable
+private fun LanguagePicker(picked: String, onPick: (String) -> Unit) {
+    val c = Palette.current
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface2).padding(3.dp)) {
+        for ((lang, title) in listOf(CardLang.EN to "İngilizce", CardLang.DE to "Almanca")) {
+            val on = lang == picked
+            Box(
+                Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (on) c.surface else androidx.compose.ui.graphics.Color.Transparent)
+                    .clickable(role = Role.Tab) { onPick(lang) }.heightIn(min = 38.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text(title, style = KelimeType.ui(14.sp, FontWeight.SemiBold), color = if (on) c.ink else c.ink2) }
         }
     }
 }
@@ -236,7 +265,7 @@ private fun ProRow(title: String, detail: String, pro: Boolean, onClick: () -> U
     }
 }
 
-private data class ArchiveRow(val day: java.time.LocalDate, val level: com.enesseval.kilitkelime.core.model.CEFRLevel, val solved: Int, val total: Int, val completed: Boolean)
+private data class ArchiveRow(val day: java.time.LocalDate, val tag: String, val key: String, val solved: Int, val total: Int, val completed: Boolean)
 
 /** Pro (iOS PuzzleArchiveView): the last 30 days' daily puzzles with their progress. */
 @Composable
@@ -252,14 +281,14 @@ fun PuzzleArchiveScreen() {
         val prefs = Preferences.load(db)
         (1..30).mapNotNull { offset ->
             val day = app.model.clock.today.minusDays(offset.toLong())
-            val (level, generated) = com.enesseval.kilitkelime.ui.puzzle.PuzzleLibrary.daily(context, prefs.level, day, db) ?: return@mapNotNull null
-            val key = com.enesseval.kilitkelime.core.crossword.DailyPuzzle.key(level, day)
+            val daily = com.enesseval.kilitkelime.ui.puzzle.PuzzleLibrary.today(context, prefs.level, day, db) ?: return@mapNotNull null
+            val key = daily.key
             // A grid opened before is kept under "<key>-grid"; use it so the counts match what was played.
             val puzzle = com.enesseval.kilitkelime.core.model.PuzzleProgress.fetch(db, "$key-grid")?.let {
                 runCatching { kotlinx.serialization.json.Json.decodeFromString(com.enesseval.kilitkelime.core.crossword.Crossword.serializer(), it.cells) }.getOrNull()
-            } ?: generated
+            } ?: daily.puzzle
             val saved = PuzzleStore.load(key, puzzle, db)
-            ArchiveRow(day, level, saved.game.solvedCount, puzzle.entries.size, saved.completedAt != null)
+            ArchiveRow(day, daily.tag, key, saved.game.solvedCount, puzzle.entries.size, saved.completedAt != null)
         }
     }
     PushedScreen("Arşiv") {
@@ -294,7 +323,7 @@ fun PuzzleArchiveScreen() {
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(TurkishDate.header(row.day), style = KelimeType.ui(16.sp, FontWeight.SemiBold), color = c.ink)
-                        Text("${row.level.raw} · ${row.solved}/${row.total} kelime", style = KelimeType.ui(13.sp), color = c.ink2)
+                        Text("${row.tag} · ${row.solved}/${row.total} kelime", style = KelimeType.ui(13.sp), color = c.ink2)
                     }
                     if (row.completed) Text("✓", style = KelimeType.ui(16.sp, FontWeight.Bold), color = c.greenInk)
                 }

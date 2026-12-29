@@ -1,5 +1,8 @@
 package com.enesseval.kilitkelime.ui.words
 
+import com.enesseval.kilitkelime.core.learning.German
+import com.enesseval.kilitkelime.core.learning.LearningLanguage
+import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.ui.components.snowCard
 import com.enesseval.kilitkelime.ui.plan.planOrPaywall
 import androidx.compose.material.icons.filled.Lock
@@ -433,6 +436,8 @@ private data class ListsData(
     /** German words in this build (0 = no German anywhere) and whether they are on the widget. */
     val german: Int,
     val germanOn: Boolean,
+    val language: LearningLanguage,
+    val topics: List<Pair<String, List<German.Item>>>,
 )
 
 /**
@@ -454,7 +459,8 @@ private fun ListsView() {
         ListsData(
             Curriculum.state(db), DeckQueries.courseEnabled(db), DeckQueries.progress(db), UserLists.summaries(db),
             com.enesseval.kilitkelime.core.content.GermanImporter.count(db),
-            com.enesseval.kilitkelime.core.model.DeckID.ALMANCA in com.enesseval.kilitkelime.core.model.Preferences.load(db).enabledDecks,
+            Learning.language(db).german, Learning.language(db),
+            if (Learning.language(db) == LearningLanguage.DE) German.page(db).topics else emptyList(),
         )
     }
     val d = data ?: return
@@ -471,7 +477,11 @@ private fun ListsView() {
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         val course = d.course
-        if (course != null) {
+        if (d.language == LearningLanguage.DE) {
+            // Only German: the topics take the place of the course, the exam lists and the own lists.
+            Caption("KONULAR")
+            com.enesseval.kilitkelime.ui.german.TopicList(d.topics)
+        } else if (course != null) {
             Caption("KENDİ LİSTELERİM")
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (summary in d.lists) {

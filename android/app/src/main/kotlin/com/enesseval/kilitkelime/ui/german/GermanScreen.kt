@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.ui.german
 
+import com.enesseval.kilitkelime.core.learning.Learning
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -102,7 +103,12 @@ fun GermanScreen() {
 
     fun setEnabled(on: Boolean, onlyGerman: Boolean = false) {
         scope.launch {
-            app.model.writeAndRequeue("german-$on", keepCurrent = false) { db -> German.setEnabled(on, db, onlyGerman) }
+            val (before, after) = app.model.writeAndRequeue("german-$on", keepCurrent = false) { db ->
+                val before = Learning.language(db)
+                German.setEnabled(on, db, onlyGerman)
+                before to Learning.language(db)
+            }
+            if (before != after) Analytics.signal(Analytics.Signal.LANGUAGE_CHANGED, mapOf("to" to after.raw))
             if (on) Analytics.signal(Analytics.Signal.GERMAN_ENABLED, mapOf("mode" to if (onlyGerman) "only" else "both"))
             else Analytics.signal(Analytics.Signal.GERMAN_DISABLED)
         }
@@ -179,7 +185,7 @@ fun GermanScreen() {
 
 /** The word with its article; the meaning under it, or a lock for a word behind Pro. */
 @Composable
-private fun GermanWordRow(item: German.Item, onClick: () -> Unit) {
+internal fun GermanWordRow(item: German.Item, onClick: () -> Unit) {
     val c = Palette.current
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(

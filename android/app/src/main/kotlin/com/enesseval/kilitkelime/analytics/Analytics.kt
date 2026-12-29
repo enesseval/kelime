@@ -84,6 +84,7 @@ object Analytics {
         const val GARDEN_SHARED = "garden.shared"
         // 1.4 §10: the "Yenilikler" pages
         /** 1.5 (docs/V1_5_PLAN.md §6). No words or list names. */
+        const val LANGUAGE_CHANGED = "language.changed"
         const val GERMAN_OPENED = "german.opened"
         const val GERMAN_ENABLED = "german.enabled"
         const val GERMAN_DISABLED = "german.disabled"

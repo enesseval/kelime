@@ -1,5 +1,9 @@
 package com.enesseval.kilitkelime.ui.paywall
 
+import com.enesseval.kilitkelime.ui.components.lockSamples
+import com.enesseval.kilitkelime.ui.components.LockPreview
+import com.enesseval.kilitkelime.core.learning.LearningLanguage
+import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.core.model.FirstYear
 import androidx.compose.ui.text.style.TextDecoration
 import com.enesseval.kilitkelime.analytics.Analytics
@@ -98,7 +102,6 @@ import com.enesseval.kilitkelime.ui.profile.TERMS_URL
 import com.enesseval.kilitkelime.ui.theme.KelimeType
 import com.enesseval.kilitkelime.ui.theme.Palette
 import com.revenuecat.purchases.Package
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Currency
@@ -213,7 +216,11 @@ fun PaywallScreen(trigger: PaywallTrigger) {
         if (trigger == PaywallTrigger.TRIAL_ENDED) com.enesseval.kilitkelime.core.model.FreeTrial.summary(db, app.model.clock) else null
     }
 
-    val germanWords by com.enesseval.kilitkelime.ui.loadData(Unit) { db -> com.enesseval.kilitkelime.core.content.GermanImporter.count(db) }
+    val germanData by com.enesseval.kilitkelime.ui.loadData(Unit) { db ->
+        com.enesseval.kilitkelime.core.content.GermanImporter.count(db) to (Learning.language(db) == LearningLanguage.DE)
+    }
+    val germanWords = germanData?.first
+    val onlyGerman = germanData?.second == true
 
     // After the trial: the summary page first; "Pro'ya geç" opens the plans below.
     var plansOpen by remember { mutableStateOf(trigger != PaywallTrigger.TRIAL_ENDED) }
@@ -251,6 +258,7 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                 onTerms = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TERMS_URL))) },
                 onPrivacy = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) },
                 german = germanWords ?: 0,
+                onlyGerman = onlyGerman,
             )
         }
         else Box(Modifier.fillMaxSize().background(Color(0xFF080D24)))
@@ -289,7 +297,7 @@ fun PaywallScreen(trigger: PaywallTrigger) {
 
     BoxWithConstraints(Modifier.fillMaxSize().background(c.background)) {
         val fontScale = LocalDensity.current.fontScale
-        // Small screens and large text: the lock card shrinks first, then the page scrolls; nothing is cut.
+        // Small screens and large text: the phone picture shrinks first, then the page scrolls; nothing is cut.
         val tight = maxHeight < 760.dp || fontScale > 1.15f
         val stacked = fontScale > 1.3f || maxWidth < 340.dp
         val small: @Composable () -> Unit = {
@@ -319,7 +327,7 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                         PaywallText.headline(trigger, german), style = KelimeType.english(if (tight) 28.sp else 33.sp).copy(letterSpacing = (-0.8).sp),
                         color = c.ink, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 40.dp),
                     )
-                    Text(PaywallText.germanSubtitle(trigger, german) ?: subtitle(trigger), style = KelimeType.ui(15.sp), color = c.ink2, textAlign = TextAlign.Center)
+                    Text(PaywallText.germanSubtitle(trigger, german, onlyGerman) ?: subtitle(trigger), style = KelimeType.ui(15.sp), color = c.ink2, textAlign = TextAlign.Center)
                 }
                 campaign?.let {
                     Text(
@@ -327,9 +335,9 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                         modifier = Modifier.fillMaxWidth().clip(CircleShape).background(c.accentSoft).padding(vertical = 6.dp, horizontal = 12.dp),
                     )
                 }
-                LockCard(app.model.clock.today, german > 0, compact = tight)
+                LockPreview(remember(german > 0, onlyGerman) { lockSamples(german > 0, onlyGerman) }, width = if (tight) 190.dp else 250.dp)
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    for (line in PaywallText.bullets(trigger, german)) Bullet(line)
+                    for (line in PaywallText.bullets(trigger, german, onlyGerman)) Bullet(line)
                 }
                 val cards: List<@Composable (Modifier) -> Unit> = listOf(
                     { m -> PlanCard("Aylık", state.monthly?.price(), "her ay", null, plan == Plan.MONTHLY, state.loading, m) { choose(Plan.MONTHLY) } },
@@ -399,52 +407,6 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                 }
             }
         }
-    }
-}
-
-private data class SamplePair(val english: String, val englishMeaning: String, val german: String, val article: String, val germanMeaning: String)
-
-private val samples = listOf(
-    SamplePair("thrive", "gelişmek", "Schlüssel", "der", "anahtar"),
-    SamplePair("eager", "istekli", "Reise", "die", "yolculuk"),
-    SamplePair("vivid", "canlı", "Geschenk", "das", "hediye"),
-)
-
-/** A lock screen with a word of each language, night blue in both themes; three pairs take turns. */
-@Composable
-private fun LockCard(today: java.time.LocalDate, german: Boolean, compact: Boolean) {
-    var index by remember { mutableStateOf(0) }
-    val still = com.enesseval.kilitkelime.ui.components.rememberReduceMotion()
-    LaunchedEffect(still) {
-        while (!still) {
-            delay(2500)
-            index = (index + 1) % samples.size
-        }
-    }
-    val pair = samples[index]
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp))
-            .background(Brush.verticalGradient(listOf(Color(0xFF26375E), Color(0xFF5D6F9F), Color(0xFFC39A86))))
-            .padding(horizontal = 16.dp, vertical = if (compact) 10.dp else 18.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 10.dp),
-    ) {
-        if (!compact) {
-            Text(today.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM EEEE", com.enesseval.kilitkelime.ui.components.TR)), style = KelimeType.ui(13.sp), color = Color.White.copy(alpha = 0.9f))
-            Text("09:41", style = KelimeType.english(56.sp).copy(letterSpacing = (-2).sp), color = Color.White)
-        }
-        SampleCard(null, pair.english, pair.englishMeaning, compact)
-        if (german) SampleCard(pair.article, pair.german, pair.germanMeaning, compact)
-    }
-}
-
-@Composable
-private fun SampleCard(article: String?, word: String, meaning: String, compact: Boolean) {
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.17f))
-            .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = if (compact) 6.dp else 11.dp),
-    ) {
-        Text(listOfNotNull(article, word).joinToString(" "), style = KelimeType.english(if (compact) 19.sp else 24.sp), color = Color.White)
-        Text(meaning, style = KelimeType.ui(13.sp), color = Color.White.copy(alpha = 0.82f))
     }
 }
 

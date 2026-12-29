@@ -1,5 +1,6 @@
 package com.enesseval.kilitkelime.core.review
 
+import com.enesseval.kilitkelime.core.db.strings
 import com.enesseval.kilitkelime.core.dates.LocalDates
 import com.enesseval.kilitkelime.core.db.Sql
 import com.enesseval.kilitkelime.core.db.SqlDb
@@ -159,6 +160,18 @@ object QuickReview {
     fun startWatering(db: SqlDb, rng: RandomSource, today: LocalDate): List<ReviewQuestion> {
         val ids = Garden.plants(db, today).filter { it.thirsty && !German.isLocked(it.cardID, db) }.take(QUESTION_COUNT).map { it.cardID }
         return questions(db, rng, ids).also { if (it.isNotEmpty()) remember(db, it) }
+    }
+
+    /** "Çalış" on a German topic: its open words, struggling and new ones first. */
+    fun startTopic(db: SqlDb, rng: RandomSource, topic: String): List<ReviewQuestion> {
+        val ids = db.strings(
+            """SELECT c.id FROM card c LEFT JOIN card_state s ON s.card_id = c.id
+               WHERE c.lang = 'de' AND c.topic = ? AND ${German.UNLOCKED_C} ORDER BY c.position""",
+            listOf(topic),
+        ).shuffledWith(rng)
+        val rank = db.query("SELECT card_id, state FROM card_state") { it.requireString("card_id") to it.string("state") }.toMap()
+        val ordered = ids.sortedBy { when (rank[it]) { "struggling" -> 0; "learned" -> 2; else -> 1 } }.take(QUESTION_COUNT)
+        return questions(db, rng, ordered).also { if (it.isNotEmpty()) remember(db, it) }
     }
 
     /** A "Yanlışlarım" round over [ids], in their order (docs/V1_4_3_PLAN.md §6.3). */

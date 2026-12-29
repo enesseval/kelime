@@ -1,5 +1,7 @@
 package com.enesseval.kilitkelime.core.model
 
+import com.enesseval.kilitkelime.core.learning.LearningLanguage
+import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.core.dates.AppClock
 import com.enesseval.kilitkelime.core.db.SqlDb
 import com.enesseval.kilitkelime.core.queries.DeckQueries
@@ -37,6 +39,8 @@ object Goal {
 
     /** The chosen exam, while it has no date or the date is not past. */
     fun current(db: SqlDb, today: LocalDate): Selected? {
+        // Exams are English ones (docs/V1_5_PLAN.md §8).
+        if (Learning.language(db) == LearningLanguage.DE) return null
         val exam = DeckID.fromRaw(Settings.string(db, SettingKey.EXAM))
         val date = Settings.date(db, SettingKey.EXAM_DATE)
         if (date != null && date.isBefore(today)) return null
@@ -63,7 +67,8 @@ object Goal {
 
     /** The one-time card on Bugün for who finished onboarding before the question existed. */
     fun askOnToday(db: SqlDb, today: LocalDate): Boolean =
-        Settings.bool(db, SettingKey.ONBOARDING_DONE) && !Settings.bool(db, SettingKey.GOAL_ASKED) && current(db, today) == null
+        Settings.bool(db, SettingKey.ONBOARDING_DONE) && !Settings.bool(db, SettingKey.GOAL_ASKED) && current(db, today) == null &&
+            Learning.language(db) != LearningLanguage.DE
 
     /** Answered or closed. */
     fun asked(db: SqlDb) = Settings.setBool(db, SettingKey.GOAL_ASKED, true)

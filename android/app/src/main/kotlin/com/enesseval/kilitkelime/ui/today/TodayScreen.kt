@@ -1,5 +1,9 @@
 package com.enesseval.kilitkelime.ui.today
 
+import com.enesseval.kilitkelime.core.model.LearningState
+import com.enesseval.kilitkelime.core.learning.German
+import com.enesseval.kilitkelime.core.learning.LearningLanguage
+import com.enesseval.kilitkelime.core.learning.Learning
 import androidx.compose.foundation.isSystemInDarkTheme
 import com.enesseval.kilitkelime.core.model.WhatsNew
 import com.enesseval.kilitkelime.core.model.WinterTheme
@@ -137,9 +141,9 @@ data class DailyPuzzleInfo(val level: CEFRLevel, val solved: Int, val total: Int
 
 fun dailyPuzzleInfo(db: com.enesseval.kilitkelime.core.db.SqlDb, clock: com.enesseval.kilitkelime.core.dates.AppClock): DailyPuzzleInfo? {
     val context = com.enesseval.kilitkelime.KilitKelimeApp.instance
-    val (level, puzzle) = com.enesseval.kilitkelime.ui.puzzle.PuzzleLibrary.daily(context, Preferences.load(db).level, clock.today, db) ?: return null
-    val saved = com.enesseval.kilitkelime.core.crossword.PuzzleStore.load(com.enesseval.kilitkelime.core.crossword.DailyPuzzle.key(level, clock.today), puzzle, db)
-    return DailyPuzzleInfo(level, saved.game.solvedCount, puzzle.entries.size, saved.completedAt != null, DailyPuzzleSummary.thumbnail(saved.game))
+    val daily = com.enesseval.kilitkelime.ui.puzzle.PuzzleLibrary.today(context, Preferences.load(db).level, clock.today, db) ?: return null
+    val saved = com.enesseval.kilitkelime.core.crossword.PuzzleStore.load(daily.key, daily.puzzle, db)
+    return DailyPuzzleInfo(daily.level, saved.game.solvedCount, daily.puzzle.entries.size, saved.completedAt != null, DailyPuzzleSummary.thumbnail(saved.game))
 }
 
 /** Everything Bugün shows, read in one go (TodayData). */
@@ -166,6 +170,8 @@ data class TodayData(
     val learnedWords: Int,
     val lastWeek: WeeklySummary,
     val streak: com.enesseval.kilitkelime.core.games.StreakStatus,
+    /** German topics in file order, learned of all; empty while only English is learned. */
+    val topics: List<Pair<Int, Int>> = emptyList(),
 )
 
 private fun loadToday(db: com.enesseval.kilitkelime.core.db.SqlDb, clock: com.enesseval.kilitkelime.core.dates.AppClock, pro: Boolean): TodayData {
@@ -177,7 +183,10 @@ private fun loadToday(db: com.enesseval.kilitkelime.core.db.SqlDb, clock: com.en
     val courses = Curriculum.levels(db)
     val lists = UserLists.summaries(db).filter { it.list.enabled && it.total > 0 }.map { it.list.title }
     val decks = if (prefs.enabledDecks.isEmpty() && lists.isNotEmpty()) emptyList() else prefs.entitledDecks
-    val sources = decks.map { d -> d.level?.let { if (it in courses) "${it.raw} kursu" else it.raw } ?: d.title } + lists
+    val language = Learning.language(db)
+    val sources = if (language == LearningLanguage.DE) listOf(DeckID.ALMANCA.title) else
+        (decks - DeckID.ALMANCA).map { d -> d.level?.let { if (it in courses) "${it.raw} kursu" else it.raw } ?: d.title } +
+            (if (language == LearningLanguage.BOTH) listOf(DeckID.ALMANCA.title) else emptyList()) + lists
     return TodayData(
         hero = heroID?.let { WordQueries.item(it, db) },
         previous = current?.let { WidgetQueue.previous(it.slotStart, db) }?.let { CardQueries.card(it.cardID, db) },
@@ -188,14 +197,15 @@ private fun loadToday(db: com.enesseval.kilitkelime.core.db.SqlDb, clock: com.en
         widgetSources = sources.joinToString(" · "),
         level = prefs.level,
         puzzle = dailyPuzzleInfo(db, clock),
-        course = Curriculum.state(db),
+        course = if (language.english) Curriculum.state(db) else null,
+        topics = if (language.german) German.page(db).topics.map { (_, words) -> words.count { it.state == LearningState.LEARNED } to words.size } else emptyList(),
         goal = Goal.today(db, clock),
         // Not on a day that already had a share suggestion (docs/V1_4_3_PLAN.md §4.2).
         mistakes = Mistakes.all(db).size,
         quizWeek = Goal.current(db, clock.today)?.let { ExamQuiz.thisWeek(db, it.exam, clock.today) },
         quizPrevious = Goal.current(db, clock.today)?.let { ExamQuiz.previous(db, it.exam, clock.today) },
         afterExam = YDSPlan.afterExamDue(db, clock.now, pro),
-        learnedWords = db.int("SELECT COUNT(*) FROM card_state WHERE state = 'learned'"),
+        learnedWords = db.int("SELECT COUNT(*) FROM card_state s JOIN card c ON c.id = s.card_id WHERE s.state = 'learned' AND ${Learning.LANGUAGE_C}"),
         askGoal = Goal.askOnToday(db, clock.today) && !com.enesseval.kilitkelime.core.review.ShareProgress.load(db).askedOn(clock.today),
         lastWeek = StatsQueries.lastWeek(db, clock, pro),
         streak = com.enesseval.kilitkelime.core.games.Streak.status(db, clock, pro),
@@ -274,6 +284,7 @@ fun TodayScreen() {
             Text("Değiştir", style = KelimeType.ui(13.sp, FontWeight.SemiBold), color = c.accent)
         }
         d.course?.let { CurrentUnitCard(it) }
+        if (d.topics.isNotEmpty()) com.enesseval.kilitkelime.ui.german.TopicsRow(d.topics, router::openTopics)
         if (d.afterExam) AfterExamCard(d.learnedWords)
         d.goal?.let { ExamGoalCard(it, d.quizWeek, d.quizPrevious) }
         if (d.mistakes >= Mistakes.CARD_MIN) MistakesCard(d.mistakes) { router.startMistakes(d.mistakes, "today") }
