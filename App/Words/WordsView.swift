@@ -308,7 +308,7 @@ struct WordsView: View {
     private var emptyState: some View {
         VStack(spacing: 14) {
             Circle().strokeBorder(Palette.ink2, lineWidth: 1.5).frame(width: 14, height: 14)
-            Text(search.isEmpty && (segment != .all || filter.isEmpty) ? segment.emptyText : WordSegment.all.emptyText)
+            Text(segment.emptyText(search: search, filter: filter))
                 .font(KelimeFont.ui(15, relativeTo: .subheadline))
                 .foregroundStyle(Palette.ink2)
                 .multilineTextAlignment(.center)

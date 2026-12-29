@@ -50,13 +50,20 @@ public enum WordSegment: String, CaseIterable, Sendable {
         }
     }
 
+    /// Empty-state copy: with a search, or filters on "Tümü", nothing matched; otherwise the
+    /// segment has no word yet.
+    public func emptyText(search: String, filter: WordFilter) -> String {
+        if !search.isEmpty || (self == .all && !filter.isEmpty) { return "Aramana ya da filtrelerine uyan kelime yok." }
+        return emptyText
+    }
+
     /// Empty-state copy for this segment.
     public var emptyText: String {
         switch self {
         case .struggling: "Zorlandığın kelime yok. Bir Hızlı Tekrar ile başla."
         case .learned: "Henüz öğrendiğin kelime yok. Bir Hızlı Tekrar ile başla."
         case .favorites: "Favori kelimen yok. Kelime detayında yıldıza dokun."
-        case .all: "Aramana ya da filtrelerine uyan kelime yok."
+        case .all: "Çalıştığın kelimeler burada görünecek."
         }
     }
 }

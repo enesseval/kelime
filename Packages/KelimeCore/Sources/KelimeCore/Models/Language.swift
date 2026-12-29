@@ -38,7 +38,8 @@ public struct Language: Sendable, Hashable {
     public var rightToLeft: Bool = false
     /// Sentence starts that are written small inside a sentence; other first words keep their capital.
     public var sentenceStarters: Set<String> = []
-    /// Words for previews.
+    /// Words of this language for previews. Every row must have some (tested): without them the
+    /// Pro page shows English words.
     public var samples: [Card] = []
     /// The start of its settings keys (free count, the "first words done" card).
     public var settingsKey: String
@@ -73,7 +74,9 @@ public struct Language: Sendable, Hashable {
 /// list of languages is shown in.
 public enum Languages {
     private static let lock = NSLock()
-    nonisolated(unsafe) private static var rows: [Language] = [.german]
+    /// The rows the app ships with; tests add theirs on top.
+    static let builtIn: [Language] = [.german]
+    nonisolated(unsafe) private static var rows = builtIn
 
     /// Every language beyond English, whether or not this build has its file.
     public static var extras: [Language] { lock.withLock { rows } }

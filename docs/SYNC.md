@@ -133,6 +133,10 @@ Android notu (madde 9, 29.12): kurallar plan 9 ve "Netleşenler". Test `ManyLang
   - Profil bölüm başlığı "ÖĞRENDİĞİM DİLLER"; Geliştirici satırı "Yeni dil sayfası (1.5)".
 - Telefonda denenmedi (build ve kurulum istenmedi).
 
+iOS eki (madde 9, 29.12), Android'e de: Kelimelerim > Tümü'nde arama ve filtre yokken liste boşsa
+"Çalıştığın kelimeler burada görünecek."; arama ya da filtre varken "Aramana ya da filtrelerine uyan kelime yok."
+Her yeni dil satırında `samples` zorunlu (boşsa test düşer).
+
 Android notu (madde 9 eki: okunuş, artikel, sağdan sola; plan e427696): test `ReadingTest`.
 - İçerik alanı `reading`, veritabanı sütunu `card.reading` (v10). Okunuş Bugün kartı, detay, Hızlı Tekrar cevap
   şeridi, listeler, haftanın kelimesi ve orta/büyük widget'ta; şıklarda yok. Arama okunuşu da bulur.

@@ -102,6 +102,24 @@ struct MultiLanguageTests {
         }
     }
 
+    @Test func everyShippedLanguageHasSamples() {
+        for language in Languages.builtIn {
+            #expect(!language.samples.isEmpty, "\(language.name): samples is empty")
+            #expect(language.samples.allSatisfy { $0.lang == language.code })
+        }
+    }
+
+    @Test func emptyWordListTexts() {
+        let none = "Aramana ya da filtrelerine uyan kelime yok."
+        var filtered = WordFilter()
+        filtered.levels = [.a1]
+        #expect(WordSegment.all.emptyText(search: "", filter: WordFilter()) == "Çalıştığın kelimeler burada görünecek.")
+        #expect(WordSegment.all.emptyText(search: "x", filter: WordFilter()) == none)
+        #expect(WordSegment.all.emptyText(search: "", filter: filtered) == none)
+        #expect(WordSegment.learned.emptyText(search: "x", filter: WordFilter()) == none)
+        #expect(WordSegment.learned.emptyText(search: "", filter: filtered) == WordSegment.learned.emptyText)
+    }
+
     @Test func readingArticleAndDirection() throws {
         var card = TestSupport.card("eau", level: .a1, pos: .noun, tr: ["su"])
         card.article = "l'"
