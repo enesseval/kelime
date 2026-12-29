@@ -32,3 +32,7 @@ marketing/instagram/out
 marketing/instagram/kilitli-kapi/
 marketing/instagram/tanitim/rec/
 marketing/instagram/shots/ipad/
+
+# Dil dosyaları yayından önce herkese açık depoya girmez
+/Content/*.json
+!/Content/cards.json
