@@ -157,3 +157,14 @@ Almancalı hâl `1.5-almanca-yedek` etiketinde durur; çok dilli iş yetişmezse
   - `DeckID` sabit listesinde ek dil bulunmaz; dil desteleri kayıttan gelir, `ALMANCA` kimliği veritabanında aynen kalır.
 - **Ölçüm:** `german.*` sinyalleri `lang.*` olur, `language` alanıyla; paywall sebebi `german` → `language`. Almanca için eski adlar yayına çıkmadığından taşıma gerekmez.
 - **Test:** üç uydurma dilli içerikle bütün havuzlar (hiçbir ekranda kapalı dilden kelime yok), eski ayar değerlerinden geçiş, dosyası olmayan dil, bir dil kapanıp açılınca ilerleme. {en} iken her şey 1.4.4 gibi.
+
+## 10. Denemeler kapanıyor (kullanıcı kararı 29.12)
+
+Neden: bütün kelimeleri açıp birkaç gün sonra geri almak mantıksız. Tanıtım artık her ek dilin ücretsiz ilk 100 kelimesidir.
+
+- **Uygulama içi 72 saatlik deneme** 1.5'te yeni kuruluşlarda başlamaz. 1.5'e güncellerken denemesi süren kişi süresini tamamlar; bitmiş olana bir şey olmaz.
+- **Deneme bitiş ekranının yerine:** yeni kullanıcıya ilk açılıştan 72 saat sonraki ilk normal açılışta, bir kez, aynı kurallarla (ödeyene, widget/bildirim/bağlantıyla açılışa çıkmaz) Pro teklifi. Başlık **"3 günde N kelime çalıştın."** (N = 0 ise hiç çıkmaz). "Denemen bitti", "deneme" ve "kapandı" anlamına gelen metin olmaz. Sebep: `trialEnded` yerine `day3`.
+- **Yıllık plandaki 7 gün ücretsiz teklif** iki mağazada da yayın gecesi kapatılır (kodla değil, mağazadan). Uygulama hakkı mağazadan okuduğu için metinler kendiliğinden "Abone ol"a döner; teklif yokken hiçbir ekranda (Pro sayfası, 3. gün, Yenilikler, bildirim, mağaza dışı metin) "ücretsiz dene" ve "deneme" geçmediği test edilir. Başlamış 7 günlük denemeler etkilenmez.
+- **Öğrenilen kelime geri alınmaz:** ücretsiz kullanıcıya açık ek dil kelimeleri = dilin ilk 100'ü + daha önce gördüğü (`card_state` kaydı olan) kelimeler. Aboneliği biten kişi gördüklerini tekrar etmeye, oyunlarda ve widget'ta görmeye devam eder; yalnız yeni kelime Pro ister. Kilit sayısı buna göre hesaplanır.
+- **Test:** yeni kurulum (deneme yok, 3. gün teklifi bir kez), süren deneme, bitmiş deneme, Pro bitince görülen kelimelerin açık kalması, teklifsiz mağaza yanıtında metinler.
+
