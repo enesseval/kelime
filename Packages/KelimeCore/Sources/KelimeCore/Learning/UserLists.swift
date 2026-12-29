@@ -218,7 +218,8 @@ public enum UserLists {
     /// Adds an existing card (a course or exam word, or the learner's own) to the list.
     public static func add(cardID: String, to id: String, db: Database) throws {
         try requireEditable(id, db: db)
-        guard try Card.exists(db, key: cardID) else { return }
+        // German words cannot go into lists (1.5).
+        guard let card = try Card.fetchOne(db, key: cardID), !card.isGerman else { return }
         guard try UserListCard.filter(Column("list_id") == id && Column("card_id") == cardID).fetchCount(db) == 0 else {
             throw UserListError.duplicateWord
         }
@@ -321,7 +322,7 @@ public enum UserLists {
     public static func suggestions(_ search: String, limit: Int = 30, db: Database) throws -> [Card] {
         let needle = WordQueries.normalize(search)
         guard !needle.isEmpty else { return [] }
-        let cards = try Card.filter(!Column("id").like(customPrefix + "%")).order(Column("word")).fetchAll(db)
+        let cards = try Card.filter(Column("lang") == "en" && !Column("id").like(customPrefix + "%")).order(Column("word")).fetchAll(db)
         let starts = cards.filter { WordQueries.normalize($0.word).hasPrefix(needle) }
         let rest = cards.filter { card in
             !WordQueries.normalize(card.word).hasPrefix(needle)

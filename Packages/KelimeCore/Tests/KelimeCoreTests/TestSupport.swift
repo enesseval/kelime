@@ -30,6 +30,19 @@ enum TestSupport {
         )
     }
 
+    /// A made-up German noun or verb; never a word of the real list.
+    static func germanCard(_ number: Int, article: String? = "der", pos: PartOfSpeech = .noun) -> Card {
+        Card(
+            id: "de-a1-test\(number)", word: "Testwort\(number)", pos: pos, level: .a1, tr: ["deneme \(number)"],
+            exampleEN: "Das ist Testwort\(number).", exampleTR: "Bu bir deneme.", lang: "de", article: article,
+            plural: article == nil ? nil : "Testworte\(number)", topic: "Deneme"
+        )
+    }
+
+    static func germanJSON(version: Int = 1, freeCount: Int = 100, _ cards: [Card]) throws -> Data {
+        try JSONEncoder().encode(GermanFile(contentVersion: version, freeCount: freeCount, cards: cards))
+    }
+
     static func cardsJSON(version: Int, _ cards: [(Card, [DeckTag])]) throws -> Data {
         try JSONEncoder().encode(CardsFile(contentVersion: version, cards: cards.map { ContentCard(card: $0.0, decks: $0.1) }))
     }

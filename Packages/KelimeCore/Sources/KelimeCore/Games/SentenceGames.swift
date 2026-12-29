@@ -218,8 +218,8 @@ public enum GapFill {
     public static func distractorPool(for card: Card, db: Database) throws -> [Card] {
         try Card.fetchAll(
             db,
-            sql: "SELECT * FROM card WHERE pos = ? AND level = ? AND id <> ? AND id NOT LIKE ?",
-            arguments: [card.pos.rawValue, card.level.rawValue, card.id, UserLists.customPrefix + "%"]
+            sql: "SELECT * FROM card WHERE lang = ? AND pos = ? AND level = ? AND id <> ? AND id NOT LIKE ?",
+            arguments: [card.lang, card.pos.rawValue, card.level.rawValue, card.id, UserLists.customPrefix + "%"]
         )
     }
 

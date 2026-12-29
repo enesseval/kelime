@@ -46,13 +46,14 @@ public enum DailyPuzzle {
 public enum PersonalPuzzle {
     public static func make(db: Database, clock: AppClock, seed: UInt64) throws -> Crossword? {
         let prefs = try Preferences.load(db)
-        let struggling = try WidgetTimelineBuilder.strugglingCards(db: db, limit: 200)
+        let language = try LearningLanguage.playCode(db: db)
+        let struggling = try WidgetTimelineBuilder.strugglingCards(db: db, limit: 200, language: language)
             .filter { $0.isSingleWord && (3...CrosswordGenerator.maxSize).contains($0.word.count) }
         let levelDeck = DeckID.allCases.first { $0.level == prefs.level }
-        let decks = prefs.entitledDecks + (levelDeck.map { [$0] } ?? [])
-        let ids = try CardQueries.candidates(in: decks, db: db).map(\.cardID)
+        let decks = language == German.language ? [.almanca] : DeckID.english(prefs.enabledDecks) + (levelDeck.map { [$0] } ?? [])
+        let ids = try CardQueries.candidates(in: decks, language: language, db: db).map(\.cardID)
         let usable = try Card.fetchAll(db, keys: ids)
-            .filter { $0.isSingleWord && (3...CrosswordGenerator.maxSize).contains($0.word.count) }
+            .filter { $0.lang == language && $0.isSingleWord && (3...CrosswordGenerator.maxSize).contains($0.word.count) }
         let learnedIDs = Set(try String.fetchAll(db, sql: "SELECT card_id FROM card_state WHERE state = ?", arguments: [LearningState.learned]))
         let learned = usable.filter { learnedIDs.contains($0.id) }
         let memory = try PuzzleMemory.recent(prefix: "personal-", before: clock.today, db: db)

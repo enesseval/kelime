@@ -86,11 +86,15 @@ public enum Garden {
 
     /// The whole garden, in display order.
     public static func plants(db: Database, today: LocalDate) throws -> [Plant] {
+        let learning = try LearningLanguage.current(db: db)
         let rows = try Row.fetchAll(db, sql: """
-            SELECT c.id, c.word, s.state, s.correct_streak, s.last_answered_on
+            SELECT c.id, TRIM(COALESCE(c.article, '') || ' ' || c.word) AS word, s.state, s.correct_streak, s.last_answered_on
             FROM card_state s JOIN card c ON c.id = s.card_id
-            WHERE s.state IN ('struggling', 'learned')
+            WHERE s.state IN ('struggling', 'learned') AND c.lang IN (\(learning.codes.map { "'\($0)'" }.joined(separator: ",")))
             """)
+        // The garden shows the learned language. A locked word keeps its plant; it just is not
+        // asked for water.
+        let locked = try German.lockedIDs(db: db)
         var plants: [Plant] = []
         plants.reserveCapacity(rows.count)
         for row in rows {
@@ -99,7 +103,7 @@ public enum Garden {
             let state = CardState(cardID: id, state: LearningState(rawValue: row["state"]) ?? .new,
                                   correctStreak: row["correct_streak"], lastAnsweredOn: last)
             guard let stage = stage(of: state) else { continue }
-            plants.append(Plant(cardID: id, word: row["word"], stage: stage, thirsty: isThirsty(state, on: today), lastAnsweredOn: last))
+            plants.append(Plant(cardID: id, word: row["word"], stage: stage, thirsty: !locked.contains(id) && isThirsty(state, on: today), lastAnsweredOn: last))
         }
         return sorted(plants)
     }
@@ -129,11 +133,12 @@ public enum Garden {
     /// thirsty until it is watered. Used for the daily reminder's text.
     public static func thirstyCounts(db: Database, from today: LocalDate, days: Int) throws -> [Int] {
         let rows = try Row.fetchAll(db, sql: """
-            SELECT correct_streak, last_answered_on FROM card_state
+            SELECT card_id, correct_streak, last_answered_on FROM card_state
             WHERE state = 'learned' AND last_answered_on IS NOT NULL
             """)
+        let hidden = try HiddenWords.ids(db: db)
         let due: [LocalDate] = rows.compactMap { row in
-            guard let last = (row["last_answered_on"] as String?).flatMap(LocalDate.init(string:)) else { return nil }
+            guard !hidden.contains(row["card_id"]), let last = (row["last_answered_on"] as String?).flatMap(LocalDate.init(string:)) else { return nil }
             return last.adding(days: SpacedReview.interval(streak: row["correct_streak"]))
         }
         return (0..<days).map { offset in

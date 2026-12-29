@@ -83,6 +83,8 @@ public struct Preferences: Sendable, Equatable {
     public var theme: WidgetThemeID
     public var widgetContent: WidgetContent
     public var isPro: Bool
+    /// Read with the rest; changed with `LearningLanguage.set`, never by `save`.
+    public var learningLanguage: LearningLanguage = .en
     /// `isPro` as `load` read it (bought, developer switch or a running trial). `save` leaves the
     /// stored grant alone while `isPro` is unchanged, so a trial never turns into a grant.
     private var loadedPro: Bool?
@@ -90,7 +92,7 @@ public struct Preferences: Sendable, Equatable {
     public static func == (a: Preferences, b: Preferences) -> Bool {
         a.level == b.level && a.enabledDecks == b.enabledDecks && a.rotationInterval == b.rotationInterval
             && a.defaultWidgetMode == b.defaultWidgetMode && a.theme == b.theme && a.widgetContent == b.widgetContent
-            && a.isPro == b.isPro
+            && a.isPro == b.isPro && a.learningLanguage == b.learningLanguage
     }
 
     public init(
@@ -112,7 +114,7 @@ public struct Preferences: Sendable, Equatable {
     }
 
     /// Decks the widget and reviews may draw from.
-    public var entitledDecks: [DeckID] { DeckID.entitled(enabled: enabledDecks) }
+    public var entitledDecks: [DeckID] { learningLanguage.decks(enabled: enabledDecks) }
 
     public var effectiveRotation: RotationInterval { rotationInterval.effective(isPro: isPro) }
     public var effectiveTheme: WidgetThemeID { theme.effective(isPro: isPro) }
@@ -139,6 +141,7 @@ public struct Preferences: Sendable, Equatable {
         }
         p.isPro = try ProEntitlement.isPro(db: db)
         p.loadedPro = p.isPro
+        p.learningLanguage = try LearningLanguage.current(db: db)
         return p
     }
 

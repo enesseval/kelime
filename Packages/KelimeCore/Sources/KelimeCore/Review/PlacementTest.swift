@@ -23,7 +23,7 @@ public enum PlacementTest {
         for level in CEFRLevel.allCases {
             let cards = try Card.fetchAll(db, sql: """
                 SELECT c.* FROM card c
-                WHERE c.level = ? AND c.pos <> 'phrase'
+                WHERE c.level = ? AND c.lang = 'en' AND c.pos <> 'phrase'
                   AND EXISTS (SELECT 1 FROM unit_card uc WHERE uc.card_id = c.id)
                 """, arguments: [level]).filter(\.isSingleWord)
             guard cards.count >= perLevel + 3 else { continue }

@@ -165,7 +165,7 @@ public enum ListImport {
     public static func plan(_ parsed: Parsed, level: CEFRLevel, db: Database) throws -> Plan {
         let order = CEFRLevel.allCases
         let target = order.firstIndex(of: level) ?? 0
-        let cards = try Card.filter(!Column("id").like(UserLists.customPrefix + "%")).fetchAll(db)
+        let cards = try Card.filter(Column("lang") == "en" && !Column("id").like(UserLists.customPrefix + "%")).fetchAll(db)
         var byWord: [String: [Card]] = [:]
         for card in cards { byWord[card.word.trimmingCharacters(in: .whitespaces).lowercased(), default: []].append(card) }
         var matched: [Card] = [], custom: [Entry] = [], noMeaning: [String] = []

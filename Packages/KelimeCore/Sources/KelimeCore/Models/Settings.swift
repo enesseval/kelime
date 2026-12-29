@@ -19,6 +19,12 @@ public enum SettingKey: String, CaseIterable, Sendable {
     case isPro = "is_pro"
     case onboardingDone = "onboarding_done"
     case contentVersion = "content_version"
+    /// The German words' own content version, and how many of them are free.
+    case germanContentVersion = "content_version_de"
+    case germanFreeCount = "german_free_count"
+    /// `LearningLanguage`, and the language picked in Oyna when both are learned.
+    case learningLanguage = "learning_language"
+    case playLanguage = "play_language"
     case widgetBannerDismissed = "widget_banner_dismissed"
     /// "YYYY-MM-DD|solved|total" for today's daily puzzle; the large widget shows it.
     case dailyPuzzleSummary = "daily_puzzle_summary"

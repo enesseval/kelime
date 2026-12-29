@@ -45,7 +45,23 @@ public enum WidgetQueue {
         }
         try pruneHistory(before: currentSlot, db: db)
 
-        let existing = Set(future.map(\.slotStart)).intersection(wantedSet)
+        // Locked German words leave the queue: now without Pro, or from the moment a running
+        // trial ends.
+        let paid = try German.paidIDs(db: db)
+        var lockedFrom = now
+        if try Settings.bool(.isPro, in: db) {
+            lockedFrom = .distantFuture
+        } else if let end = try Settings.int(.trialEnd, in: db), ProEntitlement.isTrialOpen(end, now: now) {
+            lockedFrom = Date(timeIntervalSince1970: Double(end))
+        }
+        func locked(_ cardID: String, at slot: Date) -> Bool {
+            paid.contains(cardID) && (lockedFrom <= now || slot >= lockedFrom)
+        }
+        for entry in future where wantedSet.contains(entry.slotStart) && locked(entry.cardID, at: entry.slotStart) {
+            try entry.delete(db)
+        }
+
+        let existing = Set(future.filter { !locked($0.cardID, at: $0.slotStart) }.map(\.slotStart)).intersection(wantedSet)
         let missing = wanted.filter { !existing.contains($0) }
         if !missing.isEmpty {
             var candidates = try CardQueries.candidates(in: prefs.entitledDecks, on: clock.today, content: prefs.widgetContent, db: db)
@@ -59,7 +75,8 @@ public enum WidgetQueue {
                     sql: "SELECT card_id FROM widget_queue WHERE slot_start < ? ORDER BY slot_start DESC LIMIT ?",
                     arguments: [slot, WidgetScheduler.recentWindow]
                 )
-                guard let cardID = WidgetScheduler.pick(from: candidates, recent: recent, now: slot, using: &rng),
+                let open = paid.isEmpty ? candidates : candidates.filter { !locked($0.cardID, at: slot) }
+                guard let cardID = WidgetScheduler.pick(from: open, recent: recent, now: slot, using: &rng),
                       let card = try Card.fetchOne(db, key: cardID)
                 else { continue }
                 let options = try CardQueries.quizOptions(for: card, optionCount: quizOptionCount, db: db, using: &rng)

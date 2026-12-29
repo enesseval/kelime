@@ -37,9 +37,11 @@ public enum StatsQueries {
         let today = clock.today
         let start = weekStart(for: today)
         let end = start.adding(days: 6)
-        let learned = try Int.fetchOne(db, sql: """
-            SELECT COUNT(*) FROM card_state WHERE state = ? AND last_answered_on BETWEEN ? AND ?
-            """, arguments: [LearningState.learned, start, end]) ?? 0
+        let codes = try LearningLanguage.current(db: db).codes
+        let learned = try Int.fetchOne(db, SQLRequest<Int>("""
+            SELECT COUNT(*) FROM card_state WHERE state = \(LearningState.learned) AND last_answered_on BETWEEN \(start) AND \(end)
+              AND card_id NOT IN (SELECT id FROM card WHERE lang NOT IN \(codes))
+            """)) ?? 0
         let struggling = try Mistakes.count(db: db)
         // The same days the streak counts: a finished round, a solved crossword word or a game.
         let reviewedDays = try Set(LocalDate.fetchAll(db, sql: """

@@ -11,6 +11,16 @@ public enum DeckID: String, Codable, Sendable, CaseIterable {
     case yds = "YDS"
     case yokdil = "YÖKDİL"
     case ielts = "IELTS"
+    case almanca = "ALMANCA"
+
+    /// The name shown for the deck.
+    public var title: String { self == .almanca ? "Almanca" : rawValue }
+
+    /// The English decks to draw from: the enabled ones without German, or the basic decks
+    /// when nothing English is on.
+    public static func english(_ enabled: [DeckID]) -> [DeckID] {
+        entitled(enabled: enabled.filter { $0 != .almanca })
+    }
 
     /// For level decks, the level they hold.
     public var level: CEFRLevel? {
@@ -21,7 +31,7 @@ public enum DeckID: String, Codable, Sendable, CaseIterable {
         case .b2: .b2
         case .c1: .c1
         case .c2: .c2
-        case .yds, .yokdil, .ielts: nil
+        case .yds, .yokdil, .ielts, .almanca: nil
         }
     }
 
@@ -31,6 +41,7 @@ public enum DeckID: String, Codable, Sendable, CaseIterable {
         case .yds: .yds
         case .yokdil: .yokdil
         case .ielts: .ielts
+        case .almanca: .almanca
         default: nil
         }
     }

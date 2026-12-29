@@ -93,14 +93,17 @@ public enum Mistakes {
             let day: LocalDate = (row["last_answered_on"] as LocalDate?) ?? fallback
             list.append(Entry(cardID: id, enteredOn: day, lastWrongAt: day.startDate(in: .current)))
         }
+        // Words of a language not being learned, and locked ones, leave the reviews and the count.
+        let hidden = try HiddenWords.ids(db: db)
+        list.removeAll { hidden.contains($0.cardID) }
         return list.sorted { ($0.enteredOn.string, $0.lastWrongAt, $0.cardID) < ($1.enteredOn.string, $1.lastWrongAt, $1.cardID) }
     }
 
     /// The size of that list: the number Bugün calls "zorlanılan".
     public static func count(db: Database) throws -> Int {
-        try Int.fetchOne(db, sql: """
-            SELECT COUNT(*) FROM (SELECT card_id FROM mistake UNION SELECT card_id FROM card_state WHERE state = 'struggling')
-            """) ?? 0
+        let ids = try String.fetchAll(db, sql: "SELECT card_id FROM mistake UNION SELECT card_id FROM card_state WHERE state = 'struggling'")
+        let hidden = try HiddenWords.ids(db: db)
+        return hidden.isEmpty ? ids.count : ids.filter { !hidden.contains($0) }.count
     }
 
     /// The words a round draws from: Pro, all; free, the oldest 10.

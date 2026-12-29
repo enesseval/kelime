@@ -19,6 +19,7 @@ Temel düşünce: Almanca ayrı bir uygulama hâli değil, YDS gibi **bir deste*
 - Almancanın kendi sürüm anahtarı vardır (`contentVersionDE`). **İngilizce içerik aktarımı `lang = 'de'` kartları silmez**, Almanca aktarımı da
   İngilizceye ve kullanıcının kendi kelimelerine dokunmaz. Bunun testi iki tarafta da şart (bugünkü kod dosyada olmayan kartı siliyor).
 - 1.5'te Almanca uzaktan güncellenmez.
+- `almanca.json` olmayan bir build, cihazdaki Almanca kartları siler ve Almanca destesini kapatır; ilerleme (`card_state`) kalır.
 
 ## 2. Deste ve dil ayrımı
 
@@ -32,6 +33,8 @@ Temel düşünce: Almanca ayrı bir uygulama hâli değil, YDS gibi **bir deste*
 - Almanca açıkken İngilizce desteler kapatılabilir: yalnız Almanca seçiliyse widget ve Hızlı Tekrar yalnız Almanca gösterir.
   Boş seçimde bugünkü İngilizce varsayılan geri gelir. İkisi açıksa karışık gelir.
 - Almanca kelimeler 1.5'te kendi listelere eklenemez, paylaşılamaz ve dışa aktarılmaz (düğme görünmez).
+- Almanca kartlara "kelimeyi yaz" ya da harf kutulu soru gelmez; Hızlı Tekrar ve Yanlışlarım'da hep şıklı sorulur
+  (ä/ö/ü/ß klavyede ve harf kutularında yok).
 
 ## 3. Ücretsiz ve Pro
 
@@ -109,3 +112,14 @@ Neden: amacı Almanca olan kullanıcı İngilizce görmemeli. Almanca yalnız bi
   - Aynı kural bütün önizlemelerde (ilk açılış, ayarlar, Yenilikler): gerçekte olamayacak bir yerleşim gösterilmez.
 - **Ölçüm:** `onboarding` bitiş sinyaline `language`; değişince `language.changed` {`to`}.
 - **Test:** `de` seçiliyken her havuz ve ekran metninde İngilizce kart olmadığı; `en` ve dosyasız durumda her şeyin 1.4.4 ile aynı olduğu; en→de→en ilerleme ve desteler; ücretsiz `de` ile 30 günün bulmacaları üretilebiliyor.
+
+## iOS notu
+
+- Almancanın açık olup olmadığı desteden değil, `learning_language` ayarından okunur (8. bölüm): `enabled_decks` hiç
+  değişmez, `de`'de İngilizce desteler ve kendi listeler yalnız devre dışı sayılır (liste anahtarları kapatılmaz),
+  geri dönünce aynen gelir. `ALMANCA` `enabled_decks` içinde saklanmaz.
+- `position` 0'dan sayılır; ücretsiz olan `position < freeCount`.
+- `en`'de Bahçe, Yanlışlarım ve sayaçlar yalnız İngilizcedir (Almanca sayfasından bakılan kelime İngilizce ekranlara
+  karışmaz). Kelimeler'de arama yazılınca Almancanın bütün listesi de aranır.
+- Süresi dolacak deneme: widget sırasında deneme bitişinden sonraki saatlere kilitli kelime konmaz.
+

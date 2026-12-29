@@ -8,6 +8,7 @@ public enum PartOfSpeech: String, Codable, Sendable, CaseIterable {
     case adverb = "adv"
     case preposition = "prep"
     case conjunction = "conj"
+    case pronoun = "pron"
     /// A phrase card ("How much is it?"), not a single word.
     case phrase
 
@@ -20,6 +21,7 @@ public enum PartOfSpeech: String, Codable, Sendable, CaseIterable {
         case .adverb: "zarf"
         case .preposition: "edat"
         case .conjunction: "bağlaç"
+        case .pronoun: "zamir"
         case .phrase: "kalıp"
         }
     }
@@ -68,6 +70,8 @@ public enum DeckTag: String, Codable, Sendable, CaseIterable, DatabaseValueConve
     case yds
     case yokdil
     case ielts
+    /// The German words of `Content/almanca.json`.
+    case almanca
 }
 
 /// One vocabulary card. Read-only content imported from `Content/cards.json`.
@@ -84,10 +88,24 @@ public struct Card: Codable, Sendable, Hashable, Identifiable {
     public var note: String?
     /// Other senses beyond the main one, or nil.
     public var senses: [CardSense]?
+    /// "en" for every card of `cards.json` and the learner's own words, "de" for German ones.
+    public var lang: String
+    /// German nouns: "der", "die" or "das"; `word` is written without it.
+    public var article: String?
+    /// German nouns: the plural without its article.
+    public var plural: String?
+    /// German nouns that only exist in the plural.
+    public var pluralOnly: Bool?
+    /// The topic heading of a German word.
+    public var topic: String?
+    /// A German word's place in its file; the first ones are free.
+    public var position: Int?
 
     public init(
         id: String, word: String, pos: PartOfSpeech, level: CEFRLevel, tr: [String],
-        exampleEN: String, exampleTR: String, note: String? = nil, senses: [CardSense]? = nil
+        exampleEN: String, exampleTR: String, note: String? = nil, senses: [CardSense]? = nil,
+        lang: String = "en", article: String? = nil, plural: String? = nil, pluralOnly: Bool? = nil,
+        topic: String? = nil, position: Int? = nil
     ) {
         self.id = id
         self.word = word
@@ -98,7 +116,21 @@ public struct Card: Codable, Sendable, Hashable, Identifiable {
         self.exampleTR = exampleTR
         self.note = note
         self.senses = senses
+        self.lang = lang
+        self.article = article
+        self.plural = plural
+        self.pluralOnly = pluralOnly
+        self.topic = topic
+        self.position = position
     }
+
+    public var isGerman: Bool { lang == German.language }
+
+    /// The word as it is shown, asked and spoken: a German noun with its article ("der Schlüssel").
+    public var displayWord: String { article.map { "\($0) \(word)" } ?? word }
+
+    /// "die Schlüssel" for a German noun with a plural.
+    public var displayPlural: String? { plural.map { "die \($0)" } }
 
     /// Meanings joined for display: "isteksiz, gönülsüz".
     public var meaning: String { tr.joined(separator: ", ") }
@@ -112,9 +144,55 @@ public struct Card: Codable, Sendable, Hashable, Identifiable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, word, pos, level, tr, note, senses
+        case id, word, pos, level, tr, note, senses, lang, article, plural, topic, position
+        case pluralOnly = "plural_only"
         case exampleEN = "example_en"
         case exampleTR = "example_tr"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        word = try c.decode(String.self, forKey: .word)
+        pos = try c.decode(PartOfSpeech.self, forKey: .pos)
+        level = try c.decode(CEFRLevel.self, forKey: .level)
+        // The German file may write a single meaning as plain text.
+        if let one = try? c.decode(String.self, forKey: .tr), !one.hasPrefix("[") {
+            tr = [one]
+        } else {
+            tr = try c.decode([String].self, forKey: .tr)
+        }
+        exampleEN = try c.decode(String.self, forKey: .exampleEN)
+        exampleTR = try c.decode(String.self, forKey: .exampleTR)
+        note = try c.decodeIfPresent(String.self, forKey: .note)
+        senses = try c.decodeIfPresent([CardSense].self, forKey: .senses)
+        lang = try c.decodeIfPresent(String.self, forKey: .lang) ?? "en"
+        article = try c.decodeIfPresent(String.self, forKey: .article)
+        plural = try c.decodeIfPresent(String.self, forKey: .plural)
+        pluralOnly = try c.decodeIfPresent(Bool.self, forKey: .pluralOnly)
+        topic = try c.decodeIfPresent(String.self, forKey: .topic)
+        position = try c.decodeIfPresent(Int.self, forKey: .position)
+    }
+
+    /// English cards are written as before: the German fields and "en" are left out, so shared
+    /// lists and the account copy do not change.
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(word, forKey: .word)
+        try c.encode(pos, forKey: .pos)
+        try c.encode(level, forKey: .level)
+        try c.encode(tr, forKey: .tr)
+        try c.encode(exampleEN, forKey: .exampleEN)
+        try c.encode(exampleTR, forKey: .exampleTR)
+        try c.encodeIfPresent(note, forKey: .note)
+        try c.encodeIfPresent(senses, forKey: .senses)
+        if lang != "en" { try c.encode(lang, forKey: .lang) }
+        try c.encodeIfPresent(article, forKey: .article)
+        try c.encodeIfPresent(plural, forKey: .plural)
+        try c.encodeIfPresent(pluralOnly, forKey: .pluralOnly)
+        try c.encodeIfPresent(topic, forKey: .topic)
+        try c.encodeIfPresent(position, forKey: .position)
     }
 }
 

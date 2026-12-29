@@ -198,9 +198,11 @@ final class AppModel {
         if !DevTools.isAvailable { DevClock.dayOffset = 0 }
         phase = .launching(step: .openDatabase, progress: 0)
         let contentURL = Bundle.main.url(forResource: "cards", withExtension: "json", subdirectory: "Content")
+        // Not in the repository: a build without the file has no German at all.
+        let germanURL = Bundle.main.url(forResource: "almanca", withExtension: "json", subdirectory: "Content")
         do {
             let downloaded = (try? AppConfig.sharedContainerURL()).map(ContentUpdater.downloadedURL(in:))
-            let db = try await AppBootstrap.run(contentURL: contentURL, downloadedURL: downloaded, progress: { step, progress in
+            let db = try await AppBootstrap.run(contentURL: contentURL, downloadedURL: downloaded, germanURL: germanURL, progress: { step, progress in
                 Task { @MainActor [weak self] in
                     guard let self, case .launching = self.phase else { return }
                     self.phase = .launching(step: step, progress: progress)

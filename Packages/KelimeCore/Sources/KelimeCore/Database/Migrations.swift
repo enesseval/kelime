@@ -206,6 +206,19 @@ enum Migrations {
                 """)
         }
 
+        migrator.registerMigration("v10") { db in
+            // 1.5: German words. Everything already in the table is English.
+            try db.alter(table: "card") { t in
+                t.add(column: "lang", .text).notNull().defaults(to: "en")
+                t.add(column: "article", .text)
+                t.add(column: "plural", .text)
+                t.add(column: "plural_only", .boolean)
+                t.add(column: "topic", .text)
+                t.add(column: "position", .integer)
+            }
+            try db.create(index: "card_on_lang", on: "card", columns: ["lang"])
+        }
+
         return migrator
     }
 }

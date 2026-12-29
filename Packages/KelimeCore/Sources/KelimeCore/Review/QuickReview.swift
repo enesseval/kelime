@@ -16,7 +16,7 @@ public struct ReviewQuestion: Sendable, Equatable, Identifiable {
 
     public var kicker: String {
         switch kind {
-        case .meaning: "BU KELİMENİN İNGİLİZCESİ"
+        case .meaning: card.isGerman ? "BU KELİMENİN ALMANCASI" : "BU KELİMENİN İNGİLİZCESİ"
         case .write: "KELİMEYİ YAZ"
         }
     }
@@ -31,7 +31,7 @@ public struct ReviewQuestion: Sendable, Equatable, Identifiable {
     /// Whether `answer` is correct. Letters compare with ASCII uppercasing, never the device
     /// locale (Turkish would turn "i" into "İ").
     public func isCorrect(_ answer: String) -> Bool {
-        Self.asciiUpper(answer.trimmingCharacters(in: .whitespaces)) == Self.asciiUpper(card.word)
+        Self.asciiUpper(answer.trimmingCharacters(in: .whitespaces)) == Self.asciiUpper(card.displayWord)
     }
 
     /// What went wrong in a typed answer, in Turkish, when it was close: one letter off, two
@@ -74,25 +74,25 @@ public enum QuickReview {
     public static let maxWriteLength = 9
 
     /// Every word of the source with its score and when it was last seen.
-    static func scoredWords(db: Database, deck: DeckID? = nil) throws -> [ScoredWord] {
+    static func scoredWords(db: Database, deck: DeckID? = nil, language: String? = nil) throws -> [ScoredWord] {
         let prefs = try Preferences.load(db)
         let source: SQL?
         if let deck {
             source = CardQueries.deckFilter([deck])
         } else {
-            source = try CardQueries.sourceFilter(prefs.entitledDecks, db: db)
+            source = try CardQueries.sourceFilter(prefs.entitledDecks, language: language, db: db)
         }
         guard let filter = source else { return [] }
         return try Row.fetchAll(db, SQLRequest<Row>("""
             SELECT c.id, COALESCE(s.score, 1) AS score,
                    MAX(COALESCE(s.last_answered_on, ''), COALESCE(substr(s.last_shown_at, 1, 10), '')) AS seen
             FROM card c LEFT JOIN card_state s ON s.card_id = c.id
-            WHERE \(filter)
+            WHERE \(filter) AND \(CardQueries.inLanguages(language.map { [$0] } ?? ["en", German.language]))
             """)).map { ScoredWord(id: $0["id"], score: $0["score"], lastSeen: $0["seen"] ?? "") }
     }
 
     /// Card ids in study order by word score (docs/V1_4_3_PLAN.md section 10.2): 7 of every 10
-    /// from the lowest scores, 3 from the higher ones. The games draw from this; Quick Review
+    /// from the lowest scores, 3 from the higher ones. The games draw from this, in the language being played; Quick Review
     /// uses `makeQuestions`, which also keeps the last two rounds out. `today` is kept for
     /// callers; the score already carries what was due.
     public static func orderedCardIDs(
@@ -102,7 +102,7 @@ public enum QuickReview {
         excluding: Set<String> = [],
         using rng: inout some RandomNumberGenerator
     ) throws -> [String] {
-        let words = try scoredWords(db: db, deck: deck).filter { !excluding.contains($0.id) }
+        let words = try scoredWords(db: db, deck: deck, language: try LearningLanguage.playCode(db: db)).filter { !excluding.contains($0.id) }
         return RoundSelection.order(words, using: &rng)
     }
 
@@ -170,7 +170,8 @@ public enum QuickReview {
         var questions: [ReviewQuestion] = []
         for (index, id) in ids.enumerated() {
             guard let card = cards[id] else { continue }
-            if index % 3 == 1 && card.isSingleWord && card.word.count <= maxWriteLength {
+            // German words are always asked with options: the typed question is for English spelling.
+            if index % 3 == 1 && !card.isGerman && card.isSingleWord && card.word.count <= maxWriteLength {
                 questions.append(ReviewQuestion(card: card, kind: .write))
             } else {
                 let options = try CardQueries.quizOptions(for: card, optionCount: optionCount, db: db, using: &rng)

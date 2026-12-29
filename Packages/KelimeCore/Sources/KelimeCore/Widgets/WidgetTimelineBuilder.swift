@@ -134,15 +134,17 @@ public enum WidgetTimelineBuilder {
         try ReviewLog.filter(Column("answered_on") == day).fetchCount(db)
     }
 
-    /// Struggling cards, most recently answered first.
-    public static func strugglingCards(db: Database, limit: Int) throws -> [Card] {
-        try Card.fetchAll(db, sql: """
+    /// Struggling cards, most recently answered first; only words of the learned language, or
+    /// of `language`, and no locked ones.
+    public static func strugglingCards(db: Database, limit: Int, language: String? = nil) throws -> [Card] {
+        let hidden = try HiddenWords.ids(db: db)
+        let cards = try Card.fetchAll(db, sql: """
             SELECT c.* FROM card c
             JOIN card_state s ON s.card_id = c.id
             WHERE s.state = ?
             ORDER BY s.last_answered_on DESC, c.word
-            LIMIT ?
-            """, arguments: [LearningState.struggling, limit])
+            """, arguments: [LearningState.struggling])
+        return Array(cards.filter { !hidden.contains($0.id) && (language == nil || $0.lang == language) }.prefix(limit))
     }
 
     /// Ring snapshots: today's count now, and a reset entry at the next local midnight.
@@ -184,7 +186,7 @@ public enum WidgetActions {
               entry.quizAnswer == nil,
               let card = try Card.fetchOne(db, key: cardID)
         else { return nil }
-        let correct = option == card.word
+        let correct = option == card.displayWord
         try WidgetQueue.recordQuizAnswer(option, slotStart: entry.slotStart, db: db)
         try Settings.set(.quizAnsweredAt, String(clock.now.timeIntervalSince1970), in: db)
         try LearningStore.record(.answered(correct: correct), cardID: cardID, source: .widget, clock: clock, db: db)
@@ -201,7 +203,7 @@ public enum WidgetActions {
             guard entry.cardID == cardID, entry.quizAnswer == nil else { return nil }
             try WidgetQueue.recordQuizAnswer(option, slotStart: slotStart, db: db)
         }
-        let correct = option == card.word
+        let correct = option == card.displayWord
         try LearningStore.record(.answered(correct: correct), cardID: cardID, source: .widget, clock: clock, db: db)
         return correct
     }

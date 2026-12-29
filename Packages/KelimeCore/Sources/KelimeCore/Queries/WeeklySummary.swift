@@ -35,9 +35,11 @@ extension WeeklySummary {
 
     public static func week(starting start: LocalDate, db: Database, clock: AppClock) throws -> WeeklySummary {
         let end = start.adding(days: 6)
+        let code = try LearningLanguage.current(db: db).countCode
         let learned = try Int.fetchOne(db, sql: """
             SELECT COUNT(*) FROM card_state WHERE state = ? AND last_answered_on BETWEEN ? AND ?
-            """, arguments: [LearningState.learned, start, end]) ?? 0
+              AND card_id NOT IN (SELECT id FROM card WHERE lang <> ?)
+            """, arguments: [LearningState.learned, start, end, code]) ?? 0
         let struggling = try Int.fetchOne(db, sql: """
             SELECT COUNT(DISTINCT card_id) FROM review_log WHERE correct = 0 AND answered_on BETWEEN ? AND ?
             """, arguments: [start, end]) ?? 0
@@ -51,8 +53,9 @@ extension WeeklySummary {
         let wordID = try String.fetchOne(db, sql: """
             SELECT r.card_id FROM review_log r JOIN card_state s ON s.card_id = r.card_id
             WHERE r.correct = 0 AND r.answered_on <= ? AND s.state = ? AND s.last_answered_on BETWEEN ? AND ?
+              AND r.card_id NOT IN (SELECT id FROM card WHERE lang <> ?)
             GROUP BY r.card_id ORDER BY COUNT(*) DESC, r.card_id LIMIT 1
-            """, arguments: [end, LearningState.learned, start, end])
+            """, arguments: [end, LearningState.learned, start, end, code])
         let days = try Set(LocalDate.fetchAll(db, sql: "SELECT day FROM streak_day WHERE day <= ?", arguments: [end]))
         let streak = Streak.compute(days: days, today: end, freezesPerWeek: Streak.freezes(isPro: try ProEntitlement.isPro(db: db, now: clock.now))).current
         return WeeklySummary(

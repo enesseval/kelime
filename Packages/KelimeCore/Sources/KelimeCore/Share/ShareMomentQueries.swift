@@ -4,7 +4,10 @@ import GRDB
 /// The numbers the share moments read from the database.
 public enum ShareMomentQueries {
     public static func totalLearned(db: Database) throws -> Int {
-        try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM card_state WHERE state = 'learned'") ?? 0
+        let code = try LearningLanguage.current(db: db).countCode
+        return try Int.fetchOne(db, sql: """
+            SELECT COUNT(*) FROM card_state WHERE state = 'learned' AND card_id NOT IN (SELECT id FROM card WHERE lang <> ?)
+            """, arguments: [code]) ?? 0
     }
 
     /// The exam list of the goal (YDS when the YDS list is on and no goal was picked) and the
