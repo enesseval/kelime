@@ -66,19 +66,27 @@ dokunulur.
 Kuralların tamamı `docs/V1_5_PLAN.md`; burada yalnız durum tutulur. Kelime dosyası `almanca.json` repoya girmez.
 
 - 1. İçerik dosyası, migration, aktarım (plan 1). iOS [ ] Android [x]
-- 2. Deste ve dil ayrımı (plan 2). iOS [ ] Android [ ]
-- 3. İlk 100 ücretsiz, kalan Pro (plan 3). iOS [ ] Android [ ]
-- 4. Ekranlar, seslendirme, arama, Yenilikler (plan 4). iOS [ ] Android [ ]
-- 5. Pro sayfası (plan 5). iOS [ ] Android [ ]
-- 6. Ölçüm (plan 6). iOS [ ] Android [ ]
+- 2. Deste ve dil ayrımı (plan 2). iOS [ ] Android [x]
+- 3. İlk 100 ücretsiz, kalan Pro (plan 3). iOS [ ] Android [x]
+- 4. Ekranlar, seslendirme, arama, Yenilikler (plan 4). iOS [ ] Android [x]
+- 5. Pro sayfası (plan 5). iOS [ ] Android [x]
+- 6. Ölçüm (plan 6). iOS [ ] Android [x]
 
 Android notu (29.12):
-- 1 gerçek dosyayla henüz denenmedi (dosya Windows'ta yok); testler uydurma kelimelerle. `tr` metin ya da liste olabilir.
-- 2'nin veri kısmı hazır (bütün İngilizce havuzları, aynı dilden ve aynı türden şık, isimde artikelli şık); liste/paylaşım
-  düğmeleri ekranlarla birlikte yapılacak, kutu o yüzden açık.
-- Hızlı Tekrar'da Almanca kartlara "kelimeyi yaz" sorusu gelmez, hep şıklı (klavyede ve harf kutularında umlaut yok).
-  iOS da aynısını yapmalı; yapmayacaksa lead söylesin.
+- Gerçek `almanca.json` ile henüz denenmedi; testler ve cihaz denemesi uydurma kelimelerle. `tr` metin ya da liste olabilir.
+- Hızlı Tekrar'da Almanca kartlara "kelimeyi yaz" sorusu gelmez, hep şıklı.
+- "İngilizce de kalsın mı?" anahtar ilk açıldığında sorulur. "Yalnız Almanca" kendi listeleri de kapatır.
+- Plan metninde olmayan, iOS'un aynısını kullanması istenen yazılar:
+  - kilitli kelime ayrıntısı: "Bu kelime Pro'da." + "Pro'ya bak"
+  - `german` sebebinin alt başlığı, dosya yoksa: "Almanca kelimelerin tamamı Pro ile açılır."
+  - Pro sayfasında sebebe göre ilk madde: paylaşım "Listeni linkle paylaş", keşfet "Keşfet'ten hazır listeler", kişisel
+    bulmaca "Sana özel bulmaca", sınav planı "Sınav planı: güne göre kelime hedefi", bahçe "Gece ve Sonbahar bahçe
+    temaları", yanlışlar "Zorlandığın kelimelerin hepsini tekrar et"; liste ve arşiv "Sınırsız…" maddesini, sıklık
+    "Günde 24'e…" maddesini başa alır.
+  - küçük yasal notlar Play'e göre (`PaywallText.legal`).
+- `trialEnded` sebebinde başlık ve alt başlık bugünkü gibi.
 - Dosyasız bir build, cihazdaki Almanca kartları siler ve Almanca destesini kapatır; ilerleme (`card_state`) kalır.
+- Cihazda denenmedi: widget'ta uzun Almanca kelime, Almanca ses ve sessiz cihaz, deneme hakkı olan fiyatlar.
 
 ### 2026-12-25 · 1.4.4 ekleri: kampanya kartı, widget hatırlatması ve ödülü, YDS fiyatı (kullanıcı kararı)
 
