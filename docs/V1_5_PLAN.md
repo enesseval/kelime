@@ -155,6 +155,12 @@ Almancalı hâl `1.5-almanca-yedek` etiketinde durur; çok dilli iş yetişmezse
   - Birden çok ek dil varken Pro alt başlığı: **"İngilizce ücretsiz. Pro ile diğer diller de tamamen açılır."**
   - Yenilikler sayfası tek sayfadır ve kayıttan yazılır: tek ek dilde bugünkü "Almanca geldi"; birden çoksa başlık **"Yeni diller geldi"**, altında dillerin adları, sonra **"Her birinde ilk 100 kelime ücretsiz."**, düğme **"Dil seç"** (Profil › Öğrendiğim diller). Bir kez çıkar.
   - `DeckID` sabit listesinde ek dil bulunmaz; dil desteleri kayıttan gelir, `ALMANCA` kimliği veritabanında aynen kalır.
+- **Yeni içerik alanları (iki platform aynı):**
+  - `reading` (isteğe bağlı metin): Latin harfi olmayan dillerde Türkçe harflerle okunuş. Kelimenin altında küçük ve ikincil renkte: kelime kartı, detay, Hızlı Tekrar, listeler ve yer varsa widget. Alan yoksa hiçbir şey çizilmez. Arama okunuşu da bulur ("spasibo"). Soru şıklarında okunuş gösterilmez.
+  - Artikel `'` ile bitiyorsa kelimeyle arasına boşluk konmaz: `l'` + `eau` = "l'eau"; `la` + `rue` = "la rue".
+  - Latin harfi olmayan dilde bulmaca ve harf isteyen oyunlar kapalıdır (kayıt satırı); bir dil sağdan sola yazılıyorsa bu da kayıt satırındadır ve yalnız o dilin kelimesi ve örneği sağdan sola çizilir, ekranın geri kalanı değişmez.
+- **"Ses ve hız" satırı** açık dillerin adını yazar ("İngilizce, Almanca"), "en-US" gibi kod göstermez.
+- **3. gün sayfasında** değeri 0 olan kutu (seri gibi) çizilmez.
 - **Ölçüm:** `german.*` sinyalleri `lang.*` olur, `language` alanıyla; paywall sebebi `german` → `language`. Almanca için eski adlar yayına çıkmadığından taşıma gerekmez.
 - **Test:** üç uydurma dilli içerikle bütün havuzlar (hiçbir ekranda kapalı dilden kelime yok), eski ayar değerlerinden geçiş, dosyası olmayan dil, bir dil kapanıp açılınca ilerleme. {en} iken her şey 1.4.4 gibi.
 
