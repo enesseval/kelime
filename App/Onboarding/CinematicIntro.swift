@@ -362,6 +362,8 @@ extension LockScreenPhone where Overlay == EmptyView {
 /// current step written under it.
 struct WidgetAddAnimation: View {
     var height: CGFloat = 470
+    var word = "serendipity"
+    var meaning = "mutlu tesadüf"
     @State private var step = 0
 
     static let steps = [
@@ -373,7 +375,7 @@ struct WidgetAddAnimation: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            LockScreenPhone(hour: 21, time: "21:00", word: "serendipity", meaning: "mutlu tesadüf", widget: step == 3, height: height) {
+            LockScreenPhone(hour: 21, time: "21:00", word: word, meaning: meaning, widget: step == 3, height: height) {
                 ZStack(alignment: .bottom) {
                     Color.clear
                     if step == 0 {

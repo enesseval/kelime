@@ -8,7 +8,10 @@ struct OnboardingView: View {
     @Environment(AppModel.self) private var app
 
     enum Step: Int, CaseIterable {
-        case welcome, garden, level, goal, source, widget
+        // `language` comes after `garden` but stands last, so the other steps keep their numbers in the signal.
+        case welcome, garden, level, goal, source, widget, language
+
+        var signalNumber: Int { self == .language ? 8 : rawValue + 1 }
     }
 
     @State private var step: Step = .welcome
@@ -25,6 +28,16 @@ struct OnboardingView: View {
     /// Steps already reported as `onboarding.step`, and whether the placement test was opened.
     @State private var reportedSteps: Set<Step> = []
     @State private var placementOpened = false
+    /// The language question is asked only in a build with German words.
+    @State private var hasGerman = false
+    @State private var language: LearningLanguage = .en
+
+    private var steps: [Step] {
+        var steps: [Step] = [.welcome, .garden]
+        if hasGerman { steps.append(.language) }
+        if language != .de { steps += [.level, .goal] }
+        return steps + [.source, .widget]
+    }
 
     var body: some View {
         ZStack {
@@ -38,6 +51,7 @@ struct OnboardingView: View {
                     switch step {
                     case .welcome: welcome
                     case .garden: gardenIntro
+                    case .language: languagePage
                     case .level: level
                     case .goal: goalPage
                     case .source: sourcePage
@@ -60,7 +74,7 @@ struct OnboardingView: View {
             if old == .level, new == .goal, !placementOpened { Analytics.send(.placementSkipped(at: 0)) }
             ScreenLog.note("onboarding.\(new)")
             guard reportedSteps.insert(new).inserted else { return }
-            Analytics.send(.onboardingStep(new.rawValue + 1, name: "\(new)"))
+            Analytics.send(.onboardingStep(new.signalNumber, name: "\(new)"))
         }
         .task {
             #if DEBUG
@@ -70,6 +84,7 @@ struct OnboardingView: View {
                 step = start
             }
             #endif
+            hasGerman = await app.read { db in try German.isAvailable(db: db) } ?? false
             levels = await app.read { db in try Curriculum.levels(db: db) } ?? [.a1]
             if !levels.contains(choices.level), let first = levels.first { choices.level = first }
         }
@@ -85,14 +100,14 @@ struct OnboardingView: View {
             .accessibilityLabel("Geri")
             Spacer()
             HStack(spacing: 6) {
-                ForEach(Step.allCases.dropFirst(), id: \.self) { s in
+                ForEach(Array(steps.dropFirst().enumerated()), id: \.element) { index, s in
                     Capsule()
-                        .fill(s.rawValue <= step.rawValue ? Palette.accent : Palette.surface2)
+                        .fill(index + 1 <= position ? Palette.accent : Palette.surface2)
                         .frame(width: s == step ? 22 : 8, height: 8)
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Adım \(step.rawValue) / \(Step.allCases.count - 1)"))
+            .accessibilityLabel(Text("Adım \(position) / \(steps.count - 1)"))
             Spacer()
             Color.clear.frame(width: 44, height: 44)
         }
@@ -103,19 +118,64 @@ struct OnboardingView: View {
     /// The sky of each step: dusk while choosing, night for the widget.
     private var skyHour: Double {
         switch step {
-        case .welcome, .garden, .level, .goal, .source: return 18.6
+        case .welcome, .garden, .language, .level, .goal, .source: return 18.6
         case .widget: return 21
         }
     }
 
+    /// The current step's place in this learner's steps (the intro is 0).
+    private var position: Int { steps.firstIndex(of: step) ?? 0 }
+
     private func go(_ delta: Int) {
-        guard var next = Step(rawValue: step.rawValue + delta) else { return }
+        let index = position + delta
+        guard steps.indices.contains(index) else { return }
+        var next = steps[index]
         // An invite code used before this page already says where the learner came from.
         if next == .source, app.invite.claimed {
             OnboardingSource.record(.invite)
-            next = Step(rawValue: next.rawValue + delta) ?? next
+            next = steps.indices.contains(index + delta) ? steps[index + delta] : next
         }
         step = next
+    }
+
+    // MARK: - Language
+
+    private var languagePage: some View {
+        page(title: LearningLanguage.question, subtitle: LearningLanguage.questionHint) {
+            VStack(spacing: 10) {
+                ForEach(LearningLanguage.allCases, id: \.self) { option in
+                    Button { language = option } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(option.title).font(KelimeFont.ui(17, weight: .semibold, relativeTo: .body))
+                                if let subtitle = option.subtitle {
+                                    Text(subtitle).font(KelimeFont.ui(13, relativeTo: .footnote)).foregroundStyle(Palette.ink2)
+                                }
+                            }
+                            Spacer()
+                        }
+                        .foregroundStyle(Palette.ink)
+                        .padding(.horizontal, 18)
+                        .frame(minHeight: 64)
+                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .strokeBorder(language == option ? Palette.accent : Palette.line, lineWidth: language == option ? 2 : 1))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(language == option ? .isSelected : [])
+                }
+            }
+        } footer: {
+            // Saved as it is answered: the last page's preview shows the language picked.
+            Button("Devam") {
+                Task {
+                    await app.setLearningLanguage(language, signal: false)
+                    go(1)
+                }
+            }
+            .buttonStyle(PrimaryButtonStyle(height: 54))
+        }
     }
 
     // MARK: - 4 Goal
@@ -324,7 +384,8 @@ struct OnboardingView: View {
         fittedPage(title: "Widget'ı ekle", subtitle: "En önemli adım bu: kelimeler kilit ekranında görünsün. 30 saniye sürer.") { height in
             VStack(spacing: 10) {
                 // The step caption (about 74 pt) and the home-screen link (44 pt) take the rest.
-                WidgetAddAnimation(height: max(240, height - 128))
+                WidgetAddAnimation(height: max(240, height - 128), word: language == .de ? SampleContent.schluessel.displayWord : "serendipity",
+                                   meaning: language == .de ? SampleContent.schluessel.meaning : "mutlu tesadüf")
                 Button("Ana ekrana eklemek için") { showHomeSteps = true }
                     .font(KelimeFont.ui(14, weight: .semibold, relativeTo: .subheadline))
                     .foregroundStyle(Palette.accent)

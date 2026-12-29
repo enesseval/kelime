@@ -63,6 +63,7 @@ struct QuickReviewView: View {
 
     private func load() async {
         guard session == nil else { return }
+        let topic = model.router.reviewTopic
         let deck = model.router.reviewDeck, today = model.clock.today
         let watering = model.router.waterMode
         let mistakes = model.router.mistakesMode, pro = model.mistakesUnlimited
@@ -77,6 +78,7 @@ struct QuickReviewView: View {
                 let ids = Garden.thirstyIDs(try Garden.plants(db: db, today: today))
                 return try QuickReview.makeQuestions(cardIDs: ids, db: db, using: &rng)
             }
+            if let topic { return try QuickReview.makeQuestions(topic: topic, db: db, using: &rng) }
             return try QuickReview.makeQuestions(db: db, deck: deck, today: today, using: &rng)
         } ?? []
         if questions.isEmpty { dismiss(); return }

@@ -14,8 +14,15 @@ struct TrialSummaryView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = false
+    /// German words in this build, for the Pro list.
+    @State private var german = 0
 
     var body: some View {
+        content
+            .task { german = await app.read { db in try German.count(db: db) } ?? 0 }
+    }
+
+    private var content: some View {
         VStack(spacing: 0) {
             ReadableScrollView {
                 VStack(alignment: .leading, spacing: 22) {
@@ -40,8 +47,8 @@ struct TrialSummaryView: View {
                                 .animation(reduceMotion ? nil : .easeOut(duration: 0.3).delay(Double(index) * 0.05), value: shown)
                         }
                     }
-                    section("Ücretsiz devam eden", items: TrialSummary.freeKept, icon: "checkmark.circle.fill", tint: Palette.green)
-                    section("Pro ile açılan", items: TrialSummary.proUnlocks, icon: "lock.fill", tint: Palette.accent)
+                    section("Ücretsiz devam eden", items: TrialSummary.freeKept(app.learning), icon: "checkmark.circle.fill", tint: Palette.green)
+                    section("Pro ile açılan", items: TrialSummary.proUnlocks(app.learning, german: german), icon: "lock.fill", tint: Palette.accent)
                     Text("Verilerin yerinde, hiçbir şey silinmedi.")
                         .font(KelimeFont.ui(13, relativeTo: .footnote))
                         .foregroundStyle(Palette.ink2.opacity(0.7))

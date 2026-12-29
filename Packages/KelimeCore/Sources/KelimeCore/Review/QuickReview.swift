@@ -164,6 +164,24 @@ public enum QuickReview {
         try questions(for: Array(cardIDs.prefix(questionCount)), db: db, using: &rng)
     }
 
+    /// "Çalış" on a German topic: its open words, struggling and new ones first.
+    public static func makeQuestions(
+        topic: String, db: Database, using rng: inout some RandomNumberGenerator
+    ) throws -> [ReviewQuestion] {
+        let locked = try German.lockedIDs(db: db)
+        let rows = try Row.fetchAll(db, sql: """
+            SELECT c.id, COALESCE(s.state, 'new') AS user_state FROM card c LEFT JOIN card_state s ON s.card_id = c.id
+            WHERE c.lang = 'de' AND c.topic = ? ORDER BY c.position
+            """, arguments: [topic])
+        let ids = rows.map { (id: $0["id"] as String, state: $0["user_state"] as String) }
+            .filter { !locked.contains($0.id) }.shuffled(using: &rng)
+        func rank(_ state: String) -> Int {
+            switch LearningState(rawValue: state) { case .struggling: 0; case .learned: 2; default: 1 }
+        }
+        let ordered = ids.enumerated().sorted { (rank($0.element.state), $0.offset) < (rank($1.element.state), $1.offset) }
+        return try makeQuestions(cardIDs: ordered.map(\.element.id), db: db, using: &rng)
+    }
+
     private static func questions(for ids: [String], db: Database, using rng: inout some RandomNumberGenerator) throws -> [ReviewQuestion] {
         let cards = Dictionary(uniqueKeysWithValues: try Card.fetchAll(db, keys: ids).map { ($0.id, $0) })
 

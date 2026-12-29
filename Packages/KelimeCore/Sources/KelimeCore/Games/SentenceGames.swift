@@ -16,12 +16,20 @@ public enum SentenceTokens {
         if card.exampleTR.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return nil }
         let words = card.exampleEN.components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }
         guard (minWords...maxWords).contains(words.count) else { return nil }
-        let tokens = words.enumerated().map { $0.offset == 0 ? lowerFirst($0.element) : $0.element }
+        // German nouns keep their capital: only a sentence's usual small first words are lowered.
+        let tokens = words.enumerated().map { pair in
+            pair.offset == 0 && (!card.isGerman || germanFirstWords.contains(pair.element)) ? lowerFirst(pair.element) : pair.element
+        }
         guard Set(tokens).count >= 2 else { return nil }
         return tokens
     }
 
     public static func usable(_ card: Card) -> Bool { tokens(card) != nil }
+
+    private static let germanFirstWords: Set<String> = [
+        "Am", "Das", "Der", "Die", "Du", "Ein", "Eine", "Er", "Es", "Heute", "Ich", "Im", "Mein", "Meine", "Morgen",
+        "Wann", "Warum", "Was", "Wie", "Wir", "Wo", "Wer",
+    ]
 
     private static func lowerFirst(_ word: String) -> String {
         guard let first = word.first, first.isUppercase else { return word }

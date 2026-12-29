@@ -73,6 +73,7 @@ public enum ExamGoal {
     /// the old YDS countdown. Once the exam day is over the goal reads as daily; the settings are
     /// not deleted.
     public static func current(db: Database, clock: AppClock = .system) throws -> (exam: DeckID, date: LocalDate?)? {
+        guard try LearningLanguage.current(db: db).hasEnglish else { return nil }
         let date = try Settings.date(.examDate, in: db)
         if let date, date < clock.today { return nil }
         let exam = try Settings.string(.exam, in: db).flatMap(DeckID.init(rawValue:)).flatMap { ExamCountdown.exams.contains($0) ? $0 : nil }

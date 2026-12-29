@@ -19,6 +19,37 @@ public enum LearningLanguage: String, CaseIterable, Sendable, Codable {
     public var hasEnglish: Bool { self != .de }
     public var hasGerman: Bool { self != .en }
 
+    // MARK: Texts (docs/V1_5_PLAN.md §8)
+
+    public var title: String {
+        switch self {
+        case .en: "İngilizce"
+        case .de: "Almanca"
+        case .both: "İkisi de"
+        }
+    }
+
+    /// Under the choice.
+    public var subtitle: String? { self == .de ? "A1 ve A2" : nil }
+
+    public static let question = "Hangi dili öğrenmek istiyorsun?"
+    public static let questionHint = "Sonra Profil'den değiştirebilirsin."
+    public static let settingsSection = "DİL"
+    public static let settingsRow = "Öğrendiğim dil"
+    /// A shared list link opened while only German is learned.
+    public static let englishListMessage = "Bu liste İngilizce. Açmak için Profil'den İngilizceyi de aç."
+    public static let germanAccountLine = "Pro üyeliğin hesabına bağlanır; cihazlarında da açılır."
+    public static let germanProLine = "Almanca kelimelerin tamamı, sana özel bulmaca ve daha fazlası"
+
+    /// "İngilizce" in a text about the learner becomes "Almanca" when only German is learned.
+    public func wording(_ text: String) -> String {
+        // With a suffix the vowels change too: "İngilizceyle" is "Almancayla".
+        guard self == .de else { return text }
+        return text.replacingOccurrences(of: "İngilizceyle", with: "Almancayla")
+            .replacingOccurrences(of: "İngilizcesi", with: "Almancası")
+            .replacingOccurrences(of: "İngilizce", with: "Almanca")
+    }
+
     /// The one language of counters and share texts ("İngilizce kelime" / "Almanca kelime").
     public var countCode: String { self == .de ? German.language : "en" }
 

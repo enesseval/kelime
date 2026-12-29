@@ -3,10 +3,12 @@ import GRDB
 
 /// Words for the games, in the same study order as Quick Review, from the widget's sources.
 public enum GamePool {
-    /// Up to `count` cards. `singleWords` keeps plain A–Z words of `lengths`, for letter grids.
+    /// Up to `count` cards. `singleWords` keeps plain A–Z words of `lengths`; `gridWords` keeps
+    /// the words of Kelime Avı's grid (German ones may have Ä Ö Ü ß).
     public static func cards(
         count: Int,
         singleWords: Bool,
+        gridWords: Bool = false,
         lengths: ClosedRange<Int> = 1...40,
         excluding: Set<String> = [],
         where isEligible: (Card) -> Bool = { _ in true },
@@ -29,6 +31,7 @@ public enum GamePool {
                 guard picked.count < count, let card = byID[id] else { continue }
                 if !isEligible(card) { continue }
                 if singleWords && !(card.isSingleWord && lengths.contains(card.word.count)) { continue }
+                if gridWords && !(card.isGridWord && lengths.contains(card.word.count)) { continue }
                 let key = card.word.lowercased()
                 guard seenWords.insert(key).inserted else { continue }
                 picked.append(card)

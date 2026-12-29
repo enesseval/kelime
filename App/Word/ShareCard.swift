@@ -51,7 +51,7 @@ struct ShareCardView: View {
             Text(card.exampleEN).font(KelimeFont.english(26, italic: true))
             Text(card.exampleTR).font(KelimeFont.ui(18)).foregroundStyle(Palette.ink2).padding(.top, 6)
             Spacer()
-            Text(ShareFooter.text)
+            Text(LearnedWording.apply(ShareFooter.text))
                 .font(KelimeFont.ui(13, weight: .semibold))
                 .foregroundStyle(Palette.ink2)
         }
@@ -179,7 +179,7 @@ struct ShareFrame<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             content
             Spacer(minLength: 0)
-            Text(ShareFooter.text)
+            Text(LearnedWording.apply(ShareFooter.text))
                 .font(KelimeFont.ui(13, weight: .semibold))
                 .foregroundStyle(Palette.ink2)
         }

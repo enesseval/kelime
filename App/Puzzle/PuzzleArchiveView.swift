@@ -10,7 +10,7 @@ struct PuzzleArchiveView: View {
 
     struct Row: Identifiable, Sendable {
         var day: LocalDate
-        var level: CEFRLevel
+        var tag: String
         var solved: Int
         var total: Int
         var completed: Bool
@@ -35,7 +35,7 @@ struct PuzzleArchiveView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(TurkishDate.header(row.day.startDate(in: app.clock.calendar)))
                             .font(KelimeFont.ui(16, weight: .semibold, relativeTo: .body))
-                        Text("\(row.level.rawValue) · \(row.solved)/\(row.total) kelime")
+                        Text("\(row.tag) · \(row.solved)/\(row.total) kelime")
                             .font(KelimeFont.ui(13, relativeTo: .footnote))
                             .foregroundStyle(Palette.ink2)
                     }
@@ -62,9 +62,9 @@ struct PuzzleArchiveView: View {
                 let prefs = try Preferences.load(db)
                 return try (1...30).compactMap { offset -> Row? in
                     let day = clock.today.adding(days: -offset)
-                    guard let (level, puzzle) = try PuzzleLibrary.daily(for: prefs.level, on: day, db: db) else { return nil }
-                    let saved = try PuzzleStore.load(key: DailyPuzzle.key(level: level, day: day), puzzle: puzzle, db: db)
-                    return Row(day: day, level: level, solved: saved.game.solvedCount, total: puzzle.entries.count, completed: saved.completedAt != nil)
+                    guard let (tag, key, puzzle) = try PuzzleLibrary.today(for: prefs.level, on: day, db: db) else { return nil }
+                    let saved = try PuzzleStore.load(key: key, puzzle: puzzle, db: db)
+                    return Row(day: day, tag: tag, solved: saved.game.solvedCount, total: puzzle.entries.count, completed: saved.completedAt != nil)
                 }
             } ?? []
         }

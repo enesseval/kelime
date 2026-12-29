@@ -169,7 +169,7 @@ struct InviteView: View {
                         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
                     .buttonStyle(.plain)
-                    Button("Davet linkini paylaş") { items = [InviteRules.shareText(code: code)] }
+                    Button("Davet linkini paylaş") { items = [LearnedWording.apply(InviteRules.shareText(code: code))] }
                         .buttonStyle(PrimaryButtonStyle(height: 52))
                     if let line = app.invite.status?.line {
                         Text(line)

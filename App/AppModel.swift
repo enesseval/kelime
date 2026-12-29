@@ -32,6 +32,10 @@ final class AppModel {
     }
     /// The exam of the current goal (nil: daily), for the YDS plan's entry points.
     private(set) var goalExam: DeckID?
+    /// The language(s) studied; `en` without German words in the build.
+    private(set) var learning: LearningLanguage = .en {
+        didSet { LearnedWording.learning = learning }
+    }
     /// A message for the main screen's toast, set by sheets that close right after an action.
     var pendingToast: String?
     /// True until the user finishes onboarding.
@@ -211,6 +215,7 @@ final class AppModel {
             })
             // An update that changes the content model starts everyone over once.
             _ = try? await db.writer.write { db in try ProgressReset.resetIfNeeded(db: db) }
+            learning = (try? await db.reader.read { db in try LearningLanguage.current(db: db) }) ?? .en
             showOnboarding = !((try? await db.reader.read { db in try Settings.bool(.onboardingDone, in: db) }) ?? false)
             let earliest = try? await db.reader.read { db in try ShareMomentQueries.earliestDay(db: db) }
             ShareMoments.noteLaunch(today: clock.today, earliest: earliest ?? nil)
@@ -483,12 +488,37 @@ final class AppModel {
         }
     }
 
+    /// Profil › "Öğrendiğim dil" and the onboarding question. Nothing is deleted: the other
+    /// language's decks, lists and progress come back with it.
+    func setLearningLanguage(_ language: LearningLanguage, signal: Bool = true) async {
+        await write(rebuildQueue: true, replaceCurrent: true) { db in
+            try LearningLanguage.set(language, db: db)
+            if language.hasGerman { try Settings.set(.germanAsked, true, in: db) }
+            // The large widget's puzzle picture was the other language's.
+            try Settings.set(.dailyPuzzleSummary, nil as String?, in: db)
+        }
+        learning = language
+        if signal { Analytics.signal("language.changed", ["to": language.rawValue]) }
+    }
+
+    /// Oyna's "İngilizce | Almanca" for someone learning both.
+    func setPlayLanguage(_ code: String) async {
+        await write(rebuildQueue: false) { db in
+            try LearningLanguage.setPlayCode(code, db: db)
+            try GermanPuzzle.keepToday(clock: .system, db: db)
+            try Settings.set(.dailyPuzzleSummary, nil as String?, in: db)
+        }
+    }
+
     // MARK: - Own lists
 
     /// Pro, as the purchase manager knows it (false while Pro is not on sale).
     var isPro: Bool { purchases.isPro }
 
     func refreshGoal() async {
+        learning = await read { db in try LearningLanguage.current(db: db) } ?? .en
+        // Keşfet is other people's English lists.
+        if learning == .de && router.tab == .discover { router.tab = .today }
         let clock = clock
         goalExam = (await read { db in try ExamGoal.current(db: db, clock: clock)?.exam }) ?? nil
     }
@@ -615,6 +645,7 @@ final class AppModel {
     func importList(from url: URL) async -> String {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        if learning == .de { return LearningLanguage.englishListMessage }
         guard let data = try? Data(contentsOf: url), let shared = try? SharedList.decode(data) else {
             return "Bu dosya bir kelime listesi değil"
         }
@@ -634,7 +665,7 @@ final class AppModel {
         // The level may have changed: the word on the widget now must come from the new course too.
         await WidgetRefresher.rebuild(database, includingCurrent: true)
         dataVersion += 1
-        UsageCounter.count(.onboardingDone)
+        UsageCounter.count(.onboardingDone, parameters: ["language": learning.rawValue])
         if choices.reminderMinutes != nil { await rescheduleReminder() }
         showOnboarding = false
     }

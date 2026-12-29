@@ -90,14 +90,14 @@ public struct WordSearch: Sendable, Equatable {
         var grid = [[Character?]](repeating: [Character?](repeating: nil, count: size), count: size)
         var placements: [Placement] = []
         let shuffled = cards
-            .filter { $0.isSingleWord && $0.word.count >= 3 && $0.word.count <= size }
+            .filter { $0.isGridWord && $0.word.count >= 3 && $0.word.count <= size }
             .shuffled(using: &rng)
         let chosen = shuffled.prefix(wordCount).sorted { ($0.word.count, $1.id) > ($1.word.count, $0.id) }
         let queue = chosen + shuffled.dropFirst(wordCount)
         var used: [Direction: Int] = [:]
         var straight = 0
         for card in queue where placements.count < wordCount {
-            let letters = Array(card.word.uppercased(with: Locale(identifier: "en_US_POSIX")))
+            let letters = card.gridLetters
             var spots: [Direction: [Point]] = [:]
             for direction in Direction.allCases {
                 let step = direction.step
@@ -135,7 +135,8 @@ public struct WordSearch: Sendable, Equatable {
         }
         guard placements.count >= 3 else { return nil }
         // All 26 letters: a missing one (Q, W, X) would give away any word that contains it.
-        let alphabet = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+        // German rounds fill with Ä Ö Ü ß too, or those letters would give their words away.
+        let alphabet = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ" + (chosen.contains(where: \.isGerman) ? "ÄÖÜß" : ""))
         let filled = grid.map { row in row.map { $0 ?? alphabet.randomElement(using: &rng)! } }
         return WordSearch(size: size, grid: filled, placements: placements)
     }
@@ -187,7 +188,7 @@ public enum WordSearchRound {
     ) throws -> (game: WordSearch, memory: [[String]])? {
         let recent = try recent(db: db)
         return try build(recent: recent, size: size, fetch: { excluded, rng in
-            try GamePool.cards(count: poolSize, singleWords: true, lengths: 3...(size - 1), excluding: excluded, db: db, today: today, using: &rng)
+            try GamePool.cards(count: poolSize, singleWords: false, gridWords: true, lengths: 3...(size - 1), excluding: excluded, db: db, today: today, using: &rng)
         }, using: &rng)
     }
 }

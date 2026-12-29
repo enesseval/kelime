@@ -12,6 +12,8 @@ struct SettingsData: Sendable {
     var lockCountdown: Bool
     var reminderMinutes: Int?
     var speechRate: Float
+    /// No German in this build: no language row.
+    var hasGerman: Bool
 
     static func load(db: Database) throws -> SettingsData {
         SettingsData(
@@ -20,7 +22,8 @@ struct SettingsData: Sendable {
             exam: try ExamGoal.current(db: db),
             lockCountdown: try Settings.bool(.examCountdownOn, in: db),
             reminderMinutes: try Settings.int(.reminderTime, in: db),
-            speechRate: try Settings.string(.speechRate, in: db).flatMap(Float.init) ?? 0.9
+            speechRate: try Settings.string(.speechRate, in: db).flatMap(Float.init) ?? 0.9,
+            hasGerman: try German.isAvailable(db: db)
         )
     }
 }
@@ -47,7 +50,9 @@ struct SettingsView: View {
                 AccountSection()
                 if PurchaseManager.isOnSale { proSection }
                 if let data {
-                    levelSection(data)
+                    if data.hasGerman { languageSection }
+                    // Level and exams belong to English.
+                    if app.learning.hasEnglish { levelSection(data) }
                     widgetSection(data)
                     reminderSection(data)
                     resetSection
@@ -88,6 +93,21 @@ struct SettingsView: View {
     }
 
     // MARK: - Sections
+
+    private var languageSection: some View {
+        SettingsSection(LearningLanguage.settingsSection) {
+            SettingsRow(LearningLanguage.settingsRow) {
+                Menu {
+                    ForEach(LearningLanguage.allCases, id: \.self) { option in
+                        Button(option.title) {
+                            guard option != app.learning else { return }
+                            Task { await app.setLearningLanguage(option) }
+                        }
+                    }
+                } label: { valueLabel(app.learning.title) }
+            }
+        }
+    }
 
     private func levelSection(_ data: SettingsData) -> some View {
         SettingsSection("SEVİYE VE SINAV") {
@@ -244,10 +264,10 @@ struct SettingsView: View {
                         Button(String(format: "%.1f×", rate)) {
                             Task { await app.setSetting(.speechRate, String(rate)) }
                             Speaker.shared.rateMultiplier = rate
-                            Speaker.shared.speak("reluctant")
+                            if app.learning == .de { Speaker.shared.speak(SampleContent.schluessel) } else { Speaker.shared.speak("reluctant") }
                         }
                     }
-                } label: { valueLabel(String(format: "en-US · %.1f×", data.speechRate)) }
+                } label: { valueLabel(String(format: "\(app.learning == .de ? "de-DE" : "en-US") · %.1f×", data.speechRate)) }
             }
         }
     }
@@ -283,7 +303,7 @@ struct SettingsView: View {
                         .background(Palette.accent, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Kilit Kelime Pro").font(KelimeFont.ui(17, weight: .semibold, relativeTo: .headline))
-                        Text("Sınırsız liste, sınav planı, sana özel bulmaca ve daha fazlası")
+                        Text(app.learning == .de ? LearningLanguage.germanProLine : "Sınırsız liste, sınav planı, sana özel bulmaca ve daha fazlası")
                             .font(KelimeFont.ui(13, relativeTo: .footnote))
                             .foregroundStyle(Palette.ink2)
                             .fixedSize(horizontal: false, vertical: true)

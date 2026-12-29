@@ -32,7 +32,7 @@ struct WidgetModePickerView: View {
 
     private func row(_ mode: WidgetMode) -> some View {
         let isSelected = selected == mode
-        let entry = SampleContent.snapshot(SampleContent.significant, state: .struggling, mode: mode, phase: mode == .selfTest ? .question : .answer)
+        let entry = SampleContent.snapshot(app.learning == .de ? SampleContent.schluessel : SampleContent.significant, state: .struggling, mode: mode, phase: mode == .selfTest ? .question : .answer)
         return Button {
             selected = mode
             Task { await app.updatePreferences { $0.defaultWidgetMode = mode } }
@@ -53,7 +53,7 @@ struct WidgetModePickerView: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(mode.label).font(KelimeFont.ui(16, weight: .semibold, relativeTo: .headline))
-                    Text(mode.detail)
+                    Text(app.learning.wording(mode.detail))
                         .font(KelimeFont.ui(13, relativeTo: .footnote))
                         .foregroundStyle(Palette.ink2)
                         .fixedSize(horizontal: false, vertical: true)

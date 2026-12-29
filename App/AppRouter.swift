@@ -12,6 +12,9 @@ enum Route: Hashable {
     case word(String)
     /// The German deck's page.
     case german
+    /// German's topics, and one of them.
+    case topics
+    case topic(String)
     case puzzleArchive
     case widgetMode
     case rotation
@@ -31,6 +34,8 @@ enum Route: Hashable {
         switch self {
         case .word: "word"
         case .german: "german"
+        case .topics: "topics"
+        case .topic: "topic"
         case .puzzleArchive: "puzzleArchive"
         case .widgetMode: "widgetMode"
         case .rotation: "rotation"
@@ -105,6 +110,8 @@ final class AppRouter {
     var reviewPresented = false
     /// The deck of the presented Quick Review, for the exam plan; nil uses the widget's sources.
     var reviewDeck: DeckID?
+    /// The German topic the presented Quick Review is limited to.
+    var reviewTopic: String?
     /// The presented Quick Review waters the garden: only thirsty plants, `garden.watered` at the end.
     var waterMode = false
     /// A Yanlışlarım round (Quick Review on the learner's weak words).
@@ -210,8 +217,15 @@ final class AppRouter {
         waterMode = false
         mistakesMode = false
         reviewDeck = deck
+        reviewTopic = nil
         lockFlowerPresented = false
         reviewPresented = true
+    }
+
+    /// "Çalış" on a German topic.
+    func startTopic(_ topic: String) {
+        startQuickReview()
+        reviewTopic = topic
     }
 
     /// The garden's "Sula": a Quick Review of the thirsty plants (words whose review day has come).
@@ -271,6 +285,11 @@ final class AppRouter {
 
     /// Handles `kelime://word/<id>` and `kelime://puzzle` from widgets, `kelime://list/<id>` and
     /// the web link `…/liste.html?id=<id>` for shared lists.
+    /// A link to somebody's shared word list (all of them are English).
+    static func isListLink(_ url: URL) -> Bool {
+        (url.scheme == "https" && url.path().hasSuffix("liste.html")) || (url.scheme == "kelime" && url.host() == "list")
+    }
+
     func handle(_ url: URL) {
         if url.scheme == "https", url.path().hasSuffix("liste.html"),
            let id = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "id" })?.value {

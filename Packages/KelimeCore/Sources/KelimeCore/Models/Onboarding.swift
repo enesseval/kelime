@@ -70,6 +70,8 @@ public enum ExamCountdown {
 
     /// The exam and its date, or nil when none is set.
     public static func load(db: Database) throws -> (exam: DeckID, date: LocalDate)? {
+        // Exams belong to English; the date is kept for when it comes back.
+        guard try LearningLanguage.current(db: db).hasEnglish else { return nil }
         guard let date = try Settings.date(.examDate, in: db) else { return nil }
         // Installs from before the exam choice only had a date, for YDS.
         let exam = try Settings.string(.exam, in: db).flatMap(DeckID.init(rawValue:)) ?? .yds

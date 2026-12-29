@@ -139,6 +139,17 @@ public struct Card: Codable, Sendable, Hashable, Identifiable {
 
     /// One word of plain A-Z letters, so it can go in a crossword or a letter-box answer
     /// (not a phrase, not "café").
+    /// One word that can lie in Kelime Avı's grid: A-Z, and for German also Ä Ö Ü ß.
+    public var isGridWord: Bool {
+        guard isGerman else { return isSingleWord }
+        return !isPhrase && !word.isEmpty && word.allSatisfy { ($0.isASCII && $0.isLetter) || "ÄÖÜäöüß".contains($0) }
+    }
+
+    /// The word as grid letters, one per character: "ß" stays itself (its upper case is "SS").
+    public var gridLetters: [Character] {
+        word.map { $0 == "ß" ? $0 : Character(String($0).uppercased(with: Locale(identifier: "en_US_POSIX"))) }
+    }
+
     public var isSingleWord: Bool {
         !isPhrase && !word.isEmpty && word.allSatisfy { $0.isASCII && $0.isLetter }
     }

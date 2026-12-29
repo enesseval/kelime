@@ -41,6 +41,15 @@ enum PuzzleLibrary {
         return bundled(for: preferred, on: day)
     }
 
+    /// A day's puzzle of the language played: what the archive calls it and where its progress
+    /// is kept. Nil when there is none, e.g. too few open German words for a whole grid.
+    static func today(for preferred: CEFRLevel, on day: LocalDate, db: Database) throws -> (tag: String, key: String, puzzle: Crossword)? {
+        if try LearningLanguage.playCode(db: db) == German.language {
+            return try GermanPuzzle.daily(day: day, db: db).map { (German.deckName, GermanPuzzle.key(day: day), $0) }
+        }
+        return try daily(for: preferred, on: day, db: db).map { ($0.level.rawValue, DailyPuzzle.key(level: $0.level, day: day), $0.puzzle) }
+    }
+
     static func bundled(for preferred: CEFRLevel, on day: LocalDate) -> (level: CEFRLevel, puzzle: Crossword)? {
         guard let level = DailyPuzzle.level(for: preferred, available: availableLevels),
               let puzzle = DailyPuzzle.pick(from: puzzles(for: level), on: day)
@@ -51,7 +60,8 @@ enum PuzzleLibrary {
 
 /// Today's puzzle state for the Bugün and Oyna cards.
 struct DailyPuzzleInfo: Sendable {
-    var level: CEFRLevel
+    /// The level, or "Almanca".
+    var tag: String
     var solved: Int
     var total: Int
     var completed: Bool
@@ -60,10 +70,10 @@ struct DailyPuzzleInfo: Sendable {
 
     static func load(db: Database, clock: AppClock) throws -> DailyPuzzleInfo? {
         let prefs = try Preferences.load(db)
-        guard let (level, puzzle) = try PuzzleLibrary.daily(for: prefs.level, on: clock.today, db: db) else { return nil }
-        let saved = try PuzzleStore.load(key: DailyPuzzle.key(level: level, day: clock.today), puzzle: puzzle, db: db)
+        guard let (tag, key, puzzle) = try PuzzleLibrary.today(for: prefs.level, on: clock.today, db: db) else { return nil }
+        let saved = try PuzzleStore.load(key: key, puzzle: puzzle, db: db)
         return DailyPuzzleInfo(
-            level: level,
+            tag: tag,
             solved: saved.game.solvedCount,
             total: puzzle.entries.count,
             completed: saved.completedAt != nil,
@@ -119,11 +129,12 @@ final class PuzzleModel {
             let puzzle: Crossword
             switch source {
             case .daily(let day):
-                guard let (level, daily) = try PuzzleLibrary.daily(for: prefs.level, on: day, db: db) else { return nil }
-                key = DailyPuzzle.key(level: level, day: day)
-                puzzle = daily
+                guard let daily = try PuzzleLibrary.today(for: prefs.level, on: day, db: db) else { return nil }
+                key = daily.key
+                puzzle = daily.puzzle
             case .personal:
-                key = "personal-\(clock.today.string)"
+                key = try LearningLanguage.playCode(db: db) == German.language
+                    ? GermanPuzzle.personalKey(day: clock.today) : "personal-\(clock.today.string)"
                 if let row = try PuzzleProgress.fetchOne(db, key: key + "-grid"),
                    let stored = try? JSONDecoder().decode(Crossword.self, from: Data(row.cells.utf8)) {
                     puzzle = stored
@@ -152,7 +163,7 @@ final class PuzzleModel {
         seconds = saved.seconds
         completedAt = saved.completedAt
         // Generated grids (personal, and daily ones made from the units) are kept once opened.
-        if !isDaily || puzzle.id.hasPrefix("course-") { await storeGrid(puzzle) }
+        if !isDaily || puzzle.id.hasPrefix("course-") || puzzle.id.hasPrefix("german-") { await storeGrid(puzzle) }
         // A save that already solves the grid but was never marked done (e.g. the app closed
         // on the last letter) finishes now instead of showing a full, unplayable grid.
         if saved.game.isComplete && completedAt == nil { afterChange() }

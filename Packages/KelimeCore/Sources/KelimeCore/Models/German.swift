@@ -39,6 +39,14 @@ public enum German {
         public var name: String
         public var items: [Item]
         public var id: String { name }
+        public var learned: Int { items.filter { $0.state == .learned }.count }
+    }
+
+    public static let topicsTitle = "Konular"
+    public static let study = "Çalış"
+
+    public static func topicsLine(_ topics: [Topic]) -> String {
+        "\(topics.count) konu · \(topics.reduce(0) { $0 + $1.learned })/\(topics.reduce(0) { $0 + $1.items.count }) kelime öğrenildi"
     }
 
     /// The whole list under its topics: topics in the order they first appear in the file, the

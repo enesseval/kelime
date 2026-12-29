@@ -29,6 +29,9 @@ struct TodayData: Sendable {
     var weeklySummary: WeeklySummary?
     /// The garden: every studied word as a plant.
     var plants: [Plant]
+    var learning: LearningLanguage
+    /// German's topics; empty while only English is learned.
+    var topics: [German.Topic]
 
     static func load(db: Database, clock: AppClock) throws -> TodayData {
         let prefs = try Preferences.load(db)
@@ -39,7 +42,9 @@ struct TodayData: Sendable {
         let stats = try StatsQueries.week(db: db, clock: clock)
         let exam = try ExamCountdown.daysLeft(db: db, clock: clock)
         let courses = try Curriculum.levels(db: db)
-        let lists = try UserLists.summaries(db: db).filter { $0.list.enabled && $0.total > 0 }.map(\.list.title)
+        let learning = try LearningLanguage.current(db: db)
+        // Own lists are English: not drawn from while only German is learned.
+        let lists = learning.hasEnglish ? try UserLists.summaries(db: db).filter { $0.list.enabled && $0.total > 0 }.map(\.list.title) : []
         let decks = prefs.enabledDecks.isEmpty && !lists.isEmpty ? [] : prefs.entitledDecks
         let sources = decks.map { deck in
             deck.level.map { courses.contains($0) ? "\($0.rawValue) kursu" : $0.rawValue } ?? deck.title
@@ -49,7 +54,7 @@ struct TodayData: Sendable {
             stats: stats,
             examCountdown: exam.map { "\(ExamCountdownLine.toExam($0.exam)) \($0.days) gün" },
             widgetSources: sources.joined(separator: " · "),
-            course: try Curriculum.state(db: db),
+            course: learning.hasEnglish ? try Curriculum.state(db: db) : nil,
             examCard: try ExamGoal.card(db: db, clock: clock),
             examSet: try ExamGoal.current(db: db, clock: clock) != nil,
             mistakes: try Mistakes.count(db: db),
@@ -60,7 +65,9 @@ struct TodayData: Sendable {
             streak: try Streak.status(db: db, clock: clock),
             weeklySummary: try WeeklySummary.isNew(db: db, clock: clock)
                 ? try WeeklySummary.lastWeek(db: db, clock: clock).nonEmpty : nil,
-            plants: try Garden.plants(db: db, today: clock.today)
+            plants: try Garden.plants(db: db, today: clock.today),
+            learning: learning,
+            topics: learning.hasGerman ? try German.topics(db: db) : []
         )
     }
 }
@@ -78,7 +85,7 @@ struct TodayView: View {
 
     /// The one-time goal card: after the learner finished onboarding before 1.4.3, no exam picked.
     private func showGoalCard(_ data: TodayData) -> Bool {
-        !goalCardClosed && GoalCardRule.shouldShow(
+        data.learning.hasEnglish && !goalCardClosed && GoalCardRule.shouldShow(
             onboardingDone: !model.showOnboarding, seen: GoalCardState.seen, examSet: data.examSet,
             sharePromptToday: ShareMoments.promptedToday(today: model.clock.today))
     }
@@ -121,7 +128,7 @@ struct TodayView: View {
                         }
                         .onAppear { model.noteWinterOfferShown() }
                     }
-                    if afterExamVisible {
+                    if afterExamVisible && data.learning.hasEnglish {
                         AfterExamCard(learned: data.ydsLearned) { afterExamVisible = false }
                     }
                     if showGoalCard(data) {
@@ -157,6 +164,7 @@ struct TodayView: View {
                     if let course = data.course {
                         CurrentUnitCard(course: course)
                     }
+                    if !data.topics.isEmpty { TopicsRow(topics: data.topics) }
                     if !DevScreen.isShots {
                         if let card = data.examCard {
                             ExamPlanCard(card: card, lockCountdownOn: data.lockCountdownOn, quizThisWeek: data.quizThisWeek, quizLastWeek: data.quizLastWeek)

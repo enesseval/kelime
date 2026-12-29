@@ -122,4 +122,7 @@ Neden: amacı Almanca olan kullanıcı İngilizce görmemeli. Almanca yalnız bi
 - `en`'de Bahçe, Yanlışlarım ve sayaçlar yalnız İngilizcedir (Almanca sayfasından bakılan kelime İngilizce ekranlara
   karışmaz). Kelimeler'de arama yazılınca Almancanın bütün listesi de aranır.
 - Süresi dolacak deneme: widget sırasında deneme bitişinden sonraki saatlere kilitli kelime konmaz.
-
+- Sabit yazılarda `de`'de "İngilizce" yerine "Almanca" (ekiyle: "Yeni yıla Almancayla girelim mi?"). Widget düzenleme
+  ekranının sabit açıklamaları dile bakamadığı için her dilde "Kelime ve örnek cümlesi" / "Örnek cümle ve Türkçesi".
+- Cümle Kur'da Almanca cümlenin yalnız küçük yazılan ilk sözcükleri (Ich, Der, Wo...) küçültülür; isimler büyük kalır.
+- Kelime Avı: Almanca turda dolgu harflerine Ä Ö Ü ß de girer.

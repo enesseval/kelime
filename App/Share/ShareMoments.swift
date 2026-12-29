@@ -121,8 +121,9 @@ struct ActivitySheet: UIViewControllerRepresentable {
 }
 
 /// Share text of a manual share: summary, pitch and the link with its source.
+@MainActor
 func shareText(summary: String, source: String) -> String {
-    ShareLinkBuilder.text(summary: summary, source: source, code: InviteManager.cachedCode)
+    LearnedWording.apply(ShareLinkBuilder.text(summary: summary, source: source, code: InviteManager.cachedCode))
 }
 
 /// A 9:16 milestone card in the look of the streak card: small label, big number, one line.

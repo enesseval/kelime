@@ -195,9 +195,11 @@ public enum WordQueries {
             arguments += poses
         }
         if filter.mistakesOnly { conditions.append("c.id IN (SELECT card_id FROM mistake)") }
-        // The learned language; a search also finds German for someone learning English.
-        var codes = try LearningLanguage.current(db: db).codes
-        if !search.trimmingCharacters(in: .whitespaces).isEmpty, !codes.contains(German.language) { codes.append(German.language) }
+        // The learned language; a search and the favorites also show German to someone learning English.
+        let learning = try LearningLanguage.current(db: db)
+        var codes = learning.codes
+        let widened = segment == .favorites || !search.trimmingCharacters(in: .whitespaces).isEmpty
+        if widened && learning != .de && !codes.contains(German.language) { codes.append(German.language) }
         conditions.append("c.lang IN (\(codes.map { "'\($0)'" }.joined(separator: ",")))")
         let sql = """
             SELECT c.*, COALESCE(s.state, 'new') AS user_state, COALESCE(s.favorite, 0) AS user_favorite,

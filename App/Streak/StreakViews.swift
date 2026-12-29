@@ -169,7 +169,7 @@ struct StreakShareCard: View {
                 .font(KelimeFont.english(140))
                 .tracking(-4)
                 .padding(.top, 4)
-            Text("gün üst üste İngilizce")
+            Text(LearnedWording.apply("gün üst üste İngilizce"))
                 .font(KelimeFont.ui(22, weight: .semibold))
             StreakCalendar(status: status, today: today, dot: 26)
                 .padding(.top, 40)

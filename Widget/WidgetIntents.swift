@@ -16,8 +16,8 @@ enum WidgetModeOption: String, AppEnum {
         .appSetting: DisplayRepresentation(title: "Uygulamadaki seçim", subtitle: "Ayarlar › Görünüm"),
         .card: DisplayRepresentation(title: "Kart", subtitle: "Kelime, türü ve Türkçe anlamı"),
         .dictionary: DisplayRepresentation(title: "Sözlük", subtitle: "Arka plansız: KELİME (tür) ve anlamı"),
-        .wordAndSentence: DisplayRepresentation(title: "Kelime ve cümle", subtitle: "Kelime ve İngilizce örnek cümle"),
-        .sentence: DisplayRepresentation(title: "Örnek cümle", subtitle: "İngilizce cümle ve Türkçesi"),
+        .wordAndSentence: DisplayRepresentation(title: "Kelime ve cümle", subtitle: "Kelime ve örnek cümlesi"),
+        .sentence: DisplayRepresentation(title: "Örnek cümle", subtitle: "Örnek cümle ve Türkçesi"),
         .selfTest: DisplayRepresentation(title: "Kendini sına", subtitle: "Önce soru, sonra cevap"),
     ]
 

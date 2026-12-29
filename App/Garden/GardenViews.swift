@@ -539,7 +539,7 @@ struct GardenShareCard: View {
             VStack(spacing: 4) {
                 Text(Garden.countLine(plants.count))
                     .font(KelimeFont.english(44))
-                Text(ShareFooter.text)
+                Text(LearnedWording.apply(ShareFooter.text))
                     .font(KelimeFont.ui(13, weight: .semibold))
             }
             .foregroundStyle(p.ink)

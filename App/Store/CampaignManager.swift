@@ -70,7 +70,7 @@ enum CampaignStore {
             let id = item.kind == .start ? startID : reminderID
             if item.kind == .lastday, pending.contains(id) { continue }
             let content = UNMutableNotificationContent()
-            content.title = item.title
+            content.title = LearnedWording.apply(item.title)
             content.body = item.body
             content.sound = .default
             let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: item.date)

@@ -28,6 +28,7 @@ struct WordsView: View {
     @State private var ownLists: [UserListSummary] = []
     /// German words in this build; 0 hides every trace of German.
     @State private var germanCount = 0
+    @State private var topics: [German.Topic] = []
     @State private var course: CourseState?
     @State private var openRow: String?
     private let swipeTip = SwipeTip()
@@ -100,7 +101,12 @@ struct WordsView: View {
         let listsOn = ownLists.filter { $0.list.enabled && $0.total > 0 }.count
         let onCount = course != nil ? (courseOn ? 1 : 0) + examsOn + listsOn : decks.filter(\.enabled).count + listsOn
         VStack(alignment: .leading, spacing: 18) {
-            if let course {
+            if model.learning == .de {
+                // Only German: the topics take the place of the course, the exam lists and own lists.
+                if germanCount > 0 { GermanRow(count: germanCount) }
+                caption("KONULAR")
+                TopicList(topics: topics)
+            } else if let course {
                 // The learner's own lists lead: they are what they come here for most often.
                 caption("KENDİ LİSTELERİM")
                 OwnListsSection(lists: ownLists, keepOn: { $0.list.enabled && $0.total > 0 && onCount == 1 })
@@ -219,6 +225,7 @@ struct WordsView: View {
             decks = await model.read { db in try DeckQueries.progress(db: db) } ?? []
             ownLists = await model.read { db in try UserLists.summaries(db: db) } ?? []
             germanCount = await model.read { db in try German.count(db: db) } ?? 0
+            topics = await model.read { db in try German.topics(db: db) } ?? []
         } else {
             let segment = segment, search = search, sort = sort
             let filter = segment == .all ? filter : WordFilter()

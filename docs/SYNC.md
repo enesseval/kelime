@@ -71,7 +71,7 @@ Kuralların tamamı `docs/V1_5_PLAN.md`; burada yalnız durum tutulur. Kelime do
 - 4. Ekranlar, seslendirme, arama, Yenilikler (plan 4). iOS [x] Android [x]
 - 5. Pro sayfası (plan 5). iOS [ ] Android [x]
 - 6. Ölçüm (plan 6). iOS [ ] Android [x]
-- 7. Yalnız Almanca: öğrenilen dil seçimi, ilk açılış, Konular, Almanca oyun ve bulmacalar (plan 8). iOS [ ] Android [x]
+- 7. Yalnız Almanca: öğrenilen dil seçimi, ilk açılış, Konular, Almanca oyun ve bulmacalar (plan 8). iOS [x] Android [x]
 - 8. Pro sayfasında gerçek kilit ekranı görünümü (plan 8). iOS [ ] Android [x]
 
 Android notu (29.12):

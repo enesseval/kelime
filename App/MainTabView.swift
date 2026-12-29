@@ -35,11 +35,14 @@ struct MainTabView: View {
             .tabItem { Label("Kelimelerim", systemImage: "text.book.closed") }
             .tag(AppTab.words)
 
-            NavigationStack(path: $router.discoverPath) {
-                DiscoverView().withRoutes()
+            // Keşfet is other people's English lists: not there while only German is learned.
+            if model.learning.hasEnglish {
+                NavigationStack(path: $router.discoverPath) {
+                    DiscoverView().withRoutes()
+                }
+                .tabItem { Label("Keşfet", systemImage: "safari") }
+                .tag(AppTab.discover)
             }
-            .tabItem { Label("Keşfet", systemImage: "safari") }
-            .tag(AppTab.discover)
 
             NavigationStack(path: $router.settingsPath) {
                 SettingsView().withRoutes()
@@ -57,6 +60,10 @@ struct MainTabView: View {
             // A shared .kelimelist file opens the list import.
             if url.isFileURL {
                 Task { importMessage = await model.importList(from: url) }
+                return
+            }
+            if model.learning == .de && AppRouter.isListLink(url) {
+                importMessage = LearningLanguage.englishListMessage
                 return
             }
             model.openedByLink = true
@@ -198,6 +205,8 @@ extension View {
             switch route {
             case .word(let id): WordDetailView(cardID: id)
             case .german: GermanView()
+            case .topics: TopicsView()
+            case .topic(let name): TopicView(name: name)
             case .puzzleArchive: PuzzleArchiveView()
             case .widgetMode: WidgetModePickerView()
             case .widgetLog: WidgetLogView()
@@ -226,15 +235,22 @@ struct PlayData: Sendable {
     var gapFillBest: Int
     /// Archive puzzles a free learner can still open this week.
     var archiveRemaining: Int
+    /// The language of the games, and whether a German grid can be made at all.
+    var playCode: String
+    var hasPuzzle: Bool
 
     static func load(db: Database, clock: AppClock) throws -> PlayData {
-        PlayData(
-            puzzle: try DailyPuzzleInfo.load(db: db, clock: clock),
+        let puzzle = try DailyPuzzleInfo.load(db: db, clock: clock)
+        let playCode = try LearningLanguage.playCode(db: db)
+        return PlayData(
+            puzzle: puzzle,
             strugglingCount: try StatsQueries.week(db: db, clock: clock).strugglingNow,
             mistakes: try Mistakes.count(db: db),
             matchBest: try Settings.int(.matchBest, in: db) ?? 0,
             gapFillBest: try GamePool.best(.gapFill, db: db),
-            archiveRemaining: try ArchiveQuota.remaining(today: clock.today, db: db)
+            archiveRemaining: try ArchiveQuota.remaining(today: clock.today, db: db),
+            playCode: playCode,
+            hasPuzzle: playCode != German.language || puzzle != nil
         )
     }
 }
@@ -248,17 +264,26 @@ struct PlayView: View {
         ReadableScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 ScreenTitle(title: "Oyna")
+                if model.learning == .both, let data {
+                    SegmentedPicker(options: ["en", German.language], selection: Binding(
+                        get: { data.playCode },
+                        set: { code in Task { await model.setPlayLanguage(code) } }
+                    )) { $0 == German.language ? LearningLanguage.de.title : LearningLanguage.en.title }
+                }
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                     gameCard("Hızlı Tekrar", reviewSubtitle, highlight: (data?.strugglingCount ?? 0) > 0, unlimited: true) {
                         icon("bolt.fill")
                     } action: { Task { await model.startQuickReview() } }
-                    gameCard("Günün Bulmacası", puzzleSubtitle) {
-                        PuzzleThumbnail(cell: 3.5, gap: 0.6, cells: data?.puzzle?.thumbnail ?? PuzzleThumbnail.sample,
-                                        pending: Palette.accent.opacity(0.55))
-                            .fixedSize()
-                            .frame(width: 44, height: 44)
-                            .background(Palette.accentSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    } action: { model.router.openPuzzle() }
+                    // German words too few for a whole grid: no puzzle cards at all.
+                    if data?.hasPuzzle != false {
+                        gameCard("Günün Bulmacası", puzzleSubtitle) {
+                            PuzzleThumbnail(cell: 3.5, gap: 0.6, cells: data?.puzzle?.thumbnail ?? PuzzleThumbnail.sample,
+                                            pending: Palette.accent.opacity(0.55))
+                                .fixedSize()
+                                .frame(width: 44, height: 44)
+                                .background(Palette.accentSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        } action: { model.router.openPuzzle() }
+                    }
                     gameCard("Kelime Avı", "Anlamından bul", unlimited: true) {
                         icon("square.grid.3x3.middle.filled")
                     } action: { model.router.openGame(.wordSearch) }
@@ -281,6 +306,7 @@ struct PlayView: View {
                         model.router.startMistakes(source: "play")
                     }
                     .opacity((data?.mistakes ?? 0) == 0 ? 0.5 : 1)
+                    if data?.hasPuzzle != false {
                     Rectangle().fill(Palette.line).frame(height: 1).padding(.leading, 20)
                     proRow("Bulmaca arşivi", archiveSubtitle, locked: false) {
                         if model.isPro || (data?.archiveRemaining ?? 1) > 0 {
@@ -297,6 +323,7 @@ struct PlayView: View {
                         } else {
                             model.router.showPaywall(.personalPuzzle)
                         }
+                    }
                     }
                 }
                 .foregroundStyle(Palette.ink)
