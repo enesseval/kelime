@@ -257,6 +257,7 @@ struct PlayData: Sendable {
 
 /// Oyna: the six games as equal cards, then the Pro crossword extras.
 struct PlayView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(AppModel.self) private var model
     @State private var data: PlayData?
 
@@ -378,7 +379,7 @@ struct PlayView: View {
                 Text(subtitle)
                     .font(KelimeFont.ui(13, weight: highlight ? .semibold : .regular, relativeTo: .footnote))
                     .foregroundStyle(highlight ? Palette.amberInk : Palette.ink2)
-                    .lineLimit(2, reservesSpace: true)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 4 : 2, reservesSpace: true)
                     .padding(.top, 4)
             }
             .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
