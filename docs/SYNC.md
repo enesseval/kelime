@@ -73,6 +73,7 @@ Kuralların tamamı `docs/V1_5_PLAN.md`; burada yalnız durum tutulur. Kelime do
 - 6. Ölçüm (plan 6). iOS [x] Android [x]
 - 7. Yalnız Almanca: öğrenilen dil seçimi, ilk açılış, Konular, Almanca oyun ve bulmacalar (plan 8). iOS [x] Android [x]
 - 8. Pro sayfasında gerçek kilit ekranı görünümü (plan 8). iOS [x] Android [x]
+- 9. Çok dil: dil kaydı, dil kümesi ayarı, çoklu seçim (plan 9). iOS [ ] Android [ ]
 
 Android notu (29.12):
 - Gerçek `almanca.json` cihazda denendi (575 kart, 23 konu). Uzun kelimelerin widget görünümü henüz denenmedi.

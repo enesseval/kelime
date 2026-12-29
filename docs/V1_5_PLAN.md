@@ -131,3 +131,22 @@ Neden: amacı Almanca olan kullanıcı İngilizce görmemeli. Almanca yalnız bi
   sonra içerik kayar; çok büyük yazıda plan kartları alt alta gelir ve düğme de kayar. Kilit ekranı kartı iOS duvar
   kâğıdıyla (görünümdeki mor), widget'ın durum noktasıyla birlikte.
 - İlk açılış tanıtımı ve Yenilikler önizlemelerinde de widget saatin altında solda, tek sırada.
+
+## 9. Çok dil: Almancanın yanına 4 dil (kullanıcı kararı 29.12)
+
+Almancalı hâl `1.5-almanca-yedek` etiketinde durur; çok dilli iş yetişmezse 1.5 oradan çıkar. Hangi 4 dil olduğu kullanıcının onayıyla bu bölüme yazılır; kod dil sayısına ve adına bağlı olmamalı.
+
+- **Tek kayıt yeri:** her dil bir satırdır: kod, Türkçe ad ("Almanca"), eklerle kullanılan biçimler ("Almancayla", "Almancası"), içerik dosyası, deste etiketi, seslendirme kodu, artikel listesi, arama eşlemeleri (ü→u/ue, ß→ss, é→e, ñ→n …), Kelime Avı harfleri, bulmaca var/yok. Kodda dağınık `"de"`, `German.` ve `hasGerman` koşulu kalmaz; hepsi bu kayıttan okur.
+- **İçerik:** dil başına bir dosya, `almanca.json` ile aynı biçimde. Dosyası pakette olmayan dil hiç görünmez. Bir dilin içe aktarımı ötekilerin kartlarını silmez.
+- **Ayar:** `learningLanguage` tek değer yerine dil kümesidir (en az bir dil). Eski değerler: `en` → {en}, `de` → {de}, `both` → {en, de}. Güncelleyen herkes {en} kalır, ilerleme ve desteler silinmez.
+- **İlk açılış:** "Hangi dili öğrenmek istiyorsun?", altında "Birden fazla seçebilirsin." İngilizce ilk satır ve seçili gelir; en az bir seçim zorunlu. İngilizce seçiliyse bugünkü seviye ve sınav soruları, değilse kısa akış. "İkisi de" satırı kalkar.
+- **Profil › Öğrendiğim diller:** her dil için anahtar; son açık dil kapatılamaz.
+- **Oyna:** birden çok dil açıksa üstte yatay kayan dil seçimi, son seçim hatırlanır. Bulmaca ve özet kayıtları dile göre ayrı.
+- **Bugün, widget, Hızlı Tekrar:** açık dillerin kelimeleri karışık. İngilizce açıksa kurs, altında her ek dil için "Konular · {dil}" satırı.
+- **8. bölümdeki `de` kuralları** "İngilizce kapalı" olarak okunur: açık olmayan dilden tek kelime görünmez.
+- **Ücretsiz / Pro:** her ek dilin ilk 100 kelimesi ücretsiz, kalanı Pro. İngilizce ücretsiz kalır.
+- **Pro sayfası:** ilk madde dil sayısına göre: tek ek dilde bugünkü metin; birden çoksa **"{N} dil daha, her birinde ilk 100 kelime ücretsiz"**. Kelime ve dil sayısı içerikten okunur, elle yazılmaz.
+- **Sorular:** İngilizce dışında "kelimeyi yaz" sorusu yok; şıklar hep aynı dilden; büyük-küçük harf ve artikel olduğu gibi.
+- **Harf isteyen oyunlar:** yalnız A-Z harfli kelimeler. Kaydı "bulmaca yok" olan dilde bulmaca kartları gizlenir.
+- **Ölçüm:** `german.*` sinyalleri `lang.*` olur, `language` alanıyla; paywall sebebi `german` → `language`. Almanca için eski adlar yayına çıkmadığından taşıma gerekmez.
+- **Test:** üç uydurma dilli içerikle bütün havuzlar (hiçbir ekranda kapalı dilden kelime yok), eski ayar değerlerinden geçiş, dosyası olmayan dil, bir dil kapanıp açılınca ilerleme. {en} iken her şey 1.4.4 gibi.
