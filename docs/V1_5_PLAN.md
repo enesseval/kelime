@@ -96,7 +96,7 @@ Neden: amacı Almanca olan kullanıcı İngilizce görmemeli. Almanca yalnız bi
   Geçişte hiçbir ilerleme silinmez; geri dönünce eski desteler ve İngilizce ilerleme aynen gelir. Seri ortaktır.
 - **`de` seçiliyken uygulamada tek İngilizce kelime görünmez.** Ekran ekran:
   - Bugün, günün kelimesi, sayaçlar, haftalık özet, bahçe, bildirim metinleri, widget'lar, Watch: yalnız Almanca kelimeler. Bahçe yalnız Almanca bitkileri gösterir; `both`'ta ikisini.
-  - Kurs yerine **"Konular"**: 19 konu dosya sırasıyla, her birinde ilerleme; dokununca konunun kelimeleri ve **"Çalış"** (o konunun Hızlı Tekrar turu). Kilitli kelimeler 3. bölümdeki gibi.
+  - Kurs yerine **"Konular"**: bütün konular dosya sırasıyla (bugün 23; sayı dosyadan okunur), her birinde ilerleme; dokununca konunun kelimeleri ve **"Çalış"** (o konunun Hızlı Tekrar turu). Kilitli kelimeler 3. bölümdeki gibi.
   - Oyunlar Almanca kelimelerle oynanır (şık ve cümle Almanca). Kelime Avı ızgarasında Ä Ö Ü ß bulunabilir. Harf yazdıran oyunda yalnız A-Z harfli kelimeler sorulur.
   - Bulmacalar (günlük, arşiv, kişisel) Almanca: yalnız A-Z harfli, artikelsiz kelimeler; ipucu Türkçe anlam. Havuz kullanıcıya açık kelimelerdir (ücretsizde ilk 100). Havuz bir bulmacaya yetmezse o bulmaca kartı gizlenir; bozuk ya da yarım bulmaca çıkmaz. Almanca bulmacanın kaydı İngilizceninkinden ayrı tutulur.
   - Gizlenir: sınav listeleri ve sınav planı, YDS satışı, Mini Deneme, seviye testi, Keşfet, kendi listeler, liste davetleri. Gelen bir liste linki açılırsa: **"Bu liste İngilizce. Açmak için Profil'den İngilizceyi de aç."**
