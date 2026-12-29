@@ -53,7 +53,11 @@ enum class WordSegment(val label: String, val emptyText: String) {
     STRUGGLING("Zorlanılan", "Zorlandığın kelime yok. Bir Hızlı Tekrar ile başla."),
     LEARNED("Öğrenildi", "Henüz öğrendiğin kelime yok. Bir Hızlı Tekrar ile başla."),
     FAVORITES("Favoriler", "Favori kelimen yok. Kelime detayında yıldıza dokun."),
-    ALL("Tümü", "Aramana ya da filtrelerine uyan kelime yok."),
+    ALL("Tümü", "Çalıştığın kelimeler burada görünecek.");
+
+    /** What an empty list says: a search or a filter that found nothing, else why the segment has no words. */
+    fun emptyMessage(search: String, filter: WordFilter): String =
+        if (search.isBlank() && filter.isEmpty) emptyText else "Aramana ya da filtrelerine uyan kelime yok."
 }
 
 enum class WordSort(val label: String, internal val orderBy: String) {

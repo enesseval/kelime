@@ -139,6 +139,8 @@ Android notu (madde 9 eki: okunuş, artikel, sağdan sola; plan e427696): test `
 - Artikel `'` veya `’` ile bitiyorsa boşluksuz birleşir. Kayıt alanı `rtl`: yalnız kelime ve örnek sağdan sola.
   Cümle Kur'un karışık kelime sırası sağdan sola dile göre ayarlanmadı (dil kesinleşince bakılacak).
 - "Ses ve hız" alt satırı: "İngilizce, Almanca · 0,9×". 3. gün sayfasında değeri 0 olan hiçbir kutu çizilmez.
+- Kelimelerim > Tümü boşken arama/filtre yoksa "Çalıştığın kelimeler burada görünecek." (test `EmptyAndSamplesTest`,
+  kayıttaki her dilin Pro önizleme örnekleri de orada denetlenir).
 
 
 Android notu (madde 10): test `TrialEndsTest`. Yeni kurulum ilk açılışı `first_open` anahtarında; sebep `day3`.

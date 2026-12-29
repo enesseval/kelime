@@ -240,7 +240,7 @@ private fun WordsList() {
             ) {
                 Box(Modifier.size(14.dp).border(1.5.dp, c.ink2, CircleShape))
                 Text(
-                    if (search.isEmpty() && (segment != WordSegment.ALL || filter.isEmpty)) segment.emptyText else WordSegment.ALL.emptyText,
+                    segment.emptyMessage(search, filter),
                     style = KelimeType.ui(15.sp), color = c.ink2, textAlign = TextAlign.Center,
                 )
                 if (search.isEmpty() && segment != WordSegment.FAVORITES) {
