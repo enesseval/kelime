@@ -7,6 +7,8 @@ import com.enesseval.kilitkelime.core.db.int
 import com.enesseval.kilitkelime.core.db.strings
 import com.enesseval.kilitkelime.core.learning.CardQueries
 import com.enesseval.kilitkelime.core.learning.German
+import com.enesseval.kilitkelime.core.learning.Learning
+import com.enesseval.kilitkelime.core.learning.LearningLanguage
 import com.enesseval.kilitkelime.core.learning.Mistakes
 import com.enesseval.kilitkelime.core.learning.SystemRandom
 import com.enesseval.kilitkelime.core.model.CEFRLevel
@@ -52,6 +54,7 @@ class GermanContentTest {
         ContentImporter.importIfNeeded(englishJSON(1), it)
         GermanImporter.importIfNeeded(german(), it)
         Preferences(level = CEFRLevel.A1, enabledDecks = decks.toList()).save(it)
+        if (DeckID.ALMANCA in decks) Learning.set(if (decks.size == 1) LearningLanguage.DE else LearningLanguage.BOTH, it)
     }
 
     @Test
@@ -98,9 +101,9 @@ class GermanContentTest {
         for (decks in listOf(listOf(DeckID.A1), listOf(DeckID.ALMANCA), listOf(DeckID.A1, DeckID.ALMANCA))) {
             val db = db(*decks.toTypedArray())
             // Levels of English decks must not hold German cards of the same level.
-            val levelOnly = CardQueries.candidates(listOf(DeckID.A1), db).map { it.cardID }
+            val levelOnly = CardQueries.candidates(listOf(DeckID.A1), db, lang = "en").map { it.cardID }
             assertTrue(levelOnly.none { it.startsWith("de-") })
-            val english = CardQueries.candidates(Preferences.load(db).entitledDecks, db, englishOnly = true)
+            val english = CardQueries.candidates(Preferences.load(db).entitledDecks, db, lang = "en")
             assertTrue(english.none { it.cardID.startsWith("de-") })
             if (DeckID.A1 in decks) assertEquals(4, english.size)
         }
@@ -163,13 +166,14 @@ class GermanContentTest {
         val db = db(DeckID.A1)
         assertTrue(German.shouldAsk(db))
         German.setEnabled(true, db)
-        assertEquals(listOf(DeckID.A1, DeckID.ALMANCA), Preferences.load(db).enabledDecks)
+        assertEquals(LearningLanguage.BOTH, Learning.language(db))
         assertFalse(German.shouldAsk(db))
         German.setEnabled(true, db, onlyGerman = true)
-        assertEquals(listOf(DeckID.ALMANCA), Preferences.load(db).enabledDecks)
+        assertEquals(LearningLanguage.DE, Learning.language(db))
         German.setEnabled(false, db)
-        // Nothing chosen: the usual English default is back.
-        assertEquals(DeckID.basicDecks, Preferences.load(db).entitledDecks)
+        assertEquals(LearningLanguage.EN, Learning.language(db))
+        // The English decks were never touched.
+        assertEquals(listOf(DeckID.A1), Preferences.load(db).enabledDecks)
     }
 
     @Test

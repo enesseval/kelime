@@ -12,6 +12,7 @@ import com.enesseval.kilitkelime.core.learning.LearningEvent
 import com.enesseval.kilitkelime.core.learning.LearningStore
 import com.enesseval.kilitkelime.core.model.CEFRLevel
 import com.enesseval.kilitkelime.core.model.Card
+import com.enesseval.kilitkelime.core.model.CardLang
 import com.enesseval.kilitkelime.core.model.DeckID
 import com.enesseval.kilitkelime.core.model.Json
 import com.enesseval.kilitkelime.core.model.Preferences
@@ -126,13 +127,73 @@ object PersonalPuzzle {
         val struggling = WidgetTimelineBuilder.strugglingCards(db, 12).filter { it.isSingleWord && it.word.length in usableLength && it.id !in excluded }
         val seeds = struggling.take(4).map(CrosswordGenerator::Word)
         val decks = prefs.entitledDecks + DeckID.forLevel(prefs.level)
-        val ids = CardQueries.candidates(decks, db, englishOnly = true).map { it.cardID }
+        val ids = CardQueries.candidates(decks, db, lang = CardLang.EN).map { it.cardID }
         val usable = CardQueries.cards(ids, db).filter { it.isSingleWord && it.word.length in usableLength && it.id !in excluded }
         val learnedIDs = db.strings("SELECT card_id FROM card_state WHERE state = 'learned'").toSet()
         val learned = usable.filter { it.id in learnedIDs }
         val fillers = (if (learned.size >= 12) learned else usable).map(CrosswordGenerator::Word)
         return CrosswordGenerator.generate("personal-${clock.today}-$seed", seeds, fillers, seed, RecentGrids.ATTEMPTS)
     }
+}
+
+/**
+ * The German puzzles (docs/V1_5_PLAN.md §8): made on the device from the words open to the learner that
+ * are written with A-Z only, without their article; clues are the Turkish meanings. Kept under their own
+ * keys (`de-daily-…`, `de-personal-…`), apart from the English ones.
+ */
+object GermanPuzzle {
+    const val DAILY = "de-daily-"
+    const val PERSONAL = "de-personal-"
+
+    fun key(day: LocalDate) = "$DAILY$day"
+
+    fun usable(card: Card): Boolean =
+        card.isGerman && card.word.length in 3..CrosswordGenerator.MAX_SIZE && card.word.all { it in 'a'..'z' || it in 'A'..'Z' }
+
+    private fun pool(db: SqlDb): List<Card> =
+        CardQueries.cards(CardQueries.candidates(listOf(DeckID.ALMANCA), db, lang = CardLang.DE).map { it.cardID }, db)
+            .filter(::usable).sortedBy { it.id }
+
+    fun stored(day: LocalDate, db: SqlDb): Crossword? {
+        val row = PuzzleProgress.fetch(db, key(day) + "-grid") ?: return null
+        return runCatching { Json.decodeFromString(Crossword.serializer(), row.cells) }.getOrNull()
+    }
+
+    /** That day's puzzle, made once and kept; null when the words do not make a whole one. */
+    fun daily(day: LocalDate, db: SqlDb): Crossword? {
+        stored(day, db)?.let { return it }
+        val cards = pool(db)
+        val struggling = WidgetTimelineBuilder.strugglingCards(db, 200).map { it.id }.toSet()
+        val seed = day.dayIndex.toLong().toULong() * 2654435761uL + 7uL
+        val puzzle = RecentGrids.giveBack(RecentGrids.before(DAILY, day, db)) { excluded ->
+            val left = cards.filter { it.id !in excluded }
+            CrosswordGenerator.generate(
+                "german-$day", left.filter { it.id in struggling }.take(4).map(CrosswordGenerator::Word),
+                left.filter { it.id !in struggling }.map(CrosswordGenerator::Word), seed, RecentGrids.ATTEMPTS,
+            )
+        } ?: return null
+        PuzzleProgress(key(day) + "-grid", Json.encodeToString(Crossword.serializer(), puzzle)).save(db)
+        return puzzle
+    }
+
+    fun personal(db: SqlDb, clock: AppClock, seed: ULong): Crossword? {
+        val cards = pool(db)
+        val struggling = WidgetTimelineBuilder.strugglingCards(db, 12).map { it.id }.toSet()
+        return RecentGrids.giveBack(RecentGrids.before(PERSONAL, clock.today, db)) { excluded ->
+            val left = cards.filter { it.id !in excluded }
+            CrosswordGenerator.generate(
+                "de-personal-${clock.today}-$seed", left.filter { it.id in struggling }.take(4).map(CrosswordGenerator::Word),
+                left.filter { it.id !in struggling }.map(CrosswordGenerator::Word), seed, RecentGrids.ATTEMPTS,
+            )
+        }
+    }
+
+    /** Completed German daily puzzles, newest first (the archive). */
+    fun completedDays(db: SqlDb): List<LocalDate> =
+        db.strings(
+            "SELECT puzzle_key FROM puzzle_progress WHERE puzzle_key LIKE ? AND puzzle_key NOT LIKE '%-grid' AND completed_at IS NOT NULL",
+            listOf("$DAILY%"),
+        ).mapNotNull { LocalDates.parse(it.removePrefix(DAILY)) }.sortedDescending()
 }
 
 /** Card ids of the kept grids (`daily-…-grid`, `personal-…-grid`) before a day, newest first. */

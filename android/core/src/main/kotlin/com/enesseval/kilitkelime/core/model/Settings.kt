@@ -24,6 +24,7 @@ enum class SettingKey(val key: String) {
     /** 1.5: the German file has its own version; its first `germanFreeCount` words are free. */
     CONTENT_VERSION_DE("contentVersionDE"),
     GERMAN_FREE_COUNT("germanFreeCount"),
+    LEARNING_LANGUAGE("learningLanguage"), GAME_LANGUAGE("gameLanguage"),
     GERMAN_ASKED("germanAsked"),
     GERMAN_LIMIT_DISMISSED("germanLimitDismissed"),
     GERMAN_LIMIT_SHOWN("germanLimitShown"),

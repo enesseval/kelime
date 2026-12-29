@@ -26,10 +26,14 @@ object CardQueries {
         db: SqlDb,
         day: LocalDate? = null,
         content: WidgetContent = WidgetContent.ALL,
-        englishOnly: Boolean = false,
+        /** Only this language's words, whatever is on the lock screen (games and puzzles). */
+        lang: String? = null,
     ): List<SchedulerCandidate> {
-        var filter = sourceFilter(if (englishOnly) DeckID.english(decks) else decks, db) ?: return emptyList()
-        if (englishOnly) filter = filter + " AND " + CardLang.ENGLISH_C
+        var filter = when (lang) {
+            null -> sourceFilter(decks, db)
+            CardLang.DE -> deckFilter(listOf(DeckID.ALMANCA))
+            else -> sourceFilter(DeckID.english(decks - DeckID.ALMANCA), db, LearningLanguage.EN)?.let { it + " AND " + CardLang.ENGLISH_C }
+        } ?: return emptyList()
         content.condition?.let { filter = filter + " AND " + it }
         val sql = Sql(
             """SELECT c.id, COALESCE(s.state, 'new') AS state, s.last_shown_at,
@@ -49,10 +53,12 @@ object CardQueries {
      * What the lock screen and Quick Review draw from: [decks] (course cards of started units)
      * and the lists that are on. When every deck is off but a list is on, only the lists count.
      */
-    fun sourceFilter(decks: List<DeckID>, db: SqlDb): Sql? {
+    fun sourceFilter(decks: List<DeckID>, db: SqlDb, language: LearningLanguage = Learning.language(db)): Sql? {
         val prefs = Preferences.load(db)
-        val lists = UserLists.hasEnabledLists(db)
-        val used = if (prefs.enabledDecks.isEmpty() && lists) emptyList() else decks
+        // The own lists are English words.
+        val lists = language.english && UserLists.hasEnabledLists(db)
+        val own = if ((prefs.enabledDecks - DeckID.ALMANCA).isEmpty() && lists) emptyList() else decks
+        val used = Learning.decks(own, language)
         val deckClause = deckFilter(used, Curriculum.startedFilter(db))
         return when {
             deckClause != null && lists -> Sql("(") + deckClause + " OR " + UserLists.enabledListsCondition + ")"
@@ -76,7 +82,7 @@ object CardQueries {
             clauses += Sql("EXISTS (SELECT 1 FROM card_deck d WHERE d.card_id = c.id AND d.deck IN ") + Sql.list(tags) + ")"
         }
         // German words past the free ones wait for Pro, whichever way they are asked for.
-        return if (clauses.isEmpty()) null else Sql("((") + Sql.join(clauses, " OR ") + ") AND ${German.UNLOCKED_C})"
+        return if (clauses.isEmpty()) null else Sql("((") + Sql.join(clauses, " OR ") + ") AND ${German.VISIBLE_C})"
     }
 
     /**

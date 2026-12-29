@@ -54,7 +54,7 @@ object Mistakes {
         val rule = byRule(db)
         val known = rule.mapTo(HashSet()) { it.cardID }
         val marked = db.query(
-            "SELECT s.card_id AS card, COALESCE(s.last_shown_at, 0) AS at FROM card_state s JOIN card c ON c.id = s.card_id WHERE s.state = 'struggling' AND ${German.UNLOCKED_C}",
+            "SELECT s.card_id AS card, COALESCE(s.last_shown_at, 0) AS at FROM card_state s JOIN card c ON c.id = s.card_id WHERE s.state = 'struggling' AND ${German.VISIBLE_C}",
         ) { it.requireString("card") to (it.long("at") ?: 0L) }.filter { it.first !in known }.map { Item(it.first, it.second, it.second) }
         return (rule + marked).sortedByDescending { it.lastWrong }
     }
@@ -64,10 +64,10 @@ object Mistakes {
         val since = Settings.date(db, SettingKey.MISTAKES_SINCE)?.toString() ?: ""
         val answers = db.query(
             """SELECT r.card_id AS card, r.answered_at AS at, r.answered_on AS day, r.correct AS correct, r.source AS source
-               FROM review_log r JOIN card c ON c.id = r.card_id WHERE r.answered_on >= ? AND ${German.UNLOCKED_C}""",
+               FROM review_log r JOIN card c ON c.id = r.card_id WHERE r.answered_on >= ? AND ${German.VISIBLE_C}""",
             listOf(since),
         ) { Answer(it.requireString("card"), it.long("at") ?: 0, it.requireString("day"), (it.long("correct") ?: 0) != 0L, it.string("source") ?: "") }
-        val hinted = hints(db).filter { it.day >= since && db.query("SELECT 1 FROM card c WHERE c.id = ? AND ${German.UNLOCKED_C}", listOf(it.cardID)) { true }.isNotEmpty() }
+        val hinted = hints(db).filter { it.day >= since && db.query("SELECT 1 FROM card c WHERE c.id = ? AND ${German.VISIBLE_C}", listOf(it.cardID)) { true }.isNotEmpty() }
         val list = HashMap<String, Item>()
         val right = HashMap<String, MutableSet<String>>()
         for (a in (answers + hinted).sortedBy { it.at }) {

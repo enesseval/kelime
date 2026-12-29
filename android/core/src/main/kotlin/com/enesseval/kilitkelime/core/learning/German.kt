@@ -7,7 +7,6 @@ import com.enesseval.kilitkelime.core.db.query
 import com.enesseval.kilitkelime.core.model.Card
 import com.enesseval.kilitkelime.core.model.DeckID
 import com.enesseval.kilitkelime.core.model.LearningState
-import com.enesseval.kilitkelime.core.model.Preferences
 import com.enesseval.kilitkelime.core.model.SettingKey
 import com.enesseval.kilitkelime.core.model.Settings
 
@@ -20,6 +19,9 @@ object German {
     const val UNLOCKED_C =
         "(c.lang <> 'de' OR c.position <= CAST(COALESCE((SELECT value FROM settings WHERE key = 'germanFreeCount'), '100') AS INTEGER)" +
             " OR EXISTS (SELECT 1 FROM settings WHERE key = 'is_pro' AND value = '1'))"
+
+    /** [UNLOCKED_C] and of the language being learned. */
+    const val VISIBLE_C = "($UNLOCKED_C AND ${Learning.LANGUAGE_C})"
 
     data class Item(val card: Card, val state: LearningState, val locked: Boolean)
 
@@ -37,7 +39,7 @@ object German {
 
     fun page(db: SqlDb): Page {
         val items = items(db)
-        return Page(items.size, items.groupBy { it.card.topic.orEmpty() }.toList(), DeckID.ALMANCA in Preferences.load(db).enabledDecks)
+        return Page(items.size, items.groupBy { it.card.topic.orEmpty() }.toList(), Learning.language(db).german)
     }
 
     fun isLocked(cardID: String, db: SqlDb): Boolean =
@@ -59,25 +61,12 @@ object German {
 
     fun dismissLimitCard(db: SqlDb) = Settings.setBool(db, SettingKey.GERMAN_LIMIT_DISMISSED, true)
 
-    /** "İngilizce de kalsın mı?" is asked the first time the switch is turned on with an English source on. */
-    fun shouldAsk(db: SqlDb): Boolean =
-        !Settings.bool(db, SettingKey.GERMAN_ASKED) &&
-            (Preferences.load(db).enabledDecks.any { it != DeckID.ALMANCA } || UserLists.hasEnabledLists(db))
+    /** "İngilizce de kalsın mı?" is asked the first time the switch is turned on. */
+    fun shouldAsk(db: SqlDb): Boolean = !Settings.bool(db, SettingKey.GERMAN_ASKED)
 
-    /**
-     * The page's switch. [onlyGerman] is the answer "Yalnız Almanca": the English decks and the own lists
-     * (English words) go off; they are turned on again where they always were.
-     */
+    /** The page's switch, between English and both. [onlyGerman] is the answer "Yalnız Almanca". */
     fun setEnabled(enabled: Boolean, db: SqlDb, onlyGerman: Boolean = false) = db.transaction {
-        val prefs = Preferences.load(db)
-        val others = prefs.enabledDecks - DeckID.ALMANCA
-        val decks = when {
-            !enabled -> others
-            onlyGerman -> listOf(DeckID.ALMANCA)
-            else -> others + DeckID.ALMANCA
-        }
-        prefs.copy(enabledDecks = decks).save(db)
+        Learning.set(if (!enabled) LearningLanguage.EN else if (onlyGerman) LearningLanguage.DE else LearningLanguage.BOTH, db)
         if (enabled) Settings.setBool(db, SettingKey.GERMAN_ASKED, true)
-        if (enabled && onlyGerman) db.execute("UPDATE user_list SET enabled = 0")
     }
 }

@@ -4,6 +4,7 @@ import com.enesseval.kilitkelime.core.dates.AppClock
 import com.enesseval.kilitkelime.core.db.SqlDb
 import com.enesseval.kilitkelime.core.db.int
 import com.enesseval.kilitkelime.core.learning.CardQueries
+import com.enesseval.kilitkelime.core.learning.Learning
 import com.enesseval.kilitkelime.core.learning.LearningEvent
 import com.enesseval.kilitkelime.core.learning.OptionStyle
 import com.enesseval.kilitkelime.core.learning.LearningStore
@@ -49,7 +50,7 @@ object GameWords {
 
     fun pickAvoiding(db: SqlDb, rng: RandomSource, count: Int, today: java.time.LocalDate?, avoid: Set<String>, filter: (Card) -> Boolean): List<Card> {
         val prefs = Preferences.load(db)
-        val candidates = CardQueries.candidates(prefs.entitledDecks, db, today, englishOnly = true)
+        val candidates = CardQueries.candidates(prefs.entitledDecks, db, today, lang = Learning.gameLanguage(db))
         // §10.2: 70 % of the lowest scores, 30 % of the higher ones.
         val ordered = RoundPicker.ranked(RoundPicker.entries(db, candidates.map { it.cardID }), avoid, rng)
         val result = mutableListOf<Card>()
@@ -192,7 +193,12 @@ data class WordHunt(val size: Int, val letters: List<Char>, val words: List<Plac
         /** Words of 3 to (size − 1) letters: up to 9 on 10 × 10, 8 on 9 × 9. */
         fun maxLength(size: Int) = size - 1
 
-        fun usable(card: Card, size: Int = SIZE) = card.isSingleWord && card.word.length in MIN_LENGTH..maxLength(size)
+        fun usable(card: Card, size: Int = SIZE) =
+            (if (card.isGerman) card.word.all { it.isLetter() } else card.isSingleWord) && card.word.length in MIN_LENGTH..maxLength(size)
+
+        /** German letters stay as they are written (Ä Ö Ü ß). */
+        private fun answer(card: Card) =
+            if (card.isGerman) String(CharArray(card.word.length) { card.word[it].uppercaseChar() }) else ReviewQuestion.asciiUpper(card.word)
 
         /**
          * A new round from the learner's words, avoiding the last [REMEMBERED] rounds. The words are
@@ -244,7 +250,7 @@ data class WordHunt(val size: Int, val letters: List<Char>, val words: List<Plac
             var straight = 0
             for (card in order) {
                 if (placed.size == target) break
-                val answer = ReviewQuestion.asciiUpper(card.word)
+                val answer = answer(card)
                 val spots = directions.map { (dr, dc) ->
                     val found = mutableListOf<Placed>()
                     for (r in 0 until size) for (c in 0 until size) {
@@ -276,7 +282,7 @@ data class WordHunt(val size: Int, val letters: List<Char>, val words: List<Plac
             }
             if (placed.size < 3) return null
             // All 26 letters: a missing one (Q, W, X) would give away any word that contains it.
-            val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+            val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" + if (placed.any { it.card.isGerman }) "ÄÖÜß" else ""
             return WordHunt(size, grid.map { it ?: alphabet[rng.intUntil(0, alphabet.length)] }, placed)
         }
 
@@ -329,7 +335,9 @@ class MatchGame(cards: List<Card>, private val rng: RandomSource, val boardSize:
     // How each card is written on the board, decided once for the whole round (docs/SYNC.md, 2026-11-17):
     // the same ending punctuation and first-letter case on every card, so a "?" phrase does not pair by its look.
     private val englishShown: Map<String, String> =
-        cards.map { it.id }.zip(OptionStyle.display(cards.map { it.word })).toMap()
+        cards.map { it.id }.zip(
+            if (cards.any { it.isGerman }) cards.map { it.display } else OptionStyle.display(cards.map { it.word }),
+        ).toMap()
     private val turkishShown: Map<String, String> =
         cards.map { it.id }.zip(OptionStyle.display(cards.map { it.primaryMeaning }, turkish = true)).toMap()
 

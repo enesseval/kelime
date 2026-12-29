@@ -28,12 +28,18 @@ object SentenceTokens {
         if (card.exampleTR.isBlank()) return null
         val words = card.exampleEN.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
         if (words.size !in MIN_WORDS..MAX_WORDS) return null
-        val tokens = words.mapIndexed { i, w -> if (i == 0) lowerFirst(w) else w }
+        // German nouns keep their capital, so there only the usual openers lose it.
+        val tokens = words.mapIndexed { i, w -> if (i == 0 && (!card.isGerman || w in germanOpeners)) lowerFirst(w) else w }
         if (tokens.distinct().size < 2) return null
         return tokens
     }
 
     fun usable(card: Card): Boolean = tokens(card) != null
+
+    private val germanOpeners = setOf(
+        "Der", "Die", "Das", "Ein", "Eine", "Ich", "Du", "Er", "Sie", "Es", "Wir", "Ihr", "Mein", "Meine", "Dein", "Unser",
+        "Wo", "Was", "Wie", "Wer", "Wann", "Heute", "Morgen", "Am", "Im", "In", "Um", "Bitte", "Hier", "Dort", "Kannst", "Hast", "Ist", "Bist",
+    )
 
     private fun lowerFirst(word: String): String {
         val first = word.first()
@@ -201,8 +207,8 @@ object GapFill {
     /** Cards that could be this card's wrong choices: same part of speech and level, other words. */
     fun distractorPool(card: Card, db: SqlDb): List<Card> =
         db.query(
-            "SELECT * FROM card WHERE pos = ? AND level = ? AND id <> ? AND id NOT LIKE 'user-%' AND lang = 'en'",
-            listOf(card.pos.raw, card.level.raw, card.id), Card::from,
+            "SELECT * FROM card WHERE pos = ? AND level = ? AND id <> ? AND id NOT LIKE 'user-%' AND lang = ?",
+            listOf(card.pos.raw, card.level.raw, card.id, card.lang), Card::from,
         )
 
     /** One question; null when the card is not usable or the pool has fewer than three suitable words. */
@@ -227,10 +233,10 @@ object GapFill {
     }
 
     fun questions(db: SqlDb, cards: List<Card>, rng: RandomSource): List<Question> {
-        val pools = mutableMapOf<Pair<String, String>, List<Card>>()
+        val pools = mutableMapOf<Triple<String, String, String>, List<Card>>()
         return cards.mapNotNull { card ->
             if (!usable(card)) return@mapNotNull null
-            val pool = pools.getOrPut(card.pos.raw to card.level.raw) { distractorPool(card, db) }
+            val pool = pools.getOrPut(Triple(card.pos.raw, card.level.raw, card.lang)) { distractorPool(card, db) }
             question(card, pool, rng)
         }
     }
