@@ -4,6 +4,135 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2026-12-29 · 1.5: Almanca destesi ve yeni Pro sayfası (kullanıcı kararı)
+
+Kuralların tamamı `docs/V1_5_PLAN.md`; burada yalnız durum tutulur. Kelime dosyası `almanca.json` repoya girmez.
+
+- 1. İçerik dosyası, migration, aktarım (plan 1). iOS [x] Android [x]
+- 2. Deste ve dil ayrımı (plan 2). iOS [x] Android [x]
+- 3. İlk 100 ücretsiz, kalan Pro (plan 3). iOS [x] Android [x]
+- 4. Ekranlar, seslendirme, arama, Yenilikler (plan 4). iOS [x] Android [x]
+- 5. Pro sayfası (plan 5). iOS [x] Android [x]
+- 6. Ölçüm (plan 6). iOS [x] Android [x]
+- 7. Yalnız Almanca: öğrenilen dil seçimi, ilk açılış, Konular, Almanca oyun ve bulmacalar (plan 8). iOS [x] Android [x]
+- 8. Pro sayfasında gerçek kilit ekranı görünümü (plan 8). iOS [x] Android [x]
+- 9. Çok dil: dil kaydı, dil kümesi ayarı, çoklu seçim (plan 9). iOS [x] Android [x]
+- 10. Denemeler kapanır, 3. gün teklifi, görülen kelime açık kalır (plan 10). iOS [x] Android [x]
+- 11. Kapalı dilin kelimeleri Kelimelerim, Favoriler, arama ve sayılarda görünmez (sabit `de` koşulu kalmaz); sağdan sola dilde Cümle Kur dizilişi ve harekesiz arama (plan 9, "Kapalı dilin kelimeleri" ve "Sağdan sola dilde Cümle Kur"). iOS [x] Android [x]
+- 12. Bulmacası olmayan öğrenciye (yalnız Rusça ve/ya Arapça) bulmaca vaat edilmez. Pro sayfasında üçüncü madde "Bulmaca arşivinin tamamı" yerine "Gece ve Sonbahar bahçe temaları" (bahçe tetikleyicisinde iki kez yazılmaz). 3. gün sayfasında "Ücretsiz olan"dan "Günün Bulmacası" ve "Arşivden haftada 2 bulmaca" çıkar; "Pro ile açılan": tüm kelimeler, "Günde 24'e kadar yeni kelime", "Gece ve Sonbahar bahçe temaları". Profil'deki Pro satırı "… kelimelerin tamamı ve daha fazlası". Test: `PaywallWithoutPuzzleTests` (ru, ar, ru+ar için hiçbir satırda "bulmaca" yok; es, ru+fr, en+ar aynı kalır). Dosyalar: `LearningLanguage`, `PaywallText`, `TrialSummary`. iOS [x] Android [x]
+- 13. Büyük ana ekran widget'ındaki "Günün Bulmacası" satırı, bulmacası olmayan öğrenciye (yalnız Rusça ve/ya Arapça) çıkmaz. Yerinde "Oyunlar", altında "öğrendiğin kelimelerle"; bulmaca ızgarası çizilmez, dokununca Oyna sekmesi açılır. Aynı öğrencide `kelime://puzzle` bağlantısı nereden gelirse gelsin bulmaca ekranını açmaz, Oyna'da kalır ("Bulmaca hazırlanamadı" görünmez). Dil sonradan değişince widget yenilenir. Diğer öğrencilerde hiçbir şey değişmez. Test: ru, ar, ru+ar → oyun satırı; en, es, ru+fr → bulmaca satırı. iOS [x] Android [x]
+- 14. İngilizce öğrenmeyenin Pro sayfasında maddelerin sırası iki platformda aynı: `rotation`'da "Günde 24'e kadar yeni kelime" başa gelir; `archive`'da üçüncü madde başa gelir; `mistakes`'te başa "Zorlandığın kelimelerin hepsini tekrar et" eklenir (dört madde); `garden`'da bahçe başta. Diğer tetikleyicilerde sıra değişmez. Kaynak: `PaywallText.bullets` (iOS). iOS [x] Android [x]
+
+Android notu (29.12):
+- Gerçek `almanca.json` cihazda denendi (575 kart, 23 konu). Uzun kelimelerin widget görünümü henüz denenmedi.
+- `de` ile baştan sona denendi (30.12'ye kadar düzeltilenler): ilk açılışın son adımındaki önizleme dil cevabından
+  sonra yeniden kurulur; Eşleştir açıklaması, paylaşım/davet/kampanya metinleri yalnız Almanca öğrenene "Almanca"
+  der; `en`'de Bahçe, Zorlandıklarım ve sayaçlar yalnız İngilizce (Almanca kelime aramada ve favorilerde kalır).
+- Hızlı Tekrar'da Almanca kartlara "kelimeyi yaz" sorusu gelmez, hep şıklı.
+- "İngilizce de kalsın mı?" anahtar ilk açıldığında sorulur. "Yalnız Almanca" kendi listeleri de kapatır.
+- Plan metninde olmayan, iOS'un aynısını kullanması istenen yazılar:
+  - kilitli kelime ayrıntısı: "Bu kelime Pro'da." + "Pro'ya bak"
+  - `german` sebebinin alt başlığı, dosya yoksa: "Almanca kelimelerin tamamı Pro ile açılır."
+  - Pro sayfasında sebebe göre ilk madde: paylaşım "Listeni linkle paylaş", keşfet "Keşfet'ten hazır listeler", kişisel
+    bulmaca "Sana özel bulmaca", sınav planı "Sınav planı: güne göre kelime hedefi", bahçe "Gece ve Sonbahar bahçe
+    temaları", yanlışlar "Zorlandığın kelimelerin hepsini tekrar et"; liste ve arşiv "Sınırsız…" maddesini, sıklık
+    "Günde 24'e…" maddesini başa alır.
+  - küçük yasal notlar Play'e göre (`PaywallText.legal`).
+- `trialEnded` sebebinde başlık ve alt başlık bugünkü gibi.
+- (7) Plan metninde olmayan yazılar: dil sorusunun alt satırı "Sonra Profil'den değiştirebilirsin."; `de` modunda
+  Profil'de hesap metni "Pro üyeliğin hesabına bağlanır; cihazlarında da açılır.", Pro satırı "Almanca kelimelerin
+  tamamı, sana özel bulmaca ve daha fazlası"; deneme bitiş sayfasında Pro listesi "Almanca N kelimenin tamamı",
+  "Bulmaca arşivi sınırsız", "Sana Özel Bulmaca" ("İlk listen" ücretsiz listesinde yok).
+- (7) İlk açılışta adım sayısı: `en`/`both` 6, `de` 4. `onboarding.step` sinyalinde dil adımı `step`=8, `name`=language
+  (diğer adımların numarası değişmesin diye). Sınav geri sayımı bildirimi `de` modunda çıkmaz, anahtar kapanmaz.
+- (8) Android önizlemesinde kelime ekranın 0,30'unda (saatin altında; kullanıcı da seçebilir). Uygulamanın varsayılan
+  yeri 0,72 olduğu için ekranın üst yarısında görünmezdi. İlk açılış tanıtımında kelime artık kartsız, duvar kâğıdına yazılı.
+- Dosyasız bir build, cihazdaki Almanca kartları siler ve Almanca destesini kapatır; ilerleme (`card_state`) kalır.
+- Cihazda denenmedi: widget'ta uzun Almanca kelime, Almanca ses ve sessiz cihaz, deneme hakkı olan fiyatlar.
+- Sürüm öncesi denetimde (versionCode 18) düzeltilenler; iOS'ta da bakılmalı: Almanca isim oyun ve bulmaca sonu
+  listelerinde, haftanın kelimesinde, büyük widget'taki zorlananlarda, bahçede ve sonuç kartında artikelle yazılır; Almanca
+  şıkların büyük-küçük harfi değiştirilmez (Android widget testi ve Hızlı Tekrar); Almanca cevaba harf ipucu verilmez;
+  700 dp'den kısa ekranda Pro sayfasındaki telefon 120 dp'ye iner, fiyatlar kaydırmadan görünür.
+- iOS öz denetimi (29.12) bunları uyguladı; Android'de de bakılmalı: widget testinde ve saatte doğru cevap artikelli
+  şıkla karşılaştırılır (iOS'ta "der …" doğru seçilince yanlış sayılıyordu); Eşleştir kutuları Almanca ismi artikelle
+  ve büyük-küçük harfe dokunmadan gösterir. Test: `germanNounsAreAnsweredAndShownWithTheirArticle`. Kilit ekranı
+  önizlemelerinde tarih gerçek iPhone'daki gibi virgülsüz ("29 Aralık Salı"; yalnız iOS).
+  - Android: ikisi de doğru (A70'te widget testinde "das Salz" doğru sayıldı, Eşleştir artikelli).
+- Android cihaz testi (29.12, A70, Play'den 1.5 (18)): aşağıdakiler düzeltildi, telefonda henüz görülmedi. **iOS'ta da
+  bakılmalı:** günlük bulmaca özeti dile göre ayrı tutulur (Almanca bulmaca çözülünce İngilizce büyük widget "7/7"
+  diyordu; iOS'ta da tek `.dailyPuzzleSummary` anahtarı var); test `theWidgetsPuzzleSummaryIsKeptPerLanguage`.
+  Büyük sistem yazısında widget'ta Almanca kelime ve "Hangisi?" şıkları küçülür, kırpılmaz; sonuç kartında uzun kelime ve
+  anlamı birlikte küçülür; Oyna kart başlıkları büyük yazıda küçülür.
+  - iOS (29.12): bulmaca özeti dile göre ayrı (`daily_puzzle_summary_de`; dil değişince artık silinmiyor), Oyna
+    başlıkları büyük yazıda 0.5'e kadar küçülür, paylaşım kartı ve liste/kurs satırlarında Almanca isim artikelle.
+    iOS widget yazıları sabit boyutlu, büyük sistem yazısından etkilenmez.
+
+Android notu (madde 9, 29.12): kurallar plan 9 ve "Netleşenler". Test `ManyLanguagesTest` (üç uydurma dil).
+- Kayıt `core/model/Language.kt`; dosya listesi ayrıca `app/build.gradle.kts`'te. Dil başına ayar anahtarları
+  `freeCount_{kod}`, `contentVersion_{kod}`, `asked_{kod}`, `limitDismissed_{kod}`, `limitShown_{kod}`; bulmaca kayıtları
+  `{kod}-daily-…`, `{kod}-personal-…`, özet `daily_puzzle_summary_{kod}`.
+- Plan metninde olmayan yazılar (iOS aynısını kullansın):
+  - İngilizce kapalı ve birden çok dil: Pro ilk maddesi "{N} dilde {toplam} kelimenin tamamı" (deneme bitiş sayfasında da);
+    Profil'de Pro satırı "Dillerindeki kelimelerin tamamı, sana özel bulmaca ve daha fazlası".
+  - Deneme bitiş sayfasında İngilizce açık ve birden çok dil: "{N} dil daha".
+  - Ek dil kilitli kelimelerinde paywall alt başlığı (dosya yoksa): "Kelimelerin tamamı Pro ile açılır."
+  - İngilizce kapalıyken Listeler'de dil başlıkları "KONULAR · {DİL}" (tek dilde "KONULAR"); Bugün satırı "Konular".
+  - Profil bölüm başlığı "ÖĞRENDİĞİM DİLLER"; Geliştirici satırı "Yeni dil sayfası (1.5)".
+- Telefonda denenmedi (build ve kurulum istenmedi).
+
+iOS eki (madde 9, 29.12), Android'e de: Kelimelerim > Tümü'nde arama ve filtre yokken liste boşsa
+"Çalıştığın kelimeler burada görünecek."; arama ya da filtre varken "Aramana ya da filtrelerine uyan kelime yok."
+Her yeni dil satırında `samples` zorunlu (boşsa test düşer).
+
+Android notu (madde 9 eki: okunuş, artikel, sağdan sola; plan e427696): test `ReadingTest`.
+- İçerik alanı `reading`, veritabanı sütunu `card.reading` (v10). Okunuş Bugün kartı, detay, Hızlı Tekrar cevap
+  şeridi, listeler, haftanın kelimesi ve orta/büyük widget'ta; şıklarda yok. Arama okunuşu da bulur.
+- Artikel `'` veya `’` ile bitiyorsa boşluksuz birleşir. Kayıt alanı `rtl`: yalnız kelime ve örnek sağdan sola.
+- "Ses ve hız" alt satırı: "İngilizce, Almanca · 0,9×". 3. gün sayfasında değeri 0 olan hiçbir kutu çizilmez.
+- Kelimelerim > Tümü boşken arama/filtre yoksa "Çalıştığın kelimeler burada görünecek." (test `EmptyAndSamplesTest`,
+  kayıttaki her dilin Pro önizleme örnekleri de orada denetlenir).
+
+iOS notu (madde 11): testler `MultiLanguageTests`, `LearningLanguageTests`. Haftalık özetin zorlanılan, widget
+kelimesi ve Hızlı Tekrar sayıları da kapalı dili saymaz. Aramada `ئ` = `ي`, `ؤ` = `و`. Cümle Kur dizilişine
+simülatörde uydurma dille bakıldı.
+
+Android notu (madde 11): testler `ClosedAndRtlTest`. Paylaşım kartındaki "öğrenilen" sayısı da artık yalnız açık
+dillerden. NFD yüzünden `ئ` = `ي`, `ؤ` = `و` de sayılır. Sağdan sola diziliş ekranda henüz gözle denenmedi.
+
+Android notu (dört dil: es, fr, ru, ar; testler `RealLanguageFilesTest`, dosya yoksa atlanır):
+- Kayıt satırına iki alan eklendi (iOS aynısını yapsın): `names` (cümle başında da büyük kalan özel adlar; es, fr, ru
+  listeleri `Language.kt` içinde) ve `pluralArticles` (çoğul satırının artikeli: el→los, la→las, le/la/l'→les,
+  der/die/das→die; Arapçada yok). Test, cümle içinde büyük harfli olup `names`te olmayan sözcük bırakmıyor.
+- Cümle Kur: tek başına duran işaret ("?", "!", "—") önceki sözcüğe yapışır; küçültme ve büyütme ilk harfe bakar
+  ("¿quieres" → "¿Quieres"). Boşluğu Doldur'da yabancı dilde kesme işareti sözcüğü ayırır ("l'eau"), hareke sözcüktendir.
+- Kelime Avı, bulmacası olmayan dilde (ru, ar) Oyna'da görünmez.
+- Sağdan sola kelime duvar kâğıdında bloğun geri kalanıyla aynı tarafta durur. Ses: satırdaki yerel yoksa aynı
+  dilin başka sesi kullanılır. A70'te (29.12) es, fr, ru sesi var, Arapça sesi yok; "Dinle" o zaman görünmüyor.
+- Yalnız Android: telefonun ses motoru bir dili okuyamıyorsa (A70'te Samsung, Arapça) o dil Google motoruyla okunur;
+  Google da okuyamıyorsa "Dinle" görünmez.
+  Kural (29.12): kullanıcıdan ek indirme istenmez; Google motoru yalnız telefonda inmiş, internetsiz bir sesi varsa.
+
+iOS notu (dört dil, 29.12): Android'in `names` ve `pluralArticles` listeleri aynen alındı; testler
+`LanguageFilesTests`. Fransızca œ/æ katlama, Boşluğu Doldur'da kesme/hareke kuralı Android'le aynı. Seste satırdaki yerel
+yoksa aynı dilin başka sesi, o da yoksa "Dinle" görünmez (Android 09cb4ea ile aynı).
+
+Android notu (madde 10): test `TrialEndsTest`. Yeni kurulum ilk açılışı `first_open` anahtarında; sebep `day3`.
+- 1.4'ten süren deneme bittiğinde de aynı 3. gün sayfası çıkar (eski "Denemen bitti" metinleri kalktı). N, ilk 72 saatte
+  cevaplanan farklı kelimedir. Süren denemede Profil'deki "Deneme: N gün kaldı" kalır.
+- Metinler (iOS aynısını kullansın): liste başlıkları "Ücretsiz olan" / "Pro ile açılan"; "DENEME BİTTİ" etiketi ve
+  "Verilerin yerinde, hiçbir şey silinmedi." kalktı; teklifsiz fiyat satırı "Yıllık {fiyat} (ayda {aylık}). İstediğin
+  zaman iptal.", düğme "Yıllık Pro'ya geç"; planlar sayfasında alt başlık "Ücretsiz olan her şey öyle kalır; Pro
+  hepsini açar.", başlık "Kilit Kelime Pro". "Mini deneme" (sınav) aynen kalır: ücretsiz deneme değil.
+
+iOS notu (madde 9 ek kuralları, e427696): `reading` (v11 sütunu), `'` ile biten artikel, `rightToLeft` kayıt satırı
+(Unicode RLI/PDI ile yalnız kelime ve örnek), "Ses ve hız" dil adları, 3. gün sayfasında 0 kutu yok. Latin olmayan
+dilde Kelime Avı kartı da gizlenir (`hasPuzzle`).
+
+iOS notu (madde 9 ve 10): testler `MultiLanguageTests`, `TrialEndsTests`. Kayıt `Models/Language.swift`; metinler Android
+notlarıyla aynı. Yeni kurulum: Keychain kaydı denemesiz açılır (`noTrial`), 3. gün bundan sayılır. Mağazada ücretsiz teklif
+yoksa (fiyat henüz yüklenmediyse de) "7 gün" metinleri artık hiç çıkmaz. İkiden fazla dilde Oyna'daki seçim kayan haplar,
+iki dilde bugünkü ikili seçici.
+
 ### 2026-12-29 · 1.5 düzeltmeleri: fiyat yüklenmezse Pro sayfası, büyük widget (kullanıcı kararı)
 
 1.5'in ilk işi; Almanca ve Pro paketleri ayrıca kararlaştırılacak. Sürüm ve build numarası, kullanıcı build isteyene kadar değişmez.
