@@ -252,11 +252,12 @@ struct HeroCard: View {
                 .tracking(-1.4)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
+            ReadingLine(item.card, font: KelimeFont.ui(15, relativeTo: .subheadline))
             (Text(item.card.pos.label).font(KelimeFont.english(17, relativeTo: .body, italic: true)).foregroundStyle(Palette.ink2)
                 + Text("  ") + Text(item.card.meaning).font(KelimeFont.ui(17, relativeTo: .body)))
             Rectangle().fill(Palette.line).frame(height: 1)
             VStack(alignment: .leading, spacing: 3) {
-                Text(item.card.exampleEN).font(KelimeFont.english(19, relativeTo: .body, italic: true))
+                Text(item.card.shownExample).font(KelimeFont.english(19, relativeTo: .body, italic: true))
                 Text(item.card.exampleTR).font(KelimeFont.ui(14, relativeTo: .subheadline)).foregroundStyle(Palette.ink2)
             }
         }

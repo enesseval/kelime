@@ -29,7 +29,7 @@ extension TrialSummary {
     public static let proUnlocks = ["Bulmaca arşivi sınırsız", "Sana Özel Bulmaca",
                                     "Sınav planı ve geri sayım", "Sınırsız liste"]
 
-    /// The stat tiles in order. Tiles with value 0 are dropped, except the first two.
+    /// The stat tiles in order. Tiles with value 0 are dropped.
     /// `ownLists` counts the learner's own lists; only lists beyond the first count as "Kendi listen".
     public static func tiles(wordsStudied: Int, streakDays: Int, plants: Int = 0, usage: [String: Int],
                              ownLists: Int, examPercent: Int?) -> [TrialTile] {
@@ -43,8 +43,7 @@ extension TrialSummary {
             (ownLists > 1 ? ownLists : 0, "\(ownLists)", "Kendi listen"),
             (examPercent ?? 0, "%\(examPercent ?? 0)", "Sınav listesi tamamlandı"),
         ]
-        return all.enumerated().filter { $0.offset < 2 || $0.element.0 > 0 }
-            .map { TrialTile(value: $0.element.1, label: $0.element.2) }
+        return all.filter { $0.0 > 0 }.map { TrialTile(value: $0.1, label: $0.2) }
     }
 }
 

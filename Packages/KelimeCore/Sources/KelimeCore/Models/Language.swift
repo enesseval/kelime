@@ -31,8 +31,11 @@ public struct Language: Sendable, Hashable {
     public var foldings: [(String, String)] = []
     /// Letters of the language beyond A-Z, for Kelime Avı's grid.
     public var gridLetters: String = ""
-    /// Whether crosswords are made from its words.
+    /// Whether crosswords and the letter games are made from its words; not for a script
+    /// without Latin letters.
     public var hasPuzzle: Bool = true
+    /// Its words and examples are written right to left; the rest of the screen is not.
+    public var rightToLeft: Bool = false
     /// Sentence starts that are written small inside a sentence; other first words keep their capital.
     public var sentenceStarters: Set<String> = []
     /// Words for previews.

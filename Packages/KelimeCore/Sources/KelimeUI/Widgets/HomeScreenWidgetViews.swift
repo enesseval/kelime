@@ -107,6 +107,7 @@ public struct SmallWidgetView: View {
                     // A long word with its article gets smaller instead of being cut.
                     .minimumScaleFactor(card.isEnglish ? 0.8 : 0.5)
                     .widgetAccentable()
+                ReadingLine(card, font: KelimeFont.ui(12), color: c.ink2)
                 Text(card.meaning)
                     .font(KelimeFont.ui(14))
                     .foregroundStyle(c.ink2)
@@ -159,6 +160,7 @@ public struct CardHeader: View {
                     StateDot(state, size: 10).widgetAccentable()
                 }
             }
+            ReadingLine(card, font: KelimeFont.ui(12), color: c.ink2)
             (Text(card.pos.label).font(KelimeFont.english(14, italic: true)).foregroundStyle(c.ink2)
                 + Text("  ") + Text(card.meaning).font(KelimeFont.ui(14)).foregroundStyle(c.ink))
                 .lineLimit(1)
@@ -181,7 +183,7 @@ public struct MediumCardWidgetView: View {
         if let card = entry.card {
             VStack(alignment: .leading, spacing: 4) {
                 CardHeader(card: card, state: entry.state, theme: entry.theme)
-                (Text(card.exampleEN).font(KelimeFont.english(14, italic: true)).foregroundStyle(c.ink.opacity(0.85))
+                (Text(card.shownExample).font(KelimeFont.english(14, italic: true)).foregroundStyle(c.ink.opacity(0.85))
                     + Text("  ") + Text(card.exampleTR).font(KelimeFont.ui(12)).foregroundStyle(c.ink2))
                     .lineLimit(2)
                     .padding(.top, 2)
@@ -298,7 +300,7 @@ public struct MediumQuizWidgetView: View {
                 .foregroundStyle(c.ink2)
             Spacer(minLength: 0)
             VStack(alignment: .leading, spacing: 2) {
-                Text(card.exampleEN).font(KelimeFont.english(16, italic: true)).foregroundStyle(c.ink)
+                Text(card.shownExample).font(KelimeFont.english(16, italic: true)).foregroundStyle(c.ink)
                 Text(card.exampleTR).font(KelimeFont.ui(12)).foregroundStyle(c.ink2)
             }
             .lineLimit(1)

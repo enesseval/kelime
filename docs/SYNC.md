@@ -149,6 +149,10 @@ Android notu (madde 10): test `TrialEndsTest`. Yeni kurulum ilk açılışı `fi
   zaman iptal.", düğme "Yıllık Pro'ya geç"; planlar sayfasında alt başlık "Ücretsiz olan her şey öyle kalır; Pro
   hepsini açar.", başlık "Kilit Kelime Pro". "Mini deneme" (sınav) aynen kalır: ücretsiz deneme değil.
 
+iOS notu (madde 9 ek kuralları, e427696): `reading` (v11 sütunu), `'` ile biten artikel, `rightToLeft` kayıt satırı
+(Unicode RLI/PDI ile yalnız kelime ve örnek), "Ses ve hız" dil adları, 3. gün sayfasında 0 kutu yok. Latin olmayan
+dilde Kelime Avı kartı da gizlenir (`hasPuzzle`).
+
 iOS notu (madde 9 ve 10): testler `MultiLanguageTests`, `TrialEndsTests`. Kayıt `Models/Language.swift`; metinler Android
 notlarıyla aynı. Yeni kurulum: Keychain kaydı denemesiz açılır (`noTrial`), 3. gün bundan sayılır. Mağazada ücretsiz teklif
 yoksa (fiyat henüz yüklenmediyse de) "7 gün" metinleri artık hiç çıkmaz. İkiden fazla dilde Oyna'daki seçim kayan haplar,

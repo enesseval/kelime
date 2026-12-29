@@ -219,6 +219,11 @@ enum Migrations {
             try db.create(index: "card_on_lang", on: "card", columns: ["lang"])
         }
 
+        migrator.registerMigration("v11") { db in
+            // 1.5: how a word of another script reads.
+            try db.alter(table: "card") { t in t.add(column: "reading", .text) }
+        }
+
         return migrator
     }
 }

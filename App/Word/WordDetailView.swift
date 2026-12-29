@@ -81,6 +81,7 @@ struct WordDetailView: View {
                             .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Palette.line))
                     }
                     wordTitle(item)
+                    ReadingLine(item.card, font: KelimeFont.ui(17, relativeTo: .body))
                     if item.card.pluralOnly == true {
                         pluralLine(LanguageDeck.pluralOnlyLine)
                     } else if let plural = item.card.displayPlural {
@@ -111,7 +112,7 @@ struct WordDetailView: View {
                 }
                 if !item.card.exampleEN.isEmpty {
                     section("ÖRNEK") {
-                        Text(item.card.exampleEN).font(KelimeFont.english(22, relativeTo: .title2, italic: true))
+                        Text(item.card.shownExample).font(KelimeFont.english(22, relativeTo: .title2, italic: true))
                         if !item.card.exampleTR.isEmpty {
                             Text(item.card.exampleTR).font(KelimeFont.ui(15, relativeTo: .subheadline)).foregroundStyle(Palette.ink2)
                         }
@@ -128,7 +129,7 @@ struct WordDetailView: View {
                             VStack(alignment: .leading, spacing: 3) {
                                 (Text(sense.pos.label + "  ").font(KelimeFont.english(16, relativeTo: .body, italic: true)).foregroundStyle(Palette.ink2)
                                     + Text(sense.meaning).font(KelimeFont.ui(18, weight: .medium, relativeTo: .body)))
-                                Text(sense.exampleEN).font(KelimeFont.english(18, relativeTo: .body, italic: true))
+                                Text(item.card.directed(sense.exampleEN)).font(KelimeFont.english(18, relativeTo: .body, italic: true))
                                 Text(sense.exampleTR).font(KelimeFont.ui(14, relativeTo: .subheadline)).foregroundStyle(Palette.ink2)
                             }
                             .padding(.bottom, 6)
@@ -191,6 +192,7 @@ struct WordDetailView: View {
                         .foregroundStyle(Palette.ink2)
                 }
                 wordTitle(item)
+                ReadingLine(item.card, font: KelimeFont.ui(17, relativeTo: .body))
                 Label(LanguageDeck.lockedText, systemImage: "lock.fill")
                     .font(KelimeFont.ui(17, relativeTo: .body))
                     .foregroundStyle(Palette.ink2)

@@ -102,6 +102,19 @@ struct MultiLanguageTests {
         }
     }
 
+    @Test func readingArticleAndDirection() throws {
+        var card = TestSupport.card("eau", level: .a1, pos: .noun, tr: ["su"])
+        card.article = "l'"
+        card.reading = "spasibo"
+        #expect(card.displayWord == "l'eau")
+        #expect(Card.joined("la", "rue") == "la rue")
+        #expect(Card.directed("abc", rightToLeft: true) == "\u{2067}abc\u{2069}")
+        #expect(card.shownWord == "l'eau")
+        #expect(WordQueries.matches(card, needle: WordQueries.normalize("spasibo")))
+        let decoded = try JSONDecoder().decode(Card.self, from: JSONEncoder().encode(card))
+        #expect(decoded.reading == "spasibo")
+    }
+
     @Test func eachLanguageKeepsItsOwnPuzzleSummary() async throws {
         let db = try await makeDatabase(learning: ["en", "xa", "xb"])
         let day = LocalDate(year: 2026, month: 6, day: 1)

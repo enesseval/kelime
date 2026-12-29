@@ -15,7 +15,7 @@ public struct InlineWidgetView: View {
 
     public var body: some View {
         if let card = entry.card {
-            Text("\(card.displayWord) · \(card.primaryMeaning)")
+            Text("\(card.shownWord) · \(card.primaryMeaning)")
                 .widgetURL(WidgetLink.shown(entry, card: card, source: "lock"))
         } else {
             Text("Kilit Kelime'yi aç")
@@ -64,7 +64,7 @@ public struct RectangularWidgetView: View {
     private func dictionaryMode(_ card: Card) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             // German keeps its capitals (and ä, ö, ü, ß).
-            (Text(card.isEnglish ? ReviewQuestion.asciiUpper(card.word) : card.displayWord).font(KelimeFont.ui(17, weight: .bold))
+            (Text(card.isEnglish ? ReviewQuestion.asciiUpper(card.word) : card.shownWord).font(KelimeFont.ui(17, weight: .bold))
                 + Text(card.isPhrase ? "" : " (\(card.pos.label))").font(KelimeFont.ui(15, weight: .semibold)))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -86,7 +86,7 @@ public struct RectangularWidgetView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .widgetAccentable()
-            Text(card.exampleEN)
+            Text(card.shownExample)
                 .font(KelimeFont.english(13, italic: true))
                 .lineLimit(2)
                 .minimumScaleFactor(0.85)
@@ -128,7 +128,7 @@ public struct RectangularWidgetView: View {
 
     private func sentence(_ card: Card, english: CGFloat, turkish: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(card.exampleEN)
+            Text(card.shownExample)
                 .font(KelimeFont.english(english, italic: true))
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)

@@ -98,12 +98,14 @@ public struct Card: Codable, Sendable, Hashable, Identifiable {
     public var topic: String?
     /// A German word's place in its file; the first ones are free.
     public var position: Int?
+    /// How the word reads in Turkish letters, for a script without Latin ones.
+    public var reading: String?
 
     public init(
         id: String, word: String, pos: PartOfSpeech, level: CEFRLevel, tr: [String],
         exampleEN: String, exampleTR: String, note: String? = nil, senses: [CardSense]? = nil,
         lang: String = "en", article: String? = nil, plural: String? = nil, pluralOnly: Bool? = nil,
-        topic: String? = nil, position: Int? = nil
+        topic: String? = nil, position: Int? = nil, reading: String? = nil
     ) {
         self.id = id
         self.word = word
@@ -120,6 +122,7 @@ public struct Card: Codable, Sendable, Hashable, Identifiable {
         self.pluralOnly = pluralOnly
         self.topic = topic
         self.position = position
+        self.reading = reading
     }
 
     public var isEnglish: Bool { lang == Language.english.code }
@@ -127,11 +130,30 @@ public struct Card: Codable, Sendable, Hashable, Identifiable {
     public var language: Language? { isEnglish ? nil : Languages.named(lang) }
 
     /// The word as it is shown, asked and spoken: a German noun with its article ("der Schlüssel").
-    public var displayWord: String { article.map { "\($0) \(word)" } ?? word }
+    public var displayWord: String { article.map { Card.joined($0, word) } ?? word }
+
+    /// An article ending in an apostrophe touches its word: "l'" + "eau".
+    public static func joined(_ article: String, _ word: String) -> String {
+        article + space(after: article) + word
+    }
+
+    public static func space(after article: String) -> String {
+        article.hasSuffix("'") || article.hasSuffix("’") ? "" : " "
+    }
+
+    /// `text` of this card's language as it is drawn: isolated right to left where it reads so.
+    public func directed(_ text: String) -> String { Card.directed(text, rightToLeft: language?.rightToLeft == true) }
+
+    static func directed(_ text: String, rightToLeft: Bool) -> String {
+        rightToLeft ? "\u{2067}\(text)\u{2069}" : text
+    }
+
+    public var shownWord: String { directed(displayWord) }
+    public var shownExample: String { directed(exampleEN) }
 
     /// "die Schlüssel" for a German noun with a plural.
     public var displayPlural: String? {
-        plural.map { plural in language?.pluralArticle.map { "\($0) \(plural)" } ?? plural }
+        plural.map { plural in language?.pluralArticle.map { Card.joined($0, plural) } ?? plural }
     }
 
     /// Meanings joined for display: "isteksiz, gönülsüz".
@@ -161,7 +183,7 @@ public struct Card: Codable, Sendable, Hashable, Identifiable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, word, pos, level, tr, note, senses, lang, article, plural, topic, position
+        case id, word, pos, level, tr, note, senses, lang, article, plural, topic, position, reading
         case pluralOnly = "plural_only"
         case exampleEN = "example_en"
         case exampleTR = "example_tr"
@@ -189,6 +211,7 @@ public struct Card: Codable, Sendable, Hashable, Identifiable {
         pluralOnly = try c.decodeIfPresent(Bool.self, forKey: .pluralOnly)
         topic = try c.decodeIfPresent(String.self, forKey: .topic)
         position = try c.decodeIfPresent(Int.self, forKey: .position)
+        reading = try c.decodeIfPresent(String.self, forKey: .reading)
     }
 
     /// English cards are written as before: the German fields and "en" are left out, so shared
@@ -210,6 +233,7 @@ public struct Card: Codable, Sendable, Hashable, Identifiable {
         try c.encodeIfPresent(pluralOnly, forKey: .pluralOnly)
         try c.encodeIfPresent(topic, forKey: .topic)
         try c.encodeIfPresent(position, forKey: .position)
+        try c.encodeIfPresent(reading, forKey: .reading)
     }
 }
 

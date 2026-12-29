@@ -270,7 +270,7 @@ struct SettingsView: View {
                             if let sample = app.learning.main.samples.first { Speaker.shared.speak(sample) } else { Speaker.shared.speak("reluctant") }
                         }
                     }
-                } label: { valueLabel(String(format: "\(app.learning.main.speech) · %.1f×", data.speechRate)) }
+                } label: { valueLabel(String(format: "\(app.learning.codes.compactMap { Languages.named($0)?.name }.joined(separator: ", ")) · %.1f×", data.speechRate)) }
             }
         }
     }

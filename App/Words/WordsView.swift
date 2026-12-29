@@ -345,6 +345,7 @@ struct WordRow: View {
                             .accessibilityLabel(language.name)
                     }
                 }
+                ReadingLine(item.card)
                 if !item.locked {
                     Text(item.card.meaning)
                         .font(KelimeFont.ui(14, relativeTo: .subheadline))

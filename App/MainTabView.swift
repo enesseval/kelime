@@ -238,6 +238,8 @@ struct PlayData: Sendable {
     /// The language of the games, and whether a grid can be made in it at all.
     var playCode: String
     var hasPuzzle: Bool
+    /// Off for a language without Latin letters.
+    var letterGames: Bool
 
     static func load(db: Database, clock: AppClock) throws -> PlayData {
         let puzzle = try DailyPuzzleInfo.load(db: db, clock: clock)
@@ -250,7 +252,8 @@ struct PlayData: Sendable {
             gapFillBest: try GamePool.best(.gapFill, db: db),
             archiveRemaining: try ArchiveQuota.remaining(today: clock.today, db: db),
             playCode: playCode,
-            hasPuzzle: playCode == Language.english.code || puzzle != nil
+            hasPuzzle: playCode == Language.english.code || puzzle != nil,
+            letterGames: Languages.named(playCode)?.hasPuzzle ?? true
         )
     }
 }
@@ -315,9 +318,11 @@ struct PlayView: View {
                                 .background(Palette.accentSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         } action: { model.router.openPuzzle() }
                     }
-                    gameCard("Kelime Avı", "Anlamından bul", unlimited: true) {
-                        icon("square.grid.3x3.middle.filled")
-                    } action: { model.router.openGame(.wordSearch) }
+                    if data?.letterGames != false {
+                        gameCard("Kelime Avı", "Anlamından bul", unlimited: true) {
+                            icon("square.grid.3x3.middle.filled")
+                        } action: { model.router.openGame(.wordSearch) }
+                    }
                     gameCard("Eşleştir", (data?.matchBest ?? 0) > 0 ? "60 saniye · en iyi \(data!.matchBest)" : "60 saniye", unlimited: true) {
                         icon("rectangle.2.swap")
                     } action: { model.router.openGame(.match) }
