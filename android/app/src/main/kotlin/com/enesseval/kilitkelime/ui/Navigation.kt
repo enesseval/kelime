@@ -191,15 +191,24 @@ class AppRouter(val nav: NavHostController, private val onPaywall: (PaywallTrigg
     fun openInvite() = nav.navigate("invite")
     fun openLockSetup() = nav.navigate("locksetup")
     fun openWidgetLog() = nav.navigate("widgetlog")
-    fun openWordHunt() = nav.navigate("wordhunt")
+    fun openWordHunt() = startGame { nav.navigate("wordhunt") }
     fun openStreak() = nav.navigate("streak")
     fun openWeekly() {
         Analytics.signal(Analytics.Signal.WEEKLY_OPENED)
         nav.navigate("weekly")
     }
-    fun openMatch() = nav.navigate("match")
-    fun openSentence() = nav.navigate("sentence")
-    fun openGapFill() = nav.navigate("gapfill")
+    fun openMatch() = startGame { nav.navigate("match") }
+    fun openSentence() = startGame { nav.navigate("sentence") }
+    fun openGapFill() = startGame { nav.navigate("gapfill") }
+
+    /** The one door to the four games (docs/V1_5_PLAN.md §11): [start] a round, or the Pro page when none is left today. */
+    fun startGame(start: () -> Unit) {
+        val model = com.enesseval.kilitkelime.KilitKelimeApp.instance.model
+        model.scope.launch(kotlinx.coroutines.Dispatchers.Main) {
+            val free = model.read { db -> com.enesseval.kilitkelime.core.games.FreeGameLimit.canStart(db, model.clock.today, model.isPro.value) }
+            if (free) start() else showPaywall(PaywallTrigger.GAMES)
+        }
+    }
 
     fun showPaywall(trigger: PaywallTrigger) {
         if (!com.enesseval.kilitkelime.KilitKelimeApp.instance.model.devPreview) {

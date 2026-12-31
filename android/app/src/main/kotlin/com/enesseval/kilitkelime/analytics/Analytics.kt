@@ -21,6 +21,7 @@ object Analytics {
 
     /** 1.1 signals (docs/V1_1_PLAN.md §5), same names on iOS and Android. */
     object Signal {
+        const val GAME_LIMIT_REACHED = "game.limitReached"
         const val STREAK_DAY = "streak.day"
         const val STREAK_FREEZE_USED = "streak.freezeUsed"
         const val WEEKLY_OPENED = "weekly.opened"

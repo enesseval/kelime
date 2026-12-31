@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.enesseval.kilitkelime.core.crossword.PuzzleStore
 import com.enesseval.kilitkelime.core.db.int
+import com.enesseval.kilitkelime.core.games.FreeGameLimit
 import com.enesseval.kilitkelime.core.games.Game
 import com.enesseval.kilitkelime.core.games.GameResults
 import com.enesseval.kilitkelime.core.model.PaywallTrigger
@@ -82,6 +83,8 @@ import com.enesseval.kilitkelime.ui.today.dailyPuzzleInfo
 private data class PlayData(
     val mistakes: Int, val struggling: Int, val puzzle: DailyPuzzleInfo?, val matchBest: Int, val archiveLeft: Int, val gapBest: Int,
     val languages: List<Language>, val gameLanguage: String,
+    /** Free game rounds left today; null without a limit. */
+    val gamesLeft: Int?,
 )
 
 /**
@@ -105,6 +108,7 @@ fun PlayScreen() {
             GameResults.best(Game.GAP_FILL, db),
             Learning.open(db),
             Learning.gameLanguage(db),
+            FreeGameLimit.left(db, app.model.clock.today, pro),
         )
     }
 
@@ -118,6 +122,12 @@ fun PlayScreen() {
         if (d != null && d.languages.size > 1) {
             LanguagePicker(d.languages, d.gameLanguage) { lang -> scope.launch { app.model.write("game-language") { db -> Learning.setGameLanguage(lang, db) } } }
         }
+        // §11: how many free rounds are left; then the four cards carry the PRO mark.
+        val gamesLeft = d?.gamesLeft
+        if (gamesLeft != null) Text(FreeGameLimit.line(gamesLeft), style = KelimeType.ui(13.sp, FontWeight.SemiBold), color = c.ink2)
+        // Nothing is said about "Sınırsız" before the data is there.
+        val free = d != null && gamesLeft == null
+        val spent = gamesLeft == 0
         // A language without puzzles, or a pool too small for a whole grid: no puzzle cards at all.
         val puzzles = d == null || d.gameLanguage == CardLang.EN || d.puzzle != null
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -148,25 +158,25 @@ fun PlayScreen() {
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             // Letter games need the Latin alphabet: the same languages that have no puzzles.
             val letters = d == null || com.enesseval.kilitkelime.core.model.Languages.of(d.gameLanguage)?.puzzles != false
-            if (letters) GameCard("Kelime Avı", "Anlamından bul", modifier = Modifier.weight(1f), icon = { IconBox(Icons.Filled.Search) }, unlimited = true) { router.openWordHunt() }
+            if (letters) GameCard("Kelime Avı", "Anlamından bul", modifier = Modifier.weight(1f), icon = { IconBox(Icons.Filled.Search) }, unlimited = free, pro = spent) { router.openWordHunt() }
             GameCard(
                 "Eşleştir",
                 if ((d?.matchBest ?: 0) > 0) "60 saniye · en iyi ${d!!.matchBest}" else "60 saniye",
                 modifier = Modifier.weight(1f),
                 icon = { IconBox(Icons.AutoMirrored.Filled.CompareArrows) },
-                unlimited = true,
+                unlimited = free, pro = spent,
             ) { router.openMatch() }
         }
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             GameCard(
                 "Cümle Kur", "Karışık kelimelerden cümle yap", modifier = Modifier.weight(1f),
-                icon = { IconBox(Icons.AutoMirrored.Filled.Sort) }, unlimited = true,
+                icon = { IconBox(Icons.AutoMirrored.Filled.Sort) }, unlimited = free, pro = spent,
             ) { router.openSentence() }
             GameCard(
                 "Boşluğu Doldur",
                 if ((d?.gapBest ?: 0) > 0) "60 saniye · en iyi ${d!!.gapBest}" else "60 saniye",
                 modifier = Modifier.weight(1f),
-                icon = { IconBox(Icons.Filled.Edit) }, unlimited = true,
+                icon = { IconBox(Icons.Filled.Edit) }, unlimited = free, pro = spent,
             ) { router.openGapFill() }
         }
         if (puzzles) Column(
@@ -211,7 +221,7 @@ private fun LanguagePicker(languages: List<Language>, picked: String, onPick: (S
 
 /** One game: a 44 dp blue box with the icon, the title (serif 23) and up to two lines; at least 150 dp high. */
 @Composable
-private fun GameCard(title: String, subtitle: String, modifier: Modifier, strong: Boolean = false, unlimited: Boolean = false, icon: @Composable () -> Unit, onClick: () -> Unit) {
+private fun GameCard(title: String, subtitle: String, modifier: Modifier, strong: Boolean = false, unlimited: Boolean = false, pro: Boolean = false, icon: @Composable () -> Unit, onClick: () -> Unit) {
     val c = Palette.current
     Column(
         modifier.snowCard(22.dp, onTap = onClick).fillMaxHeight().heightIn(min = 150.dp).clip(RoundedCornerShape(22.dp)).background(c.surface)
@@ -221,8 +231,9 @@ private fun GameCard(title: String, subtitle: String, modifier: Modifier, strong
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             icon()
             Box(Modifier.weight(1f))
+            if (pro) ProBadge()
             // Free and without a limit (docs/V1_2_PLAN.md §3).
-            if (unlimited) Text(
+            else if (unlimited) Text(
                 "Sınırsız", style = KelimeType.ui(11.sp, FontWeight.SemiBold), color = c.greenInk,
                 modifier = Modifier.clip(CircleShape).background(c.greenBackground).padding(horizontal = 8.dp, vertical = 3.dp),
             )

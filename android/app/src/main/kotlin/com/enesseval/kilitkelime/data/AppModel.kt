@@ -123,6 +123,9 @@ class AppModel(private val context: Context) {
                 runCatching { LanguageImporter.importIfNeeded(language, words, database) }
                     .onFailure { android.util.Log.e("Kelime", "${language.code} content import failed", it) }
             }
+            // 1.5 §11: who gets the daily game limit. First: the reset below clears what tells an earlier learner.
+            runCatching { com.enesseval.kilitkelime.core.games.FreeGameLimit.decide(database) }
+                .onFailure { android.util.Log.e("Kelime", "free game rule not decided", it) }
             database.transaction {
                 ProgressReset.resetIfNeeded(database)
                 Curriculum.advance(database)
@@ -241,6 +244,9 @@ class AppModel(private val context: Context) {
             if (current in com.enesseval.kilitkelime.core.review.ReviewPrompt.STREAK_MOMENTS) streakMomentPending.value = true
         }
         if (newFreeze) com.enesseval.kilitkelime.analytics.Analytics.signal(com.enesseval.kilitkelime.analytics.Analytics.Signal.STREAK_FREEZE_USED)
+        if (read { db -> db.transaction { com.enesseval.kilitkelime.core.games.FreeGameLimit.takeReached(db, clock.today, pro) } }) {
+            com.enesseval.kilitkelime.analytics.Analytics.signal(com.enesseval.kilitkelime.analytics.Analytics.Signal.GAME_LIMIT_REACHED)
+        }
         // A good moment: ask for the daily reminder on the round's result, or offer Pro once it closes.
         // Only while a round is open, so a late write can't surface in an unrelated later round.
         if (!roundOpen.value) return

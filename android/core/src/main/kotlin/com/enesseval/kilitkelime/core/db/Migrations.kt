@@ -162,8 +162,8 @@ object Migrations {
     val latest: Int get() = all.size
 
     /** Applies migrations after [from] (the stored user_version). */
-    fun migrate(db: SqlDb, from: Int) {
-        for (version in (from + 1)..latest) {
+    fun migrate(db: SqlDb, from: Int, to: Int = latest) {
+        for (version in (from + 1)..to) {
             db.transaction {
                 for (statement in all[version - 1]) db.execute(statement)
                 db.execute("PRAGMA user_version = $version")

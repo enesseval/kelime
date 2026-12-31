@@ -105,6 +105,14 @@ fun DevSection() {
             }
         })
         Divider()
+        SettingsRow("Yeni kullanıcı gibi davran (günde 2 oyun)", "Bugünkü oyun sayacı sıfırlanır", onClick = {
+            scope.launch { app.model.write("dev-games") { db -> com.enesseval.kilitkelime.core.games.FreeGameLimit.force(db, true) }; router.toast = "Oyun sınırı açık" }
+        })
+        Divider()
+        SettingsRow("Eski kullanıcı gibi davran (sınırsız oyun)", onClick = {
+            scope.launch { app.model.write("dev-games") { db -> com.enesseval.kilitkelime.core.games.FreeGameLimit.force(db, false) }; router.toast = "Oyun sınırı kapalı" }
+        })
+        Divider()
         SettingsRow("3. gün teklifi", onClick = { preview(PaywallTrigger.DAY3) })
         Divider()
         SettingsRow("Ödeme ekranı", onClick = { preview(PaywallTrigger.BASE) })

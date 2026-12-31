@@ -126,6 +126,7 @@ object GameResults {
             "INSERT INTO game_result (game, day, score, total, seconds, finished_at) VALUES (?, ?, ?, ?, ?, ?)",
             listOf(game.raw, clock.today, score, total, seconds, clock.now),
         )
+        FreeGameLimit.count(db, clock.today)
         return LearningStore.markStudied(clock.today, game.source, db)
     }
 

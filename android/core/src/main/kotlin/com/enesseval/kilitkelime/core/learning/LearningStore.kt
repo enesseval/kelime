@@ -66,6 +66,7 @@ object ProgressReset {
         SettingKey.TRIAL_START, SettingKey.TRIAL_SEEN, SettingKey.TRIAL_SUMMARY_SHOWN, SettingKey.TRIAL_ENDED_SENT, SettingKey.FIRST_OPEN,
         SettingKey.TRIAL_ARCHIVE_DAYS, SettingKey.TRIAL_PERSONAL, SettingKey.ARCHIVE_QUOTA,
         SettingKey.REVIEW_PROMPT_COUNT, SettingKey.REVIEW_PROMPT_LAST, SettingKey.REVIEW_ROW_TAPPED,
+        SettingKey.FREE_GAMES_RULE, SettingKey.FREE_GAMES_DAY, SettingKey.FREE_GAMES_LIMIT_SENT,
     )
 
     fun reset(db: SqlDb) = db.transaction {

@@ -18,6 +18,8 @@ object PaywallText {
     }
 
     private const val MISTAKES_LINE = "Zorlandığın kelimelerin hepsini tekrar et"
+    const val GAMES_LINE = "Sınırsız oyun"
+    const val GAMES_SUBTITLE = "Ücretsizde günde 2 oyun var. Pro ile sınırsız oyna."
     private val general = setOf(PaywallTrigger.BASE, PaywallTrigger.MOMENT, PaywallTrigger.LANGUAGE)
 
     const val LANGUAGE_HEADLINE = "Telefonuna baktıkça öğren"
@@ -54,6 +56,7 @@ object PaywallText {
                 PaywallTrigger.ROTATION -> listOf(daily) + (all - daily)
                 PaywallTrigger.ARCHIVE -> listOf(all[2], all[0], all[1])
                 PaywallTrigger.MISTAKES -> listOf(MISTAKES_LINE) + all
+                PaywallTrigger.GAMES -> listOf(GAMES_LINE) + all
                 else -> all
             }
         }
@@ -74,6 +77,7 @@ object PaywallText {
             PaywallTrigger.EXAM_PLAN, PaywallTrigger.YDS_PLAN -> "Sınav planı: güne göre kelime hedefi"
             PaywallTrigger.GARDEN -> "Gece ve Sonbahar bahçe temaları"
             PaywallTrigger.MISTAKES -> MISTAKES_LINE
+            PaywallTrigger.GAMES -> GAMES_LINE
             else -> null
         } ?: return basic
         return (listOf(first) + (basic - first)).take(4)
@@ -85,10 +89,11 @@ object PaywallText {
     const val DAY3_PRO = "Pro ile açılan"
 
     /** "Ücretsiz olan". Own lists are English: not named to someone who does not learn it. */
-    fun day3Free(words: Words): List<String> = listOfNotNull(
+    /** [limited]: the daily game limit is for this learner (§11). */
+    fun day3Free(words: Words, limited: Boolean = false): List<String> = listOfNotNull(
         "Kilit ekranı widget'ı",
         "Günün Bulmacası".takeIf { words.hasPuzzle },
-        "Sınırsız oyunlar",
+        if (limited) "Günde 2 oyun" else "Sınırsız oyunlar",
         "Arşivden haftada 2 bulmaca".takeIf { words.hasPuzzle },
         "İlk listen".takeIf { words.english },
     )
