@@ -63,6 +63,7 @@ import com.enesseval.kilitkelime.KilitKelimeApp
 import com.enesseval.kilitkelime.MainActivity
 import com.enesseval.kilitkelime.R
 import com.enesseval.kilitkelime.core.learning.SystemRandom
+import com.enesseval.kilitkelime.core.model.Languages
 import com.enesseval.kilitkelime.core.model.Card
 import com.enesseval.kilitkelime.core.model.LearningState
 import com.enesseval.kilitkelime.core.model.WidgetMode
@@ -207,7 +208,7 @@ class CardWidget : GlanceAppWidget() {
             }
             Spacer(GlanceModifier.defaultWeight())
             Text(
-                card.display,
+                card.closed(card.display),
                 maxLines = if (card.isPhrase || card.isForeign) 2 else 1,
                 style = TextStyle(color = c.word, fontSize = (if (card.isForeign) foreignSize(card, size.width.value - 32, 32) else wordSize(card)).sp, fontFamily = serif),
             )
@@ -236,6 +237,9 @@ class CardWidget : GlanceAppWidget() {
         else -> 21
     }
 }
+
+/** Arabic has no italic, and a slanted line clips the marks over its first letter. */
+private fun slant(card: Card) = if (Languages.of(card.lang)?.rtl == true) FontStyle.Normal else FontStyle.Italic
 
 /**
  * A long German word gets smaller instead of being cut (docs/V1_5_PLAN.md §4): sized by its longest part
@@ -337,23 +341,23 @@ class QuizWidget : GlanceAppWidget() {
                             // A German option keeps its article on the one line, so the whole of it has to fit half the widget.
                             val optionWidth = (androidx.glance.LocalSize.current.width.value - 40) / 2 - 8
                             val optionSize = if (card.isForeign) fitSize(shownOptions[i].length, optionWidth, 19) else 19
-                            Text(shownOptions[i], maxLines = 1, style = TextStyle(color = c.ink, fontSize = optionSize.sp, fontFamily = serif))
+                            Text(card.closed(shownOptions[i]), maxLines = 1, style = TextStyle(color = c.ink, fontSize = optionSize.sp, fontFamily = serif))
                         }
                     }
                 }
             } else if (answer == card.display) {
                 Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(card.display, style = TextStyle(color = c.word, fontSize = foreignSize(card, 200f, 30).sp, fontFamily = serif))
+                    Text(card.closed(card.display), style = TextStyle(color = c.word, fontSize = foreignSize(card, 200f, 30).sp, fontFamily = serif))
                     Spacer(GlanceModifier.defaultWeight())
                     Text("✓ Doğru", style = TextStyle(color = greenInk, fontSize = 13.sp, fontWeight = FontWeight.Bold))
                 }
                 Text(card.meaning, style = TextStyle(color = c.ink2, fontSize = 14.sp))
                 Spacer(GlanceModifier.defaultWeight())
-                Text(card.exampleEN, maxLines = 2, style = TextStyle(color = c.ink, fontSize = 15.sp, fontFamily = serif, fontStyle = FontStyle.Italic))
+                Text(card.closed(card.exampleEN), maxLines = 2, style = TextStyle(color = c.ink, fontSize = 15.sp, fontFamily = serif, fontStyle = slant(card)))
                 Text(card.exampleTR, maxLines = 1, style = TextStyle(color = c.ink2, fontSize = 12.sp))
             } else {
                 Text("Doğru cevap", style = TextStyle(color = amberInk, fontSize = 13.sp, fontWeight = FontWeight.Medium))
-                Text(card.display, style = TextStyle(color = c.word, fontSize = foreignSize(card, 260f, 30).sp, fontFamily = serif))
+                Text(card.closed(card.display), style = TextStyle(color = c.word, fontSize = foreignSize(card, 260f, 30).sp, fontFamily = serif))
                 Text("${card.meaning} · $answer", maxLines = 1, style = TextStyle(color = c.ink2, fontSize = 14.sp))
                 Spacer(GlanceModifier.defaultWeight())
                 Text("Bu kelime sık gelecek", style = TextStyle(color = amberInk, fontSize = 14.sp, fontWeight = FontWeight.Medium))
@@ -419,7 +423,7 @@ class LargeWidget : GlanceAppWidget() {
         Column(modifier = GlanceModifier.fillMaxSize().rounded(c.background, 22.dp).padding(16.dp)) {
             Column(modifier = GlanceModifier.fillMaxWidth().clickable(openWord(context, card, snapshot, "large"))) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.fillMaxWidth()) {
-                    Text(card.display, maxLines = if (card.isForeign) 2 else 1, style = TextStyle(color = c.word, fontSize = foreignSize(card, 260f, 30).sp, fontFamily = serif))
+                    Text(card.closed(card.display), maxLines = if (card.isForeign) 2 else 1, style = TextStyle(color = c.word, fontSize = foreignSize(card, 260f, 30).sp, fontFamily = serif))
                     Spacer(GlanceModifier.defaultWeight())
                     Text(card.level.raw, style = TextStyle(color = c.ink2, fontSize = 11.sp, fontWeight = FontWeight.Bold))
                     Spacer(GlanceModifier.width(8.dp))
@@ -427,7 +431,7 @@ class LargeWidget : GlanceAppWidget() {
                 }
                 card.reading?.takeIf { it.isNotEmpty() }?.let { Text(it, maxLines = 1, style = TextStyle(color = c.ink2, fontSize = 12.sp)) }
                 Text("${card.pos.label}  ${card.meaning}", maxLines = 2, style = TextStyle(color = c.ink, fontSize = 14.sp))
-                Text(card.exampleEN, maxLines = 2, style = TextStyle(color = c.ink, fontSize = 14.sp, fontFamily = serif, fontStyle = FontStyle.Italic))
+                Text(card.closed(card.exampleEN), maxLines = 2, style = TextStyle(color = c.ink, fontSize = 14.sp, fontFamily = serif, fontStyle = slant(card)))
             }
             Spacer(GlanceModifier.height(12.dp))
             Text("BUGÜN ZORLANDIKLARIN", style = TextStyle(color = c.ink2, fontSize = 11.sp, fontWeight = FontWeight.Bold))
@@ -442,7 +446,7 @@ class LargeWidget : GlanceAppWidget() {
                     ) {
                         StateDot(LearningState.STRUGGLING)
                         Spacer(GlanceModifier.width(8.dp))
-                        Text(word.display, maxLines = 1, style = TextStyle(color = c.ink, fontSize = 17.sp, fontFamily = serif))
+                        Text(word.closed(word.display), maxLines = 1, style = TextStyle(color = c.ink, fontSize = 17.sp, fontFamily = serif))
                         Spacer(GlanceModifier.width(8.dp))
                         Text(word.primaryMeaning, maxLines = 1, style = TextStyle(color = c.ink2, fontSize = 14.sp))
                     }

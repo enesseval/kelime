@@ -119,6 +119,12 @@ data class Card(
     /** The article and what parts it from the word: "die " but "l'". */
     val articleLead: String get() = articleLead(article)
 
+    /**
+     * A line of the foreign text for a place whose direction cannot be set (a widget): in a language written
+     * right to left, a right-to-left mark keeps the closing full stop or question mark at the left end.
+     */
+    fun closed(text: String): String = if (Languages.of(lang)?.rtl == true) "$text\u200F" else text
+
     /** Meanings joined for display: "isteksiz, gönülsüz". */
     val meaning: String get() = tr.joinToString(", ")
     val isPhrase: Boolean get() = pos == PartOfSpeech.PHRASE
