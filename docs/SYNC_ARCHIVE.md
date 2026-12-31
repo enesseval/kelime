@@ -4,6 +4,15 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2027-01-01 · Arapça: Boşluğu Doldur cümlesi ve widget satırları sağdan sola · iOS [x] Android [x]
+
+A70 denemesinde bulundu; iOS'ta aynı sorun var mı bakılsın, yoksa yalnız kutu işaretlensin.
+- Boşluğu Doldur: Arapça cümle soldan sağa diziliyor, boşluk yanlış uçta duruyordu. Cümle sağdan sola yazılır.
+- Widget'lar: örnek cümlenin noktası cümlenin başında (sağda) duruyordu; satırın sonuna sağdan sola işareti (U+200F) eklenir.
+- Widget'larda Arapça cümle italik yazılmaz (italik ilk harfin üstündeki işareti kırpıyordu).
+- Android: `SentenceScreens.kt`, `widget/Widgets.kt`, `Card.closed`; test `ClosedLineTest`. A70'te `.debug` ile görüldü (commit 07a5f92, 9b1a66a).
+- iOS notu: hata yok, kod değişmedi. iPhone 11, 1.5 (62) görüntülerinde Boşluğu Doldur (boşluk cümle başındayken de), Bugün ve orta widget doğru yönde; metin yönü iOS'ta kendiliğinden doğru.
+
 ### 2026-12-31 · 1.5: büyük widget'taki küçük bulmaca yazıyla hizalı · iOS [x] Android [x]
 
 Kısa ya da dar bulmacada (ör. 4 satır) harfler 8 × 10'luk alanın üst köşesinde kalıyor, yandaki "Günün Bulmacası" yazısından yukarıda duruyordu.
