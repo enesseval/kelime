@@ -409,7 +409,8 @@ fun GapFillScreen() {
                         }
                     }
                 }
-                Text(sentence, style = KelimeType.english(26.sp), color = c.ink)
+                // Right to left needs saying here too, or the blank lands at the wrong end of an Arabic sentence.
+                Text(sentence, style = KelimeType.english(26.sp).directed(q.card), color = c.ink, modifier = Modifier.fillMaxWidth())
                 Text(q.translation, style = KelimeType.ui(13.sp), color = c.ink2.copy(alpha = 0.7f))
             }
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
