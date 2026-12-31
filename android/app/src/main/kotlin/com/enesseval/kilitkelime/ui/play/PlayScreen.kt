@@ -56,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.enesseval.kilitkelime.core.crossword.DailyPuzzleSummary
 import com.enesseval.kilitkelime.core.crossword.PuzzleStore
 import com.enesseval.kilitkelime.core.db.int
 import com.enesseval.kilitkelime.core.games.FreeGameLimit
@@ -266,13 +267,18 @@ private fun IconBox(icon: ImageVector) {
 private fun PuzzleIcon(cells: Map<Int, Boolean>) {
     val c = Palette.current
     Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(c.accentSoft), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(width = 26.dp, height = 32.dp)) {
-            val s = size.width / 8f
-            for ((index, solved) in cells) {
-                val row = index / 8
-                val col = index % 8
-                if (row >= 10) continue
-                drawRoundRect(if (solved) c.green else c.accent.copy(alpha = 0.55f), Offset(col * s + 0.4f, row * s + 0.4f), Size(s - 0.8f, s - 0.8f), CornerRadius(s * 0.2f))
+        // Only the letters' own box, longer side 28, so the shape sits centred in the square.
+        val shape = DailyPuzzleSummary.trimmed(cells)
+        val gap = 0.6f
+        val cell = shape.cellSize(28f, gap)
+        val width = (cell * shape.columns + gap * (shape.columns - 1)).coerceAtLeast(0f)
+        val height = (cell * shape.rows + gap * (shape.rows - 1)).coerceAtLeast(0f)
+        Canvas(Modifier.size(width = width.dp, height = height.dp)) {
+            val s = cell.dp.toPx()
+            val g = gap.dp.toPx()
+            for ((index, solved) in shape.cells) {
+                val at = Offset(index % shape.columns * (s + g), index / shape.columns * (s + g))
+                drawRoundRect(if (solved) c.green else c.accent.copy(alpha = 0.55f), at, Size(s, s), CornerRadius(s * 0.22f))
             }
         }
     }

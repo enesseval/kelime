@@ -274,6 +274,15 @@ object PuzzleStore {
         ).mapNotNull { LocalDates.parse(it.removePrefix("daily-${level.raw}-")) }.sortedDescending()
 }
 
+/** A thumbnail cut down to its letter cells' own box; indices are `row * columns + col`. */
+data class ThumbnailShape(val columns: Int, val rows: Int, val cells: Map<Int, Boolean>) {
+    /** Square side that makes the longer edge `side` long; a very small shape keeps small squares. */
+    fun cellSize(side: Float, gap: Float): Float {
+        val count = maxOf(columns, rows, 1)
+        return minOf(5f, (side - gap * (count - 1)) / count)
+    }
+}
+
 /** Today's puzzle progress, readable by widgets without the grid. */
 data class DailyPuzzleSummary(val day: LocalDate, val solved: Int, val total: Int, val cells: Map<Int, Boolean> = emptyMap()) {
     /** Each language's daily puzzle is kept apart, as their grids are. */
@@ -296,6 +305,16 @@ data class DailyPuzzleSummary(val day: LocalDate, val solved: Int, val total: In
                 }
             }
             return cells
+        }
+
+        /** The 8-wide thumbnail may leave rows or columns unused; this drops them so the shape can be centred. */
+        fun trimmed(cells: Map<Int, Boolean>): ThumbnailShape {
+            if (cells.isEmpty()) return ThumbnailShape(0, 0, emptyMap())
+            val left = cells.keys.minOf { it % 8 }
+            val top = cells.keys.minOf { it / 8 }
+            val columns = cells.keys.maxOf { it % 8 } - left + 1
+            val rows = cells.keys.maxOf { it / 8 } - top + 1
+            return ThumbnailShape(columns, rows, cells.mapKeys { (it.key / 8 - top) * columns + it.key % 8 - left })
         }
 
         private fun key(lang: String) =

@@ -4,6 +4,12 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2026-12-31 · Oyna: Günün Bulmacası simgesi ortalı
+
+- Kartın mavi karesindeki bulmaca şekli harf karelerinin kendi kutusuna kırpılıp ortalanır; uzun kenarı 44'lük karede 28 (kare başı en çok 5, aralık 0,6). Android'de aynı sorun varsa düzelt, yoksa işaretle. iOS [x] Android [x]
+  - Test: geniş, uzun, küçük ve boş şekil (`PuzzleThumbnailShapeTests`). Dosyalar: `PuzzleStore.swift` (`trimmed`), `TodayView.swift` (`PuzzleThumbnail.fitted`), `MainTabView.swift`.
+  - Android: aynı sorun vardı; `Puzzles.kt` (`trimmed`, `ThumbnailShape`), `PlayScreen.kt` (`PuzzleIcon`), test `PuzzleThumbnailShapeTest`.
+
 ### 2026-12-31 · 1.5 ek: ücretsiz oyun hakkı günde 2 tur (kullanıcı kararı)
 
 Kurallar, metinler ve testler: `docs/V1_5_PLAN.md` §11. Yalnız 1.5'i ilk kez kuranlarda geçerli; güncelleyen kullanıcıda hiçbir şey değişmez.
