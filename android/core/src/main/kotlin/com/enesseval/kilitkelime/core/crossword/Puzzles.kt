@@ -281,6 +281,9 @@ data class ThumbnailShape(val columns: Int, val rows: Int, val cells: Map<Int, B
         val count = maxOf(columns, rows, 1)
         return minOf(5f, (side - gap * (count - 1)) / count)
     }
+
+    /** Left and top space that centres the shape in the full 8 × 10 area; `step` is one square plus its gap. */
+    fun insets(step: Float): Pair<Float, Float> = (8 - columns) * step / 2 to (10 - rows) * step / 2
 }
 
 /** Today's puzzle progress, readable by widgets without the grid. */

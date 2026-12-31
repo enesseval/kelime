@@ -58,6 +58,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.enesseval.kilitkelime.core.crossword.DailyPuzzleSummary
 import com.enesseval.kilitkelime.KilitKelimeApp
 import com.enesseval.kilitkelime.MainActivity
 import com.enesseval.kilitkelime.R
@@ -465,21 +466,25 @@ class LargeWidget : GlanceAppWidget() {
         }
     }
 
+    /** The letters' own box, centred in the 8 × 10 area (47 × 59 dp), so a short puzzle stays level with its text. */
     @Composable
     private fun MiniGrid(cells: Map<Int, Boolean>, c: WidgetColors) {
-        Column {
-            for (row in 0 until 10) {
-                Row {
-                    for (col in 0 until 8) {
-                        val solved = cells[row * 8 + col]
-                        val color = when (solved) {
-                            null -> ColorProvider(Color.Transparent)
-                            false -> c.chip
-                            true -> green
-                        }
-                        // The gap is part of the cell: Glance draws at most 10 children of a Row or Column.
-                        Box(modifier = GlanceModifier.padding(end = if (col < 7) 1.dp else 0.dp, bottom = if (row < 9) 1.dp else 0.dp)) {
-                            Box(modifier = GlanceModifier.size(5.dp).background(color)) {}
+        val shape = DailyPuzzleSummary.trimmed(cells)
+        val (left, top) = shape.insets(6f)
+        Box(modifier = GlanceModifier.width(47.dp).height(59.dp).padding(start = left.dp, top = top.dp)) {
+            Column {
+                for (row in 0 until shape.rows) {
+                    Row {
+                        for (col in 0 until shape.columns) {
+                            val color = when (shape.cells[row * shape.columns + col]) {
+                                null -> ColorProvider(Color.Transparent)
+                                false -> c.chip
+                                true -> green
+                            }
+                            // The gap is part of the cell: Glance draws at most 10 children of a Row or Column.
+                            Box(modifier = GlanceModifier.padding(end = if (col < shape.columns - 1) 1.dp else 0.dp, bottom = if (row < shape.rows - 1) 1.dp else 0.dp)) {
+                                Box(modifier = GlanceModifier.size(5.dp).background(color)) {}
+                            }
                         }
                     }
                 }

@@ -4,6 +4,14 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2026-12-31 · 1.5: büyük widget'taki küçük bulmaca yazıyla hizalı · iOS [x] Android [x]
+
+Kısa ya da dar bulmacada (ör. 4 satır) harfler 8 × 10'luk alanın üst köşesinde kalıyor, yandaki "Günün Bulmacası" yazısından yukarıda duruyordu.
+- Dolu karelerin kapladığı kutu (en küçük ve en büyük satır/sütun) 8 × 10 alanın ortasına çizilir. Kare boyu, boşluk, renkler ve alanın boyu aynı.
+- Bulmaca açılmadan çizilen örnek şekil değişmez.
+- iOS: `HomeScreenWidgetViews.swift` `MiniGrid`; görüntü testi `large-short-puzzle`. Android: `widget/Widgets.kt` `MiniGrid`.
+- Android: yarım kare kayması üst/sol boşluğa dp olarak verildi (yuvarlama yok). Yalnız test ve debug derlemesi; widget cihazda görülmedi.
+
 ### 2026-12-31 · Oyna: Günün Bulmacası simgesi ortalı
 
 - Kartın mavi karesindeki bulmaca şekli harf karelerinin kendi kutusuna kırpılıp ortalanır; uzun kenarı 44'lük karede 28 (kare başı en çok 5, aralık 0,6). Android'de aynı sorun varsa düzelt, yoksa işaretle. iOS [x] Android [x]

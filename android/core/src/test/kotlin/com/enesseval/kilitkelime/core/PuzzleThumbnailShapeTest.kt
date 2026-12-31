@@ -36,6 +36,16 @@ class PuzzleThumbnailShapeTest {
     }
 
     @Test
+    fun insetsCentreTheShapeInTheFullArea() {
+        // 8 wide and 2 tall: full width, four rows of space above.
+        assertEquals(0f to 24f, DailyPuzzleSummary.trimmed(cells(0 to 0, 0 to 7, 1 to 3)).insets(6f))
+        // An odd difference lands on half a square.
+        assertEquals(21f to 21f, DailyPuzzleSummary.trimmed(cells(0 to 0, 2 to 0)).insets(6f))
+        // A full area gets none.
+        assertEquals(0f to 0f, DailyPuzzleSummary.trimmed(cells(0 to 0, 9 to 7)).insets(6f))
+    }
+
+    @Test
     fun noCells() {
         val shape = DailyPuzzleSummary.trimmed(emptyMap())
         assertEquals(0 to 0, shape.columns to shape.rows)
