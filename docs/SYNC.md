@@ -61,6 +61,14 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2027-01-01 · Arapça: Boşluğu Doldur cümlesi ve widget satırları sağdan sola · iOS [ ] Android [x]
+
+A70 denemesinde bulundu; iOS'ta aynı sorun var mı bakılsın, yoksa yalnız kutu işaretlensin.
+- Boşluğu Doldur: Arapça cümle soldan sağa diziliyor, boşluk yanlış uçta duruyordu. Cümle sağdan sola yazılır.
+- Widget'lar: örnek cümlenin noktası cümlenin başında (sağda) duruyordu; satırın sonuna sağdan sola işareti (U+200F) eklenir.
+- Widget'larda Arapça cümle italik yazılmaz (italik ilk harfin üstündeki işareti kırpıyordu).
+- Android: `SentenceScreens.kt`, `widget/Widgets.kt`, `Card.closed`; test `ClosedLineTest`. A70'te `.debug` ile görüldü (commit 07a5f92, 9b1a66a).
+
 ### 2026-12-25 · 1.4.4 ekleri: kampanya kartı, widget hatırlatması ve ödülü, YDS fiyatı (kullanıcı kararı)
 
 Çökme düzeltmeleriyle aynı sürümde çıkar. iOS build 58, Android versionCode 15 (57 ve 14 mağazaya gönderilmez).
