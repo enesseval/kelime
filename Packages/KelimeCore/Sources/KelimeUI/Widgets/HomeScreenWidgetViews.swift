@@ -431,7 +431,8 @@ public struct MiniGrid: View {
     }
 
     public var body: some View {
-        Canvas { context, _ in
+        Canvas { canvas, _ in
+            var context = canvas
             func bar(col: Int, row: Int, width: Int, height: Int, color: Color) {
                 let rect = CGRect(
                     x: CGFloat(col) * (cell + gap),
@@ -448,6 +449,12 @@ public struct MiniGrid: View {
                 bar(col: 5, row: 4, width: 1, height: 6, color: Palette.ink2.opacity(0.3))
                 bar(col: 1, row: 9, width: 7, height: 1, color: Palette.ink2.opacity(0.3))
             } else {
+                // The letters' own box sits centred, so a short puzzle lines up with the text beside it.
+                let columns = cells.keys.map { $0 % 8 }, rows = cells.keys.map { $0 / 8 }
+                context.translateBy(
+                    x: CGFloat(7 - columns.min()! - columns.max()!) * (cell + gap) / 2,
+                    y: CGFloat(9 - rows.min()! - rows.max()!) * (cell + gap) / 2
+                )
                 for (index, solved) in cells {
                     bar(col: index % 8, row: index / 8, width: 1, height: 1,
                         color: solved ? Palette.green : Palette.ink2.opacity(0.35))

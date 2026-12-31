@@ -61,6 +61,13 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2026-12-31 · 1.5: büyük widget'taki küçük bulmaca yazıyla hizalı · iOS [x] Android [ ]
+
+Kısa ya da dar bulmacada (ör. 4 satır) harfler 8 × 10'luk alanın üst köşesinde kalıyor, yandaki "Günün Bulmacası" yazısından yukarıda duruyordu.
+- Dolu karelerin kapladığı kutu (en küçük ve en büyük satır/sütun) 8 × 10 alanın ortasına çizilir. Kare boyu, boşluk, renkler ve alanın boyu aynı.
+- Bulmaca açılmadan çizilen örnek şekil değişmez.
+- iOS: `HomeScreenWidgetViews.swift` `MiniGrid`; görüntü testi `large-short-puzzle`. Android: `widget/Widgets.kt` `MiniGrid`.
+
 ### 2026-12-25 · 1.4.4 ekleri: kampanya kartı, widget hatırlatması ve ödülü, YDS fiyatı (kullanıcı kararı)
 
 Çökme düzeltmeleriyle aynı sürümde çıkar. iOS build 58, Android versionCode 15 (57 ve 14 mağazaya gönderilmez).

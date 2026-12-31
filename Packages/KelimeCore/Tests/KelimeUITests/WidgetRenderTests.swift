@@ -127,6 +127,11 @@ struct WidgetRenderTests {
         try render("medium-quiz-correct\(suffix)", MediumQuizWidgetView(entry: s.snapshot(quizAnswer: s.reluctant.word)), size: medium, dark: dark)
         try render("medium-quiz-wrong\(suffix)", MediumQuizWidgetView(entry: s.snapshot(quizAnswer: s.reliable.word)), size: medium, dark: dark)
         try render("large\(suffix)", LargeWidgetView(entry: s.snapshot(s.hesitate, state: .struggling)), size: large, dark: dark)
+        // A wide, short puzzle: its thumbnail lines up with the text beside it.
+        var short = s.snapshot(s.hesitate, state: .struggling)
+        let cells = Dictionary(uniqueKeysWithValues: [5, 11, 13, 14, 18, 19, 21, 24, 25, 26, 27, 28, 29].map { ($0, $0 == 5 || $0 == 13) })
+        short.puzzleProgress = .init(solved: 1, total: 4, cells: cells)
+        try render("large-short-puzzle\(suffix)", LargeWidgetView(entry: short), size: large, dark: dark)
         try render("large-no-struggling\(suffix)", LargeWidgetView(entry: WidgetSnapshot(date: .now, card: s.hesitate)), size: large, dark: dark)
     }
 }
