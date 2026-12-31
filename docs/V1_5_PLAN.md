@@ -177,3 +177,16 @@ Neden: bütün kelimeleri açıp birkaç gün sonra geri almak mantıksız. Tan�
 - **Öğrenilen kelime geri alınmaz:** ücretsiz kullanıcıya açık ek dil kelimeleri = dilin ilk 100'ü + daha önce gördüğü (`card_state` kaydı olan) kelimeler. Aboneliği biten kişi gördüklerini tekrar etmeye, oyunlarda ve widget'ta görmeye devam eder; yalnız yeni kelime Pro ister. Kilit sayısı buna göre hesaplanır.
 - **Test:** yeni kurulum (deneme yok, 3. gün teklifi bir kez), süren deneme, bitmiş deneme, Pro bitince görülen kelimelerin açık kalması, teklifsiz mağaza yanıtında metinler.
 
+## 11. Ücretsiz oyun hakkı (31 Aralık)
+
+- **Kural:** Eşleştir, Kelime Avı, Cümle Kur ve Boşluğu Doldur ücretsizde **toplam günde 2 tur**. Dört oyunun ve bütün dillerin hakkı ortaktır. Pro'da (satın alma, ödül, davet, süren deneme dahil) sınırsız.
+- **Haktan düşmeyenler:** Hızlı Tekrar, Konular'daki "Çalış", Zorlandıklarım, "Hangisi?", Günün Bulmacası, arşiv ve kişisel bulmaca. Onların kuralları değişmez.
+- **Kimler:** yalnız 1.5 ve sonrasını ilk kez kuranlar. 1.5'e güncelleyen herkes (güncelleme anında ilk açılışı bitirmiş ya da herhangi bir ilerlemesi olan) kalıcı olarak sınırsız kalır. Karar 1.5'in ilk açılışında, ilk açılış ekranları başlamadan bir kez verilir ve saklanır; "ilerlemeyi sıfırla" ve dil değişikliği bunu değiştirmez. Cihazda eski sürümden kalan deneme kaydı varsa (silip yeniden kuran) kişi eski kullanıcı sayılır. Kayıt okunamazsa sınır uygulanmaz.
+- **Sayma:** hak, tur **bitince** düşer (sonuç kaydedildiğinde). Yarım bırakılan tur düşmez. Başlamış tur gün değişse ya da hak bitse de kesilmez. Gün, uygulamanın öteki günlük kurallarıyla aynı gün sınırıdır; saat geri alınınca yeni hak doğmaz.
+- **Hak varken:** Oyna'da oyun kartlarının üstünde küçük satır: **"Bugün 2 ücretsiz oyunun var"**, sonra **"Bugün 1 ücretsiz oyunun kaldı"**. Pro'da ve eski kullanıcıda satır yok.
+- **Hak bitince:** satır **"Bugünkü 2 oyununu bitirdin, yarın yenilenir."** olur, dört kartta PRO rozeti çıkar (kart silik olmaz). Karta, sonuç ekranındaki "Tekrar oyna"ya, widget'a ya da bağlantıya dokunmak oyunu açmaz, `games` sebebiyle Pro sayfasını açar. Pro alınca seçilen oyun hemen açılabilir. Kendiliğinden açılan Pro sayfası yoktur; ikinci tur bitince sonuç ekranı her zamanki gibi görünür.
+- **Pro sayfası (`games`):** başlık **"Oynamaya devam et"**, alt başlık **"Ücretsizde günde 2 oyun var. Pro ile sınırsız oyna."**; ilk madde **"Sınırsız oyun"**, en çok dört madde kuralı geçerli. Öteki sebeplerde sayfa değişmez.
+- **Metinler:** oyunların tamamen ücretsiz olduğunu söyleyen yer varsa (3. gün sayfası, Pro tablosu, Yenilikler) sınırı olan kullanıcıda "Günde 2 oyun" yazar. Eski kullanıcıya sınırdan hiç söz edilmez.
+- **Başka kurallar:** seri, günlük hedef, bahçe ve ödüllerin hiçbiri ücretsiz kullanıcıdan 2'den fazla oyun turu isteyemez; isteyen varsa bildirilir.
+- **Ölçüm:** `game.limitReached` (günde bir kez, ikinci tur bitince), Pro sayfası sebebi `games`.
+- **Test:** yeni kurulum 0/1/2 tur; dört oyun ve iki dil ortak sayaç; yarım tur; gün dönümü ve saat geri alma; Pro alma ve bitme; 1.4.4 verisiyle güncelleme sınırsız; sıfırlama sonrası sınırsız kalma; "Tekrar oyna", bağlantı ve widget yolları; Hızlı Tekrar ile bulmacanın haktan düşmemesi. Geliştirici bölümüne "yeni kullanıcı gibi davran" anahtarı (yalnız `DEV_TOOLS` / Android karşılığı).
