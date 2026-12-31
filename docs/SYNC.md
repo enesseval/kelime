@@ -65,7 +65,7 @@ dokunulur.
 
 Kurallar, metinler ve testler: `docs/V1_5_PLAN.md` §11. Yalnız 1.5'i ilk kez kuranlarda geçerli; güncelleyen kullanıcıda hiçbir şey değişmez.
 
-- 15. Eşleştir, Kelime Avı, Cümle Kur, Boşluğu Doldur toplam günde 2 ücretsiz tur; hak bitince `games` sebebiyle Pro sayfası; Hızlı Tekrar ve bulmacalar dışarıda. iOS [ ] Android [x]
+- 15. Eşleştir, Kelime Avı, Cümle Kur, Boşluğu Doldur toplam günde 2 ücretsiz tur; hak bitince `games` sebebiyle Pro sayfası; Hızlı Tekrar ve bulmacalar dışarıda. iOS [x] Android [x]
 
 ### 2026-12-25 · 1.4.4 ekleri: kampanya kartı, widget hatırlatması ve ödülü, YDS fiyatı (kullanıcı kararı)
 

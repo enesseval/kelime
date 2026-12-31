@@ -15,6 +15,9 @@ public enum PaywallText {
     /// The `language` reason in a build without words of another language.
     public static let missingSubtitle = "Kelimelerin tamamı Pro ile açılır."
 
+    public static let gamesSubtitle = "Ücretsizde günde \(GameQuota.freePerDay) oyun var. Pro ile sınırsız oyna."
+    public static let gamesBullet = "Sınırsız oyun"
+
     /// Every word of the learned languages, while English is off; nil without one in the build.
     static func allWords(_ learning: LearningLanguage, _ languages: [LanguageCount]) -> String? {
         let own = languages.filter { learning.has($0.language.code) }
@@ -47,6 +50,7 @@ public enum PaywallText {
         if let words = allWords(learning, languages) {
             let all = [words, daily, learning.hasPuzzle ? "Bulmaca arşivinin tamamı" : garden]
             return switch trigger {
+            case .games: Array(([gamesBullet] + all).prefix(4))
             case .garden: [garden] + all.filter { $0 != garden }
             case .rotation: [daily] + all.filter { $0 != daily }
             case .archive: [all[2], all[0], all[1]]
@@ -71,6 +75,7 @@ public enum PaywallText {
         case .examPlan, .ydsplan: "Sınav planı: güne göre kelime hedefi"
         case .garden: garden
         case .mistakes: "Zorlandığın kelimelerin hepsini tekrar et"
+        case .games: gamesBullet
         case .base, .moment, .day3, .newyear, .afterExam: nil
         }
         guard let first else { return basic }

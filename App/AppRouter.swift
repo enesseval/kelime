@@ -126,6 +126,8 @@ final class AppRouter {
     var puzzle: PuzzleRequest?
     /// Presents a game full screen.
     var game: GameKind?
+    /// The day's free game rounds are used up (`AppModel.gamesLocked`).
+    var gamesLocked: @MainActor () -> Bool = { false }
     /// The end-of-trial summary, shown once.
     var trialSummary: TrialSummaryRequest?
     /// The 1.4.0 Yenilikler screen, full screen.
@@ -264,7 +266,18 @@ final class AppRouter {
     }
 
     /// Opens a free game and remembers that it was played today (for the next suggestion).
-    func openGame(_ kind: GameKind, today: LocalDate = AppClock.system.today) {
+    /// With the day's free rounds used up, the Pro page opens instead; `afterClosing` waits for
+    /// the screen that was up to go away first.
+    func openGame(_ kind: GameKind, today: LocalDate = AppClock.system.today, afterClosing: Bool = false) {
+        guard !gamesLocked() else {
+            game = nil
+            guard afterClosing else { return showPaywall(.games) }
+            Task {
+                try? await Task.sleep(for: .milliseconds(600))
+                showPaywall(.games)
+            }
+            return
+        }
         UserDefaults.standard.set(today.string, forKey: kind.playedKey)
         game = kind
     }
@@ -276,11 +289,16 @@ final class AppRouter {
     }
 
     func showPaywall(_ trigger: PaywallTrigger, deck: DeckID? = nil) {
+        lockFlowerPresented = false
+        paywall = paywallRequest(trigger, deck: deck)
+    }
+
+    /// Counts a Pro page about to open; a screen that presents its own uses this too.
+    func paywallRequest(_ trigger: PaywallTrigger, deck: DeckID? = nil) -> PaywallRequest {
         UsageCounter.count(.paywallShown, signal: UsageSignal.paywallShown(trigger))
         PaywallMoment.noteShown(trigger)
         CampaignStore.paywallOpened()
-        lockFlowerPresented = false
-        paywall = PaywallRequest(trigger: trigger, deck: deck)
+        return PaywallRequest(trigger: trigger, deck: deck)
     }
 
     /// A shared list from Keşfet or a link.
@@ -304,6 +322,7 @@ final class AppRouter {
             return
         }
         guard url.scheme == "kelime" else { return }
+        let covered = roundOpen || paywall != nil
         paywall = nil
         reviewPresented = false
         lockFlowerPresented = false
@@ -330,7 +349,7 @@ final class AppRouter {
         case "game":
             tab = .play
             playPath = []
-            if let kind = GameKind(rawValue: url.lastPathComponent) { openGame(kind) }
+            if let kind = GameKind(rawValue: url.lastPathComponent) { openGame(kind, afterClosing: covered) }
         default:
             break
         }

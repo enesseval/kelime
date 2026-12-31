@@ -45,7 +45,7 @@ struct PaywallView: View {
         case .rotation: "rotation"
         case .personalPuzzle, .archive: "puzzle"
         case .discover: "discover"
-        case .base, .moment, .day3, .garden, .newyear, .ydsplan, .afterExam, .language: nil
+        case .base, .moment, .day3, .garden, .newyear, .ydsplan, .afterExam, .language, .games: nil
         case .mistakes: "puzzle"
         }
     }
@@ -217,6 +217,7 @@ struct PaywallView: View {
         case .language: PaywallText.subtitle(Languages.extras.map { LanguageCount(language: $0, count: 0) })
     case .moment: "Birkaç gündür buradasın. Ücretsiz olan her şey öyle kalır; Pro daha fazlasını açar."
         case .day3: PaywallText.day3Subtitle
+        case .games: PaywallText.gamesSubtitle
         case .garden: "Gece ve Sonbahar temaları Pro ile açılır; bahçen ve Gündüz teması ücretsiz."
         case .mistakes: "Zorlandığın kelimelerin hepsini tekrar et."
         case .newyear: "Ömür boyu Pro yılbaşına özel fiyatla."

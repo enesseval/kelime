@@ -41,7 +41,7 @@ struct TrialSummaryView: View {
                                 .animation(reduceMotion ? nil : .easeOut(duration: 0.3).delay(Double(index) * 0.05), value: shown)
                         }
                     }
-                    section(TrialSummary.freeTitle, items: TrialSummary.freeKept(app.learning), icon: "checkmark.circle.fill", tint: Palette.green)
+                    section(TrialSummary.freeTitle, items: TrialSummary.freeKept(app.learning, gamesLimited: app.gamesLimited), icon: "checkmark.circle.fill", tint: Palette.green)
                     section(TrialSummary.proTitle, items: TrialSummary.proUnlocks(app.learning, languages: languages), icon: "lock.fill", tint: Palette.accent)
                 }
                 .padding(.horizontal, 24)

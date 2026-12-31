@@ -26,6 +26,8 @@ public enum PaywallTrigger: String, Sendable, CaseIterable, Identifiable {
     case afterExam
     /// A locked word of another language, or "Pro'ya bak" on its page.
     case language
+    /// The day's free game rounds are used up (docs/V1_5_PLAN.md §11).
+    case games
 
     public var id: String { rawValue }
 
@@ -45,6 +47,7 @@ public enum PaywallTrigger: String, Sendable, CaseIterable, Identifiable {
         case .mistakes: "Zorlandığın kelimelerin hepsi"
         case .newyear: "Yılbaşına özel"
         case .language: "Telefonuna baktıkça öğren"
+        case .games: "Oynamaya devam et"
         case .ydsplan, .afterExam: Self.base.headline(deck: deck)
         }
     }

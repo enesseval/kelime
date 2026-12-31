@@ -16,6 +16,7 @@ struct WordSearchView: View {
     @State private var dragStart: WordSearch.Point?
     @State private var seconds = 0
     @State private var finished = false
+    @State private var paywall: AppRouter.PaywallRequest?
     @State private var failed = false
     /// The current selection was wrong; shown amber until it clears.
     @State private var wrongFlash = false
@@ -41,6 +42,7 @@ struct WordSearchView: View {
         .readableWidth(640)
         .screenBackground()
         .reminderAskSheet()
+        .gamesPaywall($paywall, model: model)
         .task { await load() }
         .task(id: finished) {
             while !finished && !Task.isCancelled {
@@ -199,7 +201,9 @@ struct WordSearchView: View {
             headline: "\(game.placements.count) kelime",
             stats: [("süre", String(format: "%d:%02d", seconds / 60, seconds % 60)), ("ipucu", "\(hints.hintedIDs.count)")],
             words: game.placements.map(\.card),
-            onAgain: { Task { await restart() } },
+            onAgain: {
+                if model.gamesLocked { paywall = model.router.paywallRequest(.games) } else { Task { await restart() } }
+            },
             onClose: { dismiss() },
             share: { style in
                 GameShareCard(title: "KELİME AVI", headline: "\(game.placements.count) kelime",
@@ -248,6 +252,7 @@ struct WordSearchView: View {
 
     private func finish(_ game: WordSearch) {
         withAnimation { finished = true }
+        model.finishGameRound()
         let clock = model.clock, seconds = seconds, total = game.placements.count, score = total - hints.hintedIDs.count
         Task {
             await model.recordStudy(.wordSearch, accuracy: Double(score) / Double(max(1, total)), roundWords: total)
@@ -296,6 +301,7 @@ struct MatchView: View {
     @State private var remaining = Int(MatchGame.duration)
     @State private var started = false
     @State private var finished = false
+    @State private var paywall: AppRouter.PaywallRequest?
     /// Tiles showing a result right now: green for a match (before they fade), amber for a miss.
     @State private var right: Set<String> = []
     @State private var wrong: Set<String> = []
@@ -327,6 +333,7 @@ struct MatchView: View {
         .readableWidth(700)
         .screenBackground()
         .reminderAskSheet()
+        .gamesPaywall($paywall, model: model)
         .task { await load() }
         .task(id: started) {
             guard started else { return }
@@ -466,7 +473,9 @@ struct MatchView: View {
             stats: [("en iyi", "\(max(best, game.score))"), ("zorlandığın", "\(game.missed.count)")],
             words: game.missed,
             wordsTitle: "Widget'ında daha sık görünecek",
-            onAgain: { Task { await restart() } },
+            onAgain: {
+                if model.gamesLocked { paywall = model.router.paywallRequest(.games) } else { Task { await restart() } }
+            },
             onClose: { dismiss() },
             share: { style in
                 GameShareCard(title: "EŞLEŞTİR", headline: "\(game.score) eşleşme", detail: "60 saniyede",
@@ -537,6 +546,7 @@ struct MatchView: View {
         let clock = model.clock, score = game.score
         // Nothing matched or missed: not a played round, so no study day and no result.
         guard score + game.missed.count > 0 else { return }
+        model.finishGameRound()
         Task {
             await model.recordStudy(.match, accuracy: Double(score) / Double(score + game.missed.count), roundWords: score + game.missed.count)
             await model.write(rebuildQueue: false) { db in

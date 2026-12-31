@@ -12,6 +12,7 @@ struct SentenceView: View {
     @State private var game: SentenceGame?
     @State private var seconds = 0
     @State private var finished = false
+    @State private var paywall: AppRouter.PaywallRequest?
     @State private var failed = false
     @State private var wrongPlaces: Set<Int> = []
     @State private var shakes = 0
@@ -32,6 +33,7 @@ struct SentenceView: View {
         .readableWidth(700)
         .screenBackground()
         .reminderAskSheet()
+        .gamesPaywall($paywall, model: model)
         .task { await load() }
         .task(id: finished) {
             while !finished && !Task.isCancelled {
@@ -143,7 +145,9 @@ struct SentenceView: View {
             words: game.failedCards,
             wordsTitle: "Widget'ında daha sık görünecek",
             sentences: game.items.map { ($0.card.id, $0.card.directed($0.sentence), $0.card.exampleTR) },
-            onAgain: { Task { await restart() } },
+            onAgain: {
+                if model.gamesLocked { paywall = model.router.paywallRequest(.games) } else { Task { await restart() } }
+            },
             onClose: { dismiss() },
             share: { style in
                 GameShareCard(title: "CÜMLE KUR", headline: "\(score) / \(total) doğru", detail: Self.time(seconds),
@@ -205,6 +209,7 @@ struct SentenceView: View {
         withAnimation(.easeInOut(duration: 0.2)) { game = g }
         guard g.isFinished, !finished else { return }
         withAnimation { finished = true }
+        model.finishGameRound()
         let clock = model.clock, secs = seconds, score = g.firstTryCount
         let done = g
         Task {
@@ -251,6 +256,7 @@ struct GapFillView: View {
     @State private var remaining = GapFillGame.seconds
     @State private var started = false
     @State private var finished = false
+    @State private var paywall: AppRouter.PaywallRequest?
     /// The option tapped; set at once, it locks the options while the word types into the gap.
     @State private var chosen: Int?
     /// What the gap shows while typing and afterwards; nil before an answer.
@@ -282,6 +288,7 @@ struct GapFillView: View {
         .readableWidth(700)
         .screenBackground()
         .reminderAskSheet()
+        .gamesPaywall($paywall, model: model)
         .task { await load() }
         .task(id: started) {
             guard started else { return }
@@ -395,7 +402,9 @@ struct GapFillView: View {
             stats: [("en iyi", "\(max(best, game.score))"), ("zorlandığın", "\(game.missedCards.count)")],
             words: game.missedCards,
             wordsTitle: "Widget'ında daha sık görünecek",
-            onAgain: { Task { await restart() } },
+            onAgain: {
+                if model.gamesLocked { paywall = model.router.paywallRequest(.games) } else { Task { await restart() } }
+            },
             onClose: { dismiss() },
             share: { style in
                 GameShareCard(title: "BOŞLUĞU DOLDUR", headline: "\(game.score) doğru", detail: "60 saniyede · \(game.answered) soru",
@@ -448,6 +457,7 @@ struct GapFillView: View {
         let done = game
         // Nothing answered: not a played round, so no study day and no result.
         guard done.answered > 0 else { return }
+        model.finishGameRound()
         Task {
             await model.recordStudy(.gapFill, accuracy: Double(score) / Double(max(1, done.answered)), roundWords: done.answered)
             await model.write(rebuildQueue: false) { db in try done.record(seconds: secs, clock: clock, db: db) }

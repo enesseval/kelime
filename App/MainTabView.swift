@@ -240,6 +240,9 @@ struct PlayData: Sendable {
     var hasPuzzle: Bool
     /// Off for a language without Latin letters.
     var letterGames: Bool
+    /// The free game rounds: whether this install is limited, and today's finished rounds.
+    var gamesLimited: Bool
+    var gamesUsed: Int
 
     static func load(db: Database, clock: AppClock) throws -> PlayData {
         let puzzle = try DailyPuzzleInfo.load(db: db, clock: clock)
@@ -253,7 +256,9 @@ struct PlayData: Sendable {
             archiveRemaining: try ArchiveQuota.remaining(today: clock.today, db: db),
             playCode: playCode,
             hasPuzzle: playCode == Language.english.code || puzzle != nil,
-            letterGames: Languages.named(playCode)?.hasPuzzle ?? true
+            letterGames: Languages.named(playCode)?.hasPuzzle ?? true,
+            gamesLimited: try GameQuota.isLimited(db: db),
+            gamesUsed: try GameQuota.used(today: clock.today, db: db)
         )
     }
 }
@@ -304,6 +309,12 @@ struct PlayView: View {
                         Task { await model.setPlayLanguage(code) }
                     }
                 }
+                if let left = gamesLeft {
+                    Text(GameQuota.line(left: left))
+                        .font(KelimeFont.ui(13, weight: .semibold, relativeTo: .footnote))
+                        .foregroundStyle(left == 0 ? Palette.amberInk : Palette.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                     gameCard("Hızlı Tekrar", reviewSubtitle, highlight: (data?.strugglingCount ?? 0) > 0, unlimited: true) {
                         icon("bolt.fill")
@@ -319,17 +330,17 @@ struct PlayView: View {
                         } action: { model.router.openPuzzle() }
                     }
                     if data?.letterGames != false {
-                        gameCard("Kelime Avı", "Anlamından bul", unlimited: true) {
+                        freeGameCard("Kelime Avı", "Anlamından bul") {
                             icon("square.grid.3x3.middle.filled")
                         } action: { model.router.openGame(.wordSearch) }
                     }
-                    gameCard("Eşleştir", (data?.matchBest ?? 0) > 0 ? "60 saniye · en iyi \(data!.matchBest)" : "60 saniye", unlimited: true) {
+                    freeGameCard("Eşleştir", (data?.matchBest ?? 0) > 0 ? "60 saniye · en iyi \(data!.matchBest)" : "60 saniye") {
                         icon("rectangle.2.swap")
                     } action: { model.router.openGame(.match) }
-                    gameCard("Cümle Kur", "Karışık kelimelerden cümle yap", unlimited: true) {
+                    freeGameCard("Cümle Kur", "Karışık kelimelerden cümle yap") {
                         icon("text.word.spacing")
                     } action: { model.router.openGame(.sentence) }
-                    gameCard("Boşluğu Doldur", (data?.gapFillBest ?? 0) > 0 ? "60 saniye · en iyi \(data!.gapFillBest)" : "60 saniye", unlimited: true) {
+                    freeGameCard("Boşluğu Doldur", (data?.gapFillBest ?? 0) > 0 ? "60 saniye · en iyi \(data!.gapFillBest)" : "60 saniye") {
                         icon("square.and.pencil")
                     } action: { model.router.openGame(.gapFill) }
                 }
@@ -389,7 +400,7 @@ struct PlayView: View {
     }
 
     /// One game: the same size for all six, so none looks like an extra.
-    private func gameCard(_ title: String, _ subtitle: String, highlight: Bool = false, unlimited: Bool = false,
+    private func gameCard(_ title: String, _ subtitle: String, highlight: Bool = false, unlimited: Bool = false, pro: Bool = false,
                           @ViewBuilder art: () -> some View, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 0) {
@@ -403,6 +414,8 @@ struct PlayView: View {
                             .padding(.vertical, 3)
                             .padding(.horizontal, 7)
                             .background(Palette.green.opacity(0.18), in: Capsule())
+                    } else if pro {
+                        ProBadge()
                     }
                 }
                 Spacer(minLength: 16)
@@ -423,6 +436,19 @@ struct PlayView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+
+    /// Free rounds left today; nil without a limit.
+    private var gamesLeft: Int? {
+        guard let data, data.gamesLimited, !model.isPro else { return nil }
+        return max(0, GameQuota.freePerDay - data.gamesUsed)
+    }
+
+    /// One of the four games that share the free rounds: "Sınırsız" without a limit, PRO once
+    /// today's rounds are used up.
+    private func freeGameCard(_ title: String, _ subtitle: String, @ViewBuilder art: () -> some View,
+                              action: @escaping () -> Void) -> some View {
+        gameCard(title, subtitle, unlimited: gamesLeft == nil, pro: gamesLeft == 0, art: art, action: action)
     }
 
     private var reviewSubtitle: String {

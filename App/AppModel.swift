@@ -234,8 +234,12 @@ final class AppModel {
                     self.phase = .launching(step: step, progress: progress)
                 }
             })
-            // An update that changes the content model starts everyone over once.
-            _ = try? await db.writer.write { db in try ProgressReset.resetIfNeeded(db: db) }
+            // Free game rounds are decided here, before onboarding and the trial record; then
+            // an update that changes the content model starts everyone over once.
+            let trialRecord = KeychainTrialStore().load()
+            let devTools = DevTools.isAvailable
+            _ = try? await db.writer.write { db in try GameQuota.prepare(trial: trialRecord, devTools: devTools, db: db) }
+            router.gamesLocked = { [weak self] in self?.gamesLocked ?? false }
             learning = (try? await db.reader.read { db in try LearningLanguage.current(db: db) }) ?? .en
             languages = (try? await db.reader.read { db in try LanguageDeck.summaries(db: db) }) ?? []
             showOnboarding = !((try? await db.reader.read { db in try Settings.bool(.onboardingDone, in: db) }) ?? false)

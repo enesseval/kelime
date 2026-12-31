@@ -49,8 +49,8 @@ extension TrialSummary {
 
 extension TrialSummary {
     /// What stays free, in the learned languages.
-    public static func freeKept(_ learning: LearningLanguage) -> [String] {
-        freeKept.filter {
+    public static func freeKept(_ learning: LearningLanguage, gamesLimited: Bool = false) -> [String] {
+        freeKept.map { gamesLimited && $0 == "Sınırsız oyunlar" ? "Günde \(GameQuota.freePerDay) oyun" : $0 }.filter {
             (learning.hasEnglish || $0 != "İlk listen") &&
             (learning.hasPuzzle || ($0 != "Günün Bulmacası" && $0 != "Arşivden haftada 2 bulmaca"))
         }
