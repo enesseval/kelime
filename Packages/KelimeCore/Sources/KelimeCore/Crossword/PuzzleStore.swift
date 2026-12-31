@@ -79,6 +79,19 @@ public struct DailyPuzzleSummary: Sendable, Equatable {
         return cells
     }
 
+    /// The thumbnail cut down to the letter cells' own box, so the shape can be centred: the
+    /// grid starts at its top left and may leave rows or columns unused. Indices become
+    /// `row * columns + col`. No cells: 0 × 0.
+    public static func trimmed(_ cells: [Int: Bool]) -> (columns: Int, rows: Int, cells: [Int: Bool]) {
+        let cols = cells.keys.map { $0 % 8 }, rows = cells.keys.map { $0 / 8 }
+        guard let left = cols.min(), let right = cols.max(), let top = rows.min(), let bottom = rows.max() else {
+            return (0, 0, [:])
+        }
+        let columns = right - left + 1
+        let moved = cells.map { (($0.key / 8 - top) * columns + $0.key % 8 - left, $0.value) }
+        return (columns, bottom - top + 1, Dictionary(uniqueKeysWithValues: moved))
+    }
+
     /// Each language's daily puzzle is kept apart, as their grids are.
     private static func key(_ code: String) -> String {
         let english = SettingKey.dailyPuzzleSummary.rawValue

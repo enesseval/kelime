@@ -564,7 +564,7 @@ struct OutlineButtonStyle: ButtonStyle {
     }
 }
 
-/// 8 × 10 crossword thumbnail; letter cells are tinted, solved words green.
+/// 8 × 10 crossword thumbnail (or `fitted` to its letters); letter cells are tinted, solved words green.
 struct PuzzleThumbnail: View {
     var cell: CGFloat
     var gap: CGFloat
@@ -572,6 +572,19 @@ struct PuzzleThumbnail: View {
     var cells: [Int: Bool] = PuzzleThumbnail.sample
     /// Letter cells not solved yet.
     var pending: Color = Palette.surface2
+    var columns = 8
+    var rows = 10
+
+    /// Only the letters' own box, its longer side `side` points, so it sits centred in a square.
+    static func fitted(cells: [Int: Bool], side: CGFloat, pending: Color) -> PuzzleThumbnail {
+        let shape = DailyPuzzleSummary.trimmed(cells)
+        let count = CGFloat(max(shape.columns, shape.rows, 1))
+        let gap: CGFloat = 0.6
+        // A very small shape keeps small squares rather than a few big blocks.
+        let cell = min(5, (side - gap * (count - 1)) / count)
+        return PuzzleThumbnail(cell: cell, gap: gap, cells: shape.cells, pending: pending,
+                               columns: shape.columns, rows: shape.rows)
+    }
 
     static let sample: [Int: Bool] = {
         var cells: [Int: Bool] = [:]
@@ -585,11 +598,11 @@ struct PuzzleThumbnail: View {
 
     var body: some View {
         Grid(horizontalSpacing: gap, verticalSpacing: gap) {
-            ForEach(0..<10, id: \.self) { row in
+            ForEach(0..<rows, id: \.self) { row in
                 GridRow {
-                    ForEach(0..<8, id: \.self) { col in
+                    ForEach(0..<columns, id: \.self) { col in
                         RoundedRectangle(cornerRadius: cell * 0.22)
-                            .fill(color(cells[row * 8 + col]))
+                            .fill(color(cells[row * columns + col]))
                             .frame(width: cell, height: cell)
                     }
                 }

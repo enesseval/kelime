@@ -168,3 +168,27 @@ struct WidgetTimelineTests {
         #expect(p.blanks == "________")
     }
 }
+
+struct PuzzleThumbnailShapeTests {
+    /// Cells given as (row, column) on the 8-wide thumbnail.
+    private func cells(_ places: [(Int, Int)]) -> [Int: Bool] {
+        Dictionary(uniqueKeysWithValues: places.map { ($0.0 * 8 + $0.1, false) })
+    }
+
+    @Test func theShapeIsCutToItsOwnBox() {
+        // Wide, at the top.
+        let wide = DailyPuzzleSummary.trimmed(cells([(0, 0), (0, 7), (1, 3)]))
+        #expect(wide.columns == 8 && wide.rows == 2)
+        #expect(Set(wide.cells.keys) == [0, 7, 11])
+        // Tall.
+        let tall = DailyPuzzleSummary.trimmed(cells([(0, 2), (9, 2), (4, 3)]))
+        #expect(tall.columns == 2 && tall.rows == 10)
+        #expect(Set(tall.cells.keys) == [0, 18, 9])
+        // Small and away from the corner.
+        let small = DailyPuzzleSummary.trimmed([2 * 8 + 5: true, 3 * 8 + 5: false])
+        #expect(small.columns == 1 && small.rows == 2)
+        #expect(small.cells == [0: true, 1: false])
+        let none = DailyPuzzleSummary.trimmed([:])
+        #expect(none.columns == 0 && none.rows == 0 && none.cells.isEmpty)
+    }
+}

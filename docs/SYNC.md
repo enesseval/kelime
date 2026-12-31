@@ -61,6 +61,11 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2026-12-31 · Oyna: Günün Bulmacası simgesi ortalı
+
+- Kartın mavi karesindeki bulmaca şekli harf karelerinin kendi kutusuna kırpılıp ortalanır; uzun kenarı 44'lük karede 28 (kare başı en çok 5, aralık 0,6). Android'de aynı sorun varsa düzelt, yoksa işaretle. iOS [x] Android [ ]
+  - Test: geniş, uzun, küçük ve boş şekil (`PuzzleThumbnailShapeTests`). Dosyalar: `PuzzleStore.swift` (`trimmed`), `TodayView.swift` (`PuzzleThumbnail.fitted`), `MainTabView.swift`.
+
 ### 2026-12-25 · 1.4.4 ekleri: kampanya kartı, widget hatırlatması ve ödülü, YDS fiyatı (kullanıcı kararı)
 
 Çökme düzeltmeleriyle aynı sürümde çıkar. iOS build 58, Android versionCode 15 (57 ve 14 mağazaya gönderilmez).

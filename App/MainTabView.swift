@@ -322,8 +322,8 @@ struct PlayView: View {
                     // Words too few for a whole grid: no puzzle cards at all.
                     if data?.hasPuzzle != false {
                         gameCard("Günün Bulmacası", puzzleSubtitle) {
-                            PuzzleThumbnail(cell: 3.5, gap: 0.6, cells: data?.puzzle?.thumbnail ?? PuzzleThumbnail.sample,
-                                            pending: Palette.accent.opacity(0.55))
+                            PuzzleThumbnail.fitted(cells: data?.puzzle?.thumbnail ?? PuzzleThumbnail.sample, side: 28,
+                                                   pending: Palette.accent.opacity(0.55))
                                 .fixedSize()
                                 .frame(width: 44, height: 44)
                                 .background(Palette.accentSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
