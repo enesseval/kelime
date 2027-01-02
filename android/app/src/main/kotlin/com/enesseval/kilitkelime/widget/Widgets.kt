@@ -47,6 +47,8 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
+import androidx.glance.semantics.contentDescription
+import androidx.glance.semantics.semantics
 import androidx.glance.text.FontFamily
 import androidx.glance.text.FontStyle
 import androidx.glance.text.FontWeight
@@ -66,6 +68,7 @@ import com.enesseval.kilitkelime.core.learning.SystemRandom
 import com.enesseval.kilitkelime.core.model.Languages
 import com.enesseval.kilitkelime.core.model.Card
 import com.enesseval.kilitkelime.core.model.LearningState
+import com.enesseval.kilitkelime.core.model.ReadingLabel
 import com.enesseval.kilitkelime.core.model.WidgetMode
 import com.enesseval.kilitkelime.core.model.WidgetThemeID
 import com.enesseval.kilitkelime.core.widgets.WidgetActions
@@ -168,6 +171,15 @@ private fun StateDot(state: LearningState) {
     Image(provider = ImageProvider(dot), contentDescription = null, modifier = GlanceModifier.size(10.dp))
 }
 
+/** "[privet]" under the word; a screen reader says "Okunuşu, privet". */
+@Composable
+private fun ReadingLine(reading: String, color: ColorProvider) {
+    Text(
+        ReadingLabel.short(reading), maxLines = 1, style = TextStyle(color = color, fontSize = 12.sp),
+        modifier = GlanceModifier.semantics { contentDescription = ReadingLabel.spoken(reading) },
+    )
+}
+
 /** Rounded corners on every Android: cornerRadius from 12 on, a tinted shape below it (colours must be opaque). */
 private fun GlanceModifier.rounded(color: ColorProvider, radius: Dp): GlanceModifier =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -213,7 +225,7 @@ class CardWidget : GlanceAppWidget() {
                 style = TextStyle(color = c.word, fontSize = (if (card.isForeign) foreignSize(card, size.width.value - 32, 32) else wordSize(card)).sp, fontFamily = serif),
             )
             val reading = card.reading?.takeIf { it.isNotEmpty() }
-            if (medium && reading != null) Text(reading, maxLines = 1, style = TextStyle(color = c.ink2, fontSize = 12.sp))
+            if (medium && reading != null) ReadingLine(reading, c.ink2)
             Text(
                 if (medium) "${card.pos.label}  ${card.meaning}" else card.meaning,
                 maxLines = 2,
@@ -429,7 +441,7 @@ class LargeWidget : GlanceAppWidget() {
                     Spacer(GlanceModifier.width(8.dp))
                     StateDot(snapshot.state)
                 }
-                card.reading?.takeIf { it.isNotEmpty() }?.let { Text(it, maxLines = 1, style = TextStyle(color = c.ink2, fontSize = 12.sp)) }
+                card.reading?.takeIf { it.isNotEmpty() }?.let { ReadingLine(it, c.ink2) }
                 Text("${card.pos.label}  ${card.meaning}", maxLines = 2, style = TextStyle(color = c.ink, fontSize = 14.sp))
                 Text(card.closed(card.exampleEN), maxLines = 2, style = TextStyle(color = c.ink, fontSize = 14.sp, fontFamily = serif, fontStyle = slant(card)))
             }

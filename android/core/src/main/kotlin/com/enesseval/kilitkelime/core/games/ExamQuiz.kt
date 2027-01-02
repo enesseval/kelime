@@ -24,6 +24,7 @@ object ExamQuiz {
 
     /** 10 learned and 10 never seen words of the exam's list; one side short is filled from the other, then the rest. */
     fun questions(db: SqlDb, rng: RandomSource, exam: DeckID): List<Question> {
+        if (!com.enesseval.kilitkelime.core.learning.Learning.english(db)) return emptyList()
         val filter = CardQueries.deckFilter(listOf(exam)) ?: return emptyList()
         fun ids(state: String) = db.query(
             Sql("SELECT c.id AS id FROM card c LEFT JOIN card_state s ON s.card_id = c.id WHERE ") + filter + Sql(" AND $state ORDER BY c.id"),

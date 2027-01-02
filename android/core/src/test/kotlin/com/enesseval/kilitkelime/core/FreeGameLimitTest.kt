@@ -21,14 +21,14 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** docs/V1_5_PLAN.md §11: two free game rounds a day, only for installs that start with 1.5. */
+/** docs/V1_5_PLAN.md §11: two free game rounds a day for everyone without Pro. */
 class FreeGameLimitTest {
     private val zone = ZoneId.of("Europe/Istanbul")
     private val day = LocalDate.of(2027, 1, 4)
 
     private fun clock(date: LocalDate) = AppClock.fixed(date.atTime(12, 0).atZone(zone).toInstant(), zone)
 
-    private fun newInstall() = TestSupport.database().also { FreeGameLimit.decide(it) }
+    private fun newInstall() = TestSupport.database()
 
     private fun finish(db: JdbcSqlDb, game: Game, date: LocalDate = day) = GameResults.record(game, 1, 1, 10, clock(date), db)
 
@@ -39,7 +39,6 @@ class FreeGameLimitTest {
         fill(db)
         assertEquals(V144_SCHEMA, db.int("PRAGMA user_version"))
         Migrations.migrate(db)
-        FreeGameLimit.decide(db)
         return db
     }
 
@@ -97,42 +96,28 @@ class FreeGameLimitTest {
         assertEquals(0, FreeGameLimit.left(db, day, false))
     }
 
-    @Test fun anUpdateFrom144StaysUnlimited() {
+    @Test fun anUpdateFrom144HasTheSameTwoRounds() {
         val cases = mapOf<String, (JdbcSqlDb) -> Unit>(
             "onboarding done" to { db -> Settings.setBool(db, SettingKey.ONBOARDING_DONE, true); Settings.setInt(db, SettingKey.PROGRESS_EPOCH, 1) },
             "a trial record" to { db -> Settings.set(db, SettingKey.TRIAL_START, "1700000000000") },
-            "a purchase" to { db -> Settings.setBool(db, SettingKey.IS_PRO, true) },
             "a studied day" to { db -> db.execute("INSERT INTO streak_day (day, source) VALUES ('2026-12-01', 'match')") },
             "a finished game" to { db -> db.execute("INSERT INTO game_result (game, day, score, total, seconds, finished_at) VALUES ('match', '2026-12-01', 3, 3, 60, 0)") },
         )
         for ((name, fill) in cases) {
             val db = from144(fill)
-            assertFalse(name, FreeGameLimit.applies(db))
-            repeat(5) { finish(db, Game.MATCH) }
-            assertNull(name, FreeGameLimit.left(db, day, false))
+            // The counter starts at zero for who updates.
+            assertEquals(name, 2, FreeGameLimit.left(db, day, false))
+            finish(db, Game.MATCH); finish(db, Game.MATCH)
+            assertFalse(name, FreeGameLimit.canStart(db, day, false))
         }
     }
 
-    @Test fun theDecisionStandsThroughResetAndLaterLaunches() {
-        val old = from144 { Settings.setBool(it, SettingKey.ONBOARDING_DONE, true) }
-        ProgressReset.reset(old)
-        FreeGameLimit.decide(old)
-        assertFalse(FreeGameLimit.applies(old))
-
-        val new = newInstall()
-        finish(new, Game.MATCH); finish(new, Game.MATCH)
-        Settings.setBool(new, SettingKey.ONBOARDING_DONE, true)
-        ProgressReset.reset(new)
-        FreeGameLimit.decide(new)
-        assertTrue(FreeGameLimit.applies(new))
-        assertEquals("a reset gives no new rounds", 0, FreeGameLimit.left(new, day, false))
-    }
-
-    @Test fun withoutAReadableDecisionThereIsNoLimit() {
-        assertNull(FreeGameLimit.left(TestSupport.database(), day, false))
-        val db = TestSupport.database()
-        Settings.set(db, SettingKey.FREE_GAMES_RULE, "?")
-        assertNull(FreeGameLimit.left(db, day, false))
+    @Test fun aResetGivesNoNewRounds() {
+        val db = newInstall()
+        finish(db, Game.MATCH); finish(db, Game.MATCH)
+        Settings.setBool(db, SettingKey.ONBOARDING_DONE, true)
+        ProgressReset.reset(db)
+        assertEquals(0, FreeGameLimit.left(db, day, false))
     }
 
     @Test fun theLimitIsReportedOnceADay() {
@@ -157,9 +142,8 @@ class FreeGameLimitTest {
             assertEquals("Sınırsız oyun", bullets.first())
             assertTrue(bullets.size <= 4)
         }
-        assertTrue("Günde 2 oyun" in PaywallText.day3Free(english, limited = true))
-        assertFalse(PaywallText.day3Free(english, limited = true).any { it.startsWith("Sınırsız oyun") })
-        assertTrue("Sınırsız oyunlar" in PaywallText.day3Free(english))
+        assertTrue("Günde 2 oyun" in PaywallText.day3Free(english))
+        assertFalse(PaywallText.day3Free(english).any { it.startsWith("Sınırsız oyun") })
     }
 
     private companion object {

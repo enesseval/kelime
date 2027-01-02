@@ -389,7 +389,7 @@ fun WordRow(item: WordItem, onClick: () -> Unit) {
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(com.enesseval.kilitkelime.ui.word.wordText(item.card), style = KelimeType.english(22.sp), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                com.enesseval.kilitkelime.ui.word.Reading(item.card)
+                com.enesseval.kilitkelime.ui.word.Reading(item.card, short = true)
                 if (!item.locked) Text(item.card.meaning, style = KelimeType.ui(14.sp), color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (item.card.isForeign) Text(item.card.lang.uppercase(java.util.Locale.ROOT), style = KelimeType.ui(11.sp, FontWeight.Bold), color = c.ink2, modifier = Modifier.border(1.dp, c.line, RoundedCornerShape(5.dp)).padding(horizontal = 5.dp, vertical = 2.dp))
@@ -436,11 +436,11 @@ private data class ListsData(
     val courseOn: Boolean,
     val decks: List<DeckProgress>,
     val lists: List<UserListSummary>,
-    /** The languages beside English this build has, each with its word count. */
+    /** The open languages beside English, each with its word count. */
     val extras: List<Pair<Language, Int>>,
     val english: Boolean,
-    /** The open ones among [extras], and their topics while English is off. */
-    val open: List<Language>,
+    /** The languages this build has that are off, English among them. */
+    val closed: List<Language>,
     val topics: List<Pair<Language, List<Pair<String, List<Extra.Item>>>>>,
 )
 
@@ -462,8 +462,8 @@ private fun ListsView() {
     val data by loadData { db ->
         ListsData(
             Curriculum.state(db), DeckQueries.courseEnabled(db), DeckQueries.progress(db), UserLists.summaries(db),
-            Learning.available(db).filter { it.code != Languages.EN }.map { it to LanguageImporter.count(db, it.code) },
-            Learning.english(db), Learning.extras(db),
+            Learning.extras(db).map { it to LanguageImporter.count(db, it.code) },
+            Learning.english(db), Learning.closed(db),
             if (Learning.english(db)) emptyList() else Learning.extras(db).map { it to Extra.page(db, it.code).topics },
         )
     }
@@ -471,7 +471,7 @@ private fun ListsView() {
     val examsOn = d.decks.count { it.deck.tag != null && it.enabled }
     val listsOn = d.lists.count { it.list.enabled && it.total > 0 }
     val onCount = (if (d.course != null) (if (d.courseOn) 1 else 0) + examsOn + listsOn else d.decks.count { it.enabled } + listsOn) +
-        d.open.size
+        d.extras.size
     fun setDeck(deck: DeckProgress, on: Boolean) {
         scope.launch { app.model.writeAndRequeue("deck-${deck.deck.raw}", keepCurrent = false) { db -> DeckQueries.setEnabled(on, deck.deck, db) } }
     }
@@ -545,6 +545,7 @@ private fun ListsView() {
             languageRows()
             DecksGrid(d.decks, keepOn = { it.enabled && onCount == 1 }, onToggle = ::setDeck)
         }
+        if (d.closed.isNotEmpty()) AddLanguageRow(d.closed) { router.openLearningLanguages() }
     }
 
     deleting?.let { summary ->
@@ -590,6 +591,24 @@ private fun ListsView() {
                 }
             }
         }
+    }
+}
+
+/** The one row for the languages that are off: to Profil › Öğrendiğim diller (§12). */
+@Composable
+private fun AddLanguageRow(closed: List<Language>, onClick: () -> Unit) {
+    val c = Palette.current
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.dp, c.line, RoundedCornerShape(18.dp))
+            .clickable(onClick = onClick).padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(Icons.Default.Add, null, tint = c.accent, modifier = Modifier.size(20.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("Başka dil ekle", style = KelimeType.ui(15.sp, FontWeight.SemiBold), color = c.ink)
+            Text(closed.joinToString(", ") { it.name }, style = KelimeType.ui(12.sp), color = c.ink2)
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.ink2)
     }
 }
 

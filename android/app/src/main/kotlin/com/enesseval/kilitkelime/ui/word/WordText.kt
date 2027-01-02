@@ -2,6 +2,10 @@ package com.enesseval.kilitkelime.ui.word
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.ParagraphStyle
 import androidx.compose.ui.text.SpanStyle
@@ -12,6 +16,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.sp
 import com.enesseval.kilitkelime.core.model.Card
 import com.enesseval.kilitkelime.core.model.Languages
+import com.enesseval.kilitkelime.core.model.ReadingLabel
 import com.enesseval.kilitkelime.ui.theme.KelimeType
 import com.enesseval.kilitkelime.ui.theme.Palette
 
@@ -34,9 +39,19 @@ fun wordText(card: Card): AnnotatedString {
 fun TextStyle.directed(card: Card): TextStyle =
     if (Languages.of(card.lang)?.rtl == true) copy(textDirection = TextDirection.Rtl) else this
 
-/** The reading under a word, small; nothing without one. Never on a quiz choice. */
+/**
+ * The reading under a word, small; nothing without one. Never on a quiz choice, nor before the answer when the
+ * word is the answer. [short] is for a list row: "[privet]" instead of "Okunuşu: privet".
+ */
 @Composable
-fun Reading(card: Card) {
+fun Reading(card: Card, short: Boolean = false) {
     val reading = card.reading?.takeIf { it.isNotEmpty() } ?: return
-    Text(reading, style = KelimeType.ui(14.sp), color = Palette.current.ink2)
+    val text = if (short) AnnotatedString(ReadingLabel.short(reading)) else buildAnnotatedString {
+        append(ReadingLabel.PREFIX)
+        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(reading) }
+    }
+    Text(
+        text, style = KelimeType.ui(14.sp), color = Palette.current.ink2,
+        modifier = Modifier.clearAndSetSemantics { contentDescription = ReadingLabel.spoken(reading) },
+    )
 }

@@ -65,7 +65,6 @@ fun TrialEndedPage(
     /** The other languages; none adds no line. */
     words: PaywallText.Words = PaywallText.Words(),
     /** The daily game limit is for this learner (§11). */
-    gamesLimited: Boolean = false,
 ) {
     val c = Palette.current
     val reduce = rememberReduceMotion()
@@ -107,7 +106,7 @@ fun TrialEndedPage(
                     }
                 }
 
-                SummaryList(PaywallText.DAY3_FREE, PaywallText.day3Free(words, gamesLimited), free = true)
+                SummaryList(PaywallText.DAY3_FREE, PaywallText.day3Free(words), free = true)
                 SummaryList(
                     PaywallText.DAY3_PRO,
                     PaywallText.day3Pro(words),

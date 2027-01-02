@@ -84,6 +84,7 @@ object Goal {
     }
 
     fun today(db: SqlDb, clock: AppClock): Today? {
+        if (!Learning.english(db)) return null
         val goal = current(db, clock.today) ?: return null
         val progress = DeckQueries.progress(db).firstOrNull { it.deck == goal.exam }
         return Today(

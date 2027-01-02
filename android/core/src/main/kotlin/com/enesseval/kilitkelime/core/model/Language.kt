@@ -30,6 +30,8 @@ data class Language(
     /** Word search letters beyond A–Z, uppercase. */
     val huntLetters: String = "",
     val puzzles: Boolean = true,
+    /** Written with Latin letters; a search looks into readings only where it is not. */
+    val latin: Boolean = true,
     /** Written right to left: only its words and sentences are drawn that way. */
     val rtl: Boolean = false,
     /** Under its row in the first run. */
@@ -86,7 +88,7 @@ object Languages {
 
     val russian = Language(
         "ru", "Rusça", "Rusçayla", "Rusçaya", "Rusçası",
-        contentFile = "rusca.json", deckTag = "rusca", speech = "ru-RU", folds = listOf("ё" to "е"), puzzles = false,
+        contentFile = "rusca.json", deckTag = "rusca", speech = "ru-RU", folds = listOf("ё" to "е"), puzzles = false, latin = false,
         levels = "A1 ve A2",
         names = setOf(
             "Анкаре", "Анна", "Байкал", "Волга", "Германии", "Дениз", "Иван", "Измире", "Казань", "Лена", "Москве", "Москвы",
@@ -97,7 +99,7 @@ object Languages {
 
     val arabic = Language(
         "ar", "Arapça", "Arapçayla", "Arapçaya", "Arapçası",
-        contentFile = "arapca.json", deckTag = "arapca", speech = "ar-SA", puzzles = false, rtl = true, levels = "A1 ve A2",
+        contentFile = "arapca.json", deckTag = "arapca", speech = "ar-SA", puzzles = false, latin = false, rtl = true, levels = "A1 ve A2",
         samples = listOf(Triple("", "مِفْتَاح", "anahtar"), Triple("", "رِحْلَة", "gezi"), Triple("", "هَدِيَّة", "hediye")),
     )
 

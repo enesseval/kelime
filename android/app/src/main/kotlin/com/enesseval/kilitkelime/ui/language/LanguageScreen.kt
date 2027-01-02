@@ -41,6 +41,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -52,7 +54,6 @@ import com.enesseval.kilitkelime.core.model.PaywallTrigger
 import com.enesseval.kilitkelime.KilitKelimeApp
 import com.enesseval.kilitkelime.ui.LocalApp
 import com.enesseval.kilitkelime.ui.LocalRouter
-import com.enesseval.kilitkelime.ui.components.Kicker
 import com.enesseval.kilitkelime.ui.components.PrimaryButton
 import com.enesseval.kilitkelime.ui.components.StateChip
 import com.enesseval.kilitkelime.ui.components.TopBar
@@ -181,7 +182,7 @@ fun LanguageScreen(code: String) {
             }
             for ((topic, words) in data.topics) {
                 item(key = "topic-$topic") {
-                    Box(Modifier.padding(horizontal = 20.dp).padding(top = 20.dp, bottom = 6.dp)) { Kicker(topic) }
+                    TopicHeading(topic, words.size)
                 }
                 items(words, key = { it.card.id }) { word ->
                     LanguageWordRow(word) {
@@ -197,6 +198,22 @@ fun LanguageScreen(code: String) {
     }
 }
 
+/** A topic's heading, set apart from its words: the name, the word count and a full-width line (§12). */
+@Composable
+private fun TopicHeading(topic: String, count: Int) {
+    val c = Palette.current
+    Column(Modifier.fillMaxWidth().padding(top = 32.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 8.dp)) {
+            Text(
+                topic, style = KelimeType.ui(20.sp, FontWeight.Bold), color = c.ink,
+                modifier = Modifier.weight(1f).alignByBaseline().semantics { heading() },
+            )
+            Text("$count kelime", style = KelimeType.ui(13.sp), color = c.ink2, modifier = Modifier.padding(start = 12.dp).alignByBaseline())
+        }
+        Box(Modifier.fillMaxWidth().height(2.dp).background(c.ink2.copy(alpha = 0.4f)))
+    }
+}
+
 /** The word with its article; the meaning under it, or a lock for a word behind Pro. */
 @Composable
 internal fun LanguageWordRow(item: Extra.Item, onClick: () -> Unit) {
@@ -208,7 +225,7 @@ internal fun LanguageWordRow(item: Extra.Item, onClick: () -> Unit) {
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(wordText(item.card), style = KelimeType.english(21.sp), color = c.ink)
-                com.enesseval.kilitkelime.ui.word.Reading(item.card)
+                com.enesseval.kilitkelime.ui.word.Reading(item.card, short = true)
                 if (!item.locked) Text(item.card.meaning, style = KelimeType.ui(14.sp), color = c.ink2)
             }
             if (item.locked) Icon(Icons.Default.Lock, contentDescription = "Pro", tint = c.ink2, modifier = Modifier.size(18.dp))

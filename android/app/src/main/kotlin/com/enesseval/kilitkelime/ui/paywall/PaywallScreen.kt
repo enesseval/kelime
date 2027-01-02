@@ -225,7 +225,6 @@ fun PaywallScreen(trigger: PaywallTrigger) {
         PaywallText.Words(languages.map { it to LanguageImporter.count(db, it.code) }, english)
     }
 
-    val gamesLimited by com.enesseval.kilitkelime.ui.loadData(Unit) { db -> com.enesseval.kilitkelime.core.games.FreeGameLimit.applies(db) }
 
     // After the trial: the summary page first; "Pro'ya geç" opens the plans below.
     var plansOpen by remember { mutableStateOf(trigger != PaywallTrigger.DAY3) }
@@ -263,7 +262,6 @@ fun PaywallScreen(trigger: PaywallTrigger) {
                 onTerms = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TERMS_URL))) },
                 onPrivacy = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) },
                 words = spoken ?: PaywallText.Words(),
-                gamesLimited = gamesLimited == true,
             )
         }
         else Box(Modifier.fillMaxSize().background(Color(0xFF080D24)))

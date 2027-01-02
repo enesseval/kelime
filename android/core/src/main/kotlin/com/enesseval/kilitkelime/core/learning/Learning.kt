@@ -2,6 +2,7 @@ package com.enesseval.kilitkelime.core.learning
 
 import com.enesseval.kilitkelime.core.content.LanguageImporter
 import com.enesseval.kilitkelime.core.db.SqlDb
+import com.enesseval.kilitkelime.core.db.int
 import com.enesseval.kilitkelime.core.model.Language
 import com.enesseval.kilitkelime.core.model.Languages
 import com.enesseval.kilitkelime.core.model.SettingKey
@@ -34,6 +35,13 @@ object Learning {
     /** The languages this build has words for: English, and every other one whose file is bundled. */
     fun available(db: SqlDb): List<Language> =
         Languages.all.filter { it.code == Languages.EN || LanguageImporter.available(db, it.code) }
+
+    /** The languages this build has that are off, English among them. */
+    fun closed(db: SqlDb): List<Language> = codes(db).let { open -> available(db).filter { it.code !in open } }
+
+    /** Whether the card is of a language being learned; an old link to another one opens nothing. */
+    fun shows(cardID: String, db: SqlDb): Boolean =
+        db.int("SELECT COUNT(*) FROM card c WHERE c.id = ? AND $LANGUAGE_C", listOf(cardID)) > 0
 
     /** The language the share texts and campaigns name: English while it is open, otherwise the first one. */
     private fun named(codes: Set<String>): Language =

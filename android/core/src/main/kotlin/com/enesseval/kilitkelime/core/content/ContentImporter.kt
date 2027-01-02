@@ -39,12 +39,13 @@ data class ContentCard(
     val note: String? = null,
     val senses: List<CardSense>? = null,
     val decks: List<DeckTag>,
+    val reading: String? = null,
 ) {
-    val card: Card get() = Card(id, word, pos, level, tr, exampleEN, exampleTR, note, senses)
+    val card: Card get() = Card(id, word, pos, level, tr, exampleEN, exampleTR, note, senses, reading = reading)
 
     companion object {
         fun of(card: Card, decks: List<DeckTag>) = ContentCard(
-            card.id, card.word, card.pos, card.level, card.tr, card.exampleEN, card.exampleTR, card.note, card.senses, decks,
+            card.id, card.word, card.pos, card.level, card.tr, card.exampleEN, card.exampleTR, card.note, card.senses, decks, card.reading,
         )
     }
 }
@@ -129,8 +130,8 @@ object ContentImporter {
             listOf(card.id, card.word, card.pos, card.level, tr, card.exampleEN, card.exampleTR, card.note, senses),
         )
         db.execute(
-            "UPDATE card SET word = ?, pos = ?, level = ?, tr = ?, example_en = ?, example_tr = ?, note = ?, senses = ? WHERE id = ?",
-            listOf(card.word, card.pos, card.level, tr, card.exampleEN, card.exampleTR, card.note, senses, card.id),
+            "UPDATE card SET word = ?, pos = ?, level = ?, tr = ?, example_en = ?, example_tr = ?, note = ?, senses = ?, reading = ? WHERE id = ?",
+            listOf(card.word, card.pos, card.level, tr, card.exampleEN, card.exampleTR, card.note, senses, card.reading, card.id),
         )
     }
 

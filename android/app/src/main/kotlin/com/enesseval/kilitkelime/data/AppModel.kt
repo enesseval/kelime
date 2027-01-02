@@ -123,9 +123,6 @@ class AppModel(private val context: Context) {
                 runCatching { LanguageImporter.importIfNeeded(language, words, database) }
                     .onFailure { android.util.Log.e("Kelime", "${language.code} content import failed", it) }
             }
-            // 1.5 §11: who gets the daily game limit. First: the reset below clears what tells an earlier learner.
-            runCatching { com.enesseval.kilitkelime.core.games.FreeGameLimit.decide(database) }
-                .onFailure { android.util.Log.e("Kelime", "free game rule not decided", it) }
             database.transaction {
                 ProgressReset.resetIfNeeded(database)
                 Curriculum.advance(database)

@@ -1,6 +1,9 @@
 package com.enesseval.kilitkelime.core
 
+import com.enesseval.kilitkelime.core.content.LanguageImporter
+import com.enesseval.kilitkelime.core.db.Migrations
 import com.enesseval.kilitkelime.core.model.CEFRLevel
+import com.enesseval.kilitkelime.core.model.Languages
 import com.enesseval.kilitkelime.core.model.OnboardingChoices
 import com.enesseval.kilitkelime.core.model.SettingKey
 import com.enesseval.kilitkelime.core.model.Settings
@@ -9,6 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.sql.DriverManager
 import java.time.LocalDate
 
 /** docs/V1_4_PLAN.md §10. */
@@ -50,6 +54,24 @@ class WhatsNewTest {
         WhatsNew.markSeen(db)
         assertFalse(WhatsNew.languagesDue(db, today))
         assertFalse(WhatsNew.due(db)) // the 1.4.0 pages are not shown after it
+    }
+
+    /** A database as 1.4.4 left it (schema 8, its "Yenilikler" seen), updated, with the new language files in. */
+    @Test fun anUpdateFrom144SeesTheLanguagesPageOnce() {
+        val db = JdbcSqlDb(DriverManager.getConnection("jdbc:sqlite::memory:"))
+        Migrations.migrate(db, 0, 8)
+        Settings.setBool(db, SettingKey.ONBOARDING_DONE, true)
+        Settings.set(db, SettingKey.WHATS_NEW_SEEN, WhatsNew.VERSION)
+        Migrations.migrate(db)
+        LanguageImporter.importIfNeeded(
+            Languages.german,
+            """{"contentVersion":1,"cards":[{"id":"de-0","word":"xko","pos":"v","level":"A1","tr":["anlam"],"example_en":"Aa xko.","example_tr":"Cümle."}]}""",
+            db,
+        )
+        val today = LocalDate.of(2027, 1, 10)
+        assertTrue(WhatsNew.languagesDue(db, today))
+        WhatsNew.markSeen(db)
+        assertFalse(WhatsNew.languagesDue(db, today))
     }
 
     @Test fun theFirstPageTextFollowsTheNumberOfPlants() {

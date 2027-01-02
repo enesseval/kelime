@@ -154,7 +154,7 @@ object WordQueries {
     /** Other languages' words are also found the way a keyboard without their letters writes them. */
     private fun matches(card: Card, needle: String): Boolean {
         val language = Languages.of(card.lang)
-        if (card.reading?.let { normalize(it).contains(needle) } == true) return true
+        if (language?.latin == false && card.reading?.let { normalize(it).contains(needle) } == true) return true
         if (!card.isForeign || language == null) return normalize(card.word).contains(needle)
         fun String.replaceAll(pairs: List<Pair<String, String>>) = pairs.fold(this) { text, (from, to) -> text.replace(from, to) }
         val wanted = needle.replaceAll(language.folds)

@@ -90,7 +90,6 @@ enum class SettingKey(val key: String) {
     YDS_PLAN_AFTER_SEEN("yds_plan_after_seen"),
     EXAM_QUIZ_RESULTS("exam_quiz_results"),
     /** 1.5 §11: who the daily game limit is for, the day's finished rounds, and the day its signal went. */
-    FREE_GAMES_RULE("free_games_rule"),
     FREE_GAMES_DAY("free_games_day"),
     FREE_GAMES_LIMIT_SENT("free_games_limit_sent"),
 }

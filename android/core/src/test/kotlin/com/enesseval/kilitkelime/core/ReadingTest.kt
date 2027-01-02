@@ -1,6 +1,9 @@
 package com.enesseval.kilitkelime.core
 
+import com.enesseval.kilitkelime.core.content.ContentImporter
 import com.enesseval.kilitkelime.core.content.LanguageImporter
+import com.enesseval.kilitkelime.core.model.DeckTag
+import com.enesseval.kilitkelime.core.model.ReadingLabel
 import com.enesseval.kilitkelime.core.db.SqlDb
 import com.enesseval.kilitkelime.core.garden.Garden
 import com.enesseval.kilitkelime.core.learning.Learning
@@ -20,7 +23,7 @@ import org.junit.Test
 class ReadingTest {
     private val fransizsi = Language(
         "fx", "Fransızsı", "Fransızsıyla", "Fransızsıya", "Fransızsısı",
-        contentFile = "fx.json", deckTag = "fransizsi", speech = "fr-FR", articles = listOf("le", "la", "l'"),
+        contentFile = "fx.json", deckTag = "fransizsi", speech = "fr-FR", articles = listOf("le", "la", "l'"), latin = false,
     )
     private val before = Languages.extra
 
@@ -67,5 +70,29 @@ class ReadingTest {
         assertNull(cards.getValue("fx-2").reading)
         assertEquals(listOf("fx-1"), WordQueries.list(WordSegment.ALL, db, "Spasi").map { it.card.id })
         assertTrue(WordQueries.list(WordSegment.ALL, db, "l'eau").any { it.card.id == "fx-1" })
+    }
+
+    /** In a language written with Latin letters the reading is shown but not searched: "tin" does not find "think". */
+    @Test fun aLatinLanguageIsNotSearchedByReading() {
+        val db = database()
+        Languages.extra = before + fransizsi.copy(latin = true)
+        assertEquals(emptyList<String>(), WordQueries.list(WordSegment.ALL, db, "Spasi").map { it.card.id })
+
+        val english = TestSupport.database()
+        ContentImporter.importIfNeeded(
+            TestSupport.cardsJSON(1, listOf(TestSupport.card("think").copy(reading = "tink") to listOf(DeckTag.GENERAL))), english,
+        )
+        val card = CardQueries.cards(listOf("b1-think"), english).single()
+        assertEquals("tink", card.reading)
+        english.execute("INSERT INTO card_state (card_id, state, favorite) VALUES ('b1-think', 'learned', 1)")
+        assertEquals(1, WordQueries.list(WordSegment.LEARNED, english, "thin").size)
+        assertEquals(0, WordQueries.list(WordSegment.LEARNED, english, "tink").size)
+    }
+
+    @Test fun theReadingIsWrittenOutAsInThePlan() {
+        assertEquals("Okunuşu: privet", ReadingLabel.PREFIX + "privet")
+        assertEquals("[privet]", ReadingLabel.short("privet"))
+        assertEquals("Okunuşu, privet", ReadingLabel.spoken("privet"))
+        assertEquals(listOf("ru", "ar"), listOf(Languages.russian, Languages.arabic, Languages.german, Languages.spanish, Languages.french, Languages.english).filter { !it.latin }.map { it.code })
     }
 }

@@ -89,11 +89,10 @@ object PaywallText {
     const val DAY3_PRO = "Pro ile açılan"
 
     /** "Ücretsiz olan". Own lists are English: not named to someone who does not learn it. */
-    /** [limited]: the daily game limit is for this learner (§11). */
-    fun day3Free(words: Words, limited: Boolean = false): List<String> = listOfNotNull(
+    fun day3Free(words: Words): List<String> = listOfNotNull(
         "Kilit ekranı widget'ı",
         "Günün Bulmacası".takeIf { words.hasPuzzle },
-        if (limited) "Günde 2 oyun" else "Sınırsız oyunlar",
+        "Günde 2 oyun",
         "Arşivden haftada 2 bulmaca".takeIf { words.hasPuzzle },
         "İlk listen".takeIf { words.english },
     )

@@ -89,6 +89,17 @@ object CardLang {
     const val ENGLISH = "lang = 'en'"
 }
 
+/** How a reading is written out (docs/V1_5_PLAN.md §12). */
+object ReadingLabel {
+    const val PREFIX = "Okunuşu: "
+
+    /** Where there is little room: list rows and widgets. */
+    fun short(reading: String) = "[$reading]"
+
+    /** What a screen reader says, everywhere. */
+    fun spoken(reading: String) = "Okunuşu, $reading"
+}
+
 /** One vocabulary card. Content from `Content/cards.json`, or a word the learner typed ("user-…"). */
 @Serializable
 data class Card(
@@ -107,7 +118,7 @@ data class Card(
     val plural: String? = null,
     val pluralOnly: Boolean = false,
     val topic: String? = null,
-    /** How the word is read, in Turkish letters; languages without Latin letters. */
+    /** How the word is read, in Turkish letters; any language may have it. */
     val reading: String? = null,
 ) {
     /** A word of a language beside English. */

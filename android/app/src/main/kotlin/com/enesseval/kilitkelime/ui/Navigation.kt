@@ -106,6 +106,8 @@ class AppRouter(val nav: NavHostController, private val onPaywall: (PaywallTrigg
     var toast by mutableStateOf<String?>(null)
     /** Kelimelerim opens on Listeler once (Bugün's "Widget'ında … Değiştir"). */
     var listsRequested by mutableStateOf(false)
+    /** Profil scrolls to Öğrendiğim diller once. */
+    var languagesRequested by mutableStateOf(false)
     /** The YDS plan sheet is open; who asked (today, mistakes, countdown, paywall). */
     var planSource by mutableStateOf<String?>(null)
 
@@ -167,8 +169,21 @@ class AppRouter(val nav: NavHostController, private val onPaywall: (PaywallTrigg
 
     /** A language's page; [source] is words or whatsnew. */
     fun openLanguage(code: String, source: String) {
-        Analytics.signal(Analytics.Signal.LANG_OPENED, mapOf("source" to source, "language" to code))
-        nav.navigate("language/$code")
+        val model = com.enesseval.kilitkelime.KilitKelimeApp.instance.model
+        model.scope.launch(kotlinx.coroutines.Dispatchers.Main) {
+            // A closed language's page is not opened from an old link; "Yenilikler" still shows the new one.
+            if (source != "whatsnew" && !model.read { db -> Learning.isOpen(db, code) }) {
+                openLearningLanguages()
+                return@launch
+            }
+            Analytics.signal(Analytics.Signal.LANG_OPENED, mapOf("source" to source, "language" to code))
+            nav.navigate("language/$code")
+        }
+    }
+
+    fun openLearningLanguages() {
+        languagesRequested = true
+        selectTab(Tab.PROFILE)
     }
 
     fun openPuzzle(day: String? = null) {
@@ -511,7 +526,7 @@ private suspend fun handle(intent: Intent, router: AppRouter, app: com.enesseval
                     app.model.scope.launch { runCatching { app.model.read { db -> WidgetLog.recordTap(source, id, slot, db, app.model.clock) } } }
                 }
                 router.selectTab(Tab.TODAY)
-                router.openWord(id)
+                if (app.model.read { db -> Learning.shows(id, db) }) router.openWord(id)
             }
             "list" -> uri.lastPathSegment?.let { id ->
                 if (runCatching { java.util.UUID.fromString(id) }.isSuccess) router.openSharedList(id.lowercase())

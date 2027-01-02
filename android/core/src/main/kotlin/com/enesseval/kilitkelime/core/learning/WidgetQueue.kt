@@ -66,7 +66,9 @@ object WidgetQueue {
 
     /** The entry right before [slot] (the previous word; self-test shows its answer). */
     fun previous(slot: Instant, db: SqlDb): WidgetQueueEntry? = db.query(
-        "SELECT * FROM widget_queue WHERE slot_start < ? ORDER BY slot_start DESC LIMIT 1",
+        // Not a word of a language turned off since.
+        "SELECT q.* FROM widget_queue q JOIN card c ON c.id = q.card_id WHERE q.slot_start < ? AND ${Learning.LANGUAGE_C}" +
+            " ORDER BY q.slot_start DESC LIMIT 1",
         listOf(slot), WidgetQueueEntry::from,
     ).firstOrNull()
 

@@ -95,6 +95,10 @@ import com.enesseval.kilitkelime.ui.loadData
 import com.enesseval.kilitkelime.ui.theme.KelimeType
 import com.enesseval.kilitkelime.ui.theme.Palette
 import com.enesseval.kilitkelime.ui.words.SearchFieldPlain
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.LaunchedEffect
 import android.app.DatePickerDialog
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.text.style.TextAlign
@@ -130,7 +134,7 @@ private data class SettingsData(
     val english: Boolean get() = open.any { it.code == Languages.EN }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun ProfileScreen() {
     val app = LocalApp.current
@@ -168,6 +172,15 @@ fun ProfileScreen() {
     val speaker = remember { Speaker(context) }
     DisposableEffect(Unit) { onDispose { speaker.shutdown() } }
     var pendingReminder by remember { mutableStateOf<Int?>(null) }
+
+    // Kelimelerim's "Başka dil ekle" comes here.
+    val languagesSection = remember { BringIntoViewRequester() }
+    LaunchedEffect(router.languagesRequested, data != null) {
+        if (!router.languagesRequested || data == null) return@LaunchedEffect
+        kotlinx.coroutines.delay(200)
+        languagesSection.bringIntoView()
+        router.languagesRequested = false
+    }
 
     fun open(url: String) = context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
 
@@ -284,7 +297,8 @@ fun ProfileScreen() {
             }
         }
 
-        if (d.offered.size > 1) SettingsSection("ÖĞRENDİĞİM DİLLER") {
+        if (d.offered.size > 1) Box(Modifier.bringIntoViewRequester(languagesSection)) {
+        SettingsSection("ÖĞRENDİĞİM DİLLER") {
             d.offered.forEachIndexed { index, language ->
                 if (index > 0) Divider()
                 val on = d.open.any { it.code == language.code }
@@ -304,6 +318,7 @@ fun ProfileScreen() {
                     )
                 }
             }
+        }
         }
 
         // Level and exams belong to English.
