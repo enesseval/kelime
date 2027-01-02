@@ -100,6 +100,18 @@ class OneLanguageOnlyTest {
         }
     }
 
+    /** A queue filled before the language was turned off, refilled without being cleared: the word on screen goes too. */
+    @Test fun aQueuedWordOfAClosedLanguageLeavesTheScreen() {
+        val db = database()
+        Learning.set(setOf("en"), db)
+        assertTrue(WidgetQueue.refill(db, clock, SeededGenerator(6uL)).isNotEmpty())
+        Learning.set(setOf("de"), db)
+        val after = WidgetQueue.refill(db, clock, SeededGenerator(7uL))
+        assertTrue(after.isNotEmpty())
+        assertTrue(after.all { CardQueries.card(it.cardID, db)?.lang == "de" })
+        assertEquals("de", CardQueries.card(WidgetQueue.current(db, clock)!!.cardID, db)?.lang)
+    }
+
     @Test fun thePreviousWordIsNeverOfALanguageTurnedOff() {
         val db = database()
         Learning.set(setOf("de"), db)

@@ -36,7 +36,13 @@ object WidgetQueue {
         }
         pruneHistory(currentSlot, db)
 
-        val existing = future.map { it.slotStart }.toSet().intersect(wantedSet)
+        // A closed language's words leave too, the one on screen included (docs/V1_5_PLAN.md §12).
+        val closed = db.strings("SELECT c.id FROM card c JOIN widget_queue q ON q.card_id = c.id WHERE NOT ${Learning.LANGUAGE_C}").toSet()
+        for (entry in future) {
+            if (entry.cardID in closed) db.execute("DELETE FROM widget_queue WHERE slot_start = ?", listOf(entry.slotStart))
+        }
+
+        val existing = future.filter { it.cardID !in closed }.map { it.slotStart }.toSet().intersect(wantedSet)
         val missing = wanted.filter { it !in existing }
         if (missing.isNotEmpty()) {
             var candidates = CardQueries.candidates(prefs.entitledDecks, db, clock.today, prefs.widgetContent)

@@ -4,6 +4,15 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2027-01-02 · Kapatılan dilin sıradaki kelimesi hemen çıkar
+
+Widget kuyruğu yenilenirken öğrenilmeyen dile ait kartlar, şu an ekranda olan dahil, silinip yerine yenisi seçilir.
+iOS [x] Android [x]
+
+Taşınacak test: `ClosedLanguageTests.aQueuedWordOfAClosedLanguageLeavesTheScreen`. Dosya: `WidgetQueue.refill`.
+
+Not (Android 02.01): dil anahtarı sırayı zaten yeniden kuruyordu; `refill` artık kapalı dilin kaydını kendisi de siliyor (test `OneLanguageOnlyTest.aQueuedWordOfAClosedLanguageLeavesTheScreen`). Kilit ekranı, bildirim, Hızlı Ayarlar ve halka aynı sıradan okuyor; kapalı dilin bağlantısı açılmıyor; widget galerisinde örnek kelime yok; ödeme ekranı örneği İngilizce kapalıyken yalnız açık dilleri gösteriyor.
+
 ### 2027-01-02 · 1.5 telefon testi düzeltmeleri (kullanıcı kararı; kurallar `docs/V1_5_PLAN.md` §11 ve §12)
 
 63 ve 21 mağazaya gönderilmez; bu maddeler yeni mağaza derlemesine girer.
