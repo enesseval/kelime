@@ -61,6 +61,13 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
+### 2027-01-02 · Kapatılan dilin sıradaki kelimesi hemen çıkar
+
+Widget kuyruğu yenilenirken öğrenilmeyen dile ait kartlar, şu an ekranda olan dahil, silinip yerine yenisi seçilir.
+iOS [x] Android [ ]
+
+Taşınacak test: `ClosedLanguageTests.aQueuedWordOfAClosedLanguageLeavesTheScreen`. Dosya: `WidgetQueue.refill`.
+
 ### 2026-12-25 · 1.4.4 ekleri: kampanya kartı, widget hatırlatması ve ödülü, YDS fiyatı (kullanıcı kararı)
 
 Çökme düzeltmeleriyle aynı sürümde çıkar. iOS build 58, Android versionCode 15 (57 ve 14 mağazaya gönderilmez).
