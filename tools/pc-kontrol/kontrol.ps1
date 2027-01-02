@@ -21,6 +21,7 @@ function Imza($p) {
     $s = Get-AuthenticodeSignature -LiteralPath $p
     if ($s.Status -eq 'Valid') { $v = 'imzali: ' + (($s.SignerCertificate.Subject -split ',')[0] -replace '^CN=', '') }
     elseif ($s.Status -eq 'HashMismatch') { $v = 'IMZA BOZUK' }
+    elseif ($p -like "$env:ProgramFiles\WindowsApps\*") { $v = 'paketli magaza uygulamasi' }
     else { $v = 'IMZASIZ' }
   }
   $cache[$p] = $v; $v
@@ -33,7 +34,9 @@ function ExeYolu($c) {
 }
 function Supheli($komut, $imza) {
   $ad = [IO.Path]::GetFileNameWithoutExtension((ExeYolu $komut))
-  ($imza -match 'IMZA') -or ($ad -match $araclar) -or ($komut -match '\.(wsf|vbs|hta|jse)\b') -or ($komut -match '\\Temp\\')
+  # rundll32 imzali bir dll calistiriyorsa supheli sayma
+  if ($ad -eq 'rundll32' -and $komut -match '([A-Za-z]:\\[^",]+\.dll)') { return (Imza $matches[1]) -cmatch 'IMZA|dosya yok' }
+  ($imza -cmatch 'IMZA') -or ($ad -match $araclar) -or ($komut -match '\.(wsf|vbs|hta|jse)\b') -or ($komut -match '\\Temp\\')
 }
 
 Write-Host 'Kontrol basladi, 2-4 dakika surer. Pencereyi kapatma.'
@@ -42,13 +45,19 @@ $R.Add("Zaman: $(Get-Date -Format 'dd.MM.yyyy HH:mm') | Acilis: $($os.LastBootUp
 if (-not $admin) { $U.Add('Yonetici izni verilmedi, rapor EKSIK.') }
 
 Baslik 'DEFENDER'
+$av = @(Get-CimInstance -Namespace root\SecurityCenter2 -ClassName AntiVirusProduct)
+$acik = @($av | Where-Object { $_.productState -band 0x1000 })
+foreach ($x in $av) { $R.Add("Antivirus: $($x.displayName) | $(if ($x.productState -band 0x1000) { 'ACIK' } else { 'kapali' })") }
+if ($av.Count -and -not $acik.Count) { $U.Add('Hicbir antivirus acik gorunmuyor.') }
+$baska = @($acik | Where-Object { $_.displayName -notmatch 'Defender' })
 $d = Get-MpComputerStatus
-if ($d) {
-  $R.Add("Gercek zamanli: $($d.RealTimeProtectionEnabled) | Kurcalama korumasi: $($d.IsTamperProtected) | Imza tarihi: $($d.AntivirusSignatureLastUpdated) | Son hizli: $($d.QuickScanEndTime) | Son tam: $($d.FullScanEndTime)")
-  if (-not $d.RealTimeProtectionEnabled) { $U.Add('Defender gercek zamanli koruma KAPALI.') }
+if ($d -and $d.AMRunningMode -ne 'Not running' -and $d.AntivirusEnabled) {
+  $R.Add("Defender ($($d.AMRunningMode)) gercek zamanli: $($d.RealTimeProtectionEnabled) | Kurcalama korumasi: $($d.IsTamperProtected) | Imza tarihi: $($d.AntivirusSignatureLastUpdated) | Son hizli: $($d.QuickScanEndTime) | Son tam: $($d.FullScanEndTime)")
+  if (-not $d.RealTimeProtectionEnabled -and -not $baska.Count) { $U.Add('Defender gercek zamanli koruma KAPALI.') }
   if (-not $d.IsTamperProtected) { $U.Add('Defender kurcalama korumasi kapali.') }
-  if (-not $d.FullScanEndTime -or $d.FullScanEndTime -lt (Get-Date).AddDays(-14)) { $U.Add('Son 14 gunde tam tarama yapilmamis.') }
-} else { $U.Add('Defender durumu okunamadi.') }
+  if (-not $d.FullScanEndTime -or $d.FullScanEndTime -lt (Get-Date).AddDays(-14)) { $U.Add('Defender son 14 gunde tam tarama yapmamis.') }
+} elseif ($baska.Count) { $R.Add("Defender devre disi, koruma: $($baska.displayName -join ', '). Tarama sonucuna o programdan bak.") }
+else { $U.Add('Defender calismiyor ve baska acik antivirus yok.') }
 if ($admin) {
   $m = Get-MpPreference
   foreach ($x in @($m.ExclusionPath) + @($m.ExclusionProcess) + @($m.ExclusionExtension)) { if ($x) { $R.Add("Taranmayan: $x"); $N.Add("Defender dislamasi: $x"); $U.Add("Defender burayi taramiyor: $x") } }
@@ -78,7 +87,7 @@ $gor.Keys | Group-Object { ($_ -split '\|')[0..1] -join '|' } | Sort-Object Name
   $hedef = $_.Group | ForEach-Object { $a = $_ -split '\|'; $h = $dns[$a[2]]; if ($h) { "$h`:$($a[3])" } else { "$($a[2]):$($a[3])" } } | Sort-Object -Unique
   $R.Add("$ad [$im] $yol"); $R.Add("    -> $(Kisa ($hedef -join ', ') 420)")
   $N.Add("Internete baglanan program: $ad $yol")
-  if ($im -match 'IMZA' -or $ad -match $araclar) { $U.Add("Internete baglanan supheli program: $ad [$im] $yol") }
+  if ($im -cmatch 'IMZA' -or $ad -match $araclar) { $U.Add("Internete baglanan supheli program: $ad [$im] $yol") }
 }
 
 Baslik 'DISARIDAN BAGLANTI BEKLEYENLER'
@@ -131,13 +140,13 @@ foreach ($t in Get-ScheduledTask) {
 Baslik 'SERVISLER (Windows klasoru disi)'
 Get-CimInstance Win32_Service | Where-Object { $_.PathName -and ($_.State -eq 'Running' -or $_.StartMode -eq 'Auto') } | ForEach-Object {
   $y = ExeYolu $_.PathName
-  if ($y -notlike "$env:windir\*") { $im = Imza $y; $R.Add("$($_.Name) [$($_.State)] [$im] $y"); $N.Add("Servis: $($_.Name)"); if ($im -match 'IMZA') { $U.Add("Imzasiz servis: $($_.Name) $y") } }
+  if ($y -notlike "$env:windir\*") { $im = Imza $y; $R.Add("$($_.Name) [$($_.State)] [$im] $y"); $N.Add("Servis: $($_.Name)"); if ($im -cmatch 'IMZA') { $U.Add("Imzasiz servis: $($_.Name) $y") } }
 }
 
 Baslik 'CALISAN SUPHELI PROGRAMLAR'
 Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and $_.ProcessId -ne $PID } | ForEach-Object {
   $im = Imza $_.ExecutablePath; $ad = [IO.Path]::GetFileNameWithoutExtension($_.Name)
-  if ($im -match 'IMZA' -or $ad -match '^(msbuild|wscript|cscript|mshta|regsvr32|installutil|regasm)$') { $ust = (Get-Process -Id $_.ParentProcessId).ProcessName; $R.Add("$($_.Name) [$im] $($_.ExecutablePath) | baslatan: $ust"); $U.Add("Calisan supheli program: $($_.Name) [$im] $($_.ExecutablePath)") }
+  if ($im -cmatch 'IMZA' -or $ad -match '^(msbuild|wscript|cscript|mshta|regsvr32|installutil|regasm)$') { $ust = (Get-Process -Id $_.ParentProcessId).ProcessName; $R.Add("$($_.Name) [$im] $($_.ExecutablePath) | baslatan: $ust"); $U.Add("Calisan supheli program: $($_.Name) [$im] $($_.ExecutablePath)") }
 }
 
 Baslik 'YENI YA DA SUPHELI DOSYALAR'
@@ -151,10 +160,20 @@ Get-ChildItem -LiteralPath $yerler -Recurse -Depth 7 -File -Force | Where-Object
   if ($im -notmatch '^imzali') {
     $say++
     if ($say -le 60) { $R.Add("$($_.CreationTime.ToString('dd.MM HH:mm')) [$im] $($_.FullName)") }
-    if ($_.Extension -in '.wsf', '.hta', '.jse', '.vbe' -or $_.Name -eq 'MSBuild.exe' -or $im -eq 'IMZA BOZUK') { $U.Add("Supheli dosya: [$im] $($_.FullName)") }
+    if ($_.Extension -in '.wsf', '.hta', '.jse', '.vbe' -or $_.Name -eq 'MSBuild.exe' -or $im -eq 'IMZA BOZUK') {
+      $U.Add("Supheli dosya: [$im] $($_.FullName)")
+      if ($_.Name -eq 'MSBuild.exe') { Get-ChildItem -LiteralPath $_.DirectoryName -File -Force | Where-Object { $_.Extension -match 'proj$|^\.(resx|targets|xml|cs)$' } | ForEach-Object { $U.Add("Yanindaki proje dosyasi: $($_.FullName)") } }
+    }
   }
 }
 $R.Add("Imzasiz toplam: $say (imzasiz olmak tek basina virus demek degil)")
+
+Baslik 'YUKLU PROGRAMLAR'
+Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' |
+  Where-Object { $_.DisplayName -and -not $_.ParentKeyName } | Sort-Object InstallDate -Descending | ForEach-Object {
+  $R.Add("$($_.InstallDate) | $($_.DisplayName) | $($_.Publisher) | $($_.InstallLocation)"); $N.Add("Program: $($_.DisplayName -replace '[\d.]+', '*')")
+  if ($_.DisplayName -match '^(PhysX Runtime|Storage Manager)\b') { $U.Add("Sahte olabilecek program: $($_.DisplayName) | $($_.Publisher) | kurulum $($_.InstallDate)") }
+}
 
 Baslik 'TARAYICI UZANTILARI'
 foreach ($b in @('Chrome', "$env:LOCALAPPDATA\Google\Chrome\User Data"), @('Edge', "$env:LOCALAPPDATA\Microsoft\Edge\User Data")) {
