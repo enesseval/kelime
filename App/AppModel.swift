@@ -238,6 +238,9 @@ final class AppModel {
             _ = try? await db.writer.write { db in try ProgressReset.resetIfNeeded(db: db) }
             router.gamesLocked = { [weak self] in self?.gamesLocked ?? false }
             router.learns = { [weak self] code in self?.learning.has(code) ?? true }
+            router.opensWord = { [weak self] id in
+                (try? self?.database?.reader.read { db in try WordQueries.isOfLearnedLanguage(id: id, db: db) }) ?? true
+            }
             learning = (try? await db.reader.read { db in try LearningLanguage.current(db: db) }) ?? .en
             languages = (try? await db.reader.read { db in try LanguageDeck.summaries(db: db) }) ?? []
             showOnboarding = !((try? await db.reader.read { db in try Settings.bool(.onboardingDone, in: db) }) ?? false)

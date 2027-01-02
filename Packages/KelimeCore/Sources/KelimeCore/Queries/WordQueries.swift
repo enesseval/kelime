@@ -144,6 +144,13 @@ public struct WordFilter: Sendable, Equatable {
 }
 
 public enum WordQueries {
+    /// Whether the card's language is on: an old `kelime://word` link of a closed language's
+    /// word opens nothing (docs/V1_5_PLAN.md §12).
+    public static func isOfLearnedLanguage(id: String, db: Database) throws -> Bool {
+        guard let card = try Card.fetchOne(db, key: id) else { return false }
+        return try LearningLanguage.current(db: db).has(card.lang)
+    }
+
     public static func item(id: String, db: Database) throws -> WordItem? {
         guard let card = try Card.fetchOne(db, key: id) else { return nil }
         let state = try CardState.fetchOne(db, key: id)

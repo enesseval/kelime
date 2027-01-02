@@ -69,6 +69,8 @@ struct ClosedLanguageTests {
             #expect(exam.allSatisfy { $0.card.lang == only })
             check(try GamePool.cards(count: 40, singleWords: false, db: db, today: clock.today, using: &rng).map(\.id), "games")
             #expect(try LearningLanguage.playCode(db: db) == only)
+            // An old widget's or notification's link.
+            for (id, code) in language { #expect(try WordQueries.isOfLearnedLanguage(id: id, db: db) == (code == only)) }
             let hidden = try HiddenWords.ids(db: db)
             #expect(Set(language.filter { $0.value != only }.keys).isSubset(of: hidden))
         }

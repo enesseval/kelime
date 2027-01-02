@@ -130,6 +130,8 @@ final class AppRouter {
     var gamesLocked: @MainActor () -> Bool = { false }
     /// Whether a language is on (`AppModel.learning`).
     var learns: @MainActor (String) -> Bool = { _ in true }
+    /// Whether a word's language is on, for links from outside.
+    var opensWord: @MainActor (String) -> Bool = { _ in true }
     /// The end-of-trial summary, shown once.
     var trialSummary: TrialSummaryRequest?
     /// The 1.4.0 Yenilikler screen, full screen.
@@ -341,6 +343,7 @@ final class AppRouter {
             let id = url.lastPathComponent
             guard !id.isEmpty, id != "/" else { return }
             tab = .today
+            guard opensWord(id) else { return }
             todayPath = [.word(id)]
         case "list":
             let id = url.lastPathComponent
