@@ -96,6 +96,37 @@ struct ScreenTitle: View {
     }
 }
 
+/// A topic or group heading between word rows (docs/V1_5_PLAN.md §12): the name large, the
+/// count on its line, and a full-width rule under both, stronger than the rows' own.
+struct WordGroupHeader: View {
+    let title: String
+    let count: String
+    /// Space above; a stack with its own spacing passes what is left of the 32.
+    var top: CGFloat = 32
+    var inset: CGFloat = 20
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(title)
+                    .font(KelimeFont.ui(20, weight: .bold, relativeTo: .title3))
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Text(count)
+                    .font(KelimeFont.ui(13, relativeTo: .footnote))
+                    .foregroundStyle(Palette.ink2)
+            }
+            .padding(.horizontal, inset)
+            Rectangle().fill(Palette.ink2.opacity(0.45)).frame(height: 2)
+        }
+        .padding(.top, top)
+        .padding(.bottom, 8)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
 /// Filled accent button (Başla, Hızlı Tekrar …).
 struct PrimaryButtonStyle: ButtonStyle {
     var height: CGFloat = 50

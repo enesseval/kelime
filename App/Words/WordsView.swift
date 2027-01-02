@@ -136,13 +136,24 @@ struct WordsView: View {
                 languageRows
                 DecksGrid(decks: decks, keepOn: { $0.enabled && onCount == 1 })
             }
+            addLanguageRow
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 24)
     }
 
+    /// Only the languages that are on (docs/V1_5_PLAN.md §12).
     private var languageRows: some View {
-        ForEach(languages, id: \.language.code) { LanguageRow(language: $0.language, count: $0.count) }
+        ForEach(languages.filter { model.learning.has($0.language.code) }, id: \.language.code) {
+            LanguageRow(language: $0.language, count: $0.count)
+        }
+    }
+
+    @ViewBuilder
+    private var addLanguageRow: some View {
+        if let names = LanguageDeck.closedNames(model.learning, available: languages.map(\.language)) {
+            AddLanguageRow(names: names)
+        }
     }
 
     private func caption(_ text: String) -> some View {

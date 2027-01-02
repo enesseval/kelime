@@ -3,10 +3,8 @@ import SwiftUI
 
 /// The free game rounds (`GameQuota`, docs/V1_5_PLAN.md §11) as the screens see them.
 extension AppModel {
-    /// This install is under the limit and not Pro: texts say "Günde 2 oyun". False when unreadable.
-    var gamesLimited: Bool {
-        !isPro && ((try? database?.reader.read { db in try GameQuota.isLimited(db: db) }) ?? false)
-    }
+    /// Not Pro: texts say "Günde 2 oyun".
+    var gamesLimited: Bool { !isPro }
 
     /// The day's free rounds are used up: a game does not start. False when unreadable.
     var gamesLocked: Bool {

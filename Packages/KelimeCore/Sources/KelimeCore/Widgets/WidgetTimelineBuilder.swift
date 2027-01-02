@@ -154,8 +154,9 @@ public enum WidgetTimelineBuilder {
         let now = clock.now
         let today = LocalDate(now, calendar: clock.calendar)
         let midnight = today.adding(days: 1).startDate(in: clock.calendar)
-        let hasContent = try Card.fetchCount(db) > 0
-        let card: Card? = hasContent ? try Card.limit(1).fetchOne(db) : nil
+        // The ring shows counts; its card is only what a tap opens, so it is a learned language's.
+        let codes = try LearningLanguage.current(db: db).codes
+        let card = try Card.filter(codes.contains(Column("lang"))).fetchOne(db)
         return [
             WidgetSnapshot(date: now, card: card, reviewedToday: try reviewCount(on: today, db: db)),
             WidgetSnapshot(date: midnight, card: card, reviewedToday: 0),

@@ -78,10 +78,7 @@ public enum SettingKey: String, CaseIterable, Sendable {
     case matchRecent = "match_recent"
     case sentenceRecent = "sentence_recent"
     case gapFillRecent = "gapfill_recent"
-    /// The free game rounds (`GameQuota`): whether this install is limited (decided once at the
-    /// first launch of 1.5), the developer switch, and the day and count of the finished rounds.
-    case gameLimit = "game_limit"
-    case gameLimitDev = "game_limit_dev"
+    /// The free game rounds (`GameQuota`): the day and count of the finished rounds.
     case gameRoundsDay = "game_rounds_day"
     case gameRounds = "game_rounds"
 }

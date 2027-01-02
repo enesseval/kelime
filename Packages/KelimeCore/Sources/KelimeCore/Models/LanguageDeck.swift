@@ -137,6 +137,16 @@ public enum LanguageDeck {
     // MARK: Texts
 
     public static func rowSubtitle(_ language: Language, count: Int) -> String { "\(language.levels) · \(count) kelime" }
+    /// A topic heading's count (§12).
+    public static func wordCount(_ count: Int) -> String { "\(count) kelime" }
+
+    /// The row under Listeler for the languages that are off (§12): their names, in registry
+    /// order; nil when every language is on.
+    public static let addLanguage = "Başka dil ekle"
+    public static func closedNames(_ learning: LearningLanguage, available: [Language]) -> String? {
+        let names = ([Language.english] + available).filter { !learning.has($0.code) }.map(\.name)
+        return names.isEmpty ? nil : names.joined(separator: ", ")
+    }
     /// The "Yeni" label stays until this day.
     public static let newUntil = LocalDate(year: 2027, month: 2, day: 28)
     public static let widgetSwitch = "Widget'ımda göster"

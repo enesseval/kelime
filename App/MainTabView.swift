@@ -240,8 +240,7 @@ struct PlayData: Sendable {
     var hasPuzzle: Bool
     /// Off for a language without Latin letters.
     var letterGames: Bool
-    /// The free game rounds: whether this install is limited, and today's finished rounds.
-    var gamesLimited: Bool
+    /// Today's finished free game rounds.
     var gamesUsed: Int
 
     static func load(db: Database, clock: AppClock) throws -> PlayData {
@@ -257,7 +256,6 @@ struct PlayData: Sendable {
             playCode: playCode,
             hasPuzzle: playCode == Language.english.code || puzzle != nil,
             letterGames: Languages.named(playCode)?.hasPuzzle ?? true,
-            gamesLimited: try GameQuota.isLimited(db: db),
             gamesUsed: try GameQuota.used(today: clock.today, db: db)
         )
     }
@@ -438,9 +436,9 @@ struct PlayView: View {
         .buttonStyle(.plain)
     }
 
-    /// Free rounds left today; nil without a limit.
+    /// Free rounds left today; nil with Pro.
     private var gamesLeft: Int? {
-        guard let data, data.gamesLimited, !model.isPro else { return nil }
+        guard let data, !model.isPro else { return nil }
         return max(0, GameQuota.freePerDay - data.gamesUsed)
     }
 

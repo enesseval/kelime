@@ -286,7 +286,7 @@ struct QuickReviewView: View {
                     .foregroundStyle(Palette.amberInk)
                     .strikethrough()
             }
-            ReadingLine(question.card, font: KelimeFont.ui(17, relativeTo: .body))
+            ReadingLine(question.card, long: true, font: KelimeFont.ui(17, relativeTo: .body))
             VStack(alignment: .leading, spacing: 4) {
                 Text(question.card.shownExample)
                     .font(KelimeFont.english(23, relativeTo: .title3, italic: true))

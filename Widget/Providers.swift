@@ -62,6 +62,12 @@ enum WidgetData {
         }
     }
 
+    /// The gallery's sample, in the learned language.
+    static func sample(mode: WidgetMode = .card) -> WidgetSnapshot {
+        let learning = try? AppDatabase.openShared().reader.read { db in try LearningLanguage.current(db: db) }
+        return SampleContent.gallery(learning ?? .en, mode: mode)
+    }
+
     /// The entry on screen right now: the latest one that has started.
     static func current(_ snapshots: [WidgetSnapshot]) -> WidgetSnapshot {
         snapshots.last { $0.date <= .now } ?? snapshots.first ?? .empty(at: .now)
@@ -70,12 +76,12 @@ enum WidgetData {
 
 struct WordProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> WidgetSnapshot {
-        SampleContent.snapshot()
+        WidgetData.sample()
     }
 
     func snapshot(for configuration: WordWidgetIntent, in context: Context) async -> WidgetSnapshot {
         if context.isPreview {
-            return SampleContent.snapshot(mode: configuration.mode.mode ?? .card)
+            return WidgetData.sample(mode: configuration.mode.mode ?? .card)
         }
         return WidgetData.current(WidgetData.snapshots(mode: configuration.mode.mode))
     }
@@ -87,11 +93,11 @@ struct WordProvider: AppIntentTimelineProvider {
 
 struct QuizProvider: TimelineProvider {
     func placeholder(in context: Context) -> WidgetSnapshot {
-        SampleContent.snapshot()
+        WidgetData.sample()
     }
 
     func getSnapshot(in context: Context, completion: @escaping (WidgetSnapshot) -> Void) {
-        completion(context.isPreview ? SampleContent.snapshot() : WidgetData.quiz().first ?? .empty(at: .now))
+        completion(context.isPreview ? WidgetData.sample() : WidgetData.quiz().first ?? .empty(at: .now))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<WidgetSnapshot>) -> Void) {
@@ -101,11 +107,11 @@ struct QuizProvider: TimelineProvider {
 
 struct RingProvider: TimelineProvider {
     func placeholder(in context: Context) -> WidgetSnapshot {
-        SampleContent.snapshot()
+        WidgetData.sample()
     }
 
     func getSnapshot(in context: Context, completion: @escaping (WidgetSnapshot) -> Void) {
-        completion(context.isPreview ? SampleContent.snapshot() : WidgetData.current(WidgetData.ring()))
+        completion(context.isPreview ? WidgetData.sample() : WidgetData.current(WidgetData.ring()))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<WidgetSnapshot>) -> Void) {

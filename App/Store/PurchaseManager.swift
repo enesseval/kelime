@@ -151,9 +151,7 @@ final class PurchaseManager {
         // A new install is one that has not finished onboarding yet: only it gets the third day.
         let onboarded = (try? app?.database?.reader.read { db in try Settings.bool(.onboardingDone, in: db) }) ?? nil
         guard let onboarded else { return }
-        // An earlier version's user keeps unlimited games, after a reinstall too.
-        let unlimited = (try? app?.database?.reader.read { db in try Settings.string(.gameLimit, in: db) == "0" }) ?? false
-        let snapshot = trialManager.refresh(now: AppClock.system.now, newInstall: !onboarded, gamesUnlimited: unlimited)
+        let snapshot = trialManager.refresh(now: AppClock.system.now, newInstall: !onboarded)
         // A skipped day (Geliştirici) must not report an end that did not happen.
         if snapshot.justEnded, DevClock.dayOffset == 0 { Analytics.send(.trialEnded) }
         trial = snapshot

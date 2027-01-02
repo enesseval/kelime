@@ -4,6 +4,24 @@
 açık maddeleri tutar; bir kuralın ayrıntısı (sayılar, metinler, taşınan testler) gerektiğinde burada
 tarihle ya da başlıkla ara. Kod yorumlarındaki `docs/SYNC.md <tarih>` atıfları buradaki maddelerdir.
 
+### 2027-01-02 · 1.5 telefon testi düzeltmeleri (kullanıcı kararı; kurallar `docs/V1_5_PLAN.md` §11 ve §12)
+
+63 ve 21 mağazaya gönderilmez; bu maddeler yeni mağaza derlemesine girer.
+
+1. **Oyun sınırı herkese:** Pro olmayan herkes günde 2 tur, güncelleyenler dahil (§11). iOS [x] Android [x]
+2. **Konu başlıkları** kelimelerden ayrılır: 20 pt kalın, yanında kelime sayısı, altında çizgi (§12). iOS [x] Android [x]
+3. **Kapalı diller Listeler'de görünmez**, yerine "Başka dil ekle" satırı (§12). iOS [x] Android [x]
+4. **Okunuş etiketi:** "Okunuşu: privet", dar yerde "[privet]"; alan her dilde olabilir, okunuşla arama yalnız Latin harfi olmayan dillerde (§12). iOS [x] Android [x]
+5. **Okunuş verisi:** Almanca, İspanyolca, Fransızca ve İngilizce listelere `reading` eklenir (lead hazırlıyor; kod veriyi beklemez). iOS [x] Android [x]
+
+iOS notu (02.01): 2. madde Bölüm (unit) sayfasındaki "Kalıplar"/"Kelimeler" başlıklarına da uygulandı ("12 kalıp", "23 kelime").
+3. maddede bulunan ek sızıntılar düzeltildi: widget galerisi/yer tutucu örnekleri İngilizce kalıyordu (artık öğrenilen dilin
+örnekleri), halka widget'ının kartı ilk İngilizce karttı, sınav destesiyle açılan tekrar İngilizce kapalıyken İngilizce soruyordu.
+Taşınacak testler: `ClosedLanguageTests`, `GameQuotaTests`. Dosyalar: `GameQuota`, `WordQueries`, `QuickReview`,
+`WidgetTimelineBuilder`, `SampleContent`, `Card.readingText`, `Language.latinScript`, `LanguageDeck.closedNames`.
+
+Not (Android, 02.01): 3 için ayrıca İngilizce kapalıyken sınav kartı ve haftalık quiz görünmez; widget'ın "önceki kelime"si ve eski `kelime://word` bağlantısı kapalı dilin kelimesini açmaz.
+
 ### 2027-01-01 · Arapça: Boşluğu Doldur cümlesi ve widget satırları sağdan sola · iOS [x] Android [x]
 
 A70 denemesinde bulundu; iOS'ta aynı sorun var mı bakılsın, yoksa yalnız kutu işaretlensin.

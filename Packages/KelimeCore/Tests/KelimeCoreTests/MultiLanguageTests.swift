@@ -170,7 +170,8 @@ struct MultiLanguageTests {
         #expect(Card.joined("la", "rue") == "la rue")
         #expect(Card.directed("abc", rightToLeft: true) == "\u{2067}abc\u{2069}")
         #expect(card.shownWord == "l'eau")
-        #expect(WordQueries.matches(card, needle: WordQueries.normalize("spasibo")))
+        // An English card is not searched by its reading (§12).
+        #expect(!WordQueries.matches(card, needle: WordQueries.normalize("spasibo")))
         let decoded = try JSONDecoder().decode(Card.self, from: JSONEncoder().encode(card))
         #expect(decoded.reading == "spasibo")
     }

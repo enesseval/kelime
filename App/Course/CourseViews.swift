@@ -159,8 +159,8 @@ struct UnitView: View {
                         .foregroundStyle(Palette.ink2)
                     startButton(unit)
                     storiesSection(unit)
-                    cardSection("KALIPLAR", cards.filter(\.isPhrase))
-                    cardSection("KELİMELER", cards.filter { !$0.isPhrase })
+                    cardSection("Kalıplar", cards.filter(\.isPhrase), unit: "kalıp")
+                    cardSection("Kelimeler", cards.filter { !$0.isPhrase }, unit: "kelime")
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
@@ -242,10 +242,11 @@ struct UnitView: View {
     }
 
     @ViewBuilder
-    private func cardSection(_ title: String, _ cards: [Card]) -> some View {
+    private func cardSection(_ title: String, _ cards: [Card], unit: String) -> some View {
         if !cards.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                caption("\(title) (\(cards.count))")
+            VStack(alignment: .leading, spacing: 0) {
+                // 18 of the 32 above comes from the page's own spacing.
+                WordGroupHeader(title: title, count: "\(cards.count) \(unit)", top: 14, inset: 0)
                 VStack(spacing: 0) {
                     ForEach(Array(cards.enumerated()), id: \.element.id) { index, card in
                         if index > 0 { Divider().overlay(Palette.line) }

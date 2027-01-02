@@ -8,7 +8,7 @@ public enum ProgressReset {
     public static let epoch = 1
 
     static let keptSettings: [SettingKey] = [.contentVersion, .contentCheckedAt, .isPro, .isPurchased, .trialEnd, .archiveWeek, .archiveOpened,
-                                                  .gameLimit, .gameLimitDev, .gameRoundsDay, .gameRounds]
+                                                  .gameRoundsDay, .gameRounds]
 
     public static func reset(db: Database) throws {
         for table in ["card_state", "review_log", "puzzle_progress", "widget_queue"] {

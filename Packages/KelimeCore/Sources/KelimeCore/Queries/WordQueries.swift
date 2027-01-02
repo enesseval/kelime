@@ -241,7 +241,8 @@ public enum WordQueries {
     /// the article. `meaning` is off for a locked word.
     static func matches(_ card: Card, needle: String, meaning: Bool = true) -> Bool {
         if meaning, normalize(card.meaning).contains(needle) { return true }
-        if let reading = card.reading, normalize(reading).contains(needle) { return true }
+        // By its reading only in a script that cannot be typed: "tin" must not find "think".
+        if card.language?.latinScript == false, let reading = card.reading, normalize(reading).contains(needle) { return true }
         guard let language = card.language else { return normalize(card.word).contains(needle) }
         func replaced(_ text: String, _ pairs: [(String, String)]) -> String {
             pairs.reduce(text) { $0.replacingOccurrences(of: $1.0, with: $1.1) }

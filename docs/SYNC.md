@@ -61,18 +61,6 @@ dokunulur.
 
 ## Değişiklik günlüğü
 
-### 2027-01-02 · 1.5 telefon testi düzeltmeleri (kullanıcı kararı; kurallar `docs/V1_5_PLAN.md` §11 ve §12)
-
-63 ve 21 mağazaya gönderilmez; bu maddeler yeni mağaza derlemesine girer.
-
-1. **Oyun sınırı herkese:** Pro olmayan herkes günde 2 tur, güncelleyenler dahil (§11). iOS [ ] Android [x]
-2. **Konu başlıkları** kelimelerden ayrılır: 20 pt kalın, yanında kelime sayısı, altında çizgi (§12). iOS [ ] Android [x]
-3. **Kapalı diller Listeler'de görünmez**, yerine "Başka dil ekle" satırı (§12). iOS [ ] Android [x]
-4. **Okunuş etiketi:** "Okunuşu: privet", dar yerde "[privet]"; alan her dilde olabilir, okunuşla arama yalnız Latin harfi olmayan dillerde (§12). iOS [ ] Android [x]
-5. **Okunuş verisi:** Almanca, İspanyolca, Fransızca ve İngilizce listelere `reading` eklenir (lead hazırlıyor; kod veriyi beklemez). iOS [ ] Android [x]
-
-Not (Android, 02.01): 3 için ayrıca İngilizce kapalıyken sınav kartı ve haftalık quiz görünmez; widget'ın "önceki kelime"si ve eski `kelime://word` bağlantısı kapalı dilin kelimesini açmaz.
-
 ### 2026-12-25 · 1.4.4 ekleri: kampanya kartı, widget hatırlatması ve ödülü, YDS fiyatı (kullanıcı kararı)
 
 Çökme düzeltmeleriyle aynı sürümde çıkar. iOS build 58, Android versionCode 15 (57 ve 14 mağazaya gönderilmez).

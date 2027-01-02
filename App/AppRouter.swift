@@ -128,6 +128,8 @@ final class AppRouter {
     var game: GameKind?
     /// The day's free game rounds are used up (`AppModel.gamesLocked`).
     var gamesLocked: @MainActor () -> Bool = { false }
+    /// Whether a language is on (`AppModel.learning`).
+    var learns: @MainActor (String) -> Bool = { _ in true }
     /// The end-of-trial summary, shown once.
     var trialSummary: TrialSummaryRequest?
     /// The 1.4.0 Yenilikler screen, full screen.
@@ -201,8 +203,15 @@ final class AppRouter {
         listsRequested = true
     }
 
-    /// A language's page, in Kelimeler.
+    /// Profil, where "Öğrendiğim diller" is.
+    func openLanguageSettings() {
+        tab = .settings
+        settingsPath = []
+    }
+
+    /// A language's page, in Kelimeler. A language that is off has none: its switch instead.
     func openLanguage(_ code: String) {
+        guard learns(code) else { return openLanguageSettings() }
         tab = .words
         wordsPath = [.language(code)]
     }

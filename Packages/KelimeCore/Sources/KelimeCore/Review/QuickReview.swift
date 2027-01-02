@@ -89,7 +89,7 @@ public enum QuickReview {
             SELECT c.id, COALESCE(s.score, 1) AS score,
                    MAX(COALESCE(s.last_answered_on, ''), COALESCE(substr(s.last_shown_at, 1, 10), '')) AS seen
             FROM card c LEFT JOIN card_state s ON s.card_id = c.id
-            WHERE \(filter) AND \(CardQueries.inLanguages(language.map { [$0] } ?? Languages.all.map(\.code)))
+            WHERE \(filter) AND \(CardQueries.inLanguages(language.map { [$0] } ?? (try LearningLanguage.current(db: db).codes)))
             """)).map { ScoredWord(id: $0["id"], score: $0["score"], lastSeen: $0["seen"] ?? "") }
     }
 

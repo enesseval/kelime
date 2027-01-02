@@ -76,20 +76,4 @@ extension AppModel {
         try? await UNUserNotificationCenter.current().add(request)
         return "5 saniye sonra gelecek (\(step % ReminderPlan.thirstyVariants + 1)/4): \(item.body)"
     }
-
-    /// "Yeni kullanıcı gibi davran": the free game rounds apply as on a new install, with today's
-    /// rounds unused. The developer's Pro switch goes off, or nothing would show.
-    var actsAsNewUser: Bool {
-        DevTools.isAvailable && ((try? database?.reader.read { db in try Settings.bool(.gameLimitDev, in: db) }) ?? false)
-    }
-
-    func setActsAsNewUser(_ on: Bool) async {
-        guard DevTools.isAvailable else { return }
-        if on { DevTools.forcePro = false }
-        await write(rebuildQueue: false) { db in
-            try Settings.set(.gameLimitDev, on ? "1" : nil, in: db)
-            try GameQuota.devClearRounds(db: db)
-        }
-        await purchases.refreshEntitlement()
-    }
 }

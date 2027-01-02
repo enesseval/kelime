@@ -30,6 +30,17 @@ public enum SampleContent {
         return learning.hasEnglish ? [thrive, samples[0], eager, samples[1]] : samples
     }
 
+    /// The widget gallery's sample in the learned language: the English one while English is on,
+    /// otherwise the main language's own words, so no other language shows there (§12).
+    public static func gallery(_ learning: LearningLanguage, mode: WidgetMode = .card) -> WidgetSnapshot {
+        let samples = learning.hasEnglish ? [] : learning.main.samples
+        guard let first = samples.first else { return snapshot(mode: mode) }
+        var entry = snapshot(first, mode: mode)
+        entry.quizOptions = samples.prefix(2).map(\.word)
+        entry.struggling = samples
+        return entry
+    }
+
     public static func snapshot(
         _ card: Card = happy,
         state: LearningState = .struggling,

@@ -492,23 +492,6 @@ struct SettingsView: View {
                 toast = "Bulmacalar sıfırlandı"
             }
             Divider().overlay(Palette.line)
-            Toggle(isOn: Binding(
-                get: { app.actsAsNewUser },
-                set: { on in
-                    Task {
-                        await app.setActsAsNewUser(on)
-                        toast = on ? "Yeni kullanıcı: günde 2 oyun; Pro anahtarı kapandı" : "Kurulumun kendi kararı geçerli"
-                    }
-                }
-            )) {
-                Text("Yeni kullanıcı gibi davran")
-                    .font(KelimeFont.ui(15, relativeTo: .body))
-                    .foregroundStyle(Palette.ink)
-            }
-            .tint(Palette.accent)
-            .padding(.horizontal, 16)
-            .frame(minHeight: 50)
-            Divider().overlay(Palette.line)
             if PurchaseManager.isOnSale {
                 devButton("Denemeyi yeniden başlat") {
                     await app.purchases.devSetTrial(expired: false)

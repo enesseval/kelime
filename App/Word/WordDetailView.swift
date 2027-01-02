@@ -81,7 +81,7 @@ struct WordDetailView: View {
                             .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Palette.line))
                     }
                     wordTitle(item)
-                    ReadingLine(item.card, font: KelimeFont.ui(17, relativeTo: .body))
+                    ReadingLine(item.card, long: true, font: KelimeFont.ui(17, relativeTo: .body))
                     if item.card.pluralOnly == true {
                         pluralLine(LanguageDeck.pluralOnlyLine)
                     } else if let plural = item.card.displayPlural {
@@ -192,7 +192,7 @@ struct WordDetailView: View {
                         .foregroundStyle(Palette.ink2)
                 }
                 wordTitle(item)
-                ReadingLine(item.card, font: KelimeFont.ui(17, relativeTo: .body))
+                ReadingLine(item.card, long: true, font: KelimeFont.ui(17, relativeTo: .body))
                 Label(LanguageDeck.lockedText, systemImage: "lock.fill")
                     .font(KelimeFont.ui(17, relativeTo: .body))
                     .foregroundStyle(Palette.ink2)

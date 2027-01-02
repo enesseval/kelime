@@ -34,6 +34,8 @@ public struct Language: Sendable, Hashable {
     /// Whether crosswords and the letter games are made from its words; not for a script
     /// without Latin letters.
     public var hasPuzzle: Bool = true
+    /// Written in Latin letters. Otherwise a search may also go by the card's reading (§12).
+    public var latinScript: Bool = true
     /// Its words and examples are written right to left; the rest of the screen is not.
     public var rightToLeft: Bool = false
     /// Its nouns are capitalised anywhere (German), so only `sentenceStarters` lose the capital at a
@@ -105,7 +107,7 @@ public struct Language: Sendable, Hashable {
     public static let russian = Language(
         code: "ru", name: "Rusça", withForm: "Rusçayla", possessive: "Rusçası", dative: "Rusçaya",
         also: "Rusça da", levels: "A1 ve A2", file: "rusca", deck: "RUSCA", tag: "rusca", speech: "ru-RU",
-        articles: [], foldings: [("ё", "е")], hasPuzzle: false,
+        articles: [], foldings: [("ё", "е")], hasPuzzle: false, latinScript: false,
         names: ["Анкаре", "Анна", "Байкал", "Волга", "Германии", "Дениз", "Иван", "Измире", "Казань", "Лена", "Москве", "Москвы", "Мурка", "Петровна", "России", "Стамбул"],
         samples: [
             Card(id: "ru-sample-klyuch", word: "ключ", pos: .noun, level: .a1, tr: ["anahtar"], exampleEN: "Где мой ключ?", exampleTR: "Anahtarım nerede?", lang: "ru"),
@@ -118,7 +120,7 @@ public struct Language: Sendable, Hashable {
     public static let arabic = Language(
         code: "ar", name: "Arapça", withForm: "Arapçayla", possessive: "Arapçası", dative: "Arapçaya",
         also: "Arapça da", levels: "A1 ve A2", file: "arapca", deck: "ARAPCA", tag: "arapca", speech: "ar-SA",
-        articles: [], hasPuzzle: false, rightToLeft: true,
+        articles: [], hasPuzzle: false, latinScript: false, rightToLeft: true,
         samples: [
             Card(id: "ar-sample-miftah", word: "مِفْتَاح", pos: .noun, level: .a1, tr: ["anahtar"], exampleEN: "أَيْنَ مِفْتَاحِي؟", exampleTR: "Anahtarım nerede?", lang: "ar"),
             Card(id: "ar-sample-rihla", word: "رِحْلَة", pos: .noun, level: .a1, tr: ["gezi"], exampleEN: "الرِّحْلَةُ جَمِيلَةٌ.", exampleTR: "Gezi güzel.", lang: "ar"),

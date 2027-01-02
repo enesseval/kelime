@@ -44,6 +44,38 @@ struct LanguageRow: View {
     }
 }
 
+/// "Başka dil ekle" at the bottom of Listeler: the languages that are off, into Profil's switches.
+struct AddLanguageRow: View {
+    @Environment(AppModel.self) private var model
+    let names: String
+
+    var body: some View {
+        Button { model.router.openLanguageSettings() } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "plus.circle")
+                    .font(.system(size: 22))
+                    .foregroundStyle(Palette.accent)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(LanguageDeck.addLanguage).font(KelimeFont.ui(16, weight: .semibold, relativeTo: .body))
+                    Text(names)
+                        .font(KelimeFont.ui(13, relativeTo: .footnote))
+                        .foregroundStyle(Palette.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Palette.ink2)
+            }
+            .foregroundStyle(Palette.ink)
+            .surfaceCard(radius: 18, padding: 14, snowID: "language-add")
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// A language's page: the whole list under its topics, the widget switch on top.
 struct LanguageView: View {
     @Environment(AppModel.self) private var model
@@ -72,13 +104,7 @@ struct LanguageView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 12)
                 ForEach(topics) { topic in
-                    Text(topic.name)
-                        .font(KelimeFont.ui(13, weight: .semibold, relativeTo: .footnote))
-                        .foregroundStyle(Palette.ink2)
-                        .padding(.horizontal, 20)
-                        .padding(.top, 18)
-                        .padding(.bottom, 6)
-                        .accessibilityAddTraits(.isHeader)
+                    WordGroupHeader(title: topic.name, count: LanguageDeck.wordCount(topic.items.count))
                     ForEach(topic.items) { item in
                         Button { model.router.openWord(item.id) } label: {
                             WordRow(item: WordItem(card: item.card, state: item.state, favorite: false, tags: [], locked: item.locked))

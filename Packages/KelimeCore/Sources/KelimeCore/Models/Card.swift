@@ -141,6 +141,11 @@ public struct Card: Codable, Sendable, Hashable, Identifiable {
         article.hasSuffix("'") || article.hasSuffix("’") ? "" : " "
     }
 
+    /// The reading as it is written (docs/V1_5_PLAN.md §12); nil without one.
+    public var readingText: ReadingText? {
+        reading.flatMap { $0.isEmpty ? nil : ReadingText($0) }
+    }
+
     public var isRightToLeft: Bool { language?.rightToLeft == true }
 
     /// `text` of this card's language as it is drawn: isolated right to left where it reads so.
@@ -237,6 +242,19 @@ public struct Card: Codable, Sendable, Hashable, Identifiable {
         try c.encodeIfPresent(position, forKey: .position)
         try c.encodeIfPresent(reading, forKey: .reading)
     }
+}
+
+/// A card's reading with its label: "Okunuşu: privet" on a card, "[privet]" where space is short.
+public struct ReadingText: Equatable, Sendable {
+    public static let label = "Okunuşu:"
+    public let value: String
+
+    public init(_ value: String) { self.value = value }
+
+    public var short: String { "[\(value)]" }
+    public var long: String { "\(ReadingText.label) \(value)" }
+    /// What VoiceOver says everywhere.
+    public var spoken: String { "Okunuşu, \(value)" }
 }
 
 extension Card: FetchableRecord, PersistableRecord {

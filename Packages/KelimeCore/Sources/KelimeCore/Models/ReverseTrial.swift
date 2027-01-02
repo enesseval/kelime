@@ -24,9 +24,6 @@ public struct ReverseTrial: Codable, Equatable, Sendable {
     /// 1.5: a new install gets no trial (docs/V1_5_PLAN.md §10); the record only times the
     /// third day's offer. Optional, so records written before still decode.
     public var noTrial: Bool?
-    /// This learner came from an earlier version: their games stay unlimited after a reinstall
-    /// (`GameQuota.decide`). Optional, so records written before still decode.
-    public var gamesUnlimited: Bool?
     /// Uses of each Pro feature while the trial ran, by `TrialFeature` raw value.
     public var usage: [String: Int] = [:]
     /// "feature:key" of uses already counted once (the same archive puzzle opened twice is one).
@@ -136,7 +133,7 @@ public final class ReverseTrialManager: @unchecked Sendable {
     /// Reads the state at `now`, starting the trial on the first call ever, and moves
     /// `lastSeen` forward. Call at launch and whenever the app comes to the foreground.
     @discardableResult
-    public func refresh(now: Date, newInstall: Bool = true, gamesUnlimited: Bool = false) -> TrialSnapshot {
+    public func refresh(now: Date, newInstall: Bool = true) -> TrialSnapshot {
         lock.lock(); defer { lock.unlock() }
         var trial: ReverseTrial
         var snapshot = TrialSnapshot(trial: nil, now: now)
@@ -164,10 +161,6 @@ public final class ReverseTrialManager: @unchecked Sendable {
             }
         }
         trial.lastSeen = max(trial.lastSeen, now)
-        if gamesUnlimited, trial.gamesUnlimited != true {
-            trial.gamesUnlimited = true
-            mustSave = true
-        }
         if !trial.isActive(now: now), !trial.endedReported {
             trial.endedReported = true
             snapshot.justEnded = true

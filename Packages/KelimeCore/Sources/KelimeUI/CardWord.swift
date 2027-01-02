@@ -11,22 +11,35 @@ extension Card {
     }
 }
 
-/// The word's reading, small under it; nothing for a word without one.
+/// The word's reading, small under it; nothing for a word without one. `long` writes
+/// "Okunuşu: privet" (word card, detail, Hızlı Tekrar), otherwise "[privet]".
 public struct ReadingLine: View {
     let card: Card
+    let long: Bool
     let font: Font
     let color: Color
 
-    public init(_ card: Card, font: Font = KelimeFont.ui(13, relativeTo: .footnote), color: Color = Palette.ink2) {
+    public init(_ card: Card, long: Bool = false, font: Font = KelimeFont.ui(13, relativeTo: .footnote), color: Color = Palette.ink2) {
         self.card = card
+        self.long = long
         self.font = font
         self.color = color
     }
 
     public var body: some View {
-        if let reading = card.reading, !reading.isEmpty {
-            Text(reading).font(font).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.7)
+        if let reading = card.readingText {
+            text(reading)
+                .font(font)
+                .foregroundStyle(color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .accessibilityLabel(reading.spoken)
         }
+    }
+
+    private func text(_ reading: ReadingText) -> Text {
+        guard long else { return Text(verbatim: reading.short) }
+        return Text(verbatim: ReadingText.label + " ") + Text(verbatim: reading.value).fontWeight(.semibold)
     }
 }
 
