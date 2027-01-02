@@ -54,8 +54,14 @@ public enum WidgetQueue {
         } else if let end = try Settings.int(.trialEnd, in: db), ProEntitlement.isTrialOpen(end, now: now) {
             lockedFrom = Date(timeIntervalSince1970: Double(end))
         }
+        // A closed language's words leave too, the one on screen included (docs/V1_5_PLAN.md §12).
+        let codes = try LearningLanguage.current(db: db).codes
+        let closed = Set(try String.fetchAll(
+            db, sql: "SELECT id FROM card WHERE lang NOT IN (\(databaseQuestionMarks(count: codes.count)))",
+            arguments: StatementArguments(codes)
+        ))
         func locked(_ cardID: String, at slot: Date) -> Bool {
-            paid.contains(cardID) && (lockedFrom <= now || slot >= lockedFrom)
+            closed.contains(cardID) || (paid.contains(cardID) && (lockedFrom <= now || slot >= lockedFrom))
         }
         for entry in future where wantedSet.contains(entry.slotStart) && locked(entry.cardID, at: entry.slotStart) {
             try entry.delete(db)

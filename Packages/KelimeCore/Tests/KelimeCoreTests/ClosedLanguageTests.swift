@@ -29,6 +29,22 @@ struct ClosedLanguageTests {
         return db
     }
 
+    /// A queue filled before the language was turned off: the word on screen goes too.
+    @Test func aQueuedWordOfAClosedLanguageLeavesTheScreen() async throws {
+        let db = try await makeDatabase(["en", "de"])
+        let clock = AppClock.system
+        try await db.writer.write { db in
+            var rng = SystemRandomNumberGenerator()
+            try LearningLanguage.set(LearningLanguage(["en"]), db: db)
+            let before = try WidgetQueue.refill(db: db, clock: clock, using: &rng)
+            #expect(!before.isEmpty)
+            try LearningLanguage.set(LearningLanguage(["de"]), db: db)
+            let after = try WidgetQueue.refill(db: db, clock: clock, using: &rng)
+            #expect(!after.isEmpty)
+            for entry in after { #expect(try Card.fetchOne(db, key: entry.cardID)?.lang == "de") }
+        }
+    }
+
     @Test(arguments: ["en", "de", "es", "fr", "ru", "ar"])
     func oneLanguageOnShowsNoWordOfAnother(_ only: String) async throws {
         let db = try await makeDatabase([only])
