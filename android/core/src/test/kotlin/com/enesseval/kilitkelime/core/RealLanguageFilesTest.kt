@@ -18,6 +18,12 @@ import com.enesseval.kilitkelime.core.model.PaywallText
 import com.enesseval.kilitkelime.core.model.PaywallTrigger
 import com.enesseval.kilitkelime.core.review.QuickReview
 import com.enesseval.kilitkelime.core.review.ReviewQuestion
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -113,6 +119,32 @@ class RealLanguageFilesTest {
             for (name in listOf(other.name, other.possessive.uppercase(java.util.Locale.forLanguageTag("tr-TR")))) {
                 assertEquals("${language.code} names $name", 0, texts.count { name in it })
             }
+        }
+    }
+
+    /** SYNC 2027-01-02, 5: an install with the words of before gets the readings on the same cards. */
+    @Test fun readingsReachCardsAlreadyThereAndProgressStays() {
+        val files = listOf("de", "es", "fr").map { Languages.of(it)!! }
+            .associateWith { File(TestSupport.repoRoot, "Content/${it.contentFile}") }.filterValues { it.exists() }
+        assumeTrue(files.isNotEmpty())
+        for ((language, file) in files) {
+            val code = language.code
+            val now = Json.parseToJsonElement(file.readText()).jsonObject
+            val before = JsonObject(
+                now + ("contentVersion" to JsonPrimitive(1)) +
+                    ("cards" to JsonArray(now.getValue("cards").jsonArray.map { JsonObject(it.jsonObject - "reading") })),
+            )
+            val db = TestSupport.database()
+            LanguageImporter.importIfNeeded(language, before.toString(), db)
+            val total = LanguageImporter.count(db, code)
+            assertEquals(code, 0, db.int("SELECT COUNT(*) FROM card WHERE lang = ? AND reading IS NOT NULL", listOf(code)))
+            db.execute("INSERT INTO card_state (card_id, state, favorite, correct_streak) SELECT id, 'learned', 1, 3 FROM card WHERE lang = ?", listOf(code))
+
+            LanguageImporter.importIfNeeded(language, file.readText(), db)
+
+            assertEquals(code, total, LanguageImporter.count(db, code))
+            assertEquals(code, total, db.int("SELECT COUNT(*) FROM card WHERE lang = ? AND reading <> ''", listOf(code)))
+            assertEquals(code, total, db.int("SELECT COUNT(*) FROM card_state WHERE state = 'learned' AND favorite = 1 AND correct_streak = 3"))
         }
     }
 

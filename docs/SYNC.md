@@ -69,7 +69,7 @@ dokunulur.
 2. **Konu başlıkları** kelimelerden ayrılır: 20 pt kalın, yanında kelime sayısı, altında çizgi (§12). iOS [ ] Android [x]
 3. **Kapalı diller Listeler'de görünmez**, yerine "Başka dil ekle" satırı (§12). iOS [ ] Android [x]
 4. **Okunuş etiketi:** "Okunuşu: privet", dar yerde "[privet]"; alan her dilde olabilir, okunuşla arama yalnız Latin harfi olmayan dillerde (§12). iOS [ ] Android [x]
-5. **Okunuş verisi:** Almanca, İspanyolca, Fransızca ve İngilizce listelere `reading` eklenir (lead hazırlıyor; kod veriyi beklemez). iOS [ ] Android [ ]
+5. **Okunuş verisi:** Almanca, İspanyolca, Fransızca ve İngilizce listelere `reading` eklenir (lead hazırlıyor; kod veriyi beklemez). iOS [ ] Android [x]
 
 Not (Android, 02.01): 3 için ayrıca İngilizce kapalıyken sınav kartı ve haftalık quiz görünmez; widget'ın "önceki kelime"si ve eski `kelime://word` bağlantısı kapalı dilin kelimesini açmaz.
 
