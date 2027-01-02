@@ -35,7 +35,7 @@ function ExeYolu($c) {
 function Supheli($komut, $imza) {
   $ad = [IO.Path]::GetFileNameWithoutExtension((ExeYolu $komut))
   # rundll32 imzali bir dll calistiriyorsa supheli sayma
-  if ($ad -eq 'rundll32' -and $komut -match '([A-Za-z]:\\[^",]+\.dll)') { return (Imza $matches[1]) -cmatch 'IMZA|dosya yok' }
+  if ($ad -eq 'rundll32' -and $komut -match '\s"?([A-Za-z]:\\[^",]+\.dll)') { return (Imza $matches[1]) -cmatch 'IMZA|dosya yok' }
   ($imza -cmatch 'IMZA') -or ($ad -match $araclar) -or ($komut -match '\.(wsf|vbs|hta|jse)\b') -or ($komut -match '\\Temp\\')
 }
 
@@ -162,7 +162,7 @@ Get-ChildItem -LiteralPath $yerler -Recurse -Depth 7 -File -Force | Where-Object
     if ($say -le 60) { $R.Add("$($_.CreationTime.ToString('dd.MM HH:mm')) [$im] $($_.FullName)") }
     if ($_.Extension -in '.wsf', '.hta', '.jse', '.vbe' -or $_.Name -eq 'MSBuild.exe' -or $im -eq 'IMZA BOZUK') {
       $U.Add("Supheli dosya: [$im] $($_.FullName)")
-      if ($_.Name -eq 'MSBuild.exe') { Get-ChildItem -LiteralPath $_.DirectoryName -File -Force | Where-Object { $_.Extension -match 'proj$|^\.(resx|targets|xml|cs)$' } | ForEach-Object { $U.Add("Yanindaki proje dosyasi: $($_.FullName)") } }
+      if ($_.Name -eq 'MSBuild.exe') { $yan = @(Get-ChildItem -LiteralPath $_.DirectoryName -File -Force | Where-Object { $_.Extension -match 'proj$' -or $_.Extension -eq '.resx' } | ForEach-Object { $_.Name }); if ($yan.Count) { $U.Add("   yaninda: $($yan -join ', ')") } }
     }
   }
 }
